@@ -223,10 +223,13 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
 
   // Resume bar (Personal radio 0.35): the item the listener was last in; Continue listening leaves it out.
   const resume = pickRadioResume(home);
+  // KAZI-1513 (Personal radio 0.36, AI label · Covers): where the region labels AI content, image covers carry the
+  // "AI" badge, and its text is read with each card.
+  const badge: CoverBadge = { aiBadge: home.availability?.aigc_label === true, aiBadgeLabel: t('player.aigcCover') };
   const continueOthers = home.continue_listening.filter((save) => !(resume?.kind === 'story' && resume.key === save.save_id));
 
   return (
-    <Shell back={back} title={tStudio('sections.radio')} action={gear} resume={resume ? <ResumeBar resume={resume} locale={locale} /> : null}>
+    <Shell back={back} title={tStudio('sections.radio')} action={gear} resume={resume ? <ResumeBar resume={resume} locale={locale} badge={badge} /> : null}>
       {greet ? (
         <p className="text-sm text-radio-secondary" data-testid="radio-greeting">
           {t('home.greeting')}
@@ -268,7 +271,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
       {continueOthers.length > 0 ? (
         <Section title={t('home.continueSection')} testId="radio-home-continue">
           {continueOthers.map((save) => (
-            <ContinueCard key={save.save_id} save={save} locale={locale} onDelete={setDeleting} />
+            <ContinueCard key={save.save_id} save={save} locale={locale} onDelete={setDeleting} badge={badge} />
           ))}
         </Section>
       ) : null}
@@ -306,7 +309,6 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
         ) : (
           stories.map((story) => (
             <article key={story.story_id} data-testid="radio-story" className="flex gap-3 rounded-xl bg-radio-surface p-4">
-              <RadioCover kind="story" size={64} />
               <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold text-radio-text">{story.title}</h3>
               {story.synopsis ? <p className="mt-1 text-sm text-radio-secondary">{story.synopsis}</p> : null}
@@ -330,13 +332,15 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
                 {t('home.newStory')}
               </button>
               </div>
+              {/* After the text in the markup (read after the title), first on screen. */}
+              <RadioCover kind="story" size={64} src={story.cover_url} {...badge} className="order-first" />
             </article>
           ))
         )}
       </Section>
 
       {/* Serial stories (KAZI-1455): only while the server lists them (`null` = switched off: no section). */}
-      {home.storylines ? <SerialSection locale={locale} storylines={home.storylines} started={home.continue_storylines ?? []} /> : null}
+      {home.storylines ? <SerialSection locale={locale} storylines={home.storylines} started={home.continue_storylines ?? []} badge={badge} /> : null}
 
       <Section title={t('home.programs')} testId="radio-home-programs">
         {home.programs.length === 0 ? (
@@ -349,7 +353,6 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
               data-testid="radio-program"
               className="flex gap-3 rounded-xl bg-radio-surface p-4 hover:bg-radio-surface-raised"
             >
-              <RadioCover kind="program" size={64} />
               <div className="min-w-0 flex-1">
               {program.series ? <p className="text-xs text-radio-muted">{program.series}</p> : null}
               <h3 className="text-base font-semibold text-radio-text">{program.title}</h3>
@@ -368,6 +371,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
                 </p>
               ) : null}
               </div>
+              <RadioCover kind="program" size={64} src={program.cover_url} {...badge} className="order-first" />
             </Link>
           ))
         )}
@@ -448,10 +452,12 @@ function SerialSection({
   locale,
   storylines,
   started,
+  badge,
 }: {
   locale: string;
   storylines: RadioStorylineSummary[];
   started: RadioStorylineSummary[];
+  badge: CoverBadge;
 }) {
   const t = useTranslations('radio');
   const startedIds = new Set(started.map((s) => s.storyline_id));
@@ -463,7 +469,6 @@ function SerialSection({
       ) : (
         lines.map((line) => (
           <div key={line.storyline_id} data-testid="radio-storyline" className="flex gap-3 rounded-xl bg-radio-surface p-4">
-            <RadioCover kind="serial" size={64} />
             <div className="min-w-0 flex-1">
             <Link href={radioStorylineHref(locale, line.storyline_id)} className="block hover:text-radio-progress">
               <h3 className="text-base font-semibold text-radio-text">{line.title}</h3>
@@ -485,12 +490,16 @@ function SerialSection({
               </Link>
             ) : null}
             </div>
+            <RadioCover kind="serial" size={64} src={line.cover_url} {...badge} className="order-first" />
           </div>
         ))
       )}
     </Section>
   );
 }
+
+/** The "AI" badge switch and its screen-reader text, the same for every cover on the home (KAZI-1513). */
+type CoverBadge = { aiBadge: boolean; aiBadgeLabel: string };
 
 function Section({ title, testId, children }: { title: string; testId: string; children: React.ReactNode }) {
   return (
@@ -509,15 +518,16 @@ function ContinueCard({
   save,
   locale,
   onDelete,
+  badge,
 }: {
   save: RadioSaveSummary;
   locale: string;
   onDelete: (s: RadioSaveSummary) => void;
+  badge: CoverBadge;
 }) {
   const t = useTranslations('radio.studio');
   return (
     <article data-testid="radio-continue-card" className="flex items-center justify-between gap-3 rounded-xl bg-radio-surface p-4">
-      <RadioCover kind="story" size={48} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-semibold text-radio-text">{save.title}</h3>
         <p className="mt-0.5 text-xs text-radio-secondary">
@@ -526,6 +536,7 @@ function ContinueCard({
           {t('lastListened', { date: formatRadioDate(save.updated_at, locale) })}
         </p>
       </div>
+      <RadioCover kind="story" size={48} src={save.cover_url} {...badge} className="order-first" />
       <div className="flex shrink-0 items-center gap-1">
         <Link
           href={radioStoryHref(locale, save.save_id)}
@@ -544,7 +555,7 @@ function ContinueCard({
  * title, how far in and a play button in the accent look. It opens the player, which resumes from the sentence
  * where it stopped; nothing plays on the home. Stays at the top (sticky) while the home scrolls.
  */
-function ResumeBar({ resume, locale }: { resume: RadioResume; locale: string }) {
+function ResumeBar({ resume, locale, badge }: { resume: RadioResume; locale: string; badge: CoverBadge }) {
   const t = useTranslations('radio');
   const href =
     resume.kind === 'story'
@@ -561,13 +572,19 @@ function ResumeBar({ resume, locale }: { resume: RadioResume; locale: string }) 
       data-kind={resume.kind}
       className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-radio-bar px-4 py-2.5 hover:bg-radio-surface"
     >
-      <RadioCover kind={resume.kind} size={44} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-radio-text">{resume.title}</span>
         <span className="block truncate text-xs text-radio-muted" data-testid="radio-resume-detail">
           {detail}
         </span>
       </span>
+      <RadioCover
+        kind={resume.kind}
+        size={44}
+        src={resume.kind === 'story' ? resume.save.cover_url : resume.line.cover_url}
+        {...badge}
+        className="order-first"
+      />
       <span className={cn('inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-4 text-sm font-medium', RADIO_ACCENT)}>
         <Play className="h-4 w-4" aria-hidden />
         {t('studio.continue')}

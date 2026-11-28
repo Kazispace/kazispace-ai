@@ -1029,7 +1029,14 @@ export function StoryPlayerScreen({ locale, saveId, from }: { locale: string; sa
         back={back}
         aigcLabel={aigcLabel}
         title={storyTitle ?? t('player.title')}
-        nowPlaying={{ kind: 'story', detail: savedStory ? t('studio.progress', { n: radioChoiceNumber(savedStory.choices_made) }) : null }}
+        nowPlaying={{
+          kind: 'story',
+          detail: savedStory ? t('studio.progress', { n: radioChoiceNumber(savedStory.choices_made) }) : null,
+          // KAZI-1513: the save's story cover, as on its card; the badge follows the audio label's rule.
+          src: savedStory?.cover_url ?? home?.stories?.find((x) => x.story_id === savedStory?.story_id)?.cover_url ?? null,
+          aiBadge: mustLabel,
+          aiBadgeLabel: t('player.aigcCover'),
+        }}
         action={
           <div className="relative">
             <button

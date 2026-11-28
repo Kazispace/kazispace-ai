@@ -1658,7 +1658,8 @@
 			"choice": "Choice {key}: {label}",
 			"explain": "Explain this sentence",
 			"explainCost": "Explain this sentence · {n, plural, one {# credit} other {# credits}}",
-			"aigcLabel": "This audio is AI-generated."
+			"aigcLabel": "This audio is AI-generated.",
+			"aigcCover": "This image is AI-generated."
 		},
 		"mic": {
 			"speak": "Speak",

@@ -609,9 +609,21 @@ export function ProgramPlayerScreen({
 
   const { program } = load;
   // Player · Now playing (Personal radio 0.35): an episode says which one it is; a programme has its cover only.
+  // KAZI-1513: an episode shows its story line's cover (never an episode's), a programme its own (one per series);
+  // both from the radio home's rows. The badge follows the audio label's rule (`mustLabel`).
+  const lineCover = storylineId
+    ? [...(home?.continue_storylines ?? []), ...(home?.storylines ?? [])].find((x) => x.storyline_id === storylineId)?.cover_url
+    : null;
+  const programCover = home?.programs?.find((x) => x.program_id === programId)?.cover_url;
+  const coverBadge = { aiBadge: mustLabel, aiBadgeLabel: t('player.aigcCover') };
   const nowPlaying = load.episode
-    ? { kind: 'serial' as const, detail: t('serial.episodeNumber', { season: load.episode.season, episode: load.episode.episode }) }
-    : { kind: 'program' as const };
+    ? {
+        kind: 'serial' as const,
+        detail: t('serial.episodeNumber', { season: load.episode.season, episode: load.episode.episode }),
+        src: lineCover ?? null,
+        ...coverBadge,
+      }
+    : { kind: 'program' as const, src: programCover ?? null, ...coverBadge };
   const platform =
     typeof navigator !== 'undefined'
       ? blockedHelpPlatform(navigator.userAgent, { telegram: isTelegramWebApp(), maxTouchPoints: navigator.maxTouchPoints })
