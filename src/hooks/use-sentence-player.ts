@@ -11,6 +11,21 @@ export interface PlayableSentence {
   pending?: boolean;
   /** KAZI-1455: a serial episode's host commentary or recap, shown apart from the story text. */
   tone?: 'commentary' | 'recap';
+  /**
+   * KAZI-1476: how long to wait after this sentence before the next one, in ms at 1.0× (a serial script's
+   * `pause_ms`). Absent, null or 0 ⇒ straight on.
+   */
+  pauseMs?: number | null;
+}
+
+/** The longest wait a script may ask for after a sentence (the server's bound for `pause_ms`). */
+export const SENTENCE_PAUSE_MAX_MS = 2000;
+
+/** The wait after a sentence at 1.0×: its `pauseMs` kept to 0 … 2000, anything that is not a number ⇒ 0. */
+export function sentencePauseMs(s: Pick<PlayableSentence, 'pauseMs'>): number {
+  const ms = s.pauseMs;
+  if (typeof ms !== 'number' || !Number.isFinite(ms)) return 0;
+  return Math.min(SENTENCE_PAUSE_MAX_MS, Math.max(0, Math.round(ms)));
 }
 
 /** Playback rate, pitch kept: 0.5 … 1.2 (the speed slider's range). */
@@ -37,6 +52,10 @@ export function playInterrupted(err: unknown): boolean {
  *   (or still `pending` when narration reaches it) is highlighted for a reading pause instead.
  * - `speed` is the playback rate (0.5× … 1.2×), keeping the pitch.
  * - Pause stops at once; play carries on from the same sentence. `repeat` replays the current one.
+ * - A sentence with `pauseMs` (KAZI-1476) is followed by that wait, divided by the speed, before the next one
+ *   starts; the sentence stays the current one meanwhile. After a sentence with no voice the wait is added to its
+ *   reading pause. Pause during the wait ends it: play then goes on to the next sentence (the sentence itself was
+ *   heard to its end). `repeat` during the wait replays the sentence.
  * - `playFrom(i)` plays from sentence `i`.
  * - `onDone` fires once when the last sentence has been played.
  * - `more` (KAZI-1402: a part written while it plays): reaching the end of the list while `more` is true waits
@@ -129,6 +148,10 @@ export function useSentencePlayer({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Paused inside a sentence's audio: play resumes from the same point in it.
   const pausedInAudio = useRef(false);
+  // In the wait after a sentence (its `pauseMs`): the sentence that was just heard.
+  const gapAfter = useRef<number | null>(null);
+  // Paused during that wait: play goes on to the sentence after it.
+  const pausedInGap = useRef<number | null>(null);
   const sentencesRef = useRef(sentences);
   const onDoneRef = useRef(onDone);
   const speedRef = useRef(speed);
@@ -161,6 +184,8 @@ export function useSentencePlayer({
       heldAt.current = null;
       clear();
       pausedInAudio.current = false;
+      gapAfter.current = null;
+      pausedInGap.current = null;
       waitingAt.current = null;
       pausedWaitingAt.current = null;
       const list = sentencesRef.current;
@@ -182,8 +207,18 @@ export function useSentencePlayer({
       setDone(false);
       const s = list[i];
       const next = () => playAt(nextOfRef.current?.(i) ?? i + 1);
+      const gap = sentencePauseMs(s);
       const hold = () => {
-        timerRef.current = setTimeout(next, readingPauseMs(s.text) / speedRef.current);
+        timerRef.current = setTimeout(next, (readingPauseMs(s.text) + gap) / speedRef.current);
+      };
+      // The sentence's audio ended: its wait, then the next one.
+      const ended = () => {
+        if (gap <= 0) {
+          next();
+          return;
+        }
+        gapAfter.current = i;
+        timerRef.current = setTimeout(next, gap / speedRef.current);
       };
       if (!s.audioUrl || typeof Audio === 'undefined') {
         hold();
@@ -228,7 +263,7 @@ export function useSentencePlayer({
       };
       a.playbackRate = speedRef.current;
       (a as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
-      a.onended = next;
+      a.onended = ended;
       a.onerror = hold;
       a.play().catch((err: unknown) => {
         // Autoplay blocked: wait for a tap on play, which resumes this sentence. Any other failure
@@ -293,6 +328,10 @@ export function useSentencePlayer({
       clearTimeout(timerRef.current);
       timerRef.current = null;
       pausedInAudio.current = false;
+      if (gapAfter.current != null) {
+        pausedInGap.current = gapAfter.current;
+        gapAfter.current = null;
+      }
     } else if (audioRef.current && !audioRef.current.paused) {
       audioRef.current.pause();
       pausedInAudio.current = true;
@@ -307,6 +346,11 @@ export function useSentencePlayer({
     }
     if (done) {
       playAt(0);
+      return;
+    }
+    if (pausedInGap.current != null) {
+      const i = pausedInGap.current;
+      playAt(nextOfRef.current?.(i) ?? i + 1);
       return;
     }
     const a = audioRef.current;

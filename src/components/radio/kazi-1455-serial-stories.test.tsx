@@ -571,6 +571,41 @@ describe('an episode in the player', () => {
     expect(m.progress).not.toHaveBeenCalled();
   });
 
+  // KAZI-1476 — a wait after a line (personal-radio.md 0.37, An episode in the player).
+  const wait = (ms: number) => act(async () => new Promise<void>((r) => setTimeout(r, ms)));
+  const withPause = (seq: number, pause_ms: number | null) =>
+    episode().segments.map((s) => (s.seq === seq ? { ...s, pause_ms } : { ...s, pause_ms: null }));
+
+  it('a line with pause_ms: the next line starts only after that wait; the others go straight on', async () => {
+    m.episode.mockResolvedValue(ok(episode({ segments: withPause(1, 80) })));
+    await player();
+    await endSentence();
+    expect(audio().src).toBe('https://e/1.mp3'); // still in the wait after line 1
+    await wait(160);
+    expect(audio().src).toBe('https://e/2.mp3');
+    await endSentence(); // line 2 has pause_ms null
+    expect(audio().src).toBe('https://e/3.mp3');
+  });
+
+  it('an episode whose lines carry no pause_ms (a server that does not send it yet) goes straight on', async () => {
+    m.episode.mockResolvedValue(ok(episode()));
+    await player();
+    await endSentence();
+    expect(audio().src).toBe('https://e/2.mp3');
+  });
+
+  it('paused in the wait after the recap, then play: on to where the listener was, not the line after the recap', async () => {
+    const recap = { seq: 1, role: 'recap' as const, lang: 'zh' as const, text: '上一集……', audio_url: 'https://e/r.mp3', duration_ms: 1000, pause_ms: 2000 };
+    const rest = episode().segments.map((s) => ({ ...s, seq: s.seq + 1, audio_url: `https://e/${s.seq + 1}.mp3` }));
+    m.episode.mockResolvedValue(ok(episode({ recap: true, resume_seq: 4, sentences: 6, segments: [recap, ...rest] })));
+    await player();
+    await endSentence();
+    expect(audio().src).toBe('https://e/r.mp3'); // in the 2 s wait
+    await click(q('radio-play-pause')); // pause
+    await click(q('radio-play-pause')); // play
+    expect(audio().src).toBe('https://e/5.mp3');
+  });
+
   it('played to its end: saved at its last line, the next episode is offered, and there is no rating', async () => {
     m.episode.mockResolvedValue(ok(episode({ resume_seq: 4 })));
     await player();
