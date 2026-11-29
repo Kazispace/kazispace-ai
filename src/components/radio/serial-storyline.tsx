@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BackLink } from '@/components/navigation/back-link';
 import { PlayerShell } from '@/components/radio/player-parts';
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { useRadioHome } from '@/hooks/use-radio-home';
 import { radioAccessOf } from '@/lib/radio/api';
 import { radioMinutes } from '@/lib/radio/format';
 import { isRadioLocale, radioEpisodeHref, radioHomeHref } from '@/lib/radio/routes';
@@ -28,6 +29,10 @@ export function SerialStorylineScreen({ locale, storylineId }: { locale: string;
   const routerRef = useRef(router);
   routerRef.current = router;
   const { ready, authenticated } = useAuthReady();
+  // KAZI-1513: only for the cover's "AI" badge (the same cached read as the radio home; the page itself comes from
+  // GET storylines/{id}). The badge follows the audio label's rule: a home that did not answer labels anyway.
+  const { access: homeAccess, home } = useRadioHome({ enabled: ready && authenticated && isRadioLocale(locale) });
+  const mustLabel = home?.availability?.aigc_label === true || (isRadioLocale(locale) && homeAccess === 'unknown');
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -89,7 +94,11 @@ export function SerialStorylineScreen({ locale, storylineId }: { locale: string;
   const here = line.progress && line.episode_list.some((e) => e.program_id === line.progress!.program_id) ? line.progress : null;
   const seasons = Array.from(new Set(line.episode_list.map((e) => e.season)));
   return (
-    <PlayerShell back={back} title={line.title}>
+    <PlayerShell
+      back={back}
+      title={line.title}
+      cover={{ kind: 'serial', src: line.cover_url, aiBadge: mustLabel, aiBadgeLabel: t('player.aigcCover') }}
+    >
       {line.synopsis ? <p className="text-sm text-radio-secondary">{line.synopsis}</p> : null}
       {here ? (
         <Link

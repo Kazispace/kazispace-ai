@@ -369,6 +369,9 @@ export function PlayerControls({
   );
 }
 
+/** KAZI-1513: the cover image and its "AI" badge (Personal radio 0.36, Look · Covers and AI label · Covers). */
+type ShellCover = { src?: string | null; aiBadge?: boolean; aiBadgeLabel?: string };
+
 export function PlayerShell({
   back,
   title,
@@ -377,6 +380,7 @@ export function PlayerShell({
   footer,
   aigcLabel,
   nowPlaying,
+  cover,
 }: {
   back: React.ReactNode;
   title: string;
@@ -393,14 +397,16 @@ export function PlayerShell({
    * KAZI-1512 (Personal radio 0.35, Player · Now playing): the cover and how far in, beside the title. Leave it
    * out on screens that are not playing (settings, replay, a serial story's page).
    */
-  nowPlaying?: { kind: RadioCoverKind; detail?: string | null } | null;
+  nowPlaying?: ({ kind: RadioCoverKind; detail?: string | null } & ShellCover) | null;
+  /** KAZI-1513: a cover beside the title on a screen that is not playing (a serial story's page). */
+  cover?: ({ kind: RadioCoverKind } & ShellCover) | null;
 }) {
+  const head = nowPlaying ?? cover ?? null;
   return (
     <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="radio-player">
       <div className="mx-auto w-full max-w-2xl px-4 pt-2">{back}</div>
       <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 pb-2">
         <div className="flex min-w-0 items-center gap-3" data-testid={nowPlaying ? 'radio-now-playing' : undefined}>
-          {nowPlaying ? <RadioCover kind={nowPlaying.kind} size={64} /> : null}
           <div className="min-w-0">
             <h1 className="text-lg font-semibold text-radio-text" data-testid="radio-title">
               {title}
@@ -411,6 +417,17 @@ export function PlayerShell({
               </p>
             ) : null}
           </div>
+          {/* After the title in the markup (its badge text is read after the title), first on screen. */}
+          {head ? (
+            <RadioCover
+              kind={head.kind}
+              size={64}
+              src={head.src}
+              aiBadge={head.aiBadge}
+              aiBadgeLabel={head.aiBadgeLabel}
+              className="order-first"
+            />
+          ) : null}
         </div>
         {action}
       </div>

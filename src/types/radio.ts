@@ -33,7 +33,7 @@ export interface RadioAvailability {
   tts: boolean;
   asr: boolean;
   new_render: boolean;
-  /** KAZI-1242: this region must label AI-generated audio (D20 = E1). Not used by the radio's players yet. */
+  /** KAZI-1242: this region must label AI-generated content (D20 = E1): the audio label and, KAZI-1513, the "AI" badge on image covers. */
   aigc_label?: boolean;
 }
 
@@ -49,6 +49,8 @@ export interface RadioSaveSummary {
   updated_at: string;
   /** Choices made so far, not counting those taken back; shown as "Choice {n}" with n = choices_made + 1. */
   choices_made: number;
+  /** KAZI-1513: the cover of the save's story, signed for 15 minutes; `null` ⇒ the fallback. */
+  cover_url?: string | null;
 }
 
 export interface RadioStorySummary {
@@ -61,6 +63,8 @@ export interface RadioStorySummary {
   recommended: boolean;
   /** Catalog attributes (KAZI-1257 E); `null` for a story not from the catalog. A `null` attribute = not labelled. */
   attrs?: RadioStoryAttrs | null;
+  /** KAZI-1513: the cover image, signed for 15 minutes; `null` ⇒ the fallback by kind (also when it fails to load). */
+  cover_url?: string | null;
 }
 
 export interface RadioStoryAttrs {
@@ -102,6 +106,8 @@ export interface RadioProgramSummary {
   /** Level and length of the version this listener will hear; null when there is none. */
   band?: RadioBand | null;
   duration_ms?: number | null;
+  /** KAZI-1513: one cover per series (else per programme), signed for 15 minutes; `null` ⇒ the fallback. */
+  cover_url?: string | null;
 }
 
 /** A short sample of one host voice, signed for 15 minutes. */
@@ -150,6 +156,8 @@ export interface RadioStorylineSummary {
   episodes: number;
   seasons: number[];
   progress?: RadioSerialProgress | null;
+  /** KAZI-1513: the story line's cover (never an episode's), on its card and on its page; `null` ⇒ the fallback. */
+  cover_url?: string | null;
 }
 
 export interface RadioEpisodeSummary {

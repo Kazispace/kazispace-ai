@@ -36,6 +36,7 @@ import {
 import { sendPlayerLeft, trackRadioEvent } from '@/lib/radio/events';
 import { postRadioTurnAudio } from '@/lib/radio/player-api';
 import { isRadioLocale, radioHomeHref, radioSettingsHref } from '@/lib/radio/routes';
+import { storyOfRadioSave } from '@/lib/radio/save-story';
 import { rememberPlace, takePlace } from '@/lib/radio/settings';
 import {
   DEFAULT_LISTEN_WINDOW_MS,
@@ -1029,7 +1030,16 @@ export function StoryPlayerScreen({ locale, saveId, from }: { locale: string; sa
         back={back}
         aigcLabel={aigcLabel}
         title={storyTitle ?? t('player.title')}
-        nowPlaying={{ kind: 'story', detail: savedStory ? t('studio.progress', { n: radioChoiceNumber(savedStory.choices_made) }) : null }}
+        nowPlaying={{
+          kind: 'story',
+          detail: savedStory ? t('studio.progress', { n: radioChoiceNumber(savedStory.choices_made) }) : null,
+          // KAZI-1513: the save's story cover, as on its card; the badge follows the audio label's rule.
+          // #322 R1 ②: a story just started from its card is not in `continue_listening` yet; the home recorded which
+          // story it was (the player's own answers carry no story id).
+          src: savedStory?.cover_url ?? home?.stories?.find((x) => x.story_id === (savedStory?.story_id ?? storyOfRadioSave(saveId)))?.cover_url ?? null,
+          aiBadge: mustLabel,
+          aiBadgeLabel: t('player.aigcCover'),
+        }}
         action={
           <div className="relative">
             <button
