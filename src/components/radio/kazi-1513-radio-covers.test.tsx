@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   home: vi.fn(),
   facets: vi.fn(),
   line: vi.fn(),
+  start: vi.fn(),
   replace: vi.fn(),
   push: vi.fn(),
   toast: vi.fn(),
@@ -49,15 +50,17 @@ vi.mock('@/lib/radio/api', async (orig) => ({
   ...(await orig<typeof import('@/lib/radio/api')>()),
   getRadioHome: m.home,
   getRadioFacets: m.facets,
+  startRadioStory: m.start,
 }));
 vi.mock('@/lib/radio/serial-api', async (orig) => ({
   ...(await orig<typeof import('@/lib/radio/serial-api')>()),
   getRadioStoryline: m.line,
 }));
 
-import { RadioCover } from '@/components/radio/radio-cover';
+import { RadioCover, resetRadioCoverFailures } from '@/components/radio/radio-cover';
 import { RadioHomeScreen } from '@/components/radio/radio-home';
 import { SerialStorylineScreen } from '@/components/radio/serial-storyline';
+import { storyOfRadioSave } from '@/lib/radio/save-story';
 import en from '@/lib/i18n/en.json';
 import zh from '@/lib/i18n/zh.json';
 
@@ -113,6 +116,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   Object.values(m).forEach((f) => f.mockReset());
+  resetRadioCoverFailures();
   m.facets.mockResolvedValue({ success: false, status: 503, error: 'x' });
 });
 afterEach(() => {
@@ -189,10 +193,11 @@ describe('the radio home', () => {
     const story = card('radio-story', 0);
     expect(q('radio-cover-ai', story)).not.toBeNull();
     expect(q('radio-cover-ai', card('radio-story', 1))).toBeNull();
-    // the reading order: the title first, the badge's text after it (the cover is pulled to the front on screen)
-    const text = story.textContent ?? '';
-    expect(text.indexOf('The Hotel Note')).toBeGreaterThanOrEqual(0);
-    expect(text.indexOf('radio.player.aigcCover')).toBeGreaterThan(text.indexOf('The Hotel Note'));
+    // #322 R1 ①: on a story card the badge's text comes right after the title, before the summary and the buttons
+    const title = story.querySelector('h3')!;
+    expect(title.textContent).toBe('The Hotel Note');
+    expect((title.nextElementSibling as HTMLElement).getAttribute('data-testid')).toBe('radio-cover-ai-label');
+    expect(story.querySelectorAll('[data-testid="radio-cover-ai-label"]')).toHaveLength(1); // once per card
     expect((q('radio-cover', story)!.parentElement as HTMLElement).className).toContain('order-first');
     // a programme card is a link: the badge text is part of its name
     expect(card('radio-program').textContent).toContain('radio.player.aigcCover');
@@ -205,6 +210,31 @@ describe('the radio home', () => {
     expect(container.querySelector('[data-testid="radio-cover-ai-label"]')).toBeNull();
     expect(coverIn(card('radio-story', 0)).querySelector('img')).not.toBeNull(); // the image still shows
   });
+});
+
+it('a failed load also drops the note placed apart from its picture (one shared record per link)', async () => {
+  m.home.mockResolvedValue({ success: true, data: HOME });
+  await mount(<RadioHomeScreen locale="zh" />);
+  const story = card('radio-story', 0);
+  expect(q('radio-cover-ai-label', story)).not.toBeNull();
+  await act(async () => {
+    q('radio-cover', story)!.querySelector('img')!.dispatchEvent(new Event('error'));
+  });
+  expect(q('radio-cover-ai-label', story)).toBeNull();
+  expect(q('radio-cover-ai', story)).toBeNull();
+  expect(coverIn(story).className).toContain('from-radio-accent-start');
+});
+
+it("#322 R1 ②: starting a story from its card records which story the save is, for the player's cover", async () => {
+  m.home.mockResolvedValue({ success: true, data: HOME });
+  m.start.mockResolvedValue({ success: true, data: { save_id: 'new-save', profile: HOME.profile, ai_calls_used: 0 } });
+  await mount(<RadioHomeScreen locale="zh" />);
+  expect(storyOfRadioSave('new-save')).toBeNull();
+  await act(async () => {
+    (q('radio-story-start', card('radio-story', 0)) as HTMLButtonElement).click();
+  });
+  expect(m.push).toHaveBeenCalledWith('/zh/radio/story/new-save');
+  expect(storyOfRadioSave('new-save')).toBe('s1');
 });
 
 describe("a serial story's page", () => {

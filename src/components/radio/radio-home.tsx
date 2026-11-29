@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 import { Info, Loader2, Play, Settings } from 'lucide-react';
 
 import { LiveSection } from '@/components/radio/live-section';
-import { RadioCover } from '@/components/radio/radio-cover';
+import { RadioCover, RadioCoverNote } from '@/components/radio/radio-cover';
 import { DeleteSaveDialog, ListenedSection, SaveMenu, useDailyGreeting } from '@/components/radio/radio-saves';
 import { StoryFilterBar, storyGenreLabel, useStoryFilters } from '@/components/radio/story-filters';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -32,6 +32,7 @@ import {
 } from '@/lib/radio/routes';
 import { useUIStore } from '@/lib/store';
 import { pickRadioResume, type RadioResume } from '@/lib/radio/resume';
+import { rememberSaveStory } from '@/lib/radio/save-story';
 import { RADIO_ACCENT, RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
 import {
@@ -96,6 +97,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
     if (res.success && res.data) {
       pendingRequest.current = null;
       if (res.data.save_id) {
+        rememberSaveStory(res.data.save_id, story.story_id); // the player's cover (KAZI-1513)
         router.push(radioStoryHref(locale, res.data.save_id));
         return;
       }
@@ -311,6 +313,8 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
             <article key={story.story_id} data-testid="radio-story" className="flex gap-3 rounded-xl bg-radio-surface p-4">
               <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold text-radio-text">{story.title}</h3>
+              {/* #322 R1 ①: the badge's text right after the title, before the summary and the buttons. */}
+              <RadioCoverNote src={story.cover_url} {...badge} />
               {story.synopsis ? <p className="mt-1 text-sm text-radio-secondary">{story.synopsis}</p> : null}
               {story.tags?.length || story.base_cefr || storyGenreLabel(t, story) ? (
                 <p className="mt-2 flex flex-wrap gap-1">
@@ -333,7 +337,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
               </button>
               </div>
               {/* After the text in the markup (read after the title), first on screen. */}
-              <RadioCover kind="story" size={64} src={story.cover_url} {...badge} className="order-first" />
+              <RadioCover kind="story" size={64} src={story.cover_url} aiBadge={badge.aiBadge} className="order-first" />
             </article>
           ))
         )}

@@ -20,6 +20,8 @@ const m = vi.hoisted(() => ({
 }));
 // KAZI-1512: what the radio home says about this save (Now playing's "Choice n"); null = the old fixture.
 const homeSave = vi.hoisted(() => ({ value: null as null | { save_id: string; title: string; choices_made: number } }));
+// KAZI-1513: the home's story library (for the player's cover); null = none.
+const homeStories = vi.hoisted(() => ({ value: null as null | { story_id: string; cover_url: string | null }[] }));
 
 vi.mock('next-intl', () => ({
   useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
@@ -44,6 +46,7 @@ vi.mock('@/hooks/use-radio-home', () => ({
       prefs: { listen_window_on: false },
       availability: { tts: true, asr: true, new_render: true },
       ...(homeSave.value ? { continue_listening: [homeSave.value] } : {}),
+      ...(homeStories.value ? { stories: homeStories.value } : {}),
     },
     isLoading: false,
     refresh: () => {
@@ -60,6 +63,7 @@ vi.mock('@/lib/radio/api', async (orig) => ({
 }));
 
 import { StoryPlayerScreen } from '@/components/radio/story-player';
+import { rememberSaveStory } from '@/lib/radio/save-story';
 
 class FakeAudio {
   static all: FakeAudio[] = [];
@@ -139,6 +143,7 @@ beforeEach(() => {
   root = createRoot(container);
   Object.values(m).forEach((f) => f.mockReset());
   homeSave.value = null;
+  homeStories.value = null;
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -148,6 +153,19 @@ afterEach(() => {
 });
 
 describe('StoryPlayerScreen', () => {
+  it("KAZI-1513 (#322 R1 ②): a story just started from its card shows its cover, though the home has no save for it yet", async () => {
+    const cover = 'https://store.test/shared/cn-chengdu/radio/covers/story/s1/x.png?sig=y';
+    homeStories.value = [{ story_id: 's1', cover_url: cover }];
+    m.save.mockResolvedValue({ success: true, data: resp({}) });
+    await mount();
+    expect(q('radio-now-playing')?.querySelector('img')).toBeNull(); // the save's story is unknown: the fallback
+    act(() => root.unmount());
+    root = createRoot(container);
+    rememberSaveStory('sv1', 's1'); // what the radio home does when it starts the story
+    await mount();
+    expect(q('radio-now-playing')?.querySelector('img')?.getAttribute('src')).toBe(cover);
+  });
+
   it('KAZI-1512 Now playing: the cover and the choice the listener is heading to; the home is read again on each new part', async () => {
     homeSave.value = { save_id: 'sv1', title: 'Rainy night', choices_made: 1 };
     m.save.mockResolvedValue({ success: true, data: resp({}) });

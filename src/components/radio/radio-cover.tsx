@@ -1,7 +1,7 @@
 'use client';
 
 import { BookOpen, Library, Radio } from 'lucide-react';
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -21,6 +21,52 @@ const FALLBACK: Record<RadioCoverKind, string> = {
 
 const ICON = { story: BookOpen, serial: Library, program: Radio } as const;
 
+/**
+ * The links that failed to load, shared by every cover and note on the page (#322 review R1 ①): a note placed apart
+ * from its picture must agree with it on whether an image is showing, and the same link on a card and in the resume
+ * bar fails for both. A new link (a refreshed home) is not in the set, so it is tried again.
+ */
+const failedLinks = new Set<string>();
+const listeners = new Set<() => void>();
+
+function markFailed(link: string) {
+  if (failedLinks.has(link)) return;
+  failedLinks.add(link);
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
+/** The image a cover shows: `src`, unless that link failed to load. */
+function useCoverImage(src: string | null | undefined): string | null {
+  const failed = useSyncExternalStore(subscribe, () => Boolean(src && failedLinks.has(src)), () => false);
+  return src && !failed ? src : null;
+}
+
+/** Tests only: forget the failed links between cases. */
+export function resetRadioCoverFailures(): void {
+  failedLinks.clear();
+}
+
+/**
+ * The badge's text on its own (#322 review R1 ①), for a card whose title is not next to the cover in the markup
+ * (a story card: title, summary, then buttons). Place it right after the title and leave `aiBadgeLabel` off the
+ * `RadioCover`. Read only while the cover shows an image and the region labels.
+ */
+export function RadioCoverNote({ src, aiBadge = false, aiBadgeLabel }: { src?: string | null; aiBadge?: boolean; aiBadgeLabel?: string }) {
+  const image = useCoverImage(src);
+  return image && aiBadge && aiBadgeLabel ? (
+    <span className="sr-only" data-testid="radio-cover-ai-label">
+      {aiBadgeLabel}
+    </span>
+  ) : null;
+}
+
 /** Personal radio 0.36 (AI label · Covers): 16px on covers of 64px or more, 12px below. */
 const BADGE_MIN_COVER = 64;
 
@@ -30,7 +76,8 @@ const BADGE_MIN_COVER = 64;
  * here over the image, never part of it; the gradient fallback has none. For screen readers the badge's text
  * (`aiBadgeLabel`, `radio.player.aigcCover`) is read with the card: place the cover **after** the title in the
  * markup and pull it to the front with `order-first`, so it is read after the title ("The lost key. This image is
- * AI-generated."), once per card, and is not a focus stop.
+ * AI-generated."), once per card, and is not a focus stop. Where other text or buttons sit between the title and
+ * the cover, use `RadioCoverNote` after the title instead and leave `aiBadgeLabel` off.
  */
 export function RadioCover({
   kind,
@@ -49,9 +96,7 @@ export function RadioCover({
   aiBadgeLabel?: string;
   className?: string;
 }) {
-  // The link that failed, so a new one (a refreshed home) is tried again.
-  const [failed, setFailed] = useState<string | null>(null);
-  const image = src && failed !== src ? src : null;
+  const image = useCoverImage(src);
   const badge = Boolean(image && aiBadge);
   const Icon = ICON[kind];
   const big = size >= BADGE_MIN_COVER;
@@ -77,7 +122,7 @@ export function RadioCover({
             height={size}
             loading="lazy"
             decoding="async"
-            onError={() => setFailed(image)}
+            onError={() => markFailed(image)}
             className="h-full w-full object-cover"
           />
         ) : (
