@@ -45,7 +45,7 @@ type State =
  * The app shows what it is sent: a scene whose result is not shown (`result` and `goals` null) still has its
  * fixes and expressions, and nothing is said about what is missing.
  */
-export function SceneReview({ locale, sessionId }: { locale: string; sessionId: string }) {
+export function SceneReview({ locale, sessionId, cardKey = null }: { locale: string; sessionId: string; cardKey?: string | null }) {
   const t = useTranslations('scenes');
   const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
@@ -53,6 +53,8 @@ export function SceneReview({ locale, sessionId }: { locale: string; sessionId: 
   const [attempt, setAttempt] = useState(0);
   // What the scene handed over (in memory): the card, and how its last scene came out before this one.
   const finished = finishedSceneFor(sessionId);
+  // "Practise this scene again" needs the card: from the scene just finished, or from the records row that opened this.
+  const againKey = finished?.cardKey ?? cardKey;
   const offered = isScenarioLocale(locale);
 
   useEffect(() => {
@@ -202,8 +204,8 @@ export function SceneReview({ locale, sessionId }: { locale: string; sessionId: 
               </>
             )}
             <div className="flex flex-wrap gap-2">
-              {finished ? (
-                <Link href={sceneCardHref(locale, finished.cardKey)} onClick={onAgain} className={button} data-testid="scene-review-again">
+              {againKey ? (
+                <Link href={sceneCardHref(locale, againKey)} onClick={onAgain} className={button} data-testid="scene-review-again">
                   {t('review.again')}
                 </Link>
               ) : null}

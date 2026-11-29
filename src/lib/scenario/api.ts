@@ -13,6 +13,7 @@ import type {
   ScenarioEndReason,
   ScenarioHome,
   ScenarioProgress,
+  ScenarioRecords,
   ScenarioReview,
   ScenarioSession,
   ScenarioStartRequest,
@@ -154,4 +155,19 @@ export function postScenarioEvents(sessionId: string, events: ScenarioClientEven
     body: JSON.stringify({ events }),
     keepalive: true,
   });
+}
+
+/** The practice records, newest first; `before` is the last answer's `next_before` (older ones). */
+export function getScenarioRecords(before?: string | null): Promise<ApiResponse<ScenarioRecords>> {
+  const qs = before ? `?before=${encodeURIComponent(before)}` : '';
+  return apiRequest<ScenarioRecords>(`${BASE}/records${qs}`);
+}
+
+/**
+ * Clear practice records: `204` whether or not there was anything to delete. Every scene, review and record
+ * of the account; it cannot be undone. This endpoint answers while Scenario English is switched off too, and
+ * needs only a signed-in user (scenario-english.md, Practice records: Clearing).
+ */
+export function deleteScenarioRecords(): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/records`, { method: 'DELETE' });
 }

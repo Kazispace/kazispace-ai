@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { ClearRadioDataRow } from "@/components/radio/clear-radio-data-row";
+import { ClearSceneRecords } from "@/components/scenes/scene-records";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/store";
@@ -183,6 +184,9 @@ export default function MinePage({ params }: MinePageProps) {
           </Card>
           {/* Last in Settings (D29): shows while the radio is switched on, whoever the user is. */}
           <ClearRadioDataRow authenticated={isLoggedIn} />
+          {/* KAZI-1502 (kazispace-ui scenario-english.md, Practice records: Clearing): for every signed-in user,
+              whether or not Scenario English is on, so anyone can remove what it kept. */}
+          {isLoggedIn ? <ClearSceneRecords variant="row" /> : null}
         </MeGroup>
 
         <MeGroup title={t("billingServicesGroupTitle")}>

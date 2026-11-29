@@ -1971,6 +1971,7 @@
 		"records": {
 			"open": "Practice records",
 			"empty": "No practice yet.",
+			"more": "Show older practice",
 			"removed": "A scene that is no longer offered",
 			"expired": "Review no longer kept",
 			"clear": "Clear practice records",

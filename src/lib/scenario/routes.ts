@@ -29,6 +29,14 @@ export function isScenarioLocale(locale: string | null | undefined): boolean {
 }
 
 /** A scene's review (scenario-english.md, Review). Reached when a scene ends, and from the practice records. */
-export function sceneReviewHref(locale: string, sessionId: string): string {
-  return `${scenesHref(locale)}/review/${encodeURIComponent(sessionId)}`;
+export function sceneReviewHref(locale: string, sessionId: string, cardKey?: string | null): string {
+  // From the practice records the card's key rides along, for "Practise this scene again": the review's own
+  // answer does not carry it.
+  const card = cardKey ? `?card=${encodeURIComponent(cardKey)}` : '';
+  return `${scenesHref(locale)}/review/${encodeURIComponent(sessionId)}${card}`;
+}
+
+/** The practice records (scenario-english.md, Practice records). */
+export function sceneRecordsHref(locale: string): string {
+  return `${scenesHref(locale)}/records`;
 }
