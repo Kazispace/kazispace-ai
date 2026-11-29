@@ -131,9 +131,13 @@ export function LiveSection({ locale }: { locale: string }) {
 
   if (!anyTopicIn(home)) {
     // live-room.md 0.16: only the action gives way to radio.live.empty; the cover stays, so the card keeps its shape
-    // (#326 review R1 ①). Not a tap target, so the badge's text is not added to any name here.
+    // (#326 review R1 ①). Not a tap target: the badge's text is read right after the title instead (ui#118 R1 ②).
     return (
-      <Frame t={t} cover={<RadioCover kind="live" size={64} src={home.cover_url ?? null} aiBadge={home.availability?.aigc_label === true} />}>
+      <Frame
+        t={t}
+        cover={<RadioCover kind="live" size={64} src={home.cover_url ?? null} aiBadge={home.availability?.aigc_label === true} />}
+        note={<RadioCoverNote src={home.cover_url ?? null} aiBadge={home.availability?.aigc_label === true} aiBadgeLabel={tPlayer('aigcCover')} />}
+      >
         <p className="text-sm text-radio-secondary" data-testid="radio-live-empty">
           {t('empty')}
         </p>
@@ -418,13 +422,25 @@ export function LivePicker({ locale }: { locale: string }) {
   );
 }
 
-function Frame({ t, children, cover }: { t: ReturnType<typeof useTranslations>; children: React.ReactNode; cover?: React.ReactNode }) {
+function Frame({
+  t,
+  children,
+  cover,
+  note,
+}: {
+  t: ReturnType<typeof useTranslations>;
+  children: React.ReactNode;
+  cover?: React.ReactNode;
+  /** Read right after the title (the cover's AI line, where it applies). */
+  note?: React.ReactNode;
+}) {
   return (
     <section data-testid="radio-home-live" className="flex items-start gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4">
       {cover}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div>
           <h2 className="text-base font-semibold text-radio-text">{t('section')}</h2>
+          {note}
           <p className="mt-0.5 text-sm text-radio-secondary">{t('subtitle')}</p>
         </div>
         {children}
