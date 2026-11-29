@@ -43,6 +43,7 @@ vi.mock('@/lib/radio/live-session', () => ({ unlockLiveAudio: m.unlock, setStart
 vi.mock('@/hooks/use-auth-ready', () => ({ useAuthReady: () => ({ ready: true, authenticated: true }) }));
 
 import { LivePicker, LiveSection, resetLiveRefused, topicsForHost } from '@/components/radio/live-section';
+import { resetRadioCoverFailures } from '@/components/radio/radio-cover';
 
 const HOSTS = [
   { key: 'warm', name: 'Warm host', voice_id: 'zh_f1' },
@@ -70,6 +71,13 @@ const fail = (status: number, errorCode?: string) => ({ success: false, status, 
 let container: HTMLDivElement;
 let root: Root;
 const q = (id: string) => container.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+/** The accessible name from aria-labelledby: the referenced elements' text, in order, empty ones left out. */
+const nameOf = (el: HTMLElement) =>
+  (el.getAttribute('aria-labelledby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+    .filter(Boolean)
+    .join(', ');
 const qa = (id: string) => Array.from(container.querySelectorAll(`[data-testid="${id}"]`)) as HTMLElement[];
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 const click = async (el: Element | null) => {
@@ -99,6 +107,7 @@ beforeEach(() => {
   m.home.mockResolvedValue(ok(HOME));
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   resetLiveRefused();
+  resetRadioCoverFailures();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -143,7 +152,7 @@ describe('the Live section: one compact card (KAZI-1521, D49)', () => {
     const card = q('radio-home-live')!;
     expect(card.tagName).toBe('A');
     expect(card.getAttribute('href')).toBe('/zh/radio/live/choose');
-    expect(card.getAttribute('aria-label')).toBe('radio.live.section, radio.live.choose');
+    expect(nameOf(card)).toBe('radio.live.section, radio.live.choose');
     expect(card.textContent).toContain('radio.live.subtitle');
     expect(q('radio-live-left')?.textContent).toBe('radio.live.left:{"n":2}');
     expect(q('radio-live-choose')?.textContent).toBe('radio.live.choose');
@@ -177,6 +186,45 @@ describe('the Live section: one compact card (KAZI-1521, D49)', () => {
     expect(m.end).toHaveBeenCalledTimes(1);
     expect(m.end).toHaveBeenCalledWith('old1');
     expect(q('radio-home-live')!.textContent).not.toContain('old1');
+  });
+});
+
+describe('the Live card cover (KAZI-1524, live-room.md 0.16, D50)', () => {
+  const cover = () => container.querySelector('[data-testid="radio-home-live"] [data-testid="radio-cover"]') as HTMLElement;
+
+  it('no cover yet: the Live gradient with a microphone, no badge, and the name without the AI line', async () => {
+    await mount();
+    expect(cover().getAttribute('data-kind')).toBe('live');
+    expect(cover().getAttribute('data-image')).toBe('false');
+    expect(cover().className).toContain('from-radio-accent-start');
+    expect(q('radio-cover-ai')).toBeNull();
+    expect(nameOf(q('radio-home-live')!)).toBe('radio.live.section, radio.live.choose');
+  });
+
+  it('an image where the region labels: the AI badge, and radio.player.aigcCover in the name after the title', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, cover_url: 'https://img/live.png', availability: { ...HOME.availability, aigc_label: true } }));
+    await mount();
+    expect(cover().getAttribute('data-image')).toBe('true');
+    expect(cover().querySelector('img')?.getAttribute('src')).toBe('https://img/live.png');
+    expect(q('radio-cover-ai')?.textContent).toBe('AI');
+    expect(nameOf(q('radio-home-live')!)).toBe('radio.live.section, radio.player.aigcCover, radio.live.choose');
+  });
+
+  it('an image where the region does not label: no badge, and no AI line in the name', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, cover_url: 'https://img/live.png' }));
+    await mount();
+    expect(cover().getAttribute('data-image')).toBe('true');
+    expect(q('radio-cover-ai')).toBeNull();
+    expect(nameOf(q('radio-home-live')!)).toBe('radio.live.section, radio.live.choose');
+  });
+
+  it('a failed load falls back to the gradient, and the AI line leaves the name with the badge', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, cover_url: 'https://img/gone.png', availability: { ...HOME.availability, aigc_label: true } }));
+    await mount();
+    await act(async () => cover().querySelector('img')!.dispatchEvent(new Event('error')));
+    expect(cover().getAttribute('data-image')).toBe('false');
+    expect(q('radio-cover-ai')).toBeNull();
+    expect(nameOf(q('radio-home-live')!)).toBe('radio.live.section, radio.live.choose');
   });
 });
 
