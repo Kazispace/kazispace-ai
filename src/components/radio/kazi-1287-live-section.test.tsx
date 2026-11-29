@@ -3,6 +3,9 @@
  *
  * KAZI-1287 F1 — the radio home's Live section (kazispace-ui live-room.md 0.3, Who sees it · Radio
  * home: the Live section · The disclaimer · Starting a session).
+ *
+ * KAZI-1521 (live-room.md 0.15, D49): the section is one compact card that opens the Live picker; the hosts,
+ * the topics, Start and the disclaimer are on the picker.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -19,7 +22,6 @@ const m = vi.hoisted(() => ({
   push: vi.fn(),
   replace: vi.fn(),
   toast: vi.fn(),
-  closed: vi.fn(),
 }));
 
 vi.mock('next-intl', () => ({
@@ -38,8 +40,9 @@ vi.mock('@/lib/radio/live-api', async (orig) => ({
   sendLiveEnd: m.end,
 }));
 vi.mock('@/lib/radio/live-session', () => ({ unlockLiveAudio: m.unlock, setStartedLiveSession: m.setStarted }));
+vi.mock('@/hooks/use-auth-ready', () => ({ useAuthReady: () => ({ ready: true, authenticated: true }) }));
 
-import { LiveSection, topicsForHost } from '@/components/radio/live-section';
+import { LivePicker, LiveSection, resetLiveRefused, topicsForHost } from '@/components/radio/live-section';
 
 const HOSTS = [
   { key: 'warm', name: 'Warm host', voice_id: 'zh_f1' },
@@ -75,17 +78,17 @@ const click = async (el: Element | null) => {
   await settle();
 };
 
-async function mount() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+let client: QueryClient;
+async function render(node: React.ReactNode) {
   await act(async () => {
-    root.render(
-      <QueryClientProvider client={client}>
-        <LiveSection locale="zh" onRadioClosed={m.closed} />
-      </QueryClientProvider>
-    );
+    root.render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
   });
   await settle();
 }
+/** The radio home's Live card. */
+const mount = () => render(<LiveSection locale="zh" />);
+/** The Live picker. */
+const mountPicker = (locale = 'zh') => render(<LivePicker locale={locale} />);
 
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -94,6 +97,8 @@ beforeEach(() => {
   root = createRoot(container);
   Object.values(m).forEach((f) => f.mockReset());
   m.home.mockResolvedValue(ok(HOME));
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  resetLiveRefused();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -118,31 +123,74 @@ describe('Who sees it', () => {
     m.home.mockResolvedValueOnce(fail(503)).mockResolvedValueOnce(ok(HOME));
     await mount();
     expect(q('radio-live-error')?.textContent).toContain('states.retry');
-    expect(q('radio-live-start')).toBeNull();
+    expect(q('radio-live-choose')).toBeNull();
     await click(q('radio-live-error')!.querySelector('button'));
     expect(m.home).toHaveBeenCalledTimes(2);
-    expect(q('radio-live-start')).not.toBeNull();
+    expect(q('radio-live-choose')).not.toBeNull();
   });
 
-  it('loading: a skeleton, never a Start button drawn first', async () => {
+  it('loading: a skeleton, never an action drawn first', async () => {
     m.home.mockReturnValue(new Promise(() => undefined));
     await mount();
     expect(q('radio-live-loading')).not.toBeNull();
-    expect(q('radio-live-start')).toBeNull();
+    expect(q('radio-live-choose')).toBeNull();
   });
 });
 
-describe('the Live section', () => {
-  it('title, line and sessions left', async () => {
+describe('the Live section: one compact card (KAZI-1521, D49)', () => {
+  it('title, line, sessions left and Choose a topic; the whole card is one link to the picker', async () => {
     await mount();
-    const s = q('radio-home-live')!.textContent!;
-    expect(s).toContain('radio.live.section');
-    expect(s).toContain('radio.live.subtitle');
+    const card = q('radio-home-live')!;
+    expect(card.tagName).toBe('A');
+    expect(card.getAttribute('href')).toBe('/zh/radio/live/choose');
+    expect(card.getAttribute('aria-label')).toBe('radio.live.section, radio.live.choose');
+    expect(card.textContent).toContain('radio.live.subtitle');
+    expect(q('radio-live-left')?.textContent).toBe('radio.live.left:{"n":2}');
+    expect(q('radio-live-choose')?.textContent).toBe('radio.live.choose');
+  });
+
+  it('never shows the hosts, the topics or Start', async () => {
+    await mount();
+    expect(qa('radio-live-host')).toHaveLength(0);
+    expect(qa('radio-live-topic')).toHaveLength(0);
+    expect(q('radio-live-start')).toBeNull();
+  });
+
+  it('0 sessions left: radio.live.noneLeft, and the card still opens the picker', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, sessions_left_today: 0 }));
+    await mount();
+    expect(q('radio-live-left')?.textContent).toBe('radio.live.noneLeft');
+    expect(q('radio-home-live')?.getAttribute('href')).toBe('/zh/radio/live/choose');
+  });
+
+  it('no topic for any host: radio.live.empty, and the card is not a link', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, topics: [] }));
+    await mount();
+    expect(q('radio-live-empty')?.textContent).toBe('radio.live.empty');
+    expect(q('radio-home-live')?.tagName).toBe('SECTION');
+    expect(q('radio-live-choose')).toBeNull();
+  });
+
+  it('an unfinished session is ended once, not resumed, and nothing is shown for it', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, open_session_id: 'old1' }));
+    await mount();
+    expect(m.end).toHaveBeenCalledTimes(1);
+    expect(m.end).toHaveBeenCalledWith('old1');
+    expect(q('radio-home-live')!.textContent).not.toContain('old1');
+  });
+});
+
+describe('the Live picker (KAZI-1521)', () => {
+  it('back to the radio home; title, sessions left; reads GET live/home itself', async () => {
+    await mountPicker();
+    expect(m.home).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain('radio.live.section');
+    expect(container.querySelector('a[href="/zh/radio"]')?.textContent).toContain('studio.sections.radio');
     expect(q('radio-live-left')?.textContent).toBe('radio.live.left:{"n":2}');
   });
 
   it("one host is always selected (the first); the topics are that host's, in the server's order", async () => {
-    await mount();
+    await mountPicker();
     const hosts = qa('radio-live-host');
     expect(hosts.map((h) => h.textContent)).toEqual(['Warm host', 'Clear host']);
     expect(hosts.map((h) => h.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
@@ -154,7 +202,7 @@ describe('the Live section', () => {
   });
 
   it('changing host shows its topics and selects the first of them', async () => {
-    await mount();
+    await mountPicker();
     await click(qa('radio-live-topic')[1]);
     await click(qa('radio-live-host')[1]);
     const topics = qa('radio-live-topic');
@@ -169,7 +217,7 @@ describe('the Live section', () => {
 
   it('no topic for any host: radio.live.empty, no host chips and no Start', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, topics: [] }));
-    await mount();
+    await mountPicker();
     expect(q('radio-live-empty')?.textContent).toBe('radio.live.empty');
     expect(qa('radio-live-host')).toHaveLength(0);
     expect(q('radio-live-start')).toBeNull();
@@ -177,114 +225,173 @@ describe('the Live section', () => {
 
   it('0 sessions left: radio.live.noneLeft and Start disabled', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, sessions_left_today: 0 }));
-    await mount();
+    await mountPicker();
     expect(q('radio-live-left')?.textContent).toBe('radio.live.noneLeft');
     expect((q('radio-live-start') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('an unfinished session is ended once, not resumed, and nothing is shown for it', async () => {
-    m.home.mockResolvedValue(ok({ ...HOME, open_session_id: 'old1' }));
+  it('loading: a skeleton, never a Start button drawn first', async () => {
+    m.home.mockReturnValue(new Promise(() => undefined));
+    await mountPicker();
+    expect(q('radio-live-loading')).not.toBeNull();
+    expect(q('radio-live-start')).toBeNull();
+  });
+
+  it('cannot be read: an inline error with retry; the retry reads it again', async () => {
+    m.home.mockResolvedValueOnce(fail(503)).mockResolvedValueOnce(ok(HOME));
+    await mountPicker();
+    expect(q('radio-live-error')?.textContent).toContain('states.retry');
+    await click(q('radio-live-error')!.querySelector('button'));
+    expect(q('radio-live-start')).not.toBeNull();
+  });
+
+  it.each([
+    ['switched off (404)', fail(404)],
+    ['the radio closed (403)', fail(403, 'radio_not_in_audience')],
+    ['not available here', ok({ ...HOME, availability: { asr: false, tts: true, llm: true } })],
+  ])('%s: back to the radio home; the picker is not an entry that does not work', async (_, res) => {
+    m.home.mockResolvedValue(res);
+    await mountPicker();
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+    expect(q('radio-live-start')).toBeNull();
+  });
+
+  it('an English interface: back to the radio home, and GET live/home is never asked (KAZI-1442)', async () => {
+    await mountPicker('en');
+    expect(m.replace).toHaveBeenCalledWith('/en/radio');
+    expect(m.home).not.toHaveBeenCalled();
+  });
+
+  it('an unfinished session is ended once here too', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, open_session_id: 'old2' }));
+    await mountPicker();
+    expect(m.end).toHaveBeenCalledWith('old2');
+  });
+
+  it('the card and then the picker see the same left-open session: end is sent once per visit (#325 R1 ②)', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, open_session_id: 'old3' }));
     await mount();
+    await mountPicker();
     expect(m.end).toHaveBeenCalledTimes(1);
-    expect(m.end).toHaveBeenCalledWith('old1');
-    expect(q('radio-home-live')!.textContent).not.toContain('old1');
   });
 });
 
 describe('Starting a session', () => {
   it('Start unlocks audio in the tap, then 200 opens the Live screen with the session and host', async () => {
     m.start.mockResolvedValue(ok(SESSION));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.unlock).toHaveBeenCalledTimes(1);
     const body = m.start.mock.calls[0][0];
     expect(body).toMatchObject({ host: 'warm', topic_id: 't1' });
     expect(body.request_id).toMatch(/^[A-Za-z0-9_-]{8,40}$/);
     expect(m.setStarted).toHaveBeenCalledWith({ session: SESSION, host: HOSTS[0], aigcLabel: false });
-    expect(m.push).toHaveBeenCalledWith('/zh/radio/live');
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio/live');
   });
 
   it('KAZI-1242: availability.aigc_label is handed to the Live screen (the rhythm before the opening)', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, availability: { ...HOME.availability, aigc_label: true } }));
     m.start.mockResolvedValue(ok(SESSION));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.setStarted).toHaveBeenCalledWith({ session: SESSION, host: HOSTS[0], aigcLabel: true });
   });
 
   it('a network error keeps the request: the next Start resends the same request_id', async () => {
     m.start.mockResolvedValueOnce(fail(0, 'NETWORK_ERROR')).mockResolvedValueOnce(ok(SESSION));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.toast).toHaveBeenCalledWith('states.retry', 'error');
     await click(q('radio-live-start'));
     expect(m.start.mock.calls[1][0].request_id).toBe(m.start.mock.calls[0][0].request_id);
-    expect(m.push).toHaveBeenCalledTimes(1);
+    expect(m.replace).toHaveBeenCalledTimes(1);
   });
 
   it('a new choice is a new request', async () => {
     m.start.mockResolvedValueOnce(fail(0, 'NETWORK_ERROR')).mockResolvedValueOnce(ok(SESSION));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     await click(qa('radio-live-topic')[1]);
     await click(q('radio-live-start'));
     expect(m.start.mock.calls[1][0].request_id).not.toBe(m.start.mock.calls[0][0].request_id);
   });
 
-  it('409 live_daily_limit: a toast with noneLeft, and the section reloads', async () => {
+  it('409 live_daily_limit: a toast with noneLeft, and the picker reloads', async () => {
     m.start.mockResolvedValue(fail(409, 'live_daily_limit'));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.toast).toHaveBeenCalledWith('radio.live.noneLeft');
     expect(m.home).toHaveBeenCalledTimes(2);
   });
 
-  it('409 request_reused: the section reloads and nothing else is shown', async () => {
+  it('409 request_reused: the picker reloads and nothing else is shown', async () => {
     m.start.mockResolvedValue(fail(409, 'request_reused'));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.toast).not.toHaveBeenCalled();
     expect(m.home).toHaveBeenCalledTimes(2);
   });
 
-  it('503 live_unavailable: a toast, and the section reloads (it may now be hidden)', async () => {
+  it('503 live_unavailable: a toast, and the picker reloads (now unavailable: back to the radio home)', async () => {
     m.start.mockResolvedValue(fail(503, 'live_unavailable'));
     m.home.mockResolvedValueOnce(ok(HOME)).mockResolvedValueOnce(fail(404));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.toast).toHaveBeenCalledWith('radio.live.unavailable');
-    expect(q('radio-home-live')).toBeNull();
+    expect(m.home).toHaveBeenCalledTimes(2);
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
   });
 
-  it('403 live_refused: a toast, the Live section hidden for the visit, the user stays on the radio home', async () => {
+  it('403 live_refused: a toast, back to the radio home, and the Live section hidden for the rest of the visit', async () => {
     m.start.mockResolvedValue(fail(403, 'live_refused'));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.toast).toHaveBeenCalledWith('radio.live.unavailable');
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+    // The radio home in the same visit: no Live section, even though GET live/home would show it.
+    await mount();
     expect(q('radio-home-live')).toBeNull();
-    expect(m.closed).not.toHaveBeenCalled();
-    expect(m.replace).not.toHaveBeenCalled();
   });
 
-  it.each(['radio_not_in_audience', 'radio_pro_required'])('403 %s: the radio rules (go to Studio)', async (code) => {
+  it.each(['radio_not_in_audience', 'radio_pro_required'])('403 %s: back to the radio home, which follows the radio rules', async (code) => {
     m.start.mockResolvedValue(fail(403, code));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
-    expect(m.closed).toHaveBeenCalledTimes(1);
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+    expect(m.toast).not.toHaveBeenCalled();
   });
 
-  it('404: Live Room was switched off; the section reloads and disappears', async () => {
-    m.start.mockResolvedValue(fail(404));
-    m.home.mockResolvedValueOnce(ok(HOME)).mockResolvedValueOnce(fail(404));
-    await mount();
+  it('the radio home reads its status again on the way back (#325 R1 ①): a radio 403 is not hidden by a 15 s cache', async () => {
+    client.setQueryData(['radio-home'], { access: 'open', home: {} });
+    m.start.mockResolvedValue(fail(403, 'radio_pro_required'));
+    await mountPicker();
+    expect(client.getQueryState(['radio-home'])?.isInvalidated).toBe(false);
     await click(q('radio-live-start'));
+    expect(client.getQueryState(['radio-home'])?.isInvalidated).toBe(true);
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+  });
+
+  it('a picker that finds Live Room hidden also makes the radio home read again', async () => {
+    client.setQueryData(['radio-home'], { access: 'open', home: {} });
+    m.home.mockResolvedValue(fail(403, 'radio_not_in_audience'));
+    await mountPicker();
+    expect(client.getQueryState(['radio-home'])?.isInvalidated).toBe(true);
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+  });
+
+  it('404: Live Room was switched off; back to the radio home, where the section is gone', async () => {
+    m.start.mockResolvedValue(fail(404));
+    m.home.mockResolvedValueOnce(ok(HOME)).mockResolvedValue(fail(404));
+    await mountPicker();
+    await click(q('radio-live-start'));
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+    await mount();
     expect(q('radio-home-live')).toBeNull();
-    expect(m.closed).not.toHaveBeenCalled();
   });
 
   it('422 invalid_request (a bug): a toast, nothing else changes', async () => {
     m.start.mockResolvedValue(fail(422, 'invalid_request'));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.toast).toHaveBeenCalledWith('radio.live.unavailable');
     expect(m.home).toHaveBeenCalledTimes(1);
@@ -296,7 +403,7 @@ describe('The disclaimer', () => {
   beforeEach(() => m.home.mockResolvedValue(ok({ ...HOME, disclaimer_acked: false })));
 
   it('the first Start opens the sheet instead of starting; the whole text, help above the buttons', async () => {
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(m.start).not.toHaveBeenCalled();
     const sheet = q('radio-live-disclaimer')!;
@@ -307,7 +414,7 @@ describe('The disclaimer', () => {
   });
 
   it('Not now: nothing is sent; the sheet opens again at the next Start', async () => {
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     await click(q('radio-live-disclaimer-later'));
     expect(q('radio-live-disclaimer')).toBeNull();
@@ -320,20 +427,20 @@ describe('The disclaimer', () => {
   it('Agree: POST disclaimer, then the session starts with the host and topic selected', async () => {
     m.ack.mockResolvedValue({ success: true, status: 204 });
     m.start.mockResolvedValue(ok(SESSION));
-    await mount();
+    await mountPicker();
     await click(qa('radio-live-topic')[1]);
     await click(q('radio-live-start'));
     await click(q('radio-live-disclaimer-agree'));
     expect(m.ack).toHaveBeenCalledTimes(1);
     expect(m.start.mock.calls[0][0]).toMatchObject({ host: 'warm', topic_id: 't2' });
-    expect(m.push).toHaveBeenCalledWith('/zh/radio/live');
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio/live');
     expect(q('radio-live-disclaimer')).toBeNull();
   });
 
   it('the acknowledgement fails: the sheet stays with an inline error and retry; nothing starts', async () => {
     m.ack.mockResolvedValueOnce(fail(503)).mockResolvedValueOnce({ success: true, status: 204 });
     m.start.mockResolvedValue(ok(SESSION));
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     await click(q('radio-live-disclaimer-agree'));
     expect(q('radio-live-disclaimer-error')?.textContent).toContain('states.retry');
@@ -346,7 +453,7 @@ describe('The disclaimer', () => {
     m.home.mockResolvedValue(ok(HOME));
     m.start.mockResolvedValueOnce(fail(409, 'disclaimer_required')).mockResolvedValueOnce(ok(SESSION));
     m.ack.mockResolvedValue({ success: true, status: 204 });
-    await mount();
+    await mountPicker();
     await click(q('radio-live-start'));
     expect(q('radio-live-disclaimer')).not.toBeNull();
     await click(q('radio-live-disclaimer-agree'));

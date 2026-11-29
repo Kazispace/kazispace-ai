@@ -282,7 +282,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
           interface only (KAZI-1442, `isLiveRoomLocale`): an English interface gets no Live section and
           does not ask the Live Room server at all. */}
       {isLiveRoomLocale(locale) ? (
-        <LiveSection locale={locale} onRadioClosed={() => closeRadio()} />
+        <LiveSection locale={locale} />
       ) : null}
 
       <Section title={t('home.stories')} testId="radio-home-stories">

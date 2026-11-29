@@ -1475,6 +1475,7 @@
 			"noneLeft": "今天的连线次数用完了，明天再来吧。",
 			"question": "今晚的话题",
 			"start": "开始连线",
+			"choose": "选个话题",
 			"empty": "今晚还没有话题。",
 			"unavailable": "现在暂时连不上，请稍后再试。",
 			"sessionEnded": "这一期已经结束了。",
