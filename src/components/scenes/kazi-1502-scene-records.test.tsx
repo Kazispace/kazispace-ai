@@ -139,6 +139,15 @@ describe('The records', () => {
     expect(q('scene-record')?.getAttribute('href')).toBe(sceneReviewHref('zh', 's1'));
   });
 
+  it('older records that fail to load: said, and the button stays for another try (#331 review R1)', async () => {
+    m.records.mockResolvedValueOnce(ok({ records: [rec()], next_before: 'cursor1' })).mockResolvedValueOnce(fail(500));
+    await render(<SceneRecords locale="zh" />);
+    await click(q('scene-records-more'));
+    expect(m.toast).toHaveBeenCalledWith('scenes.unavailable', 'error');
+    expect(qa('scene-record')).toHaveLength(1);
+    expect(q('scene-records-more')).not.toBeNull();
+  });
+
   it('older records: asked with next_before and added below', async () => {
     m.records
       .mockResolvedValueOnce(ok({ records: [rec()], next_before: 'cursor1' }))
@@ -215,5 +224,7 @@ describe('Clearing', () => {
     await click(q('me-clear-scene-records'));
     await click(dialogButton('scenes.records.clearYes') ?? null);
     expect(m.clear).toHaveBeenCalledTimes(1);
+    // Nothing on Me changes, so the result is said (#331 review R1).
+    expect(m.toast).toHaveBeenCalledWith('scenes.records.empty', 'info');
   });
 });

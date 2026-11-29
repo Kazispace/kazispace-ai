@@ -26,6 +26,7 @@ export function SceneRecords({ locale }: { locale: string }) {
   const t = useTranslations('scenes');
   const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
+  const showToast = useUIStore((s) => s.showToast);
   const { ready, authenticated } = useAuthReady();
   const enabled = isScenarioLocale(locale) && ready && authenticated;
   const [load, setLoad] = useState<Load>('loading');
@@ -53,7 +54,8 @@ export function SceneRecords({ locale }: { locale: string }) {
   const older = async () => {
     if (!next || more) return;
     setMore(true);
-    await fetchPage(next);
+    // The button stays for another try; a failure is said, not swallowed.
+    if (!(await fetchPage(next))) showToast(t('unavailable'), 'error');
     setMore(false);
   };
 
@@ -165,6 +167,8 @@ export function ClearSceneRecords({ onCleared, variant }: { onCleared?: () => vo
     // The scene list's "last time" lines go with it: the list reads `GET scenario/home` afresh each time it
     // opens (`staleTime: 0`), and it is never on screen together with this control.
     onCleared?.();
+    // Under Me nothing on the page changes, so say what is true now. On the records screen the list itself empties.
+    if (variant === 'row') showToast(t('records.empty'), 'info');
   };
 
   return (
