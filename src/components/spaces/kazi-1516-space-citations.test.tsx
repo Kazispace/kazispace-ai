@@ -18,7 +18,7 @@ vi.mock('next-intl', () => ({
 }));
 
 import { SpaceMessageRow } from '@/components/spaces/space-message-row';
-import type { SpaceChatMessage } from '@/lib/spaces/turn';
+import { mapSpaceHistoryMessages, type SpaceChatMessage } from '@/lib/spaces/turn';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -86,5 +86,39 @@ describe('Space row: search sources (KAZI-1516)', () => {
       streamComplete: true,
     } as SpaceChatMessage);
     expect(container.querySelector('[data-citation-list]')).toBeNull();
+  });
+
+  it('shows the sources of a row loaded from history (reload path)', () => {
+    const [row] = mapSpaceHistoryMessages([
+      {
+        id: 'm_hist_1',
+        role: 'assistant',
+        content: '入驻条件：最长一年免租期。',
+        assistant_response: {
+          content: '入驻条件：最长一年免租期。',
+          custom_components: [{ type: 'citation_list', items: CITATIONS }],
+        },
+      },
+    ]);
+    render({ ...row, streamComplete: true } as SpaceChatMessage);
+    const list = container.querySelector('[data-citation-list]');
+    expect(list).not.toBeNull();
+    expect(list!.querySelectorAll('a')).toHaveLength(2);
+  });
+
+  it('labels an untitled source with its domain and keeps repeated URLs', () => {
+    render({
+      id: 'assistant_3',
+      role: 'assistant',
+      content: 'ok',
+      citations: [
+        { title: '', url: 'https://www.example.org/a' },
+        { title: 'Same page', url: 'https://example.org/b' },
+        { title: 'Same page again', url: 'https://example.org/b' },
+      ],
+      streamComplete: true,
+    } as SpaceChatMessage);
+    const links = Array.from(container.querySelectorAll('[data-citation-list] a'));
+    expect(links.map((a) => a.textContent)).toEqual(['example.org', 'Same page', 'Same page again']);
   });
 });
