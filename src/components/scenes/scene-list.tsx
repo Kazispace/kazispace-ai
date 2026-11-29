@@ -102,7 +102,7 @@ function SceneCardRow({ locale, card, last }: { locale: string; card: ScenarioCa
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-workspace-text">{card.title_zh}</span>
         <span className="mt-1 block text-xs text-workspace-secondary">
-          <span data-testid="scene-card-level">{t(`level.${card.level}`)}</span>
+          <span data-testid="scene-card-level">{t(`cardLevel.${card.level}`)}</span>
           {' · '}
           {t('turns', { n: card.turns_max })}
         </span>

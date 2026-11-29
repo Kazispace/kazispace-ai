@@ -1099,10 +1099,12 @@
 		"sessionEnded": "This scene has ended.",
 		"turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
 		"goalsMet": "{met} of {total} goals done",
-		"level": {
+		"cardLevel": {
 			"a2": "A2",
 			"b1": "B1",
-			"b2": "B2",
+			"b2": "B2"
+		},
+		"goal": {
 			"met": "Done",
 			"partial": "Partly done",
 			"notMet": "Not done",
@@ -1140,7 +1142,7 @@
 		},
 		"consent": {
 			"title": "Turn on the microphone",
-			"body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted after 30 days.",
+			"body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted within 30 days.",
 			"allow": "Turn on microphone",
 			"later": "Not now"
 		},
@@ -1177,7 +1179,7 @@
 			"open": "Practice records",
 			"empty": "No practice yet.",
 			"removed": "A scene that is no longer offered",
-			"expired": "Review deleted after 30 days",
+			"expired": "Review no longer kept",
 			"clear": "Clear practice records",
 			"clearTitle": "Clear all practice records?",
 			"clearBody": "This deletes every scene, review and record you have. It can't be undone.",

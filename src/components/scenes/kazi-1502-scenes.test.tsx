@@ -183,9 +183,9 @@ describe('The scene list', () => {
       sceneCardHref('zh', 'team_meeting_b1'),
     ]);
     expect(cards[0].textContent).toContain('咖啡店点单');
-    expect(cards[0].textContent).toContain('scenes.level.a2');
+    expect(cards[0].textContent).toContain('scenes.cardLevel.a2');
     expect(cards[0].textContent).toContain('scenes.turns:{"n":10}');
-    expect(cards[1].textContent).toContain('scenes.level.b1');
+    expect(cards[1].textContent).toContain('scenes.cardLevel.b1');
     expect(q('scenes-left')?.textContent).toBe('scenes.left:{"n":3}');
   });
 
@@ -323,6 +323,43 @@ describe('Starting a scene', () => {
     expect(m.start.mock.calls[0][0].request_id).toBe(m.start.mock.calls[1][0].request_id);
   });
 
+  it('the disclaimer keeps focus inside, and Escape is "Not now"', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, disclaimer_acked: false }));
+    await mountCard();
+    await click(q('scene-start'));
+    const sheet = q('scene-disclaimer')!;
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    // Tab from the last control wraps to the first, inside the sheet.
+    const buttons = Array.from(sheet.querySelectorAll('button')) as HTMLElement[];
+    buttons[buttons.length - 1].focus();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    });
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await settle();
+    expect(q('scene-disclaimer')).toBeNull();
+    expect(m.ack).not.toHaveBeenCalled();
+  });
+
+  it('409 request_reused: a new request id and one more try, never a loop', async () => {
+    m.start.mockResolvedValueOnce(fail(409, 'request_reused')).mockResolvedValueOnce(ok(SESSION));
+    await mountCard();
+    await click(q('scene-start'));
+    expect(m.start).toHaveBeenCalledTimes(2);
+    expect(m.start.mock.calls[0][0].request_id).not.toBe(m.start.mock.calls[1][0].request_id);
+    expect(m.replace).toHaveBeenCalledWith(scenePlayHref('zh'));
+    m.start.mockReset();
+    m.replace.mockReset();
+    m.start.mockResolvedValue(fail(409, 'request_reused'));
+    await mountCard(MEETING.key);
+    await click(q('scene-start'));
+    expect(m.start).toHaveBeenCalledTimes(2);
+    expect(m.replace).not.toHaveBeenCalled();
+  });
+
   it('a failed acknowledgement keeps the sheet and starts nothing', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, disclaimer_acked: false }));
     m.ack.mockResolvedValue(fail(500));
@@ -372,7 +409,7 @@ describe('copy', () => {
     for (const locale of ['en', 'ru', 'kk', 'uz', 'zh']) {
       const scenes = ((await import(`@/lib/i18n/${locale}.json`)).default as Record<string, Record<string, unknown>>).scenes;
       for (const key of keys) expect(scenes[key], `${locale} scenes.${key}`).toBeTruthy();
-      for (const group of ['level', 'card', 'disclaimer', 'result']) {
+      for (const group of ['cardLevel', 'goal', 'card', 'disclaimer', 'result']) {
         expect(Object.keys(scenes[group] as object).length, `${locale} scenes.${group}`).toBeGreaterThan(0);
       }
       const d = scenes.disclaimer as Record<string, string>;
