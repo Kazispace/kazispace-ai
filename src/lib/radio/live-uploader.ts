@@ -16,46 +16,62 @@ export const LIVE_PIECE_RETRY_MS = [1_000, 2_000, 4_000] as const;
 /** Rounds of "send the missing pieces, then the last one again" after `422 live_chunks_missing`. */
 export const LIVE_MISSING_ROUNDS = 2;
 
-type ChunkResponse = ApiResponse<LiveTurn | { received: number }>;
-type Post = typeof postLiveChunk;
-
-interface Piece {
+type ChunkResponse<T> = ApiResponse<T | { received: number }>;
+/** One piece of a recording, posted. Live Room's by default; Scenario English passes its own (KAZI-1502). */
+export type PostChunk<T> = (piece: {
+  sessionId: string;
+  turnId: string;
   seq: number;
   audio: Blob;
   durationMs: number;
-  sending: Promise<ChunkResponse>;
+  final: boolean;
+  mime: string;
+}) => Promise<ChunkResponse<T>>;
+/** `422` with this code: an earlier piece has not arrived yet. */
+export const LIVE_CHUNKS_MISSING = 'live_chunks_missing';
+
+interface Piece<T> {
+  seq: number;
+  audio: Blob;
+  durationMs: number;
+  sending: Promise<ChunkResponse<T>>;
   ok: boolean;
 }
 
-const isNetwork = (r: ChunkResponse) => !r.success && r.errorCode === 'NETWORK_ERROR';
+const isNetwork = (r: ApiResponse<unknown>) => !r.success && r.errorCode === 'NETWORK_ERROR';
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export class LiveTurnUpload {
+export class LiveTurnUpload<T = LiveTurn> {
   readonly sessionId: string;
   readonly turnId: string;
   private readonly mime: string;
-  private readonly post: Post;
+  private readonly post: PostChunk<T>;
+  private readonly missingCode: string;
   private readonly sleep: (ms: number) => Promise<void>;
-  private readonly pieces = new Map<number, Piece>();
+  private readonly pieces = new Map<number, Piece<T>>();
   private stopped = false;
 
   constructor({
     sessionId,
     turnId,
     mime,
-    post = postLiveChunk,
+    post = postLiveChunk as unknown as PostChunk<T>,
     sleep = defaultSleep,
+    missingCode = LIVE_CHUNKS_MISSING,
   }: {
     sessionId: string;
     turnId: string;
     mime: string;
-    post?: Post;
+    post?: PostChunk<T>;
     sleep?: (ms: number) => Promise<void>;
+    /** The `422` code for "an earlier piece has not arrived" (Scenario English: `scenario_chunks_missing`). */
+    missingCode?: string;
   }) {
     this.sessionId = sessionId;
     this.turnId = turnId;
     this.mime = mime;
     this.post = post;
+    this.missingCode = missingCode;
     this.sleep = sleep;
   }
 
@@ -64,7 +80,7 @@ export class LiveTurnUpload {
     this.stopped = true;
   }
 
-  private async send(seq: number, audio: Blob, durationMs: number, final: boolean): Promise<ChunkResponse> {
+  private async send(seq: number, audio: Blob, durationMs: number, final: boolean): Promise<ChunkResponse<T>> {
     let res = await this.post({ sessionId: this.sessionId, turnId: this.turnId, seq, audio, durationMs, final, mime: this.mime });
     for (const wait of LIVE_PIECE_RETRY_MS) {
       if (!isNetwork(res) || this.stopped) break;
@@ -75,8 +91,8 @@ export class LiveTurnUpload {
     return res;
   }
 
-  private start(seq: number, audio: Blob, durationMs: number): Piece {
-    const piece: Piece = { seq, audio, durationMs, ok: false, sending: Promise.resolve({ success: false, status: 0 } as ChunkResponse) };
+  private start(seq: number, audio: Blob, durationMs: number): Piece<T> {
+    const piece: Piece<T> = { seq, audio, durationMs, ok: false, sending: Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>) };
     piece.sending = this.send(seq, audio, durationMs, false).then((r) => {
       piece.ok = r.success;
       return r;
@@ -92,7 +108,7 @@ export class LiveTurnUpload {
   }
 
   /** The last piece (`meta.final`): sent once the earlier pieces have been; answers with the host's turn. */
-  async finish(seq: number, audio: Blob, durationMs: number): Promise<ChunkResponse> {
+  async finish(seq: number, audio: Blob, durationMs: number): Promise<ChunkResponse<T>> {
     for (let round = 0; ; round += 1) {
       for (const p of Array.from(this.pieces.values())) {
         const r = await p.sending;
@@ -101,7 +117,7 @@ export class LiveTurnUpload {
       }
       await Promise.all(Array.from(this.pieces.values()).map((p) => p.sending));
       const res = await this.send(seq, audio, durationMs, true);
-      if (res.success || res.status !== 422 || res.errorCode !== 'live_chunks_missing' || round >= LIVE_MISSING_ROUNDS || this.stopped) {
+      if (res.success || res.status !== 422 || res.errorCode !== this.missingCode || round >= LIVE_MISSING_ROUNDS || this.stopped) {
         return res;
       }
       // An earlier piece has not arrived yet: send every earlier piece not known to have arrived again.

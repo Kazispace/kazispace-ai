@@ -39,12 +39,11 @@ vi.mock('@/lib/radio/live-session', () => ({ unlockLiveAudio: m.unlock }));
 vi.mock('@/hooks/use-auth-ready', () => ({ useAuthReady: () => ({ ready: true, authenticated: true }) }));
 
 import { SceneList } from '@/components/scenes/scene-list';
-import { SceneScreen } from '@/components/scenes/scene-screen';
 import { TaskCard } from '@/components/scenes/task-card';
 import { resetScenesVisit } from '@/components/scenes/use-scenes-home';
 import { scenesAccessOf } from '@/lib/scenario/api';
 import { isScenarioLocale, sceneCardHref, scenePlayHref, scenesHref } from '@/lib/scenario/routes';
-import { setStartedScene, takeStartedScene } from '@/lib/scenario/session';
+import { takeStartedScene } from '@/lib/scenario/session';
 import { isTopLevelScreen, resolveTopLevelDestination } from '@/lib/top-level-nav';
 import type { ScenarioCard, ScenarioHome, ScenarioSession } from '@/types/scenario';
 
@@ -364,21 +363,6 @@ describe('Starting a scene', () => {
     await click(q('scene-start'));
     expect(m.replace).toHaveBeenCalledWith(scenesHref('zh'));
     expect(m.home.mock.calls.length).toBeGreaterThan(before);
-  });
-});
-
-describe('The scene screen, until the talk lands', () => {
-  it('ends the scene it was handed, so none is left open on the server', async () => {
-    setStartedScene({ session: SESSION, lastResult: null });
-    await render(<SceneScreen locale="zh" />);
-    expect(m.end.mock.calls).toEqual([['ss1', 'user_end']]);
-    expect(q('scene-screen-stub')?.textContent).toContain('studio.comingSoon');
-  });
-
-  it('opened with no scene in hand: back to the scene list', async () => {
-    await render(<SceneScreen locale="zh" />);
-    expect(m.replace).toHaveBeenCalledWith(scenesHref('zh'));
-    expect(m.end).not.toHaveBeenCalled();
   });
 });
 

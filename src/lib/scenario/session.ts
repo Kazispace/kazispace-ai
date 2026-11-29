@@ -28,3 +28,43 @@ export function takeStartedScene(): StartedScene | null {
   started = null;
   return s;
 }
+
+/**
+ * What a finished scene hands to its review: the card's entry in `last_results` from before the scene, for
+ * "Compared with last time", and the card's key, for "Practise this scene again". In memory only: a review
+ * opened later (from the practice records, or after a reload) has neither and leaves the comparison out.
+ */
+export interface FinishedScene {
+  sessionId: string;
+  cardKey: string;
+  lastResult: ScenarioLastResult | null;
+}
+
+let finished: FinishedScene | null = null;
+
+export function setFinishedScene(f: FinishedScene): void {
+  finished = f;
+}
+
+export function finishedSceneFor(sessionId: string): FinishedScene | null {
+  return finished && finished.sessionId === sessionId ? finished : null;
+}
+
+const MIC_CONSENT_KEY = 'kazi.scenes.micConsent';
+
+/** The "explain first" card was answered with Allow on this device (scenario-english.md, Recording). */
+export function sceneMicConsented(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(MIC_CONSENT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setSceneMicConsented(): void {
+  try {
+    window.localStorage.setItem(MIC_CONSENT_KEY, '1');
+  } catch {
+    // Storage blocked (a private window): the card shows again next visit, which is safe.
+  }
+}
