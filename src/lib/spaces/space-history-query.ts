@@ -102,9 +102,12 @@ const LOCAL_SPACE_ROW_ID = /^(user|assistant)_\d+$/;
  * dropped the learner's answer and the reply — the page then showed the passage
  * card as the last, still-active message (kazispace-test ET-93).
  *
- * Local rows after the last row the window knows are kept only while the window
- * ends at that same row. Once the window has anything newer, it is the server's
- * own copy of the turn, and the local rows are left to it (no duplicates).
+ * Local rows after the last row the window knows are kept until the window has
+ * the server's own copy of them, counted per role: each newer server row of a
+ * role replaces the earliest local row of that role (no duplicates). The backend
+ * saves the learner's row before the reply (ET-93: 5.5 s apart), so a window can
+ * hold the answer but not yet the grade — the local reply stays until it does
+ * (#328 review 🟡).
  */
 export function keepUnsyncedSpaceTail(
   previous: SpaceChatMessage[],
@@ -121,10 +124,20 @@ export function keepUnsyncedSpaceTail(
     }
   }
   if (lastKnown < 0) return next;
-  if (incoming[incoming.length - 1].id !== previous[lastKnown].id) return next;
+  // Server rows the window has after that row, per role: each stands for one local row of the same role.
+  const knownAt = incoming.findIndex((row) => row.id === previous[lastKnown].id);
+  const newer: Record<string, number> = {};
+  for (const row of incoming.slice(knownAt + 1)) newer[row.role] = (newer[row.role] ?? 0) + 1;
   const tail = previous
     .slice(lastKnown + 1)
-    .filter((row) => LOCAL_SPACE_ROW_ID.test(row.id) && !incomingIds.has(row.id));
+    .filter((row) => LOCAL_SPACE_ROW_ID.test(row.id) && !incomingIds.has(row.id))
+    .filter((row) => {
+      if ((newer[row.role] ?? 0) > 0) {
+        newer[row.role] -= 1;
+        return false;
+      }
+      return true;
+    });
   if (tail.length === 0) return next;
   // `next` may already carry some of these rows (e.g. a local reply kept by
   // `mergeSpaceMessagesAfterSend`): drop them there and re-append the tail in its own order.

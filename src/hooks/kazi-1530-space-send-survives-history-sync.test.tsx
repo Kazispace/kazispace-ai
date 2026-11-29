@@ -152,6 +152,26 @@ describe('KAZI-1530 a sent turn survives the history sync', () => {
     expect(texts()).toEqual([...BEFORE.map((m) => m.content), ANSWERS, REPLY]);
   });
 
+  it('shows the answer once and keeps the grade when the re-read is half saved', async () => {
+    // #328 review 🟡: the backend saves the learner's row before the reply (ET-93: 5.5 s apart).
+    const half: SpaceChatMessage[] = [...BEFORE, { id: '203', role: 'user', content: ANSWERS }];
+    fetchHistory.mockImplementation(async () => {
+      queryState.data = half;
+      return half;
+    });
+    await act(async () => {
+      await send!(ANSWERS);
+    });
+    queryState.isFetching = true;
+    await render();
+    queryState.isFetching = false;
+    await render();
+
+    expect(texts()).toEqual([...BEFORE.map((m) => m.content), ANSWERS, REPLY]);
+    const ids = useSpaceStore.getState().getSpaceSlice(SPACE).messages.map((m) => m.id);
+    expect(ids.slice(0, 3)).toEqual(['201', '202', '203']);
+  });
+
   it('still takes the server rows when the re-read has the turn', async () => {
     const after: SpaceChatMessage[] = [
       ...BEFORE,
@@ -205,5 +225,38 @@ describe('KAZI-1530 keepUnsyncedSpaceTail', () => {
     const next = [{ id: '901', role: 'user' as const, content: 'other' }];
     expect(keepUnsyncedSpaceTail([opener, card, answer], next, next)).toBe(next);
     expect(keepUnsyncedSpaceTail([], [opener], [opener])).toEqual([opener]);
+  });
+});
+
+describe('KAZI-1530 a window that has the answer but not yet the grade (#328 review 🟡)', () => {
+  const opener: SpaceChatMessage = { id: '201', role: 'user', content: '练完形' };
+  const card: SpaceChatMessage = { id: '202', role: 'assistant', content: 'card' };
+  const answer: SpaceChatMessage = { id: 'user_100', role: 'user', content: ANSWERS, status: 'sent' };
+  const reply: SpaceChatMessage = { id: 'assistant_101', role: 'assistant', content: REPLY };
+  const serverAnswer: SpaceChatMessage = { id: '203', role: 'user', content: ANSWERS };
+  const serverReply: SpaceChatMessage = { id: '204', role: 'assistant', content: REPLY };
+
+  it('keeps the local reply until the server has it, without a second answer row', async () => {
+    const { applySpaceHistoryWindowRows, keepUnsyncedSpaceTail } = await import(
+      '@/lib/spaces/space-history-query'
+    );
+    const previous = [opener, card, answer, reply];
+    const half = [opener, card, serverAnswer];
+    const got = keepUnsyncedSpaceTail(previous, half, applySpaceHistoryWindowRows(previous, half));
+    expect(got.map((m) => m.id)).toEqual(['201', '202', '203', 'assistant_101']);
+
+    const full = [...half, serverReply];
+    const after = keepUnsyncedSpaceTail(got, full, applySpaceHistoryWindowRows(got, full));
+    expect(after.map((m) => m.id)).toEqual(['201', '202', '203', '204']);
+  });
+
+  it('re-applying the half-saved window to the merged list changes nothing', async () => {
+    const { applySpaceHistoryWindowRows, keepUnsyncedSpaceTail } = await import(
+      '@/lib/spaces/space-history-query'
+    );
+    const merged = [opener, card, serverAnswer, reply];
+    const half = [opener, card, serverAnswer];
+    const again = keepUnsyncedSpaceTail(merged, half, applySpaceHistoryWindowRows(merged, half));
+    expect(again).toBe(merged);
   });
 });
