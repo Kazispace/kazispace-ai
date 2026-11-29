@@ -76,6 +76,8 @@ function SpaceMessageRowImpl({
       status={message.status}
       retryAt={message.retryAt}
       cards={message.cards}
+      // KAZI-1516: a search reply's sources show in Spaces too (「来源 · N」), as in Clinic.
+      citations={message.citations}
       nextActions={message.nextActions}
       selectedStrategyPayload={strategy.selectedStrategyPayload}
       assistantMeta={message.assistantMeta}

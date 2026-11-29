@@ -18,6 +18,7 @@ export function CitationList({ items, className }: CitationListProps) {
 
   return (
     <div
+      data-citation-list=""
       className={cn(
         'mt-2 rounded-lg border border-gray-200 bg-gray-50/80 px-2.5 py-1.5',
         className,
