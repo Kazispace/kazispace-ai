@@ -402,6 +402,26 @@ describe('Progress', () => {
   });
 });
 
+describe('Cards that cover the screen', () => {
+  it('keep focus inside; Escape closes the goals sheet and is "Keep going" on the task done card', async () => {
+    m.progress.mockResolvedValue(ok({ ...PROGRESS, task_done: true }));
+    await mount();
+    await click(q('scene-goals-open'));
+    expect(q('scene-goals')?.contains(document.activeElement)).toBe(true);
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    await settle();
+    expect(q('scene-goals')).toBeNull();
+    await say(ok(reply()));
+    await played();
+    expect(q('scene-task-done')?.contains(document.activeElement)).toBe(true);
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    await settle();
+    expect(q('scene-task-done')).toBeNull();
+    expect(m.postEnd).not.toHaveBeenCalled();
+    expect(m.events.mock.calls.at(-1)?.[1][0]).toMatchObject({ kind: 'scenario_done_choice', choice: 'continue' });
+  });
+});
+
 describe('The goals sheet', () => {
   it('opening it and tapping an expression are reported; it never shows what the user said', async () => {
     await mount();
@@ -520,7 +540,7 @@ describe('Review', () => {
     const goals = qa('scene-review-goal');
     expect(goals.map((g) => g.getAttribute('data-level'))).toEqual(['met', 'partial', 'not_met', 'unknown']);
     expect(goals.map((g) => g.querySelector('[data-testid="scene-review-level"]')?.textContent)).toEqual([
-      '✓scenes.level.met', '◐scenes.level.partial', '✕scenes.level.notMet', '?scenes.level.unknown',
+      '✓scenes.goal.met', '◐scenes.goal.partial', '✕scenes.goal.notMet', '?scenes.goal.unknown',
     ]);
     expect(goals.map((g) => g.querySelector('[data-testid="scene-review-evidence"]')?.textContent)).toEqual([
       'How about Monday?', 'Um... Wednesday?', 'scenes.review.neverSaid', 'scenes.review.unknown',

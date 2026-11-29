@@ -23,10 +23,10 @@ export const RESULT_KEY: Record<ScenarioResult, string> = {
   cannot_judge: 'result.cannotJudge',
 };
 const LEVEL_KEY: Record<ScenarioGoalLevel, string> = {
-  met: 'level.met',
-  partial: 'level.partial',
-  not_met: 'level.notMet',
-  unknown: 'level.unknown',
+  met: 'goal.met',
+  partial: 'goal.partial',
+  not_met: 'goal.notMet',
+  unknown: 'goal.unknown',
 };
 /** A mark and its label text, never colour alone (Accessibility). */
 const LEVEL_MARK: Record<ScenarioGoalLevel, string> = { met: '✓', partial: '◐', not_met: '✕', unknown: '?' };

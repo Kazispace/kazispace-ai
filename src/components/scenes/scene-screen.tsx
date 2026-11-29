@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Loader2, Mic, MicOff } from 'lucide-react';
 
 import { BlockedHelpDialog, ListeningIndicator } from '@/components/radio/voice-parts';
+import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import { useLiveMic } from '@/hooks/use-live-mic';
 import { useSentencePlayer, type PlayableSentence } from '@/hooks/use-sentence-player';
 import { newRadioRequestId } from '@/lib/radio/api';
@@ -548,12 +549,6 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     void SCENARIO_CODE_NOT_DONE;
   }, [ending, playClosing, sendEvent, sessionId, t, toEnded]);
 
-  // Focus moves to a card that covers the screen when it appears.
-  const coverRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (phase === 'care' || phase === 'unavailable' || showTaskDone) coverRef.current?.focus();
-  }, [phase, showTaskDone]);
-
   // ---- What is on screen. A part already moved to the talk is not drawn twice.
   const current: TalkItem[] = kept.current.has(part.key)
     ? []
@@ -687,7 +682,8 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
 
       {showTaskDone ? (
         <div className={cover}>
-          <div ref={coverRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="scene-task-done-title" data-testid="scene-task-done" className="w-full max-w-md rounded-2xl bg-radio-surface p-5 outline-none">
+          {/* Escape is "Keep going": the choice that ends nothing. */}
+          <TrapDialog onEscape={keepGoing} role="dialog" aria-labelledby="scene-task-done-title" data-testid="scene-task-done" className="w-full max-w-md rounded-2xl bg-radio-surface p-5 outline-none">
             <h2 id="scene-task-done-title" className="text-base font-semibold text-radio-text">
               {t('taskDone.title')}
             </h2>
@@ -702,7 +698,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
                 {t('taskDone.continue')}
               </button>
             </div>
-          </div>
+          </TrapDialog>
         </div>
       ) : null}
 
@@ -712,7 +708,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
 
       {phase === 'care' && notice ? (
         <div className={cover}>
-          <div ref={coverRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-describedby="scene-care-text" data-testid="scene-care" className="w-full max-w-md rounded-2xl bg-radio-surface p-5 outline-none">
+          <TrapDialog role="alertdialog" aria-describedby="scene-care-text" data-testid="scene-care" className="w-full max-w-md rounded-2xl bg-radio-surface p-5 outline-none">
             <p id="scene-care-text" className="whitespace-pre-line text-base text-radio-text">
               {notice.text}
             </p>
@@ -721,20 +717,20 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
                 {t('done')}
               </button>
             </div>
-          </div>
+          </TrapDialog>
         </div>
       ) : null}
 
       {phase === 'unavailable' ? (
         <div className={cover}>
-          <div ref={coverRef} tabIndex={-1} role="alertdialog" aria-modal="true" data-testid="scene-unavailable" className="w-full max-w-sm rounded-2xl bg-radio-surface p-5 outline-none">
+          <TrapDialog role="alertdialog" data-testid="scene-unavailable" className="w-full max-w-sm rounded-2xl bg-radio-surface p-5 outline-none">
             <p className="text-sm text-radio-text">{t('unavailable')}</p>
             <div className="mt-4 flex justify-end">
               <button type="button" onClick={retryAnswer} data-testid="scene-unavailable-retry" className={primary}>
                 {tStates('retry')}
               </button>
             </div>
-          </div>
+          </TrapDialog>
         </div>
       ) : null}
 
@@ -864,16 +860,10 @@ function GoalsSheet({
 }) {
   const t = useTranslations('scenes');
   const tNotice = useTranslations('radio.notice');
-  const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    return () => back?.focus?.();
-  }, []);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center">
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="scene-goals-title" data-testid="scene-goals" className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-radio-surface p-5 outline-none sm:rounded-2xl">
+      <TrapDialog onEscape={onClose} role="dialog" aria-labelledby="scene-goals-title" data-testid="scene-goals" className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-radio-surface p-5 outline-none sm:rounded-2xl">
         <h2 id="scene-goals-title" className="text-base font-semibold text-radio-text">
           {t('card.goals')}
         </h2>
@@ -888,7 +878,7 @@ function GoalsSheet({
                   </span>
                   <span>
                     {goal.text}
-                    {done ? <span className="sr-only">{` (${t('level.met')})`}</span> : null}
+                    {done ? <span className="sr-only">{` (${t('goal.met')})`}</span> : null}
                   </span>
                 </p>
                 <ul className="ml-7 mt-1 space-y-1">
@@ -921,7 +911,25 @@ function GoalsSheet({
             {tNotice('close')}
           </button>
         </div>
-      </div>
+      </TrapDialog>
+    </div>
+  );
+}
+
+/**
+ * A card that covers the screen (scenario-english.md, Accessibility): focus moves in, is kept inside, and
+ * returns to what opened it. Escape does `onEscape`; a card with no way out but its one button passes none.
+ */
+function TrapDialog({
+  onEscape,
+  children,
+  ...rest
+}: { onEscape?: () => void; children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap({ open: true, onClose: onEscape ?? (() => undefined), dialogRef: ref, initialFocusRef: ref });
+  return (
+    <div ref={ref} tabIndex={-1} aria-modal="true" {...rest}>
+      {children}
     </div>
   );
 }
