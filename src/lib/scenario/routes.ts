@@ -27,3 +27,8 @@ export function isScenarioLocale(locale: string | null | undefined): boolean {
   const tag = (locale ?? '').trim().toLowerCase().replace('_', '-');
   return tag === 'zh' || tag.startsWith('zh-');
 }
+
+/** A scene's review (scenario-english.md, Review). Reached when a scene ends, and from the practice records. */
+export function sceneReviewHref(locale: string, sessionId: string): string {
+  return `${scenesHref(locale)}/review/${encodeURIComponent(sessionId)}`;
+}

@@ -88,3 +88,102 @@ export interface ScenarioSession {
 }
 
 export type ScenarioEndReason = 'done_end' | 'user_end';
+
+export type ScenarioNoticeKind = 'retry' | 'paused' | 'ended' | 'quota';
+
+export interface ScenarioNotice {
+  kind: ScenarioNoticeKind;
+  code: string;
+  /** Written by the server, in Chinese; shown exactly as sent. Never the learner's words. */
+  text: string;
+}
+
+export interface ScenarioTurnSegment {
+  seq: number;
+  text: string;
+  audio_url?: string | null;
+  duration_ms?: number | null;
+  /** True ⇒ `GET …/turns/{turn_id}` has its audio. */
+  pending: boolean;
+}
+
+export type ScenarioTurnKind = 'reply' | 'final' | 'retry' | 'crisis' | 'ended';
+
+export interface ScenarioTurn {
+  turn_id: string;
+  turn_no?: number | null;
+  kind: ScenarioTurnKind;
+  notice?: ScenarioNotice | null;
+  segments: ScenarioTurnSegment[];
+  final: boolean;
+  /** The learner spoke Chinese this turn. */
+  used_chinese: boolean;
+  /** On a Chinese turn: one way to say it in English. */
+  suggest?: string | null;
+}
+
+export interface ScenarioProgress {
+  checked_through_turn: number;
+  /** Goal key → done so far. A goal that is done never goes back. */
+  goals: Record<string, boolean>;
+  /** Every goal is done and turns are left: offer "end now" or "keep going", once. */
+  task_done: boolean;
+  /** Set while a check is running: ask again after this. */
+  retry_after_ms?: number | null;
+}
+
+export interface ScenarioClosing {
+  session_id: string;
+  status: 'pending' | 'ready';
+  end_reason: string;
+  /** The role's last line; empty for `user_end` and while pending. */
+  closing: ScenarioOpeningSegment[];
+  retry_after_ms?: number | null;
+}
+
+export type ScenarioGoalLevel = 'met' | 'partial' | 'not_met' | 'unknown';
+
+export interface ScenarioReviewGoal {
+  key: string;
+  text: string;
+  level?: ScenarioGoalLevel | null;
+  /** The learner's own line that shows it; null when never touched or unknown. */
+  evidence?: string | null;
+  /** Why unknown: a code for KaziSpace's use, never shown. */
+  reason?: string | null;
+}
+
+export interface ScenarioFix {
+  said: string;
+  better: string;
+  why_zh: string;
+}
+
+export interface ScenarioExpressionUsed {
+  text: string;
+  goal: string;
+  layer: 'exact' | 'loose';
+}
+
+export interface ScenarioReview {
+  status: 'pending' | 'ready' | 'failed';
+  end_reason?: string | null;
+  /** Null while pending, and for a scene whose result is not shown. */
+  result?: ScenarioResult | null;
+  /** Null when the levels are not shown. */
+  goals?: ScenarioReviewGoal[] | null;
+  fixes: ScenarioFix[];
+  expressions: ScenarioExpressionUsed[];
+  /** `failed`: the learner's own lines. */
+  lines: string[];
+  retry_after_ms?: number | null;
+}
+
+export type ScenarioEventKind = 'scenario_done_choice' | 'scenario_hint_tap' | 'scenario_expression_tap' | 'scenario_retry';
+
+export interface ScenarioClientEvent {
+  client_event_id: string;
+  kind: ScenarioEventKind;
+  /** `scenario_done_choice` only. */
+  choice?: 'end' | 'continue';
+}

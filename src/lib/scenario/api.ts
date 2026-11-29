@@ -6,7 +6,18 @@
  */
 import { apiRequest } from '@/lib/api-client';
 import type { ApiResponse } from '@/types';
-import type { ScenarioEndReason, ScenarioHome, ScenarioSession, ScenarioStartRequest } from '@/types/scenario';
+import { recordingFileName } from '@/lib/radio/voice';
+import type {
+  ScenarioClientEvent,
+  ScenarioClosing,
+  ScenarioEndReason,
+  ScenarioHome,
+  ScenarioProgress,
+  ScenarioReview,
+  ScenarioSession,
+  ScenarioStartRequest,
+  ScenarioTurn,
+} from '@/types/scenario';
 
 const BASE = '/api/v1/scenario';
 
@@ -62,4 +73,85 @@ export function sendScenarioEnd(sessionId: string, reason: ScenarioEndReason = '
     body: JSON.stringify({ reason }),
     keepalive: true,
   }).catch(() => undefined);
+}
+
+export const SCENARIO_CODE_CHUNKS_MISSING = 'scenario_chunks_missing';
+export const SCENARIO_CODE_ENDED = 'scenario_session_ended';
+export const SCENARIO_CODE_NOT_FOUND = 'scenario_session_not_found';
+export const SCENARIO_CODE_NOT_DONE = 'scenario_not_done';
+export const SCENARIO_CODE_NO_CLOSING = 'scenario_no_closing';
+export const SCENARIO_CODE_NO_REVIEW = 'scenario_no_review';
+
+const sessionPath = (sessionId: string) => `${BASE}/sessions/${encodeURIComponent(sessionId)}`;
+
+/**
+ * One piece of a recording (scenario-english.md, Sending a recording): `202` for a piece that is not the
+ * last, `200` with the role's answer for the last (`meta` `{"final": true}`). Sending a piece again with the
+ * same `turn_id` and `seq` is safe: the last piece sent again returns the same answer.
+ */
+export function postScenarioChunk({
+  sessionId,
+  turnId,
+  seq,
+  audio,
+  durationMs,
+  final,
+  mime,
+}: {
+  sessionId: string;
+  turnId: string;
+  seq: number;
+  audio: Blob;
+  durationMs: number;
+  final: boolean;
+  mime: string;
+}): Promise<ApiResponse<ScenarioTurn | { received: number }>> {
+  const form = new FormData();
+  form.append('audio', audio, recordingFileName(mime || audio.type));
+  form.append('duration_ms', String(Math.max(1, Math.round(durationMs))));
+  form.append('meta', JSON.stringify(final ? { final: true } : {}));
+  return apiRequest<ScenarioTurn | { received: number }>(
+    `${sessionPath(sessionId)}/turns/${encodeURIComponent(turnId)}/chunks/${seq}`,
+    { method: 'POST', body: form }
+  );
+}
+
+/** A turn's answer with every line's audio: asked once, for an answer that has `pending` lines. */
+export function getScenarioTurn(sessionId: string, turnId: string): Promise<ApiResponse<ScenarioTurn>> {
+  return apiRequest<ScenarioTurn>(`${sessionPath(sessionId)}/turns/${encodeURIComponent(turnId)}`);
+}
+
+/** Which goals are done, and whether to offer "end now" (`task_done`). */
+export function getScenarioProgress(sessionId: string): Promise<ApiResponse<ScenarioProgress>> {
+  return apiRequest<ScenarioProgress>(`${sessionPath(sessionId)}/progress`);
+}
+
+/**
+ * End a scene and wait for the answer: "End now" on the task done card (`done_end`, whose answer carries the
+ * closing line). Leaving uses `sendScenarioEnd`, which is not waited for.
+ */
+export function postScenarioEnd(sessionId: string, reason: ScenarioEndReason): Promise<ApiResponse<ScenarioClosing>> {
+  return apiRequest<ScenarioClosing>(`${sessionPath(sessionId)}/end`, { method: 'POST', body: JSON.stringify({ reason }) });
+}
+
+/** The closing line after a `final` answer: `pending` (ask again after `retry_after_ms`) or `ready`. */
+export function getScenarioClosing(sessionId: string): Promise<ApiResponse<ScenarioClosing>> {
+  return apiRequest<ScenarioClosing>(`${sessionPath(sessionId)}/closing`);
+}
+
+/** The review: `pending` (ask again after `retry_after_ms`), `ready` or `failed`. */
+export function getScenarioReview(sessionId: string): Promise<ApiResponse<ScenarioReview>> {
+  return apiRequest<ScenarioReview>(`${sessionPath(sessionId)}/review`);
+}
+
+/**
+ * Events (scenario-english.md, Events): 1 to 50 per batch; nothing but an id, a kind and, for
+ * `scenario_done_choice`, the choice. `keepalive`, because a batch may be sent as the user leaves.
+ */
+export function postScenarioEvents(sessionId: string, events: ScenarioClientEvent[]): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${sessionPath(sessionId)}/events`, {
+    method: 'POST',
+    body: JSON.stringify({ events }),
+    keepalive: true,
+  });
 }
