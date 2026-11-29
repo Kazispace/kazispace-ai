@@ -260,3 +260,49 @@ describe('KAZI-1530 a window that has the answer but not yet the grade (#328 rev
     expect(again).toBe(merged);
   });
 });
+
+describe('KAZI-1530 pairing by turn (#328 re-review)', () => {
+  const opener: SpaceChatMessage = { id: '1', role: 'user', content: 'opener' };
+
+  it('a failed row is never used up by the next turn, and the next turn is not shown twice', async () => {
+    const { applySpaceHistoryWindowRows, keepUnsyncedSpaceTail } = await import(
+      '@/lib/spaces/space-history-query'
+    );
+    const failed: SpaceChatMessage = { id: 'user_50', role: 'user', content: 'lost?', status: 'failed' };
+    const previous: SpaceChatMessage[] = [
+      opener,
+      failed,
+      { id: 'user_100', role: 'user', content: 'B', status: 'sent' },
+      { id: 'assistant_101', role: 'assistant', content: 'reply B' },
+    ];
+    const window: SpaceChatMessage[] = [
+      opener,
+      { id: '203', role: 'user', content: 'B' },
+      { id: '204', role: 'assistant', content: 'reply B' },
+    ];
+    const got = keepUnsyncedSpaceTail(previous, window, applySpaceHistoryWindowRows(previous, window));
+    expect(got.map((m) => m.id)).toEqual(['1', '203', '204', 'user_50']);
+    expect(got.filter((m) => m.content === 'B')).toHaveLength(1);
+  });
+
+  it('a server turn with two assistant rows does not use up the next turn’s local reply', async () => {
+    const { applySpaceHistoryWindowRows, keepUnsyncedSpaceTail } = await import(
+      '@/lib/spaces/space-history-query'
+    );
+    const previous: SpaceChatMessage[] = [
+      opener,
+      { id: 'user_100', role: 'user', content: 'A', status: 'sent' },
+      { id: 'assistant_101', role: 'assistant', content: 'reply A' },
+      { id: 'user_102', role: 'user', content: 'B', status: 'sent' },
+      { id: 'assistant_103', role: 'assistant', content: 'reply B' },
+    ];
+    const window: SpaceChatMessage[] = [
+      opener,
+      { id: '203', role: 'user', content: 'A' },
+      { id: '204', role: 'assistant', content: 'reply A' },
+      { id: '205', role: 'assistant', content: 'card for A' },
+    ];
+    const got = keepUnsyncedSpaceTail(previous, window, applySpaceHistoryWindowRows(previous, window));
+    expect(got.map((m) => m.id)).toEqual(['1', '203', '204', '205', 'user_102', 'assistant_103']);
+  });
+});

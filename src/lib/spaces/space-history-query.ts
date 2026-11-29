@@ -103,11 +103,18 @@ const LOCAL_SPACE_ROW_ID = /^(user|assistant)_\d+$/;
  * card as the last, still-active message (kazispace-test ET-93).
  *
  * Local rows after the last row the window knows are kept until the window has
- * the server's own copy of them, counted per role: each newer server row of a
- * role replaces the earliest local row of that role (no duplicates). The backend
- * saves the learner's row before the reply (ET-93: 5.5 s apart), so a window can
- * hold the answer but not yet the grade — the local reply stays until it does
- * (#328 review 🟡).
+ * the server's own copy of them, matched **by turn**, not by count:
+ * - each local user row that may be on the server (`sent` / `sending`) opens a
+ *   local turn; the k-th one is the server's k-th newer user row;
+ * - a local reply is the server's once that server turn has *any* assistant row,
+ *   so a turn the server saves as two assistant rows cannot use up the next
+ *   turn's reply (#328 re-review ⚪);
+ * - `failed` / `queued` user rows never reached the server: they are never
+ *   paired and stay (after the window's rows) until their own retry replaces them
+ *   (#328 re-review 🟡 — pairing them by count showed the next turn's line twice).
+ * The backend saves the learner's row before the reply (ET-93: 5.5 s apart), so a
+ * window can hold the answer but not yet the grade; the local reply stays until
+ * the grade is there (#328 review 🟡).
  */
 export function keepUnsyncedSpaceTail(
   previous: SpaceChatMessage[],
@@ -124,19 +131,28 @@ export function keepUnsyncedSpaceTail(
     }
   }
   if (lastKnown < 0) return next;
-  // Server rows the window has after that row, per role: each stands for one local row of the same role.
+
+  // The window's newer rows as turns. Turn -1 is the turn of the last known row itself
+  // (e.g. the server already has the learner's row and the reply is still local).
   const knownAt = incoming.findIndex((row) => row.id === previous[lastKnown].id);
-  const newer: Record<string, number> = {};
-  for (const row of incoming.slice(knownAt + 1)) newer[row.role] = (newer[row.role] ?? 0) + 1;
+  let serverTurns = 0;
+  const serverReplied = new Set<number>();
+  for (const row of incoming.slice(knownAt + 1)) {
+    if (row.role === 'user') serverTurns += 1;
+    else serverReplied.add(serverTurns - 1);
+  }
+
+  let localTurn = -1;
   const tail = previous
     .slice(lastKnown + 1)
     .filter((row) => LOCAL_SPACE_ROW_ID.test(row.id) && !incomingIds.has(row.id))
     .filter((row) => {
-      if ((newer[row.role] ?? 0) > 0) {
-        newer[row.role] -= 1;
-        return false;
+      if (row.role === 'user') {
+        if (row.status === 'failed' || row.status === 'queued') return true;
+        localTurn += 1;
+        return localTurn >= serverTurns;
       }
-      return true;
+      return !serverReplied.has(localTurn);
     });
   if (tail.length === 0) return next;
   // `next` may already carry some of these rows (e.g. a local reply kept by
