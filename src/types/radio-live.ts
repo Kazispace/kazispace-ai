@@ -45,6 +45,8 @@ export interface LiveHome {
   disclaimer_acked: boolean;
   open_session_id?: string | null;
   limits: LiveLimits;
+  /** KAZI-1524 (live-room.md 0.16): the Live card's cover, signed for 15 minutes; null until it exists. */
+  cover_url?: string | null;
 }
 
 export interface LiveStartRequest {
