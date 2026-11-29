@@ -21,7 +21,7 @@ import {
   rehydrateSpaceMessagesWithCards,
   rememberSpaceJobCards,
 } from '@/lib/spaces/space-job-cards-cache';
-import { applySpaceHistoryWindowRows } from '@/lib/spaces/space-history-query';
+import { applySpaceHistoryWindowRows, keepUnsyncedSpaceTail } from '@/lib/spaces/space-history-query';
 import { hydrateStrategyPayloadUserLabels } from '@/lib/strategy-select';
 import {
   isPlaceholderReply,
@@ -209,7 +209,13 @@ export function useSpaceTurn(
       historyQuery.data,
       previous
     );
-    const next = applySpaceHistoryWindowRows(previous, hydrated);
+    // KAZI-1530: this effect re-runs on every fetch-state flip with the cached window;
+    // a window from before the turn just sent must not drop that turn.
+    const next = keepUnsyncedSpaceTail(
+      previous,
+      hydrated,
+      applySpaceHistoryWindowRows(previous, hydrated)
+    );
     if (next !== previous) {
       setSpaceMessages(spaceId, next);
     }
@@ -450,11 +456,16 @@ export function useSpaceTurn(
             return { ok: false as const, error: 'Navigated away' };
           }
           if (history.length > 0) {
+            // KAZI-1530: a re-read that has not caught up with this turn keeps the learner's own row too.
             const merged = applyCachedSpaceJobCards(
               spaceId,
               resolvedMasterId,
               hydrateStrategyPayloadUserLabels(
-                mergeSpaceMessagesAfterSend(nextMessages, history),
+                keepUnsyncedSpaceTail(
+                  nextMessages,
+                  history,
+                  mergeSpaceMessagesAfterSend(nextMessages, history)
+                ),
                 locale
               )
             );
