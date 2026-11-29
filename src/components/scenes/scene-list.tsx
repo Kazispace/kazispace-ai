@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
 
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
-import { isScenarioLocale, sceneCardHref } from '@/lib/scenario/routes';
+import { isScenarioLocale, sceneCardHref, sceneRecordsHref } from '@/lib/scenario/routes';
 import type { ScenarioCard, ScenarioLastResult, ScenarioResult } from '@/types/scenario';
 
 const RESULT_KEY: Record<ScenarioResult, string> = {
@@ -84,6 +84,9 @@ export function SceneList({ locale }: { locale: string }) {
                 </li>
               ))}
             </ul>
+            <Link href={sceneRecordsHref(locale)} data-testid="scenes-records-open" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+              {t('records.open')}
+            </Link>
           </>
         )}
       </main>

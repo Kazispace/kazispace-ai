@@ -187,3 +187,29 @@ export interface ScenarioClientEvent {
   /** `scenario_done_choice` only. */
   choice?: 'end' | 'continue';
 }
+
+/** One finished scene in the practice records. Never any words the learner said. */
+export interface ScenarioRecord {
+  session_id: string;
+  card_key: string;
+  /** Null when the card no longer exists. */
+  title_zh?: string | null;
+  title_en?: string | null;
+  /** When the scene's result was made (UTC, ISO 8601). */
+  at: string;
+  end_reason: string;
+  turns: number;
+  /** Null for a scene whose result is not shown. */
+  result?: ScenarioResult | null;
+  goals_met?: number | null;
+  goals_total?: number | null;
+  /** True ⇒ `GET …/review` still has the review. */
+  review_available: boolean;
+}
+
+export interface ScenarioRecords {
+  /** Newest first. */
+  records: ScenarioRecord[];
+  /** Set when older records remain: sent back as `before`. */
+  next_before?: string | null;
+}
