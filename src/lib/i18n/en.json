@@ -1771,6 +1771,7 @@
 			"noneLeft": "You've used today's sessions. Come back tomorrow.",
 			"question": "Tonight's question",
 			"start": "Go live",
+			"choose": "Choose a topic",
 			"empty": "No topics tonight.",
 			"unavailable": "Live isn't available right now. Please try again later.",
 			"sessionEnded": "This session has ended.",

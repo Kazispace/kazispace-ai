@@ -58,6 +58,11 @@ export function radioLiveHref(locale: string): string {
   return `${radioHomeHref(locale)}/live`;
 }
 
+/** KAZI-1521 (live-room.md 0.15, The Live picker): hosts, topics and Start, on a page of their own. */
+export function radioLivePickerHref(locale: string): string {
+  return `${radioLiveHref(locale)}/choose`;
+}
+
 /**
  * Who is offered the radio (KAZI-1442; personal-radio.md, Who sees it): a Chinese or an English
  * interface. ❌ Former (D9 / MVP, 2026-11-03): Chinese only. Every other interface language is still

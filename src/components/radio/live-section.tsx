@@ -1,11 +1,15 @@
 'use client';
 
+import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 
+import { BackLink } from '@/components/navigation/back-link';
+import { PlayerShell } from '@/components/radio/player-parts';
+import { useAuthReady } from '@/hooks/use-auth-ready';
 import { newRadioRequestId } from '@/lib/radio/api';
 import {
   LIVE_CODE_REFUSED,
@@ -18,7 +22,7 @@ import {
   type LiveSectionAccess,
 } from '@/lib/radio/live-api';
 import { setStartedLiveSession, unlockLiveAudio } from '@/lib/radio/live-session';
-import { radioLiveHref } from '@/lib/radio/routes';
+import { isLiveRoomLocale, radioHomeHref, radioLiveHref, radioLivePickerHref } from '@/lib/radio/routes';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { LiveHome, LiveHost, LiveTopic } from '@/types/radio-live';
@@ -36,45 +40,32 @@ async function fetchLiveHome(): Promise<LiveHomeState> {
   return { access, home: access === 'shown' && res.data ? res.data : null };
 }
 
-/** The topics a host can open, in the server's order (live-room.md, Radio home: the Live section). */
+/** The topics a host can open, in the server's order (live-room.md, The Live picker). */
 export function topicsForHost(topics: LiveTopic[], host: string | null): LiveTopic[] {
   return host ? topics.filter((t) => t.hosts.includes(host)) : [];
 }
 
-type Pending = { requestId: string; host: string; topicId: string };
-
 /**
- * The radio home's Live section (KAZI-1287; kazispace-ui live-room.md, Who sees it · Radio home: the
- * Live section · The disclaimer · Starting a session).
- *
- * Shown only while Live Room is on and available here; "off" and "not available here" never draw an
- * entry that does not work. `onRadioClosed` is the radio's own rule for a `403` that says the radio
- * is not open to this user (go to Studio).
+ * `403 live_refused` hides the Live section for the rest of the visit (live-room.md, Starting a session). Kept
+ * here, not in a component, because the answer comes on the picker and the section it hides is on the radio
+ * home. A reload is a new visit.
  */
-export function LiveSection({ locale, onRadioClosed }: { locale: string; onRadioClosed: () => void }) {
-  const t = useTranslations('radio.live');
-  const tStates = useTranslations('states');
-  const router = useRouter();
-  const showToast = useUIStore((s) => s.showToast);
+let refusedThisVisit = false;
+
+/** Tests only: start a new visit. */
+export function resetLiveRefused(): void {
+  refusedThisVisit = false;
+}
+
+/** `GET live/home`, read fresh on each screen that shows it, plus the one-time end of a session left open. */
+function useLiveHome(enabled = true) {
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: LIVE_HOME_KEY, queryFn: fetchLiveHome, staleTime: 0, retry: false });
-  const reload = () => void queryClient.invalidateQueries({ queryKey: LIVE_HOME_KEY });
-
-  // `403 live_refused`: hidden for the rest of this visit (Starting a session).
-  const [refused, setRefused] = useState(false);
-  const [hostKey, setHostKey] = useState<string | null>(null);
-  const [topicId, setTopicId] = useState<string | null>(null);
-  const [starting, setStarting] = useState(false);
-  const [sheet, setSheet] = useState<'closed' | 'open' | 'saving' | 'failed'>('closed');
-  // The request a resend after a network error (or after Agree, for `409 disclaimer_required`) reuses,
-  // so a resend never starts a second session. A new choice is a new request.
-  const pending = useRef<Pending | null>(null);
-  const ended = useRef<Set<string>>(new Set());
-
+  const query = useQuery({ queryKey: LIVE_HOME_KEY, queryFn: fetchLiveHome, staleTime: 0, retry: false, enabled });
   const home = query.data?.home ?? null;
   const access: LiveSectionAccess | null = query.data?.access ?? (query.isError ? 'error' : null);
 
   // A session left by a closed tab is ended here rather than resumed: once, not waited for (Ending).
+  const ended = useRef<Set<string>>(new Set());
   const openId = home?.open_session_id ?? null;
   useEffect(() => {
     if (openId && !ended.current.has(openId)) {
@@ -83,21 +74,33 @@ export function LiveSection({ locale, onRadioClosed }: { locale: string; onRadio
     }
   }, [openId]);
 
-  // One host is always selected: the first, on each visit. The first topic when the host changes.
-  const hosts = home?.hosts ?? [];
-  const host: LiveHost | null = hosts.find((h) => h.key === hostKey) ?? hosts[0] ?? null;
-  const topics = topicsForHost(home?.topics ?? [], host?.key ?? null);
-  const topic: LiveTopic | null = topics.find((x) => x.id === topicId) ?? topics[0] ?? null;
+  const reload = () => void queryClient.invalidateQueries({ queryKey: LIVE_HOME_KEY });
+  return { home, access, reload, queryClient };
+}
 
-  if (refused || access === 'hidden') return null;
+function anyTopicIn(home: LiveHome): boolean {
+  return home.hosts.some((h) => topicsForHost(home.topics, h.key).length > 0);
+}
+
+/**
+ * The radio home's Live section (KAZI-1521, D49; kazispace-ui live-room.md 0.15, Radio home: the Live section):
+ * one compact card. Title, line, sessions left and "Choose a topic"; the whole card opens the Live picker. The
+ * hosts, the topics and Start are on the picker, never here.
+ *
+ * Shown only while Live Room is on and available here; "off" and "not available here" never draw an entry that
+ * does not work.
+ */
+export function LiveSection({ locale }: { locale: string }) {
+  const t = useTranslations('radio.live');
+  const tStates = useTranslations('states');
+  const { home, access, reload } = useLiveHome();
+
+  if (refusedThisVisit || access === 'hidden') return null;
 
   if (access === null) {
     return (
       <Frame t={t}>
-        <div aria-busy="true" data-testid="radio-live-loading" className="flex flex-col gap-2">
-          <div className="h-10 animate-pulse rounded-lg bg-radio-surface-raised" />
-          <div className="h-16 animate-pulse rounded-xl bg-radio-surface-raised" />
-        </div>
+        <div aria-busy="true" data-testid="radio-live-loading" className="h-5 w-40 animate-pulse rounded bg-radio-surface-raised" />
       </Frame>
     );
   }
@@ -115,8 +118,81 @@ export function LiveSection({ locale, onRadioClosed }: { locale: string; onRadio
     );
   }
 
-  const anyTopic = home.hosts.some((h) => topicsForHost(home.topics, h.key).length > 0);
+  if (!anyTopicIn(home)) {
+    return (
+      <Frame t={t}>
+        <p className="text-sm text-radio-secondary" data-testid="radio-live-empty">
+          {t('empty')}
+        </p>
+      </Frame>
+    );
+  }
+
   const left = home.sessions_left_today;
+  // One tap target (at 0 left too: the topics can be read; Start is disabled on the picker).
+  return (
+    <Link
+      href={radioLivePickerHref(locale)}
+      data-testid="radio-home-live"
+      aria-label={`${t('section')}, ${t('choose')}`}
+      className="flex items-center gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4 hover:bg-radio-surface-raised"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-semibold text-radio-text">{t('section')}</span>
+        <span className="mt-0.5 block text-sm text-radio-secondary">{t('subtitle')}</span>
+        <span className="mt-2 block text-xs text-radio-secondary" data-testid="radio-live-left">
+          {left > 0 ? t('left', { n: left }) : t('noneLeft')}
+        </span>
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-radio-progress" data-testid="radio-live-choose">
+        {t('choose')}
+        <ChevronRight className="h-4 w-4" aria-hidden />
+      </span>
+    </Link>
+  );
+}
+
+type Pending = { requestId: string; host: string; topicId: string };
+
+/**
+ * The Live picker (KAZI-1521, D49; live-room.md 0.15, The Live picker · The disclaimer · Starting a session): a
+ * screen of its own with back to the radio home. Reads `GET live/home` again when it opens. When Live Room is
+ * now off or not available here (or the radio is closed to the user), it goes back to the radio home, which
+ * follows its own rules for that answer.
+ */
+export function LivePicker({ locale }: { locale: string }) {
+  const t = useTranslations('radio.live');
+  const tStudio = useTranslations('studio');
+  const tStates = useTranslations('states');
+  const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
+  const showToast = useUIStore((s) => s.showToast);
+  const { ready, authenticated } = useAuthReady();
+  const offered = isLiveRoomLocale(locale);
+  const { home, access, reload, queryClient } = useLiveHome(offered && ready && authenticated);
+
+  const [hostKey, setHostKey] = useState<string | null>(null);
+  const [topicId, setTopicId] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [sheet, setSheet] = useState<'closed' | 'open' | 'saving' | 'failed'>('closed');
+  // The request a resend after a network error (or after Agree, for `409 disclaimer_required`) reuses,
+  // so a resend never starts a second session. A new choice is a new request.
+  const pending = useRef<Pending | null>(null);
+
+  const goHome = () => routerRef.current.replace(radioHomeHref(locale));
+  // Chinese interface only (KAZI-1442); "off" / "not available here" / the radio closed: back to the radio home.
+  const leave = !offered || refusedThisVisit || access === 'hidden';
+  useEffect(() => {
+    if (leave) routerRef.current.replace(radioHomeHref(locale));
+  }, [leave, locale]);
+
+  // One host is always selected: the first, each time the picker opens. The first topic when the host changes.
+  const hosts = home?.hosts ?? [];
+  const host: LiveHost | null = hosts.find((h) => h.key === hostKey) ?? hosts[0] ?? null;
+  const topics = topicsForHost(home?.topics ?? [], host?.key ?? null);
+  const topic: LiveTopic | null = topics.find((x) => x.id === topicId) ?? topics[0] ?? null;
+  const left = home?.sessions_left_today ?? 0;
 
   async function start(acked = home?.disclaimer_acked ?? false) {
     if (starting || !host || !topic) return;
@@ -153,27 +229,32 @@ export function LiveSection({ locale, onRadioClosed }: { locale: string; onRadio
       return;
     }
     if (res.status === 409) {
-      // `request_reused`: should not happen. The section reloads; nothing else is shown.
+      // `request_reused`: should not happen. The picker reloads; nothing else is shown.
       reload();
       return;
     }
     if (res.status === 503) {
+      // The picker reloads; if Live Room is now unavailable here, it goes back to the radio home.
       showToast(t('unavailable'));
       reload();
       return;
     }
     if (res.status === 403 && res.errorCode === LIVE_CODE_REFUSED) {
+      // Back to the radio home, where the Live section stays hidden for the rest of the visit.
       showToast(t('unavailable'));
-      setRefused(true);
+      refusedThisVisit = true;
+      goHome();
       return;
     }
     if (res.status === 403 && isRadioAudienceCode(res.errorCode)) {
-      onRadioClosed();
+      // The radio's rules: the radio home reads them again and follows them.
+      goHome();
       return;
     }
     if (res.status === 404) {
-      // Live Room was switched off: the section disappears.
+      // Live Room was switched off: back to the radio home, where the section is gone.
       reload();
+      goHome();
       return;
     }
     // `422 invalid_request` (a bug in the app) and anything else: nothing else changes.
@@ -192,75 +273,98 @@ export function LiveSection({ locale, onRadioClosed }: { locale: string; onRadio
     void start(true);
   }
 
+  const back = <BackLink tone="radio" href={radioHomeHref(locale)} label={tStudio('sections.radio')} />;
+  const ready2 = !leave && access === 'shown' && home;
+  const anyTopic = ready2 ? anyTopicIn(home) : false;
+
+  const footer =
+    ready2 && anyTopic ? (
+      <button
+        type="button"
+        disabled={left <= 0 || !topic || starting}
+        onClick={() => {
+          // Inside the tap: the opening may then play at once on the Live screen.
+          unlockLiveAudio();
+          void start();
+        }}
+        data-testid="radio-live-start"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end ring-2 ring-radio-ring px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+      >
+        {starting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+        {t('start')}
+      </button>
+    ) : undefined;
+
   return (
-    <Frame t={t}>
-      {!anyTopic ? (
-        <p className="text-sm text-radio-secondary" data-testid="radio-live-empty">
-          {t('empty')}
-        </p>
-      ) : (
-        <>
-          <p className="text-xs text-radio-secondary" data-testid="radio-live-left">
-            {left > 0 ? t('left', { n: left }) : t('noneLeft')}
+    <PlayerShell back={back} title={t('section')} footer={footer}>
+      <div data-testid="radio-live-picker" className="flex flex-col gap-3">
+        {leave ? null : access === null ? (
+          <div aria-busy="true" data-testid="radio-live-loading" className="flex flex-col gap-2">
+            <div className="h-10 animate-pulse rounded-lg bg-radio-surface-raised" />
+            <div className="h-16 animate-pulse rounded-xl bg-radio-surface-raised" />
+            <div className="h-16 animate-pulse rounded-xl bg-radio-surface-raised" />
+          </div>
+        ) : access === 'error' || !home ? (
+          <div data-testid="radio-live-error" className="flex items-center gap-3 text-sm text-radio-secondary">
+            <span>{t('unavailable')}</span>
+            <button type="button" onClick={reload} className="min-h-11 rounded-lg border border-radio-surface-raised px-3 text-sm hover:bg-radio-surface-raised">
+              {tStates('retry')}
+            </button>
+          </div>
+        ) : !anyTopic ? (
+          <p className="text-sm text-radio-secondary" data-testid="radio-live-empty">
+            {t('empty')}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t('section')}>
-            {home.hosts.map((h) => (
-              <button
-                key={h.key}
-                type="button"
-                aria-pressed={host?.key === h.key}
-                data-testid="radio-live-host"
-                onClick={() => {
-                  setHostKey(h.key);
-                  setTopicId(null);
-                }}
-                className={cn(
-                  'min-h-11 rounded-full border px-4 text-sm',
-                  host?.key === h.key ? 'border-radio-ring bg-radio-surface-raised font-medium text-radio-progress' : 'border-radio-surface-raised bg-radio-surface text-radio-text'
-                )}
-              >
-                {h.name}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-col gap-2">
-            {topics.map((x) => (
-              <button
-                key={x.id}
-                type="button"
-                aria-pressed={topic?.id === x.id}
-                data-testid="radio-live-topic"
-                onClick={() => setTopicId(x.id)}
-                className={cn(
-                  'min-h-11 rounded-xl border p-3 text-left',
-                  topic?.id === x.id ? 'border-radio-ring bg-radio-surface-raised' : 'border-radio-surface-raised bg-radio-surface'
-                )}
-              >
-                <span className="block text-sm font-semibold text-radio-text">{x.title_zh}</span>
-                <span className="mt-1 block text-xs text-radio-secondary">
-                  {t('question')}
-                  {': '}
-                  <span lang="en">{x.question_en}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={left <= 0 || !topic || starting}
-            onClick={() => {
-              // Inside the tap: the opening may then play at once on the Live screen.
-              unlockLiveAudio();
-              void start();
-            }}
-            data-testid="radio-live-start"
-            className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end ring-2 ring-radio-ring px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {starting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            {t('start')}
-          </button>
-        </>
-      )}
+        ) : (
+          <>
+            <p className="text-xs text-radio-secondary" data-testid="radio-live-left">
+              {left > 0 ? t('left', { n: left }) : t('noneLeft')}
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('section')}>
+              {home.hosts.map((h) => (
+                <button
+                  key={h.key}
+                  type="button"
+                  aria-pressed={host?.key === h.key}
+                  data-testid="radio-live-host"
+                  onClick={() => {
+                    setHostKey(h.key);
+                    setTopicId(null);
+                  }}
+                  className={cn(
+                    'min-h-11 rounded-full border px-4 text-sm',
+                    host?.key === h.key ? 'border-radio-ring bg-radio-surface-raised font-medium text-radio-progress' : 'border-radio-surface-raised bg-radio-surface text-radio-text'
+                  )}
+                >
+                  {h.name}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2">
+              {topics.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  aria-pressed={topic?.id === x.id}
+                  data-testid="radio-live-topic"
+                  onClick={() => setTopicId(x.id)}
+                  className={cn(
+                    'min-h-11 rounded-xl border p-3 text-left',
+                    topic?.id === x.id ? 'border-radio-ring bg-radio-surface-raised' : 'border-radio-surface-raised bg-radio-surface'
+                  )}
+                >
+                  <span className="block text-sm font-semibold text-radio-text">{x.title_zh}</span>
+                  <span className="mt-1 block text-xs text-radio-secondary">
+                    {t('question')}
+                    {': '}
+                    <span lang="en">{x.question_en}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
       {sheet !== 'closed' ? (
         <DisclaimerSheet
           state={sheet}
@@ -275,7 +379,7 @@ export function LiveSection({ locale, onRadioClosed }: { locale: string; onRadio
           }}
         />
       ) : null}
-    </Frame>
+    </PlayerShell>
   );
 }
 
