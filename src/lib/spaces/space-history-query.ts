@@ -90,6 +90,52 @@ export function applySpaceHistoryWindowRows(
   );
 }
 
+/** Rows `useSpaceTurn` adds itself while a send is in flight (`user_<ms>` / `assistant_<ms>`). */
+const LOCAL_SPACE_ROW_ID = /^(user|assistant)_\d+$/;
+
+/**
+ * KAZI-1530: keep the turn the page just sent when a history window has not caught up with it.
+ *
+ * `applySpaceHistoryWindowRows` keeps only incoming rows. The history-sync effect
+ * re-applies the cached window on every fetch-state flip, so a window read before
+ * the turn was saved (or the cached one, when the re-read after a send fails)
+ * dropped the learner's answer and the reply — the page then showed the passage
+ * card as the last, still-active message (kazispace-test ET-93).
+ *
+ * Local rows after the last row the window knows are kept only while the window
+ * ends at that same row. Once the window has anything newer, it is the server's
+ * own copy of the turn, and the local rows are left to it (no duplicates).
+ */
+export function keepUnsyncedSpaceTail(
+  previous: SpaceChatMessage[],
+  incoming: SpaceChatMessage[],
+  next: SpaceChatMessage[]
+): SpaceChatMessage[] {
+  if (previous.length === 0 || incoming.length === 0) return next;
+  const incomingIds = new Set(incoming.map((row) => row.id));
+  let lastKnown = -1;
+  for (let index = previous.length - 1; index >= 0; index--) {
+    if (incomingIds.has(previous[index].id)) {
+      lastKnown = index;
+      break;
+    }
+  }
+  if (lastKnown < 0) return next;
+  if (incoming[incoming.length - 1].id !== previous[lastKnown].id) return next;
+  const tail = previous
+    .slice(lastKnown + 1)
+    .filter((row) => LOCAL_SPACE_ROW_ID.test(row.id) && !incomingIds.has(row.id));
+  if (tail.length === 0) return next;
+  // `next` may already carry some of these rows (e.g. a local reply kept by
+  // `mergeSpaceMessagesAfterSend`): drop them there and re-append the tail in its own order.
+  const tailIds = new Set(tail.map((row) => row.id));
+  const kept = [...next.filter((row) => !tailIds.has(row.id)), ...tail];
+  if (kept.length === previous.length && kept.every((row, index) => row === previous[index])) {
+    return previous;
+  }
+  return kept;
+}
+
 export function mergeHydratedSpaceHistoryRows(
   previous: SpaceChatMessage[],
   hydrated: SpaceChatMessage[]
