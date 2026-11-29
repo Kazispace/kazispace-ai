@@ -1,12 +1,12 @@
 'use client';
 
-import { BookOpen, Library, Radio } from 'lucide-react';
+import { BookOpen, Library, Mic, Radio } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 import { cn } from '@/lib/utils';
 
 /** What a cover stands for (kazispace-ui Personal radio 0.36, Look · Covers). */
-export type RadioCoverKind = 'story' | 'serial' | 'program';
+export type RadioCoverKind = 'story' | 'serial' | 'program' | 'live';
 
 /**
  * The fallback by kind: a gradient with the kind's icon, used when there is no `cover_url` **or the image fails
@@ -17,9 +17,11 @@ const FALLBACK: Record<RadioCoverKind, string> = {
   story: 'from-radio-accent-start to-radio-bg-top',
   serial: 'from-radio-now to-radio-bg-top',
   program: 'from-radio-accent-end to-radio-bg-bottom',
+  // KAZI-1524 (live-room.md 0.16, D50): the Live card's own fallback.
+  live: 'from-radio-accent-start to-radio-accent-end',
 };
 
-const ICON = { story: BookOpen, serial: Library, program: Radio } as const;
+const ICON = { story: BookOpen, serial: Library, program: Radio, live: Mic } as const;
 
 /**
  * The links that failed to load, shared by every cover and note on the page (#322 review R1 ①): a note placed apart

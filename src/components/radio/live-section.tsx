@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 
 import { BackLink } from '@/components/navigation/back-link';
 import { PlayerShell } from '@/components/radio/player-parts';
+import { RadioCover, RadioCoverNote } from '@/components/radio/radio-cover';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { RADIO_HOME_KEY } from '@/hooks/use-radio-home';
 import { newRadioRequestId } from '@/lib/radio/api';
@@ -97,7 +98,9 @@ function anyTopicIn(home: LiveHome): boolean {
  */
 export function LiveSection({ locale }: { locale: string }) {
   const t = useTranslations('radio.live');
+  const tPlayer = useTranslations('radio.player');
   const tStates = useTranslations('states');
+  const ids = useId();
   const { home, access, reload } = useLiveHome();
 
   if (refusedThisVisit || access === 'hidden') return null;
@@ -105,7 +108,10 @@ export function LiveSection({ locale }: { locale: string }) {
   if (access === null) {
     return (
       <Frame t={t}>
-        <div aria-busy="true" data-testid="radio-live-loading" className="h-5 w-40 animate-pulse rounded bg-radio-surface-raised" />
+        <div aria-busy="true" data-testid="radio-live-loading" className="flex items-center gap-3">
+          <div className="h-16 w-16 shrink-0 animate-pulse rounded-xl bg-radio-surface-raised" />
+          <div className="h-5 w-40 animate-pulse rounded bg-radio-surface-raised" />
+        </div>
       </Frame>
     );
   }
@@ -124,8 +130,10 @@ export function LiveSection({ locale }: { locale: string }) {
   }
 
   if (!anyTopicIn(home)) {
+    // live-room.md 0.16: only the action gives way to radio.live.empty; the cover stays, so the card keeps its shape
+    // (#326 review R1 ①). Not a tap target, so the badge's text is not added to any name here.
     return (
-      <Frame t={t}>
+      <Frame t={t} cover={<RadioCover kind="live" size={64} src={home.cover_url ?? null} aiBadge={home.availability?.aigc_label === true} />}>
         <p className="text-sm text-radio-secondary" data-testid="radio-live-empty">
           {t('empty')}
         </p>
@@ -134,22 +142,34 @@ export function LiveSection({ locale }: { locale: string }) {
   }
 
   const left = home.sessions_left_today;
+  // KAZI-1524 (live-room.md 0.16, D50): the cover beside the title, the size of a story card's. Its badge text joins
+  // the card's name after the title only while an image shows where the region labels (RadioCoverNote shares the
+  // cover's failed-load state, so a broken image that fell back to the gradient drops it too).
+  const cover = home.cover_url ?? null;
+  const badge = home.availability?.aigc_label === true;
+  const [titleId, noteId, chooseId] = [`${ids}-t`, `${ids}-n`, `${ids}-c`];
   // One tap target (at 0 left too: the topics can be read; Start is disabled on the picker).
   return (
     <Link
       href={radioLivePickerHref(locale)}
       data-testid="radio-home-live"
-      aria-label={`${t('section')}, ${t('choose')}`}
+      aria-labelledby={`${titleId} ${noteId} ${chooseId}`}
       className="flex items-center gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4 hover:bg-radio-surface-raised"
     >
+      <RadioCover kind="live" size={64} src={cover} aiBadge={badge} />
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-semibold text-radio-text">{t('section')}</span>
+        <span id={titleId} className="block text-base font-semibold text-radio-text">
+          {t('section')}
+        </span>
+        <span id={noteId}>
+          <RadioCoverNote src={cover} aiBadge={badge} aiBadgeLabel={tPlayer('aigcCover')} />
+        </span>
         <span className="mt-0.5 block text-sm text-radio-secondary">{t('subtitle')}</span>
         <span className="mt-2 block text-xs text-radio-secondary" data-testid="radio-live-left">
           {left > 0 ? t('left', { n: left }) : t('noneLeft')}
         </span>
       </span>
-      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-radio-progress" data-testid="radio-live-choose">
+      <span id={chooseId} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-radio-progress" data-testid="radio-live-choose">
         {t('choose')}
         <ChevronRight className="h-4 w-4" aria-hidden />
       </span>
@@ -398,14 +418,17 @@ export function LivePicker({ locale }: { locale: string }) {
   );
 }
 
-function Frame({ t, children }: { t: ReturnType<typeof useTranslations>; children: React.ReactNode }) {
+function Frame({ t, children, cover }: { t: ReturnType<typeof useTranslations>; children: React.ReactNode; cover?: React.ReactNode }) {
   return (
-    <section data-testid="radio-home-live" className="flex flex-col gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4">
-      <div>
-        <h2 className="text-base font-semibold text-radio-text">{t('section')}</h2>
-        <p className="mt-0.5 text-sm text-radio-secondary">{t('subtitle')}</p>
+    <section data-testid="radio-home-live" className="flex items-start gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4">
+      {cover}
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-radio-text">{t('section')}</h2>
+          <p className="mt-0.5 text-sm text-radio-secondary">{t('subtitle')}</p>
+        </div>
+        {children}
       </div>
-      {children}
     </section>
   );
 }
