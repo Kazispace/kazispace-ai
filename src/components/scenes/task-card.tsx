@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { BackLink } from '@/components/navigation/back-link';
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import { newRadioRequestId } from '@/lib/radio/api';
 import { unlockLiveAudio } from '@/lib/radio/live-session';
 import {
@@ -63,7 +64,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
 
   const left = home?.sessions_left_today ?? 0;
 
-  async function start(acked = home?.disclaimer_acked ?? false) {
+  async function start(acked = home?.disclaimer_acked ?? false, afterReuse = false) {
     if (starting || !card || !home) return;
     if (!acked) {
       setSheet('open');
@@ -99,7 +100,9 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
       return;
     }
     if (res.status === 409) {
-      // `request_reused`: a bug in the app. A new id is made at the next Start; nothing else is shown.
+      // `request_reused`: a bug in the app (the id was used for another scene). A new id, and one more try
+      // (Starting a scene); a second `request_reused` stops there.
+      if (!afterReuse) void start(acked, true);
       return;
     }
     if (res.status === 503) {
@@ -292,11 +295,9 @@ function SceneDisclaimerSheet({
   const tScenes = useTranslations('scenes');
   const tStates = useTranslations('states');
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    return () => back?.focus?.();
-  }, []);
+  // Focus moves in, is kept inside (Tab), and returns to Start when it closes; Escape is "Not now"
+  // (scenario-english.md, Accessibility; #327 review R1).
+  useDialogFocusTrap({ open: true, onClose: onLater, dialogRef: ref, initialFocusRef: ref });
   const button = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-workspace-border px-4 text-sm';
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center">
