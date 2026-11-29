@@ -270,6 +270,10 @@ describe('Answers', () => {
     await mount();
     await say(fail(503, 'scenario_unavailable'));
     expect(q('scene-unavailable')).not.toBeNull();
+    // Said in the page, not over it (#330 review R1): End stays in reach and nothing traps the keyboard.
+    expect(q('scene-unavailable')?.closest('footer')).not.toBeNull();
+    expect(container.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(q('scene-end')).not.toBeNull();
     m.answers.push(ok(reply()));
     await click(q('scene-unavailable-retry'));
     expect(m.uploads).toHaveLength(1);
@@ -310,9 +314,29 @@ describe('Recording', () => {
     await click(q('scene-mic'));
     expect(q('scene-consent')).not.toBeNull();
     expect(m.mic.open).not.toHaveBeenCalled();
+    // The role is not stopped by the card: only by a recording that starts.
+    expect(m.player.pause).not.toHaveBeenCalled();
     await click(q('scene-consent-allow'));
+    expect(m.player.pause).toHaveBeenCalled();
     expect(m.mic.open).toHaveBeenCalledTimes(1);
     expect(phase()).toBe('recording');
+  });
+
+  it('"Not now" on the microphone card leaves the role speaking (#330 review R1)', async () => {
+    m.consented.mockReturnValue(false);
+    await mount();
+    await click(q('scene-mic'));
+    await click(q('scene-consent-later'));
+    expect(q('scene-consent')).toBeNull();
+    expect(m.player.pause).not.toHaveBeenCalled();
+    expect(m.mic.open).not.toHaveBeenCalled();
+  });
+
+  it('503, then End: the scene is ended from the same screen', async () => {
+    await mount();
+    await say(fail(503, 'scenario_unavailable'));
+    await click(q('scene-end'));
+    expect(m.sendEnd).toHaveBeenCalledTimes(1);
   });
 
   it('tapping while the role speaks stops the role', async () => {

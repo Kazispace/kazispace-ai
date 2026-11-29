@@ -82,7 +82,7 @@ interface Part {
  * - `recording`, `waiting` (the last piece is in flight);
  * - `closing`: no further turn; the closing line is being fetched or played, then the review opens;
  * - `ended`: ended without an answer; the notice and one button;
- * - `care`, `unavailable`: a card that covers the screen.
+ * - `care`: a card that covers the screen. `unavailable`: said above where the microphone is, with Retry; End stays in reach.
  */
 type Phase = 'talk' | 'recording' | 'waiting' | 'closing' | 'ended' | 'care' | 'unavailable';
 type MicBlock = null | 'blocked' | 'no_device';
@@ -433,20 +433,23 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       return;
     }
     if (micBlock) return;
-    // Tapping while the role speaks stops the role and starts recording.
-    playerRef.current.pause();
-    setLine(null);
     // Explain first, then ask: once per device. Not when the system has already blocked the microphone.
+    // The role keeps speaking behind the card: "Not now" must not leave a line cut off with no way to hear it.
     if (!sceneMicConsented() && !(await liveMicDenied())) {
       setConsentOpen(true);
       return;
     }
+    // Tapping while the role speaks stops the role and starts recording.
+    playerRef.current.pause();
+    setLine(null);
     await record();
   }, [micBlock, record]);
 
   const allowMic = useCallback(() => {
     setSceneMicConsented();
     setConsentOpen(false);
+    playerRef.current.pause();
+    setLine(null);
     void record();
   }, [record]);
 
@@ -654,6 +657,16 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               </button>
             )}
           </div>
+        ) : phase === 'unavailable' ? (
+          // In the page, not over it: the scene has not ended, and End in the header must stay in reach.
+          <div className="mx-auto flex max-w-2xl flex-col items-center gap-3" data-testid="scene-unavailable">
+            <p role="alert" className="text-sm text-radio-text">
+              {t('unavailable')}
+            </p>
+            <button type="button" onClick={retryAnswer} data-testid="scene-unavailable-retry" className={primary}>
+              {tStates('retry')}
+            </button>
+          </div>
         ) : phase === 'closing' ? null : (
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-2">
             {line ? (
@@ -715,19 +728,6 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
             <div className="mt-4 flex justify-end">
               <button type="button" onClick={goList} data-testid="scene-care-done" className={plain}>
                 {t('done')}
-              </button>
-            </div>
-          </TrapDialog>
-        </div>
-      ) : null}
-
-      {phase === 'unavailable' ? (
-        <div className={cover}>
-          <TrapDialog role="alertdialog" data-testid="scene-unavailable" className="w-full max-w-sm rounded-2xl bg-radio-surface p-5 outline-none">
-            <p className="text-sm text-radio-text">{t('unavailable')}</p>
-            <div className="mt-4 flex justify-end">
-              <button type="button" onClick={retryAnswer} data-testid="scene-unavailable-retry" className={primary}>
-                {tStates('retry')}
               </button>
             </div>
           </TrapDialog>
