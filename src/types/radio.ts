@@ -182,6 +182,8 @@ export interface RadioEpisodeSegment {
   text: string;
   audio_url?: string | null;
   duration_ms?: number | null;
+  /** KAZI-1476: wait this long after the sentence before the next one (0 … 2000 ms at 1.0×); null ⇒ no wait. */
+  pause_ms?: number | null;
 }
 
 export interface RadioEpisode {

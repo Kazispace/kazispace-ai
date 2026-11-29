@@ -189,10 +189,12 @@ export function ProgramPlayerScreen({
     () =>
       segments.map((s, i) => {
         const role = episode?.segments[i]?.role;
+        const pauseMs = episode?.segments[i]?.pause_ms;
         return {
           seq: s.seq,
           text: s.text,
           audioUrl: s.audio_url ?? null,
+          ...(pauseMs != null ? { pauseMs } : {}),
           ...(role === 'commentary' || role === 'recap' ? { tone: role } : {}),
         };
       }),
