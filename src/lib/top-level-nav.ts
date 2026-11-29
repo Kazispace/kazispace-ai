@@ -14,6 +14,7 @@ import { buildClinicHubHref } from '@/lib/hub-entry';
 import { getSurfacePath } from '@/lib/agent-transition/surfaces';
 import { isSpacesEnabled } from '@/lib/spaces/constants';
 import { RADIO_SEGMENT, radioHomeHref } from '@/lib/radio/routes';
+import { SCENES_SEGMENT } from '@/lib/scenario/routes';
 
 export type TopLevelDestination = 'exam' | 'radio' | 'scenes' | 'messages' | 'me';
 
@@ -25,7 +26,7 @@ export const TOP_LEVEL_DESTINATIONS: readonly TopLevelDestination[] = [
   'me',
 ] as const;
 
-export const SCENES_SEGMENT = 'scenes';
+export { SCENES_SEGMENT };
 export const MESSAGES_SEGMENT = 'messages';
 
 export function topLevelHref(locale: string, destination: TopLevelDestination): string {
@@ -111,6 +112,9 @@ export function isTopLevelScreen(pathname: string, locale: string): boolean {
   const first = segments[0];
   if (isStudioPath(segments)) return false;
   if (first === RADIO_SEGMENT) return segments.length === 1;
+  // Scenario English (KAZI-1502; scenario-english.md, Screens and back): the scene list is the destination;
+  // the task card, the scene screen, the review and the practice records are sub-screens.
+  if (first === SCENES_SEGMENT) return segments.length === 1;
   // The interview's report pages (readiness, growth, profile) are pages, not conversations:
   // sub-screens of Exam with their own back link to the interview, so no tab bar and no
   // Chat / Form switch (kazispace-ui Navigation 3.1, Exam 0.2; #314 review). The interview

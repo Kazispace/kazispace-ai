@@ -1585,5 +1585,103 @@
 		"personalEmpty": "暂无消息。",
 		"forumEmpty": "暂无论坛消息。",
 		"unread": "未读"
+	},
+	"scenes": {
+		"title": "场景",
+		"subtitle": "用英语把一件事办成：选一个场景，开口说。",
+		"left": "{n, plural, other {今天还可以练 # 场}}",
+		"noneLeft": "今天的场景次数用完了，明天再来。",
+		"empty": "还没有场景。",
+		"unavailable": "场景现在用不了，请稍后再试。",
+		"sessionEnded": "这一场已经结束了。",
+		"turns": "{n, plural, other {最多 # 个回合}}",
+		"goalsMet": "办成 {met} / {total} 件事",
+		"cardLevel": {
+			"a2": "A2",
+			"b1": "B1",
+			"b2": "B2"
+		},
+		"goal": {
+			"met": "办成了",
+			"partial": "办成了一部分",
+			"notMet": "没办成",
+			"unknown": "判断不了"
+		},
+		"card": {
+			"you": "你是",
+			"them": "对方是",
+			"goals": "要办成这几件事",
+			"expressions": "用得上的说法",
+			"canDo": "练完你能",
+			"time": "最长 15 分钟"
+		},
+		"start": "开始",
+		"disclaimer": {
+			"title": "开始之前",
+			"what": "这是英语口语练习。你会和一个扮演角色的 AI 在日常场景里对话，结束后可以看到你办成了什么。",
+			"not": "对方是 AI，不是真人，也不是专业人士。它在场景里说的内容是为练习编的：价格、时间、承诺都不是真的。复盘只是帮你练习，不是考试成绩。你可以随时结束。",
+			"help": "如果你此刻有伤害自己的念头，请联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
+			"agree": "我知道了，开始",
+			"later": "先不了"
+		},
+		"aiLabel": "AI 角色",
+		"end": "结束",
+		"turn": "第 {n} / {total} 回合",
+		"youSpoke": "你说了一段",
+		"suggest": "你可以这样说",
+		"goals": {
+			"open": "目标"
+		},
+		"mic": {
+			"talk": "点一下说话",
+			"done": "说完了",
+			"remaining": "还剩 {s} 秒"
+		},
+		"consent": {
+			"title": "打开麦克风",
+			"body": "场景要开口说：点麦克风，然后说话。你的录音只会被转成文字，用来让角色回答你、给你做复盘。录音不保存，文字会在 30 天内删除。",
+			"allow": "打开麦克风",
+			"later": "先不了"
+		},
+		"taskDone": {
+			"title": "事情都办成了",
+			"body": "可以现在结束、看复盘，也可以继续聊，多练一会儿。",
+			"end": "现在结束",
+			"continue": "继续练"
+		},
+		"closing": {
+			"wait": "正在收尾…"
+		},
+		"done": "完成",
+		"review": {
+			"open": "看复盘",
+			"wait": "正在整理复盘…",
+			"failed": "这次的复盘没能整理出来。下面是你说过的话。",
+			"yourLines": "你说过的话",
+			"none": "这一场没有复盘。",
+			"lastTime": "上次：办成 {met} / {total} 件事",
+			"fixes": "更自然的说法",
+			"expressions": "你用到的说法",
+			"neverSaid": "全程没提到",
+			"unknown": "从说的内容里判断不出来",
+			"again": "再练一次这个场景",
+			"other": "换一个场景"
+		},
+		"result": {
+			"passed": "办成了",
+			"notDone": "没办完",
+			"cannotJudge": "这次判断不了"
+		},
+		"records": {
+			"open": "练习记录",
+			"empty": "还没有练习。",
+			"removed": "一个已下线的场景",
+			"expired": "复盘已不再保留",
+			"clear": "清除练习记录",
+			"clearTitle": "清除全部练习记录？",
+			"clearBody": "这会删除你所有的场景、复盘和记录，无法恢复。",
+			"clearYes": "清除",
+			"clearNo": "取消"
+		}
 	}
 }
