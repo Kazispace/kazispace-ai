@@ -130,8 +130,10 @@ export function LiveSection({ locale }: { locale: string }) {
   }
 
   if (!anyTopicIn(home)) {
+    // live-room.md 0.16: only the action gives way to radio.live.empty; the cover stays, so the card keeps its shape
+    // (#326 review R1 ①). Not a tap target, so the badge's text is not added to any name here.
     return (
-      <Frame t={t}>
+      <Frame t={t} cover={<RadioCover kind="live" size={64} src={home.cover_url ?? null} aiBadge={home.availability?.aigc_label === true} />}>
         <p className="text-sm text-radio-secondary" data-testid="radio-live-empty">
           {t('empty')}
         </p>
@@ -416,14 +418,17 @@ export function LivePicker({ locale }: { locale: string }) {
   );
 }
 
-function Frame({ t, children }: { t: ReturnType<typeof useTranslations>; children: React.ReactNode }) {
+function Frame({ t, children, cover }: { t: ReturnType<typeof useTranslations>; children: React.ReactNode; cover?: React.ReactNode }) {
   return (
-    <section data-testid="radio-home-live" className="flex flex-col gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4">
-      <div>
-        <h2 className="text-base font-semibold text-radio-text">{t('section')}</h2>
-        <p className="mt-0.5 text-sm text-radio-secondary">{t('subtitle')}</p>
+    <section data-testid="radio-home-live" className="flex items-start gap-3 rounded-xl border border-radio-surface-raised bg-radio-surface p-4">
+      {cover}
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-radio-text">{t('section')}</h2>
+          <p className="mt-0.5 text-sm text-radio-secondary">{t('subtitle')}</p>
+        </div>
+        {children}
       </div>
-      {children}
     </section>
   );
 }

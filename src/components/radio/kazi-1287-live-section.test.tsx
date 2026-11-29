@@ -218,6 +218,14 @@ describe('the Live card cover (KAZI-1524, live-room.md 0.16, D50)', () => {
     expect(nameOf(q('radio-home-live')!)).toBe('radio.live.section, radio.live.choose');
   });
 
+  it('no topics: the cover stays (only the action gives way to radio.live.empty); the card is not a link (#326 R1 ①)', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, topics: [], cover_url: 'https://img/live.png' }));
+    await mount();
+    expect(q('radio-home-live')?.tagName).toBe('SECTION');
+    expect(q('radio-live-empty')?.textContent).toBe('radio.live.empty');
+    expect(cover().getAttribute('data-image')).toBe('true');
+  });
+
   it('a failed load falls back to the gradient, and the AI line leaves the name with the badge', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, cover_url: 'https://img/gone.png', availability: { ...HOME.availability, aigc_label: true } }));
     await mount();
