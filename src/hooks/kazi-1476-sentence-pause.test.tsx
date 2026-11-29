@@ -48,12 +48,13 @@ let root: Root;
 let api: ReturnType<typeof useSentencePlayer>;
 const onDone = vi.fn();
 
-function Harness({ sentences, speed = 1 }: { sentences: PlayableSentence[]; speed?: PlayerSpeed }) {
-  api = useSentencePlayer({ sentences, speed, autoplay: true, onDone });
+type NextOf = (i: number) => number | undefined;
+function Harness({ sentences, speed = 1, nextOf }: { sentences: PlayableSentence[]; speed?: PlayerSpeed; nextOf?: NextOf }) {
+  api = useSentencePlayer({ sentences, speed, autoplay: true, onDone, nextOf });
   return null;
 }
-const render = (sentences: PlayableSentence[], speed: PlayerSpeed = 1) =>
-  act(() => root.render(<Harness sentences={sentences} speed={speed} />));
+const render = (sentences: PlayableSentence[], speed: PlayerSpeed = 1, nextOf?: NextOf) =>
+  act(() => root.render(<Harness sentences={sentences} speed={speed} nextOf={nextOf} />));
 const flush = () => act(async () => {});
 
 beforeEach(() => {
@@ -206,6 +207,26 @@ describe('the wait after a sentence', () => {
     act(() => api.play());
     await flush();
     expect(api.index).toBe(0);
+  });
+
+  it('with nextOf: the wait is followed by the sentence nextOf names, also after a pause in the wait', async () => {
+    const nextOf: NextOf = (i) => (i === 0 ? 2 : undefined);
+    render([S(1, 900), S(2), S(3)], 1, nextOf);
+    await flush();
+    const a = FakeAudio.all[0];
+    act(() => a.end());
+    act(() => vi.advanceTimersByTime(900));
+    await flush();
+    expect(a.plays).toEqual(['https://a/1.mp3', 'https://a/3.mp3']);
+
+    act(() => api.playFrom(0));
+    await flush();
+    act(() => a.end());
+    act(() => api.pause());
+    act(() => api.play());
+    await flush();
+    expect(a.plays[a.plays.length - 1]).toBe('https://a/3.mp3');
+    expect(api.index).toBe(2);
   });
 
   it('pause inside the audio of a sentence that has a wait resumes that audio', async () => {

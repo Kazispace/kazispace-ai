@@ -54,6 +54,28 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const PROGRESS_EVERY_MS = 10_000;
 
 /** An episode in the shape the player plays: positions are the running total of the sentences before. */
+/**
+ * What the sentence player is given for a programme or an episode. `segments` are the programme's lines (for an
+ * episode, `episodeAsProgram`'s: one per line of `episode.segments`, in the same order), so line `i` takes its
+ * role and its wait (`pause_ms`, KAZI-1476) from `episode.segments[i]`. A programme has neither.
+ */
+export function playableSentences(
+  segments: RadioProgramDetail['segments'],
+  episode: RadioEpisode | null
+): PlayableSentence[] {
+  return segments.map((s, i) => {
+    const role = episode?.segments[i]?.role;
+    const pauseMs = episode?.segments[i]?.pause_ms;
+    return {
+      seq: s.seq,
+      text: s.text,
+      audioUrl: s.audio_url ?? null,
+      ...(pauseMs != null ? { pauseMs } : {}),
+      ...(role === 'commentary' || role === 'recap' ? { tone: role } : {}),
+    };
+  });
+}
+
 function episodeAsProgram(e: RadioEpisode): RadioProgramDetail {
   let at = 0;
   const segments = e.segments.map((s) => {
@@ -185,21 +207,7 @@ export function ProgramPlayerScreen({
   const mode: RadioSerialMode | null = episode?.mode ?? null;
 
   const segments = useMemo(() => (load.state === 'ready' ? load.program.segments : []), [load]);
-  const sentences: PlayableSentence[] = useMemo(
-    () =>
-      segments.map((s, i) => {
-        const role = episode?.segments[i]?.role;
-        const pauseMs = episode?.segments[i]?.pause_ms;
-        return {
-          seq: s.seq,
-          text: s.text,
-          audioUrl: s.audio_url ?? null,
-          ...(pauseMs != null ? { pauseMs } : {}),
-          ...(role === 'commentary' || role === 'recap' ? { tone: role } : {}),
-        };
-      }),
-    [segments, episode]
-  );
+  const sentences: PlayableSentence[] = useMemo(() => playableSentences(segments, episode), [segments, episode]);
   // An episode carries on after the last line heard: on this visit if there is one (a mode change), else as stored.
   const resumeAt = useMemo(() => {
     if (!episode) return 0;
