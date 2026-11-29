@@ -226,6 +226,15 @@ describe('the Live card cover (KAZI-1524, live-room.md 0.16, D50)', () => {
     expect(cover().getAttribute('data-image')).toBe('true');
   });
 
+  it('no topics where the region labels: the AI line is read right after the title (ui#118 R1 ②)', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, topics: [], cover_url: 'https://img/live.png', availability: { ...HOME.availability, aigc_label: true } }));
+    await mount();
+    const title = q('radio-home-live')!.querySelector('h2')!;
+    const note = q('radio-cover-ai-label')!;
+    expect(note.textContent).toBe('radio.player.aigcCover');
+    expect(title.nextElementSibling).toBe(note);
+  });
+
   it('a failed load falls back to the gradient, and the AI line leaves the name with the badge', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, cover_url: 'https://img/gone.png', availability: { ...HOME.availability, aigc_label: true } }));
     await mount();
