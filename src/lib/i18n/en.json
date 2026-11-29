@@ -1881,5 +1881,101 @@
 		"personalEmpty": "No messages yet.",
 		"forumEmpty": "No forum messages yet.",
 		"unread": "Unread"
+	},
+	"scenes": {
+		"title": "Scenes",
+		"subtitle": "Get something done in English: pick a scene and talk it through.",
+		"left": "{n, plural, one {# scene left today} other {# scenes left today}}",
+		"noneLeft": "You've used today's scenes. Come back tomorrow.",
+		"empty": "No scenes yet.",
+		"unavailable": "Scenes aren't available right now. Please try again later.",
+		"sessionEnded": "This scene has ended.",
+		"turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
+		"goalsMet": "{met} of {total} goals done",
+		"level": {
+			"a2": "A2",
+			"b1": "B1",
+			"b2": "B2",
+			"met": "Done",
+			"partial": "Partly done",
+			"notMet": "Not done",
+			"unknown": "Couldn't tell"
+		},
+		"card": {
+			"you": "You are",
+			"them": "You talk to",
+			"goals": "Get these done",
+			"expressions": "Useful expressions",
+			"canDo": "After this you can",
+			"time": "15 minutes at most"
+		},
+		"start": "Start",
+		"disclaimer": {
+			"title": "Before you start",
+			"what": "This is spoken English practice. You talk to an AI playing a part in an everyday scene, and afterwards you see what you got done.",
+			"not": "The other side is an AI, not a real person and not a professional. What it says in the scene is made up for practice: prices, times and offers are not real. The review is there to help you practise; it is not an exam result. You can end at any time.",
+			"help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
+			"agree": "I understand, start",
+			"later": "Not now"
+		},
+		"aiLabel": "AI role",
+		"end": "End",
+		"turn": "Turn {n} of {total}",
+		"youSpoke": "You spoke",
+		"suggest": "You could say",
+		"goals": {
+			"open": "Goals"
+		},
+		"mic": {
+			"talk": "Tap to talk",
+			"done": "Done",
+			"remaining": "{s}s left"
+		},
+		"consent": {
+			"title": "Turn on the microphone",
+			"body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted after 30 days.",
+			"allow": "Turn on microphone",
+			"later": "Not now"
+		},
+		"taskDone": {
+			"title": "You got everything done",
+			"body": "End here and see your review, or keep talking to practise more.",
+			"end": "End now",
+			"continue": "Keep going"
+		},
+		"closing": {
+			"wait": "Wrapping up…"
+		},
+		"done": "Done",
+		"review": {
+			"open": "See your review",
+			"wait": "Putting your review together…",
+			"failed": "We couldn't put this review together. Here is what you said.",
+			"yourLines": "What you said",
+			"none": "This scene has no review.",
+			"lastTime": "Last time: {met} of {total} goals done",
+			"fixes": "Better ways to say it",
+			"expressions": "Expressions you used",
+			"neverSaid": "Not mentioned",
+			"unknown": "We couldn't tell from what was said",
+			"again": "Practise this scene again",
+			"other": "Choose another scene"
+		},
+		"result": {
+			"passed": "Done",
+			"notDone": "Not finished",
+			"cannotJudge": "Couldn't be judged"
+		},
+		"records": {
+			"open": "Practice records",
+			"empty": "No practice yet.",
+			"removed": "A scene that is no longer offered",
+			"expired": "Review deleted after 30 days",
+			"clear": "Clear practice records",
+			"clearTitle": "Clear all practice records?",
+			"clearBody": "This deletes every scene, review and record you have. It can't be undone.",
+			"clearYes": "Clear",
+			"clearNo": "Cancel"
+		}
 	}
 }
