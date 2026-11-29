@@ -267,6 +267,13 @@ describe('the Live picker (KAZI-1521)', () => {
     await mountPicker();
     expect(m.end).toHaveBeenCalledWith('old2');
   });
+
+  it('the card and then the picker see the same left-open session: end is sent once per visit (#325 R1 ②)', async () => {
+    m.home.mockResolvedValue(ok({ ...HOME, open_session_id: 'old3' }));
+    await mount();
+    await mountPicker();
+    expect(m.end).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Starting a session', () => {
@@ -279,7 +286,7 @@ describe('Starting a session', () => {
     expect(body).toMatchObject({ host: 'warm', topic_id: 't1' });
     expect(body.request_id).toMatch(/^[A-Za-z0-9_-]{8,40}$/);
     expect(m.setStarted).toHaveBeenCalledWith({ session: SESSION, host: HOSTS[0], aigcLabel: false });
-    expect(m.push).toHaveBeenCalledWith('/zh/radio/live');
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio/live');
   });
 
   it('KAZI-1242: availability.aigc_label is handed to the Live screen (the rhythm before the opening)', async () => {
@@ -297,7 +304,7 @@ describe('Starting a session', () => {
     expect(m.toast).toHaveBeenCalledWith('states.retry', 'error');
     await click(q('radio-live-start'));
     expect(m.start.mock.calls[1][0].request_id).toBe(m.start.mock.calls[0][0].request_id);
-    expect(m.push).toHaveBeenCalledTimes(1);
+    expect(m.replace).toHaveBeenCalledTimes(1);
   });
 
   it('a new choice is a new request', async () => {
@@ -354,6 +361,24 @@ describe('Starting a session', () => {
     expect(m.toast).not.toHaveBeenCalled();
   });
 
+  it('the radio home reads its status again on the way back (#325 R1 ①): a radio 403 is not hidden by a 15 s cache', async () => {
+    client.setQueryData(['radio-home'], { access: 'open', home: {} });
+    m.start.mockResolvedValue(fail(403, 'radio_pro_required'));
+    await mountPicker();
+    expect(client.getQueryState(['radio-home'])?.isInvalidated).toBe(false);
+    await click(q('radio-live-start'));
+    expect(client.getQueryState(['radio-home'])?.isInvalidated).toBe(true);
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+  });
+
+  it('a picker that finds Live Room hidden also makes the radio home read again', async () => {
+    client.setQueryData(['radio-home'], { access: 'open', home: {} });
+    m.home.mockResolvedValue(fail(403, 'radio_not_in_audience'));
+    await mountPicker();
+    expect(client.getQueryState(['radio-home'])?.isInvalidated).toBe(true);
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio');
+  });
+
   it('404: Live Room was switched off; back to the radio home, where the section is gone', async () => {
     m.start.mockResolvedValue(fail(404));
     m.home.mockResolvedValueOnce(ok(HOME)).mockResolvedValue(fail(404));
@@ -408,7 +433,7 @@ describe('The disclaimer', () => {
     await click(q('radio-live-disclaimer-agree'));
     expect(m.ack).toHaveBeenCalledTimes(1);
     expect(m.start.mock.calls[0][0]).toMatchObject({ host: 'warm', topic_id: 't2' });
-    expect(m.push).toHaveBeenCalledWith('/zh/radio/live');
+    expect(m.replace).toHaveBeenCalledWith('/zh/radio/live');
     expect(q('radio-live-disclaimer')).toBeNull();
   });
 

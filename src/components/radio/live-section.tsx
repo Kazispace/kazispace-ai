@@ -10,6 +10,7 @@ import { ChevronRight, Loader2 } from 'lucide-react';
 import { BackLink } from '@/components/navigation/back-link';
 import { PlayerShell } from '@/components/radio/player-parts';
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { RADIO_HOME_KEY } from '@/hooks/use-radio-home';
 import { newRadioRequestId } from '@/lib/radio/api';
 import {
   LIVE_CODE_REFUSED,
@@ -52,9 +53,13 @@ export function topicsForHost(topics: LiveTopic[], host: string | null): LiveTop
  */
 let refusedThisVisit = false;
 
+/** Sessions left open that this visit has already ended: `POST end` goes once, whichever screen saw it first. */
+const endedThisVisit = new Set<string>();
+
 /** Tests only: start a new visit. */
 export function resetLiveRefused(): void {
   refusedThisVisit = false;
+  endedThisVisit.clear();
 }
 
 /** `GET live/home`, read fresh on each screen that shows it, plus the one-time end of a session left open. */
@@ -64,12 +69,12 @@ function useLiveHome(enabled = true) {
   const home = query.data?.home ?? null;
   const access: LiveSectionAccess | null = query.data?.access ?? (query.isError ? 'error' : null);
 
-  // A session left by a closed tab is ended here rather than resumed: once, not waited for (Ending).
-  const ended = useRef<Set<string>>(new Set());
+  // A session left by a closed tab is ended here rather than resumed: once per visit, not waited for (Ending;
+  // #325 review R1 ②: the card and the picker can both see the same id before the server has closed it).
   const openId = home?.open_session_id ?? null;
   useEffect(() => {
-    if (openId && !ended.current.has(openId)) {
-      ended.current.add(openId);
+    if (openId && !endedThisVisit.has(openId)) {
+      endedThisVisit.add(openId);
       sendLiveEnd(openId);
     }
   }, [openId]);
@@ -180,12 +185,20 @@ export function LivePicker({ locale }: { locale: string }) {
   // so a resend never starts a second session. A new choice is a new request.
   const pending = useRef<Pending | null>(null);
 
-  const goHome = () => routerRef.current.replace(radioHomeHref(locale));
+  // Back to the radio home, which reads its status again (live-room.md 0.15, The Live picker; #325 review R1 ①):
+  // the radio home keeps its read for 15 s, and the answer that sent the user back may be the radio's own `403`
+  // (D36/D37), which the home must now show instead of what it had before the picker opened.
+  const goHome = () => {
+    void queryClient.invalidateQueries({ queryKey: RADIO_HOME_KEY });
+    routerRef.current.replace(radioHomeHref(locale));
+  };
+  const goHomeRef = useRef(goHome);
+  goHomeRef.current = goHome;
   // Chinese interface only (KAZI-1442); "off" / "not available here" / the radio closed: back to the radio home.
   const leave = !offered || refusedThisVisit || access === 'hidden';
   useEffect(() => {
-    if (leave) routerRef.current.replace(radioHomeHref(locale));
-  }, [leave, locale]);
+    if (leave) goHomeRef.current();
+  }, [leave]);
 
   // One host is always selected: the first, each time the picker opens. The first topic when the host changes.
   const hosts = home?.hosts ?? [];
@@ -209,7 +222,9 @@ export function LivePicker({ locale }: { locale: string }) {
     if (res.success && res.data) {
       pending.current = null;
       setStartedLiveSession({ session: res.data, host, aigcLabel: home?.availability.aigc_label === true });
-      router.push(radioLiveHref(locale));
+      // The Live screen takes the picker's place in history: after a session, back never lands on the topic list
+      // (live-room.md 0.15, Screens and back; #325 review R1 ③).
+      router.replace(radioLiveHref(locale));
       return;
     }
     if (res.errorCode === 'NETWORK_ERROR') {
@@ -253,7 +268,7 @@ export function LivePicker({ locale }: { locale: string }) {
     }
     if (res.status === 404) {
       // Live Room was switched off: back to the radio home, where the section is gone.
-      reload();
+      void queryClient.invalidateQueries({ queryKey: LIVE_HOME_KEY });
       goHome();
       return;
     }
