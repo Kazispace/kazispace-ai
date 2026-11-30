@@ -436,14 +436,14 @@ function Shell({
   return (
     <div className={cn('h-full overflow-y-auto', RADIO_PAGE)} data-testid="radio-home">
       {back ? <div className="mx-auto max-w-2xl px-4 pt-2">{back}</div> : null}
-      <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 pb-10 pt-2">
+      <div className="mx-auto flex max-w-2xl flex-col gap-5 px-4 pb-10 pt-2" data-testid="radio-home-body">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-radio-text">{title}</h1>
           {action}
         </div>
         {resume}
         {children}
-      </main>
+      </div>
     </div>
   );
 }

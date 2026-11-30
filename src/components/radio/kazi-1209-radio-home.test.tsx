@@ -254,7 +254,9 @@ describe('Radio home', () => {
     await home();
     expect(m.replace).not.toHaveBeenCalled();
     expect(q('radio-coming-soon')?.textContent).toContain('studio.comingSoon');
-    expect(container.querySelector('main button, main a')).toBeNull();
+    // KAZI-1550: the shell owns the page's one <main>, so the body is named by test id (not `main`, which would now match nothing).
+    expect(q('radio-home-body')).not.toBeNull();
+    expect(q('radio-home-body')!.querySelector('button, a')).toBeNull();
   });
 
   it('an interface neither Chinese nor English says studio.comingSoon without asking the server (KAZI-1442)', async () => {

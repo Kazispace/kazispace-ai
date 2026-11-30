@@ -612,7 +612,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       </div>
       <p className="sr-only" role="status">{`${card.role_name}, ${t('aiLabel')}`}</p>
 
-      <main className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto px-4 py-4">
         {/* KAZI-1541 (0.5): the goal strip — a mark per goal and the count; one tap target for the goals sheet. */}
         <div className="mx-auto mb-4 max-w-2xl">
           <button
@@ -687,7 +687,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
             </li>
           ) : null}
         </ol>
-      </main>
+      </div>
 
       <footer className="px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3">
         {consentOpen && phase === 'talk' ? (

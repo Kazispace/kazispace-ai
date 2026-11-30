@@ -111,7 +111,8 @@ function SessionNavShellFrame({ locale, children }: SessionNavShellProps) {
   if (isTelegramMiniApp && isTelegramWebApp()) {
     return (
       <ActiveAgentSessionsProvider>
-        {children}
+        {/* KAZI-1550: no shell chrome here, but the page still has its one main landmark. */}
+        <main>{children}</main>
       </ActiveAgentSessionsProvider>
     );
   }
@@ -596,27 +597,32 @@ function WorkspaceCenterColumn({
           {examMode ? (
             <ExamModeSwitch mode={examMode} onChange={onExamModeChange} panelId={examPanelId} />
           ) : null}
-          <main
-            id={examMode ? examPanelId('chat') : undefined}
-            role={examMode ? 'tabpanel' : undefined}
-            aria-labelledby={examMode ? 'exam-mode-tab-chat' : undefined}
-            hidden={examMode === 'form'}
-            className={cn('min-h-0 flex-1 overflow-hidden', examMode === 'form' && 'hidden')}
-          >
-            {children}
-          </main>
-          {examMode === 'form' ? (
-            // Form mode (KAZI-1493; kazispace-ui Exam 0.7.2): a preset conversation shown as a form.
+          {/* KAZI-1550: the page's one main landmark, owned here; pages inside the shell use plain containers.
+              It never carries another role and is never hidden, so Exam mode keeps a main landmark too: the
+              Chat and Form tab panels (KAZI-1493, KAZI-1510) sit inside it, with their ids, roles and labels unchanged. */}
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div
-              id={examPanelId('form')}
-              role="tabpanel"
-              aria-labelledby="exam-mode-tab-form"
-              data-testid="exam-form-panel"
-              className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
+              id={examMode ? examPanelId('chat') : undefined}
+              role={examMode ? 'tabpanel' : undefined}
+              aria-labelledby={examMode ? 'exam-mode-tab-chat' : undefined}
+              hidden={examMode === 'form'}
+              className={cn('min-h-0 flex-1 overflow-hidden', examMode === 'form' && 'hidden')}
             >
-              <ExamFormPanel locale={locale} />
+              {children}
             </div>
-          ) : null}
+            {examMode === 'form' ? (
+              // Form mode (KAZI-1493; kazispace-ui Exam 0.7.2): a preset conversation shown as a form.
+              <div
+                id={examPanelId('form')}
+                role="tabpanel"
+                aria-labelledby="exam-mode-tab-form"
+                data-testid="exam-form-panel"
+                className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
+              >
+                <ExamFormPanel locale={locale} />
+              </div>
+            ) : null}
+          </main>
         </div>
         <div
           ref={(el) => portal?.setPortalHost(el)}

@@ -336,7 +336,7 @@ function InterviewPageContent({ locale }: { locale: string }) {
           onDismiss={sessionStale.dismiss}
         />
       ) : null}
-      <main className="flex min-h-0 flex-1 w-full flex-col">
+      <div className="flex min-h-0 flex-1 w-full flex-col">
         {needsLogin ? (
           <div className="flex-1 flex items-center justify-center p-6">
             <div className="bg-blue-50 border border-blue-100 rounded-xl p-6 text-center max-w-sm">
@@ -388,7 +388,7 @@ function InterviewPageContent({ locale }: { locale: string }) {
             {chatBody}
           </HubAgentShell>
         )}
-      </main>
+      </div>
     </div>
   );
 }
