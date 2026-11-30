@@ -578,7 +578,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   const turnNo = Math.min(turnsDone + 1, card.turns_max);
   const cover = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
   const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-5 text-sm font-medium text-white ring-2 ring-radio-ring disabled:opacity-60';
-  const plain = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-radio-surface-raised px-4 text-sm text-radio-text';
+  const plain = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-radio-muted px-4 text-sm text-radio-text';
 
   return (
     <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="scene-screen" data-phase={phase}>
@@ -843,7 +843,7 @@ function SceneConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: 
   useEffect(() => {
     ref.current?.focus();
   }, []);
-  const btn = 'min-h-11 flex-1 rounded-lg border border-radio-surface-raised bg-radio-surface px-3 py-2 text-sm font-medium text-radio-text hover:bg-radio-surface-raised';
+  const btn = 'min-h-11 flex-1 rounded-lg border border-radio-muted bg-radio-surface px-3 py-2 text-sm font-medium text-radio-text hover:bg-radio-surface-raised';
   return (
     <section ref={ref} tabIndex={-1} aria-labelledby="scene-consent-title" data-testid="scene-consent" className="mx-auto max-w-2xl rounded-xl border border-radio-surface-raised p-4 outline-none">
       <h2 id="scene-consent-title" className="text-sm font-semibold text-radio-text">
@@ -926,7 +926,7 @@ function GoalsSheet({
           })}
         </ol>
         <div className="mt-4 flex justify-end">
-          <button type="button" onClick={onClose} data-testid="scene-goals-close" className="min-h-11 rounded-lg border border-radio-surface-raised px-4 text-sm text-radio-text">
+          <button type="button" onClick={onClose} data-testid="scene-goals-close" className="min-h-11 rounded-lg border border-radio-muted px-4 text-sm text-radio-text">
             {tNotice('close')}
           </button>
         </div>

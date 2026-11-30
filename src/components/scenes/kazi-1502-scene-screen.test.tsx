@@ -463,6 +463,11 @@ describe('The goals sheet', () => {
     expect(expr.getAttribute('aria-pressed')).toBe('false');
     await click(expr);
     expect(qa('scene-goals-expression')[0].getAttribute('aria-pressed')).toBe('true');
+    // An outlined button's edge is visible: not surface-raised on surface (1.09:1), but text-muted (kazispace-ui #120 R1).
+    for (const b of Array.from(document.querySelectorAll('button'))) {
+      expect(b.className).not.toMatch(/border-radio-surface-raised/);
+    }
+    expect(q('scene-goals-close')?.className).toContain('border-radio-muted');
     expect(m.events.mock.calls.at(-1)?.[1][0].kind).toBe('scenario_expression_tap');
     for (const call of m.events.mock.calls) {
       // An event carries an id and a kind (and the choice): no text, no time.
