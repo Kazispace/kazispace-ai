@@ -25,6 +25,14 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
+/**
+ * Both buttons on the radio tone (kazispace-ui #334 R1): the ghost variant brings `hover:text-accent-foreground`
+ * (near-black, 1.62:1 on radio.surface-raised) and a white `ring-offset-background`; each is replaced here.
+ */
+const RADIO_BUTTON =
+  'border border-radio-muted text-radio-text hover:bg-radio-surface-raised hover:text-radio-text ' +
+  'ring-offset-radio-surface focus-visible:ring-radio-ring';
+
 export function ConfirmDialog({
   open,
   title,
@@ -97,7 +105,7 @@ export function ConfirmDialog({
             ref={cancelButtonRef}
             variant="ghost"
             onClick={onCancel}
-            className={cn(tone === 'radio' && 'border border-radio-muted text-radio-text hover:bg-radio-surface-raised')}
+            className={cn(tone === 'radio' && RADIO_BUTTON)}
           >
             {cancelLabel}
           </Button>
@@ -106,7 +114,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             className={cn(
               tone === 'radio'
-                ? 'border border-radio-muted font-semibold text-radio-text hover:bg-radio-surface-raised'
+                ? cn(RADIO_BUTTON, 'font-semibold')
                 : destructive && 'bg-red-500 hover:bg-red-600'
             )}
           >

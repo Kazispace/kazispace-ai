@@ -94,7 +94,7 @@ import { SceneScreen } from '@/components/scenes/scene-screen';
 import { sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import { finishedSceneFor, peekStartedScene, setFinishedScene, setStartedScene, takeStartedScene } from '@/lib/scenario/session';
 import type { ScenarioCard, ScenarioReview, ScenarioSession, ScenarioTurn } from '@/types/scenario';
-import { lightLookClasses } from '@/components/scenes/scenes-look';
+import { lightLookClasses } from '@/components/scenes/scenes-look.test-utils';
 
 const CARD: ScenarioCard = {
   key: 'team_meeting_b1',

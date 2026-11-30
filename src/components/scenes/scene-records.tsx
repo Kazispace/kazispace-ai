@@ -103,7 +103,7 @@ export function SceneRecords({ locale }: { locale: string }) {
               ))}
             </ul>
             {next ? (
-              <button type="button" onClick={() => void older()} disabled={more} data-testid="scene-records-more" className={button}>
+              <button type="button" onClick={() => void older()} disabled={more} data-testid="scene-records-more" className="inline-flex min-h-11 items-center text-sm font-medium text-radio-text underline disabled:opacity-60">
                 {more ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
                 {t('records.more')}
               </button>

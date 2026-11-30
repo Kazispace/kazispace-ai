@@ -44,7 +44,7 @@ import { resetScenesVisit } from '@/components/scenes/use-scenes-home';
 import { scenesAccessOf } from '@/lib/scenario/api';
 import { isScenarioLocale, sceneCardHref, scenePlayHref, scenesHref } from '@/lib/scenario/routes';
 import { takeStartedScene } from '@/lib/scenario/session';
-import { lightLookClasses } from '@/components/scenes/scenes-look';
+import { lightLookClasses } from '@/components/scenes/scenes-look.test-utils';
 import { isTopLevelScreen, resolveTopLevelDestination } from '@/lib/top-level-nav';
 import type { ScenarioCard, ScenarioHome, ScenarioSession } from '@/types/scenario';
 

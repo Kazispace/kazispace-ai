@@ -40,7 +40,7 @@ import { SceneReview } from '@/components/scenes/scene-review';
 import { sceneRecordsHref, sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import { isTopLevelScreen } from '@/lib/top-level-nav';
 import type { ScenarioRecord } from '@/types/scenario';
-import { lightLookClasses } from '@/components/scenes/scenes-look';
+import { lightLookClasses } from '@/components/scenes/scenes-look.test-utils';
 
 const rec = (over: Partial<ScenarioRecord> = {}): ScenarioRecord => ({
   session_id: 's1',
@@ -193,7 +193,11 @@ describe('Clearing', () => {
     expect(m.clear).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('scenes.records.clearTitle');
     expect(document.body.textContent).toContain('scenes.records.clearBody');
-    // KAZI-1538 (D52): the confirmation on the dark surface, no red.
+    // KAZI-1538 (D52): the confirmation on the dark surface, no red; its buttons keep the light text on hover and a
+    // dark ring offset (#334 R1: the ghost variant's near-black hover text and white ring offset are replaced).
+    for (const b of Array.from(document.body.querySelectorAll('[role="dialog"] button, [role="alertdialog"] button'))) {
+      if (b.textContent) expect(b.className).toContain('hover:text-radio-text');
+    }
     expect(document.body.querySelector('[role="dialog"] .bg-radio-surface, [role="alertdialog"] .bg-radio-surface, .bg-radio-surface[role="dialog"]')).not.toBeNull();
     expect(lightLookClasses(document.body)).toEqual([]);
     await click(dialogButton('scenes.records.clearYes') ?? null);
