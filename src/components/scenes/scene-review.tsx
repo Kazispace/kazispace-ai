@@ -10,8 +10,9 @@ import { newRadioRequestId } from '@/lib/radio/api';
 import { SCENARIO_CODE_NO_REVIEW, getScenarioReview, postScenarioEvents } from '@/lib/scenario/api';
 import { isScenarioLocale, sceneCardHref, scenesHref } from '@/lib/scenario/routes';
 import { finishedSceneFor } from '@/lib/scenario/session';
-import type { ScenarioGoalLevel, ScenarioResult, ScenarioReview, ScenarioReviewGoal } from '@/types/scenario';
-import { RADIO_PAGE } from '@/lib/radio/theme';
+import { RESULT_KEY, ResultBadge } from '@/components/scenes/result-badge';
+import type { ScenarioGoalLevel, ScenarioReview, ScenarioReviewGoal } from '@/types/scenario';
+import { RADIO_ACCENT, RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
 
 /** `pending` with no `retry_after_ms`, or the network failed: ask again after this. */
@@ -19,11 +20,8 @@ export const REVIEW_POLL_MS = 1_500;
 /** Network failures in a row before the review says it cannot be read. */
 export const REVIEW_NETWORK_TRIES = 4;
 
-export const RESULT_KEY: Record<ScenarioResult, string> = {
-  passed: 'result.passed',
-  not_done: 'result.notDone',
-  cannot_judge: 'result.cannotJudge',
-};
+/** Kept here for callers that imported it before the badge had its own file. */
+export { RESULT_KEY };
 const LEVEL_KEY: Record<ScenarioGoalLevel, string> = {
   met: 'goal.met',
   partial: 'goal.partial',
@@ -107,6 +105,8 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
 
   const listHref = scenesHref(locale);
   const button = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-radio-muted text-radio-text px-4 text-sm hover:bg-radio-surface-raised';
+  // Scenario English 0.6, Review layout: "again" is the screen's one primary action.
+  const primary = cn('inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium hover:opacity-90', RADIO_ACCENT);
   const review = state.kind === 'review' ? state.review : null;
 
   return (
@@ -140,17 +140,7 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
           </div>
         ) : (
           <>
-            {review.result ? (
-              // `cannot_judge` is not a failure and is not drawn as one: no red (Result labels).
-              <h1 className="text-xl font-semibold text-radio-text" data-testid="scene-review-result">
-                {t(RESULT_KEY[review.result])}
-              </h1>
-            ) : null}
-            {finished?.lastResult && review.goals ? (
-              <p className="text-sm text-radio-muted" data-testid="scene-review-last-time">
-                {t('review.lastTime', { met: finished.lastResult.goals_met, total: finished.lastResult.goals_total })}
-              </p>
-            ) : null}
+            <ReviewSummary review={review} lastResult={finished?.lastResult ?? null} />
             {review.goals ? (
               <ul className="space-y-3" data-testid="scene-review-goals">
                 {review.goals.map((goal) => (
@@ -183,10 +173,11 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
                           <p lang="en" className="text-sm text-radio-muted">
                             {fix.said}
                           </p>
-                          <p lang="en" className="mt-1 text-sm font-medium text-radio-text">
+                          {/* Not struck through: it is the user's line, not a mistake to cross out (0.6). */}
+                          <p lang="en" className="mt-1 text-base font-semibold text-radio-text" data-testid="scene-review-better">
                             {fix.better}
                           </p>
-                          <p className="mt-1 text-xs text-radio-secondary">{fix.why_zh}</p>
+                          <p className="mt-1.5 text-xs text-radio-secondary">{fix.why_zh}</p>
                         </li>
                       ))}
                     </ul>
@@ -197,9 +188,10 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
                     <h2 id="scene-review-expressions" className="text-sm font-semibold text-radio-text">
                       {t('review.expressions')}
                     </h2>
-                    <ul className="mt-2 space-y-1">
+                    {/* Filled chips, as on the task card: not tap targets (0.6). */}
+                    <ul className="mt-2 flex flex-wrap gap-2">
                       {review.expressions.map((e) => (
-                        <li key={e.text} lang="en" className="text-sm text-radio-secondary">
+                        <li key={e.text} lang="en" className="rounded-full bg-radio-surface-raised px-3 py-1 text-sm text-radio-text" data-testid="scene-review-expression">
                           {e.text}
                         </li>
                       ))}
@@ -208,9 +200,9 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
                 ) : null}
               </>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2">
               {againKey ? (
-                <Link href={sceneCardHref(locale, againKey)} onClick={onAgain} className={button} data-testid="scene-review-again">
+                <Link href={sceneCardHref(locale, againKey)} onClick={onAgain} className={primary} data-testid="scene-review-again">
                   {t('review.again')}
                 </Link>
               ) : null}
@@ -225,31 +217,97 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
   );
 }
 
+/**
+ * The summary card (Scenario English 0.6, Review layout): the goals-done ring, the result badge, the goals-met
+ * count and "last time". Each piece is left out when its data is; with none of them, the card is.
+ */
+function ReviewSummary({ review, lastResult }: { review: ScenarioReview; lastResult: { goals_met: number; goals_total: number } | null }) {
+  const t = useTranslations('scenes');
+  const goals = review.goals ?? null;
+  if (!review.result && !goals) return null;
+  // The same count the records keep: goals whose level is `met`.
+  const met = goals ? goals.filter((g) => g.level === 'met').length : 0;
+  return (
+    <section className="flex items-center gap-4 rounded-xl bg-radio-surface p-4" data-testid="scene-review-summary">
+      {goals ? <GoalsRing met={met} total={goals.length} /> : null}
+      <div className="min-w-0 flex-1 space-y-1.5">
+        {review.result ? (
+          // `cannot_judge` is not a failure and is not drawn as one: no red (Result labels).
+          <h1 data-testid="scene-review-result">
+            <ResultBadge result={review.result} label={t(RESULT_KEY[review.result])} testId="scene-review-result-badge" className="px-2.5 py-1 text-sm font-medium" />
+          </h1>
+        ) : null}
+        {goals ? (
+          <p className="text-sm font-medium text-radio-text" data-testid="scene-review-count">
+            {t('goalsMet', { met, total: goals.length })}
+          </p>
+        ) : null}
+        {lastResult && goals ? (
+          <p className="text-xs text-radio-muted" data-testid="scene-review-last-time">
+            {t('review.lastTime', { met: lastResult.goals_met, total: lastResult.goals_total })}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/** Decorative: `scenes.goalsMet` says the same in words. One colour for every result, never red. */
+function GoalsRing({ met, total }: { met: number; total: number }) {
+  const r = 20;
+  const length = 2 * Math.PI * r;
+  const share = total > 0 ? Math.min(met, total) / total : 0;
+  return (
+    <svg width="48" height="48" viewBox="0 0 48 48" className="shrink-0 -rotate-90" aria-hidden data-testid="scene-review-ring" data-share={share.toFixed(2)}>
+      <circle cx="24" cy="24" r={r} fill="none" strokeWidth="4" className="stroke-radio-surface-raised" />
+      {share > 0 ? (
+        <circle
+          cx="24"
+          cy="24"
+          r={r}
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={`${share * length} ${length}`}
+          className="stroke-radio-progress"
+        />
+      ) : null}
+    </svg>
+  );
+}
+
 function GoalRow({ goal }: { goal: ScenarioReviewGoal }) {
   const t = useTranslations('scenes');
   const level = goal.level ?? null;
   // `reason` is a code for KaziSpace's use and is never shown.
-  const evidence =
-    level === 'unknown' ? null : goal.evidence || null;
+  const evidence = level === 'unknown' ? null : goal.evidence || null;
   return (
     <li className="rounded-xl bg-radio-surface p-3" data-testid="scene-review-goal" data-level={level ?? ''}>
       <p className="text-sm text-radio-text">{goal.text}</p>
       {level ? (
-        <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-radio-text" data-testid="scene-review-level">
-          <LevelMark level={level} />
-          {t(LEVEL_KEY[level])}
+        // A status chip: mark and words, the same for every level apart from them (0.6). Not a tap target.
+        <p className="mt-2">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full bg-radio-surface-raised px-2.5 py-0.5 text-xs font-medium text-radio-text"
+            data-testid="scene-review-level"
+          >
+            <LevelMark level={level} />
+            {t(LEVEL_KEY[level])}
+          </span>
         </p>
       ) : null}
       {evidence ? (
-        <p lang="en" className="mt-1 text-sm text-radio-secondary" data-testid="scene-review-evidence">
+        // The user's own line, as a quote; the bar on the leading (logical start) edge (#338 R1).
+        <blockquote lang="en" className="mt-2 border-s-2 border-radio-muted ps-3 text-sm text-radio-secondary" data-testid="scene-review-evidence">
           {evidence}
-        </p>
+        </blockquote>
       ) : level === 'not_met' ? (
-        <p className="mt-1 text-sm text-radio-muted" data-testid="scene-review-evidence">
+        // Not the user's words: no quote bar.
+        <p className="mt-2 text-sm text-radio-muted" data-testid="scene-review-evidence">
           {t('review.neverSaid')}
         </p>
       ) : level === 'unknown' ? (
-        <p className="mt-1 text-sm text-radio-muted" data-testid="scene-review-evidence">
+        <p className="mt-2 text-sm text-radio-muted" data-testid="scene-review-evidence">
           {t('review.unknown')}
         </p>
       ) : null}
@@ -259,5 +317,5 @@ function GoalRow({ goal }: { goal: ScenarioReviewGoal }) {
 
 function LevelMark({ level }: { level: ScenarioGoalLevel }) {
   const Icon = LEVEL_MARK[level];
-  return <Icon className="h-4 w-4 shrink-0" aria-hidden data-testid="scene-review-mark" data-mark={level} />;
+  return <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden data-testid="scene-review-mark" data-mark={level} />;
 }
