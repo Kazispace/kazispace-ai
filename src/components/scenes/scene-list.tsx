@@ -135,11 +135,11 @@ function SceneCardRow({
     <Link
       href={sceneCardHref(locale, card.key)}
       data-testid="scene-card"
-      className="flex items-center gap-3 rounded-xl bg-radio-surface p-3 hover:bg-radio-surface-raised"
+      className="flex items-center gap-3 rounded-xl bg-radio-surface p-3 hover:ring-1 hover:ring-radio-muted"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-radio-text">{card.title_zh}</span>
-        <span lang="en" className="block truncate text-xs text-radio-secondary" data-testid="scene-card-title-en">
+        <span lang="en" className="line-clamp-2 block text-xs text-radio-secondary" data-testid="scene-card-title-en">
           {card.title_en}
         </span>
         <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-radio-muted">

@@ -251,6 +251,10 @@ describe('The scene list: covers, tags and badges (KAZI-1539, Scenario English 0
     const cards = qa('scene-card');
     expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.textContent).toBe(HOME.cards[0].title_en);
     expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.getAttribute('lang')).toBe('en');
+    // #335 R1: two lines, not cut to one (the end of a B1/B2 title is what tells the levels apart); and the card's
+    // hover is an outline, so the badge's surface-raised fill keeps its shape.
+    expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.className).toContain('line-clamp-2');
+    expect(cards[0].className).not.toContain('hover:bg-radio-surface-raised');
     expect(cards[0].querySelector('[data-testid="scene-card-level"]')?.className).toContain('border-radio-muted');
     const badge = cards[1].querySelector('[data-testid="scene-card-result"]') as HTMLElement;
     expect(badge.textContent).toBe('scenes.result.notDone');
