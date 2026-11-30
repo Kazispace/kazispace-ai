@@ -12,6 +12,7 @@ import type { AgentSurfaceId } from '@/lib/agent-transition/types';
 import { AGENT_REGISTRY, getAgentLabel, type AgentRegistryEntry } from '@/lib/agents/registry';
 import type { SupportedLocale } from '@/lib/constants';
 import { resolveSpaceIdFromPathname } from '@/lib/space-nav';
+import { resolveTopLevelDestination } from '@/lib/top-level-nav';
 
 import type { AgentSessionSummary } from '@/types';
 
@@ -178,6 +179,15 @@ export function resolveActiveNavRowId(pathname: string): SessionNavRowId {
   if (surface === 'clinic') return 'clinic';
   const agentId = getDedicatedHubAgentFromPathname(pathname);
   return agentId ?? 'clinic';
+}
+
+/**
+ * The conversation list's current row (KAZI-1537). The list holds Exam's conversations, so off Exam (Scenes,
+ * Radio, Messages, Me) no row is current: `resolveActiveNavRowId` alone falls back to the main chat for any path
+ * it does not know, which lit 门诊 while the user was on Scenes.
+ */
+export function activeConversationRowId(pathname: string, locale: string): SessionNavRowId | null {
+  return resolveTopLevelDestination(pathname, locale) === 'exam' ? resolveActiveNavRowId(pathname) : null;
 }
 
 export function navigateToSessionNavTarget(

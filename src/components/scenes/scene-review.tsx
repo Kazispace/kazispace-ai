@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Check, CircleHelp, Contrast, Loader2, X, type LucideIcon } from 'lucide-react';
 
 import { BackLink } from '@/components/navigation/back-link';
 import { newRadioRequestId } from '@/lib/radio/api';
@@ -29,7 +29,8 @@ const LEVEL_KEY: Record<ScenarioGoalLevel, string> = {
   unknown: 'goal.unknown',
 };
 /** A mark and its label text, never colour alone (Accessibility). */
-const LEVEL_MARK: Record<ScenarioGoalLevel, string> = { met: '✓', partial: '◐', not_met: '✕', unknown: '?' };
+/** One icon set, one size, on the text's line (KAZI-1537: the ◐ glyph was smaller than ✓ and sat low). */
+const LEVEL_MARK: Record<ScenarioGoalLevel, LucideIcon> = { met: Check, partial: Contrast, not_met: X, unknown: CircleHelp };
 
 type State =
   | { kind: 'pending' }
@@ -230,10 +231,8 @@ function GoalRow({ goal }: { goal: ScenarioReviewGoal }) {
     <li className="rounded-xl border border-workspace-border bg-workspace-bg p-3" data-testid="scene-review-goal" data-level={level ?? ''}>
       <p className="text-sm text-workspace-text">{goal.text}</p>
       {level ? (
-        <p className="mt-1 text-sm font-medium text-workspace-text" data-testid="scene-review-level">
-          <span aria-hidden className="mr-1">
-            {LEVEL_MARK[level]}
-          </span>
+        <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-workspace-text" data-testid="scene-review-level">
+          <LevelMark level={level} />
           {t(LEVEL_KEY[level])}
         </p>
       ) : null}
@@ -252,4 +251,9 @@ function GoalRow({ goal }: { goal: ScenarioReviewGoal }) {
       ) : null}
     </li>
   );
+}
+
+function LevelMark({ level }: { level: ScenarioGoalLevel }) {
+  const Icon = LEVEL_MARK[level];
+  return <Icon className="h-4 w-4 shrink-0" aria-hidden data-testid="scene-review-mark" data-mark={level} />;
 }

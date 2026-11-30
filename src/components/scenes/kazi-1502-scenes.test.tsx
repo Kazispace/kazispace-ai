@@ -240,6 +240,7 @@ describe('The task card', () => {
     expect(exprs(goals[0])).toEqual(['Could I have ...', "I'd like a large ..."]);
     expect(exprs(goals[1])).toEqual(['For here, please.']);
     expect(q('scene-can-do')?.textContent).toContain('Can order a drink and say how to pay.');
+    expect(q('scene-can-do')?.textContent).toContain('scenes.card.canDo：'); // full-width after Chinese (KAZI-1537)
     expect(q('scene-length')?.textContent).toContain('scenes.turns:{"n":10}');
     expect(q('scene-length')?.textContent).toContain('scenes.card.time');
   });

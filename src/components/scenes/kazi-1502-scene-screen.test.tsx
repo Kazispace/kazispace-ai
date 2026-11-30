@@ -7,7 +7,7 @@
  * The microphone, the sentence player and the uploader are stand-ins the test drives: the microphone delivers a
  * last piece on demand, the player finishes a part on demand, the uploader answers with what the test queued.
  */
-import { act } from 'react';
+import { StrictMode, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -92,7 +92,7 @@ vi.mock('@/lib/telegram', () => ({ isTelegramWebApp: () => false, getTelegramWeb
 import { SceneReview } from '@/components/scenes/scene-review';
 import { SceneScreen } from '@/components/scenes/scene-screen';
 import { sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
-import { finishedSceneFor, setFinishedScene, setStartedScene, takeStartedScene } from '@/lib/scenario/session';
+import { finishedSceneFor, peekStartedScene, setFinishedScene, setStartedScene, takeStartedScene } from '@/lib/scenario/session';
 import type { ScenarioCard, ScenarioReview, ScenarioSession, ScenarioTurn } from '@/types/scenario';
 
 const CARD: ScenarioCard = {
@@ -184,8 +184,10 @@ beforeEach(() => {
   // Nothing handed over from an earlier test.
   setFinishedScene({ sessionId: 'another', cardKey: 'x', lastResult: null });
 });
-afterEach(() => {
+afterEach(async () => {
   act(() => root.unmount());
+  // The unmount ending waits one task (KAZI-1537): let it run here, not inside the next test.
+  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   container.remove();
 });
 
@@ -229,7 +231,7 @@ describe('Answers', () => {
   it('a turn spoken in Chinese: one way to say it in English under that turn', async () => {
     await mount();
     await say(ok(reply({ used_chinese: true, suggest: 'How about Wednesday?' })));
-    expect(q('scene-suggest')?.textContent).toBe('scenes.suggest: How about Wednesday?');
+    expect(q('scene-suggest')?.textContent).toBe('scenes.suggest：How about Wednesday?'); // full-width after Chinese (KAZI-1537)
     // Not on an English turn, even if the server sent one.
     await played();
     await say(ok(reply({ turn_id: 't2', turn_no: 2, used_chinese: false, suggest: 'x' })));
@@ -452,7 +454,20 @@ describe('The goals sheet', () => {
     await click(q('scene-goals-open'));
     expect(m.events.mock.calls.at(-1)?.[1][0].kind).toBe('scenario_hint_tap');
     expect(q('scene-goals')?.textContent).toContain('提出一个时间');
-    await click(qa('scene-goals-expression')[0]);
+    // KAZI-1537: an unfinished goal's circle is drawn (not the sheet's own colour); the expression is a toggle,
+    // not a disclosure with nothing to disclose.
+    const marks = qa('scene-goals-goal').map((g) => g.querySelector('span')?.className ?? '');
+    expect(marks.every((c) => !/border-radio-surface-raised(\s|$)/.test(c))).toBe(true);
+    const expr = qa('scene-goals-expression')[0];
+    expect(expr.hasAttribute('aria-expanded')).toBe(false);
+    expect(expr.getAttribute('aria-pressed')).toBe('false');
+    await click(expr);
+    expect(qa('scene-goals-expression')[0].getAttribute('aria-pressed')).toBe('true');
+    // An outlined button's edge is visible: not surface-raised on surface (1.09:1), but text-muted (kazispace-ui #120 R1).
+    for (const b of Array.from(document.querySelectorAll('button'))) {
+      expect(b.className).not.toMatch(/border-radio-surface-raised/);
+    }
+    expect(q('scene-goals-close')?.className).toContain('border-radio-muted');
     expect(m.events.mock.calls.at(-1)?.[1][0].kind).toBe('scenario_expression_tap');
     for (const call of m.events.mock.calls) {
       // An event carries an id and a kind (and the choice): no text, no time.
@@ -506,13 +521,38 @@ describe('Ending', () => {
     expect(m.sendEnd.mock.calls).toEqual([['ss1', 'user_end']]);
     expect(m.replace).toHaveBeenCalledWith(sceneReviewHref('zh', 'ss1'));
     act(() => root.unmount());
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(m.sendEnd).toHaveBeenCalledTimes(1);
     root = createRoot(container);
+  });
+
+  it("StrictMode's first mount (unmount, remount) does not end the scene; a real unmount still does (KAZI-1537)", async () => {
+    setStartedScene({ session: SESSION, lastResult: LAST });
+    await act(async () => root.render(<StrictMode><SceneScreen locale="zh" /></StrictMode>));
+    await settle();
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(m.sendEnd).not.toHaveBeenCalled();
+    expect(q('scene-screen')).not.toBeNull();
+    // Handed over after mount: a later scene screen (or a reload) does not get it again.
+    expect(peekStartedScene()).toBeNull();
+    act(() => root.unmount());
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(m.sendEnd.mock.calls).toEqual([['ss1', 'user_end']]);
+    root = createRoot(container);
+  });
+
+  it('the header lines up with the talk column (KAZI-1537)', async () => {
+    await mount();
+    expect(q('scene-header-row')?.className).toContain('max-w-2xl');
+    expect(q('scene-header-row')?.contains(q('scene-end'))).toBe(true);
+    expect(q('scene-header-row')?.contains(q('scene-turn'))).toBe(true);
   });
 
   it('leaving the page any other way ends the scene too', async () => {
     await mount();
     act(() => root.unmount());
+    // The unmount ending waits one task, so a StrictMode remount can cancel it (KAZI-1537).
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(m.sendEnd.mock.calls).toEqual([['ss1', 'user_end']]);
     root = createRoot(container);
   });
@@ -564,7 +604,11 @@ describe('Review', () => {
     const goals = qa('scene-review-goal');
     expect(goals.map((g) => g.getAttribute('data-level'))).toEqual(['met', 'partial', 'not_met', 'unknown']);
     expect(goals.map((g) => g.querySelector('[data-testid="scene-review-level"]')?.textContent)).toEqual([
-      '✓scenes.goal.met', '◐scenes.goal.partial', '✕scenes.goal.notMet', '?scenes.goal.unknown',
+      'scenes.goal.met', 'scenes.goal.partial', 'scenes.goal.notMet', 'scenes.goal.unknown',
+    ]);
+    // A mark and its label, never colour alone (Accessibility); one icon set, one size (KAZI-1537).
+    expect(goals.map((g) => g.querySelector('[data-testid="scene-review-mark"]')?.getAttribute('data-mark'))).toEqual([
+      'met', 'partial', 'not_met', 'unknown',
     ]);
     expect(goals.map((g) => g.querySelector('[data-testid="scene-review-evidence"]')?.textContent)).toEqual([
       'How about Monday?', 'Um... Wednesday?', 'scenes.review.neverSaid', 'scenes.review.unknown',
