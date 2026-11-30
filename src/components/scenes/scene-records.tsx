@@ -14,6 +14,8 @@ import { deleteScenarioRecords, getScenarioRecords } from '@/lib/scenario/api';
 import { isScenarioLocale, sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import { useUIStore } from '@/lib/store';
 import type { ScenarioRecord } from '@/types/scenario';
+import { RADIO_PAGE } from '@/lib/radio/theme';
+import { cn } from '@/lib/utils';
 
 type Load = 'loading' | 'ready' | 'error';
 
@@ -64,29 +66,31 @@ export function SceneRecords({ locale }: { locale: string }) {
     // The user's own time zone and the app's language.
     return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
   };
-  const button = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-workspace-border px-4 text-sm hover:bg-workspace-hover';
+  const button = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-radio-muted text-radio-text px-4 text-sm hover:bg-radio-surface-raised';
 
   return (
-    <div className="flex h-full flex-col bg-gray-bg" data-testid="scene-records" data-state={load}>
-      <header className="mx-auto w-full max-w-lg px-4 pt-3">
-        <BackLink href={scenesHref(locale)} label={tNav('scenes')} />
+    <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="scene-records" data-state={load}>
+      <header className="bg-radio-bar">
+        <div className="mx-auto w-full max-w-lg px-4">
+          <BackLink href={scenesHref(locale)} label={tNav('scenes')} tone="scenes" />
+        </div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 space-y-4 overflow-y-auto px-4 pb-6 pt-2">
-        <h1 className="text-xl font-semibold text-workspace-text">{t('records.open')}</h1>
+        <h1 className="text-xl font-semibold text-radio-text">{t('records.open')}</h1>
         {!enabled ? null : load === 'loading' ? (
           <div aria-busy="true" data-testid="scene-records-loading" className="space-y-3">
-            <div className="h-16 animate-pulse rounded-xl bg-workspace-hover" />
-            <div className="h-16 animate-pulse rounded-xl bg-workspace-hover" />
+            <div className="h-16 animate-pulse rounded-xl bg-radio-surface" />
+            <div className="h-16 animate-pulse rounded-xl bg-radio-surface" />
           </div>
         ) : load === 'error' ? (
-          <div className="flex items-center gap-3 text-sm text-workspace-secondary" data-testid="scene-records-error">
+          <div className="flex items-center gap-3 text-sm text-radio-secondary" data-testid="scene-records-error">
             <span>{t('unavailable')}</span>
             <button type="button" onClick={() => void first()} className={button}>
               {tStates('retry')}
             </button>
           </div>
         ) : records.length === 0 ? (
-          <p className="text-sm text-workspace-secondary" data-testid="scene-records-empty">
+          <p className="text-sm text-radio-secondary" data-testid="scene-records-empty">
             {t('records.empty')}
           </p>
         ) : (
@@ -99,7 +103,7 @@ export function SceneRecords({ locale }: { locale: string }) {
               ))}
             </ul>
             {next ? (
-              <button type="button" onClick={() => void older()} disabled={more} data-testid="scene-records-more" className={button}>
+              <button type="button" onClick={() => void older()} disabled={more} data-testid="scene-records-more" className="inline-flex min-h-11 items-center text-sm font-medium text-radio-text underline disabled:opacity-60">
                 {more ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
                 {t('records.more')}
               </button>
@@ -116,26 +120,26 @@ function RecordRow({ locale, record, date }: { locale: string; record: ScenarioR
   const t = useTranslations('scenes');
   const body = (
     <>
-      <span className="block text-base font-semibold text-workspace-text">{record.title_zh ?? t('records.removed')}</span>
-      <span className="mt-1 block text-xs text-workspace-secondary">
+      <span className="block text-base font-semibold text-radio-text">{record.title_zh ?? t('records.removed')}</span>
+      <span className="mt-1 block text-xs text-radio-secondary">
         {date}
         {record.result ? ` · ${t(RESULT_KEY[record.result])}` : ''}
         {record.goals_met != null && record.goals_total != null ? ` · ${t('goalsMet', { met: record.goals_met, total: record.goals_total })}` : ''}
       </span>
     </>
   );
-  const frame = 'block rounded-xl border border-workspace-border bg-workspace-bg p-4';
+  const frame = 'block rounded-xl bg-radio-surface p-4';
   if (!record.review_available) {
     // Not a tap target: the review is no longer kept; the row stays.
     return (
       <div className={frame} data-testid="scene-record" data-review="gone">
         {body}
-        <span className="mt-1 block text-xs text-workspace-muted">{t('records.expired')}</span>
+        <span className="mt-1 block text-xs text-radio-muted">{t('records.expired')}</span>
       </div>
     );
   }
   return (
-    <Link href={sceneReviewHref(locale, record.session_id, record.title_zh ? record.card_key : null)} className={`${frame} hover:bg-workspace-hover`} data-testid="scene-record" data-review="kept">
+    <Link href={sceneReviewHref(locale, record.session_id, record.title_zh ? record.card_key : null)} className={`${frame} hover:bg-radio-surface-raised`} data-testid="scene-record" data-review="kept">
       {body}
     </Link>
   );
@@ -182,7 +186,7 @@ export function ClearSceneRecords({ onCleared, variant }: { onCleared?: () => vo
           </Card>
         </button>
       ) : (
-        <button type="button" onClick={() => setConfirming(true)} data-testid="scene-records-clear" className="inline-flex min-h-11 items-center text-sm font-medium text-red-600 hover:underline">
+        <button type="button" onClick={() => setConfirming(true)} data-testid="scene-records-clear" className="inline-flex min-h-11 items-center text-sm font-medium text-radio-text underline">
           {t('records.clear')}
         </button>
       )}
@@ -192,7 +196,8 @@ export function ClearSceneRecords({ onCleared, variant }: { onCleared?: () => vo
         description={t('records.clearBody')}
         confirmLabel={t('records.clearYes')}
         cancelLabel={t('records.clearNo')}
-        destructive
+        destructive={variant === 'row'}
+        tone={variant === 'row' ? 'default' : 'radio'}
         onConfirm={() => void clear()}
         onCancel={() => !clearing && setConfirming(false)}
       />

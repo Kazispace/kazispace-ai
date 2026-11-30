@@ -44,6 +44,7 @@ import { resetScenesVisit } from '@/components/scenes/use-scenes-home';
 import { scenesAccessOf } from '@/lib/scenario/api';
 import { isScenarioLocale, sceneCardHref, scenePlayHref, scenesHref } from '@/lib/scenario/routes';
 import { takeStartedScene } from '@/lib/scenario/session';
+import { lightLookClasses } from '@/components/scenes/scenes-look.test-utils';
 import { isTopLevelScreen, resolveTopLevelDestination } from '@/lib/top-level-nav';
 import type { ScenarioCard, ScenarioHome, ScenarioSession } from '@/types/scenario';
 
@@ -187,6 +188,10 @@ describe('The scene list', () => {
     expect(cards[0].textContent).toContain('scenes.turns:{"n":10}');
     expect(cards[1].textContent).toContain('scenes.cardLevel.b1');
     expect(q('scenes-left')?.textContent).toBe('scenes.left:{"n":3}');
+    // KAZI-1538 (D52): Radio's dark look, and nothing from the app's light look or red.
+    expect(q('scenes-page')?.className).toContain('from-radio-bg-top');
+    expect(lightLookClasses(container)).toEqual([]);
+    expect(q('scenes-records-open')?.querySelector('svg')).not.toBeNull(); // a link marked by more than colour
   });
 
   it('shows last time only on a card that has an entry: no "not tried yet"', async () => {
@@ -304,6 +309,11 @@ describe('Starting a scene', () => {
     expect(sheet.textContent).toContain('scenes.disclaimer.what');
     expect(sheet.textContent).toContain('scenes.disclaimer.not');
     expect(q('scene-disclaimer-help')?.textContent).toBe('scenes.disclaimer.help');
+    // KAZI-1538 (D52): the card and its sheet in the dark look; Start is the one accent action.
+    expect(q('scene-task-card')?.className).toContain('from-radio-bg-top');
+    expect(sheet.className).toContain('bg-radio-surface');
+    expect(q('scene-start')?.className).toContain('from-radio-accent-start');
+    expect(lightLookClasses(document.body)).toEqual([]);
     await click(q('scene-disclaimer-later'));
     expect(q('scene-disclaimer')).toBeNull();
     expect(m.ack).not.toHaveBeenCalled();

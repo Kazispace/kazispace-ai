@@ -11,6 +11,8 @@ import { SCENARIO_CODE_NO_REVIEW, getScenarioReview, postScenarioEvents } from '
 import { isScenarioLocale, sceneCardHref, scenesHref } from '@/lib/scenario/routes';
 import { finishedSceneFor } from '@/lib/scenario/session';
 import type { ScenarioGoalLevel, ScenarioResult, ScenarioReview, ScenarioReviewGoal } from '@/types/scenario';
+import { RADIO_PAGE } from '@/lib/radio/theme';
+import { cn } from '@/lib/utils';
 
 /** `pending` with no `retry_after_ms`, or the network failed: ask again after this. */
 export const REVIEW_POLL_MS = 1_500;
@@ -104,23 +106,25 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
   };
 
   const listHref = scenesHref(locale);
-  const button = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-workspace-border px-4 text-sm hover:bg-workspace-hover';
+  const button = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-radio-muted text-radio-text px-4 text-sm hover:bg-radio-surface-raised';
   const review = state.kind === 'review' ? state.review : null;
 
   return (
-    <div className="flex h-full flex-col bg-gray-bg" data-testid="scene-review" data-state={state.kind}>
-      <header className="mx-auto w-full max-w-lg px-4 pt-3">
-        <BackLink href={listHref} label={tNav('scenes')} />
+    <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="scene-review" data-state={state.kind}>
+      <header className="bg-radio-bar">
+        <div className="mx-auto w-full max-w-lg px-4">
+          <BackLink href={listHref} label={tNav('scenes')} tone="scenes" />
+        </div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
         {!offered ? null : state.kind === 'pending' ? (
-          <p role="status" className="flex items-center gap-2 text-sm text-workspace-secondary" data-testid="scene-review-wait">
+          <p role="status" className="flex items-center gap-2 text-sm text-radio-secondary" data-testid="scene-review-wait">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             {t('review.wait')}
           </p>
         ) : state.kind === 'none' ? (
           <>
-            <p className="text-sm text-workspace-secondary" data-testid="scene-review-none">
+            <p className="text-sm text-radio-secondary" data-testid="scene-review-none">
               {t('review.none')}
             </p>
             <Link href={listHref} className={button} data-testid="scene-review-done">
@@ -128,7 +132,7 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
             </Link>
           </>
         ) : state.kind === 'error' || !review ? (
-          <div className="flex items-center gap-3 text-sm text-workspace-secondary" data-testid="scene-review-error">
+          <div className="flex items-center gap-3 text-sm text-radio-secondary" data-testid="scene-review-error">
             <span>{t('unavailable')}</span>
             <button type="button" onClick={() => setAttempt((n) => n + 1)} className={button}>
               {tStates('retry')}
@@ -138,12 +142,12 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
           <>
             {review.result ? (
               // `cannot_judge` is not a failure and is not drawn as one: no red (Result labels).
-              <h1 className="text-xl font-semibold text-workspace-text" data-testid="scene-review-result">
+              <h1 className="text-xl font-semibold text-radio-text" data-testid="scene-review-result">
                 {t(RESULT_KEY[review.result])}
               </h1>
             ) : null}
             {finished?.lastResult && review.goals ? (
-              <p className="text-sm text-workspace-muted" data-testid="scene-review-last-time">
+              <p className="text-sm text-radio-muted" data-testid="scene-review-last-time">
                 {t('review.lastTime', { met: finished.lastResult.goals_met, total: finished.lastResult.goals_total })}
               </p>
             ) : null}
@@ -156,11 +160,11 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
             ) : null}
             {review.status === 'failed' ? (
               <section data-testid="scene-review-failed">
-                <p className="text-sm text-workspace-secondary">{t('review.failed')}</p>
-                <h2 className="mt-3 text-sm font-semibold text-workspace-text">{t('review.yourLines')}</h2>
+                <p className="text-sm text-radio-secondary">{t('review.failed')}</p>
+                <h2 className="mt-3 text-sm font-semibold text-radio-text">{t('review.yourLines')}</h2>
                 <ul className="mt-2 space-y-1">
                   {review.lines.map((said, i) => (
-                    <li key={i} lang="en" className="text-sm text-workspace-secondary">
+                    <li key={i} lang="en" className="text-sm text-radio-secondary">
                       {said}
                     </li>
                   ))}
@@ -170,19 +174,19 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
               <>
                 {review.fixes.length ? (
                   <section aria-labelledby="scene-review-fixes" data-testid="scene-review-fixes">
-                    <h2 id="scene-review-fixes" className="text-sm font-semibold text-workspace-text">
+                    <h2 id="scene-review-fixes" className="text-sm font-semibold text-radio-text">
                       {t('review.fixes')}
                     </h2>
                     <ul className="mt-2 space-y-3">
                       {review.fixes.slice(0, 3).map((fix, i) => (
-                        <li key={i} className="rounded-xl border border-workspace-border bg-workspace-bg p-3" data-testid="scene-review-fix">
-                          <p lang="en" className="text-sm text-workspace-muted">
+                        <li key={i} className="rounded-xl bg-radio-surface p-3" data-testid="scene-review-fix">
+                          <p lang="en" className="text-sm text-radio-muted">
                             {fix.said}
                           </p>
-                          <p lang="en" className="mt-1 text-sm font-medium text-workspace-text">
+                          <p lang="en" className="mt-1 text-sm font-medium text-radio-text">
                             {fix.better}
                           </p>
-                          <p className="mt-1 text-xs text-workspace-secondary">{fix.why_zh}</p>
+                          <p className="mt-1 text-xs text-radio-secondary">{fix.why_zh}</p>
                         </li>
                       ))}
                     </ul>
@@ -190,12 +194,12 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
                 ) : null}
                 {review.expressions.length ? (
                   <section aria-labelledby="scene-review-expressions" data-testid="scene-review-expressions">
-                    <h2 id="scene-review-expressions" className="text-sm font-semibold text-workspace-text">
+                    <h2 id="scene-review-expressions" className="text-sm font-semibold text-radio-text">
                       {t('review.expressions')}
                     </h2>
                     <ul className="mt-2 space-y-1">
                       {review.expressions.map((e) => (
-                        <li key={e.text} lang="en" className="text-sm text-workspace-secondary">
+                        <li key={e.text} lang="en" className="text-sm text-radio-secondary">
                           {e.text}
                         </li>
                       ))}
@@ -228,24 +232,24 @@ function GoalRow({ goal }: { goal: ScenarioReviewGoal }) {
   const evidence =
     level === 'unknown' ? null : goal.evidence || null;
   return (
-    <li className="rounded-xl border border-workspace-border bg-workspace-bg p-3" data-testid="scene-review-goal" data-level={level ?? ''}>
-      <p className="text-sm text-workspace-text">{goal.text}</p>
+    <li className="rounded-xl bg-radio-surface p-3" data-testid="scene-review-goal" data-level={level ?? ''}>
+      <p className="text-sm text-radio-text">{goal.text}</p>
       {level ? (
-        <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-workspace-text" data-testid="scene-review-level">
+        <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-radio-text" data-testid="scene-review-level">
           <LevelMark level={level} />
           {t(LEVEL_KEY[level])}
         </p>
       ) : null}
       {evidence ? (
-        <p lang="en" className="mt-1 text-sm text-workspace-secondary" data-testid="scene-review-evidence">
+        <p lang="en" className="mt-1 text-sm text-radio-secondary" data-testid="scene-review-evidence">
           {evidence}
         </p>
       ) : level === 'not_met' ? (
-        <p className="mt-1 text-sm text-workspace-muted" data-testid="scene-review-evidence">
+        <p className="mt-1 text-sm text-radio-muted" data-testid="scene-review-evidence">
           {t('review.neverSaid')}
         </p>
       ) : level === 'unknown' ? (
-        <p className="mt-1 text-sm text-workspace-muted" data-testid="scene-review-evidence">
+        <p className="mt-1 text-sm text-radio-muted" data-testid="scene-review-evidence">
           {t('review.unknown')}
         </p>
       ) : null}

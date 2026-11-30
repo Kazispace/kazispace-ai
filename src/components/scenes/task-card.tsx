@@ -24,6 +24,8 @@ import { isScenarioLocale, scenePlayHref, scenesHref } from '@/lib/scenario/rout
 import { setStartedScene } from '@/lib/scenario/session';
 import { useUIStore } from '@/lib/store';
 import type { ScenarioCard, ScenarioGoal } from '@/types/scenario';
+import { RADIO_PAGE } from '@/lib/radio/theme';
+import { cn } from '@/lib/utils';
 
 /**
  * A scene's task card (KAZI-1502; kazispace-ui scenario-english.md 0.1, The task card · The disclaimer ·
@@ -142,24 +144,26 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
   const shown = !leave && access === 'shown' && card;
 
   return (
-    <div className="flex h-full flex-col bg-gray-bg" data-testid="scene-task-card">
-      <header className="mx-auto w-full max-w-lg px-4 pt-3">
-        <BackLink href={scenesHref(locale)} label={tNav('scenes')} />
+    <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="scene-task-card">
+      <header className="bg-radio-bar">
+        <div className="mx-auto w-full max-w-lg px-4">
+          <BackLink href={scenesHref(locale)} label={tNav('scenes')} tone="scenes" />
+        </div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
         {leave ? null : access === null ? (
           <div aria-busy="true" data-testid="scene-card-loading" className="space-y-3">
-            <div className="h-8 w-2/3 animate-pulse rounded bg-workspace-hover" />
-            <div className="h-24 animate-pulse rounded-xl bg-workspace-hover" />
-            <div className="h-24 animate-pulse rounded-xl bg-workspace-hover" />
+            <div className="h-8 w-2/3 animate-pulse rounded bg-radio-surface" />
+            <div className="h-24 animate-pulse rounded-xl bg-radio-surface" />
+            <div className="h-24 animate-pulse rounded-xl bg-radio-surface" />
           </div>
         ) : access === 'error' || !card ? (
-          <div data-testid="scene-card-error" className="flex items-center gap-3 text-sm text-workspace-secondary">
+          <div data-testid="scene-card-error" className="flex items-center gap-3 text-sm text-radio-secondary">
             <span>{t('unavailable')}</span>
             <button
               type="button"
               onClick={reload}
-              className="min-h-11 rounded-lg border border-workspace-border px-3 text-sm hover:bg-workspace-hover"
+              className="min-h-11 rounded-lg border border-radio-muted text-radio-text px-3 text-sm hover:bg-radio-surface-raised"
             >
               {tStates('retry')}
             </button>
@@ -167,8 +171,8 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
         ) : (
           <>
             <div>
-              <h1 className="text-xl font-semibold text-workspace-text">{card.title_zh}</h1>
-              <p lang="en" className="mt-1 text-sm text-workspace-secondary">
+              <h1 className="text-xl font-semibold text-radio-text">{card.title_zh}</h1>
+              <p lang="en" className="mt-1 text-sm text-radio-secondary">
                 {card.title_en}
               </p>
             </div>
@@ -177,7 +181,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
               <Who label={t('card.them')} value={card.role_name} />
             </dl>
             <section aria-labelledby="scene-goals">
-              <h2 id="scene-goals" className="text-sm font-semibold text-workspace-text">
+              <h2 id="scene-goals" className="text-sm font-semibold text-radio-text">
                 {t('card.goals')}
               </h2>
               <ol className="mt-2 space-y-3">
@@ -186,12 +190,12 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
                 ))}
               </ol>
             </section>
-            <p className="text-sm text-workspace-secondary" data-testid="scene-can-do">
+            <p className="text-sm text-radio-secondary" data-testid="scene-can-do">
               {t('card.canDo')}
               {labelSep(locale)}
               <span lang="en">{card.can_do}</span>
             </p>
-            <p className="text-xs text-workspace-muted" data-testid="scene-length">
+            <p className="text-xs text-radio-muted" data-testid="scene-length">
               {t('turns', { n: card.turns_max })}
               {' · '}
               {t('card.time')}
@@ -200,15 +204,15 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
         )}
       </main>
       {shown ? (
-        <footer className="mx-auto w-full max-w-lg space-y-2 border-t border-workspace-border bg-gray-bg px-4 py-3">
+        <footer className="mx-auto w-full max-w-lg space-y-2 px-4 py-3">
           {left <= 0 ? (
             // Not an error: no red.
-            <p className="text-xs text-workspace-secondary" data-testid="scene-none-left">
+            <p className="text-xs text-radio-secondary" data-testid="scene-none-left">
               {t('noneLeft')}
             </p>
           ) : null}
           {unavailable ? (
-            <p role="alert" className="text-xs text-workspace-secondary" data-testid="scene-start-unavailable">
+            <p role="alert" className="text-xs text-radio-secondary" data-testid="scene-start-unavailable">
               {t('unavailable')}
             </p>
           ) : null}
@@ -221,7 +225,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
               void start();
             }}
             data-testid="scene-start"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-5 py-2 text-sm font-medium text-radio-on-accent ring-2 ring-radio-ring hover:opacity-90 disabled:opacity-50"
           >
             {starting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             {unavailable ? tStates('retry') : t('start')}
@@ -245,8 +249,8 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
 function Who({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
-      <dt className="shrink-0 text-workspace-muted">{label}</dt>
-      <dd lang="en" className="text-workspace-text">
+      <dt className="shrink-0 text-radio-muted">{label}</dt>
+      <dd lang="en" className="text-radio-text">
         {value}
       </dd>
     </div>
@@ -257,18 +261,18 @@ function Who({ label, value }: { label: string; value: string }) {
 function GoalRow({ n, goal, card, label }: { n: number; goal: ScenarioGoal; card: ScenarioCard; label: string }) {
   const expressions = card.target_expressions.filter((e) => e.goal === goal.key);
   return (
-    <li className="rounded-xl border border-workspace-border bg-workspace-bg p-3" data-testid="scene-goal">
-      <p className="text-sm text-workspace-text">
-        <span className="mr-2 text-workspace-muted">{n}.</span>
+    <li className="rounded-xl bg-radio-surface p-3" data-testid="scene-goal">
+      <p className="text-sm text-radio-text">
+        <span className="mr-2 text-radio-muted">{n}.</span>
         {goal.text}
       </p>
       {expressions.length ? (
         <>
-          <p className="mt-2 text-xs text-workspace-muted">{label}</p>
+          <p className="mt-2 text-xs text-radio-muted">{label}</p>
           <ul className="mt-1 space-y-1">
             {expressions.map((e) => (
               // Shown as written, "..." included: it marks where the user's own words go.
-              <li key={e.text} lang="en" className="text-sm text-workspace-secondary" data-testid="scene-expression">
+              <li key={e.text} lang="en" className="text-sm text-radio-secondary" data-testid="scene-expression">
                 {e.text}
               </li>
             ))}
@@ -299,9 +303,9 @@ function SceneDisclaimerSheet({
   // Focus moves in, is kept inside (Tab), and returns to Start when it closes; Escape is "Not now"
   // (scenario-english.md, Accessibility; #327 review R1).
   useDialogFocusTrap({ open: true, onClose: onLater, dialogRef: ref, initialFocusRef: ref });
-  const button = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-workspace-border px-4 text-sm';
+  const button = 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-radio-muted text-radio-text px-4 text-sm';
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
       <div
         ref={ref}
         tabIndex={-1}
@@ -309,19 +313,19 @@ function SceneDisclaimerSheet({
         aria-modal="true"
         aria-labelledby="scene-disclaimer-title"
         data-testid="scene-disclaimer"
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-workspace-bg p-5 outline-none sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-radio-surface p-5 outline-none sm:rounded-2xl"
       >
-        <h2 id="scene-disclaimer-title" className="text-base font-semibold text-workspace-text">
+        <h2 id="scene-disclaimer-title" className="text-base font-semibold text-radio-text">
           {t('title')}
         </h2>
-        <p className="mt-3 text-sm text-workspace-text">{t('what')}</p>
-        <p className="mt-2 text-sm text-workspace-text">{t('not')}</p>
-        <p className="mt-2 text-sm font-medium text-workspace-text" data-testid="scene-disclaimer-help">
+        <p className="mt-3 text-sm text-radio-text">{t('what')}</p>
+        <p className="mt-2 text-sm text-radio-text">{t('not')}</p>
+        <p className="mt-2 text-sm font-medium text-radio-text" data-testid="scene-disclaimer-help">
           {t('help')}
         </p>
         {state === 'failed' ? (
           // The acknowledgement failed: the sheet stays, nothing starts.
-          <div role="alert" className="mt-3 flex items-center gap-3 text-sm text-workspace-secondary" data-testid="scene-disclaimer-error">
+          <div role="alert" className="mt-3 flex items-center gap-3 text-sm text-radio-secondary" data-testid="scene-disclaimer-error">
             <span>{tScenes('unavailable')}</span>
             <button type="button" onClick={onAgree} className={button}>
               {tStates('retry')}

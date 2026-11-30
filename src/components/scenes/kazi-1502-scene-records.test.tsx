@@ -40,6 +40,7 @@ import { SceneReview } from '@/components/scenes/scene-review';
 import { sceneRecordsHref, sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import { isTopLevelScreen } from '@/lib/top-level-nav';
 import type { ScenarioRecord } from '@/types/scenario';
+import { lightLookClasses } from '@/components/scenes/scenes-look.test-utils';
 
 const rec = (over: Partial<ScenarioRecord> = {}): ScenarioRecord => ({
   session_id: 's1',
@@ -121,6 +122,9 @@ describe('The records', () => {
     // A scene whose result is not shown: no label, no count, and nothing said about it.
     expect(rows[1].textContent).not.toContain('scenes.result');
     expect(rows[1].textContent).not.toContain('scenes.goalsMet');
+    // KAZI-1538 (D52): the records in the dark look; Clear is not red.
+    expect(q('scene-records')?.className).toContain('from-radio-bg-top');
+    expect(lightLookClasses(container)).toEqual([]);
   });
 
   it('a review no longer kept: the row stays, is not a tap target, and names no number of days', async () => {
@@ -189,6 +193,13 @@ describe('Clearing', () => {
     expect(m.clear).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain('scenes.records.clearTitle');
     expect(document.body.textContent).toContain('scenes.records.clearBody');
+    // KAZI-1538 (D52): the confirmation on the dark surface, no red; its buttons keep the light text on hover and a
+    // dark ring offset (#334 R1: the ghost variant's near-black hover text and white ring offset are replaced).
+    for (const b of Array.from(document.body.querySelectorAll('[role="dialog"] button, [role="alertdialog"] button'))) {
+      if (b.textContent) expect(b.className).toContain('hover:text-radio-text');
+    }
+    expect(document.body.querySelector('[role="dialog"] .bg-radio-surface, [role="alertdialog"] .bg-radio-surface, .bg-radio-surface[role="dialog"]')).not.toBeNull();
+    expect(lightLookClasses(document.body)).toEqual([]);
     await click(dialogButton('scenes.records.clearYes') ?? null);
     expect(m.clear).toHaveBeenCalledTimes(1);
     expect(q('scene-records-empty')).not.toBeNull();

@@ -16,9 +16,22 @@ interface ConfirmDialogProps {
   cancelLabel: string;
   /** Use destructive styling for the confirm button. */
   destructive?: boolean;
+  /**
+   * `radio`: on Radio's dark look (KAZI-1538, kazispace-ui D52): the dialog on `radio.surface`, both buttons
+   * outlined, no red (Scenario English — Look). The words say what the action does.
+   */
+  tone?: 'default' | 'radio';
   onConfirm: () => void;
   onCancel: () => void;
 }
+
+/**
+ * Both buttons on the radio tone (kazispace-ui #334 R1): the ghost variant brings `hover:text-accent-foreground`
+ * (near-black, 1.62:1 on radio.surface-raised) and a white `ring-offset-background`; each is replaced here.
+ */
+const RADIO_BUTTON =
+  'border border-radio-muted text-radio-text hover:bg-radio-surface-raised hover:text-radio-text ' +
+  'ring-offset-radio-surface focus-visible:ring-radio-ring';
 
 export function ConfirmDialog({
   open,
@@ -27,6 +40,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   destructive = false,
+  tone = 'default',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -60,7 +74,7 @@ export function ConfirmDialog({
       />
       <div
         ref={dialogRef}
-        className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className={cn('relative w-full max-w-md rounded-2xl p-6 shadow-xl', tone === 'radio' ? 'bg-radio-surface' : 'bg-white')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
@@ -69,31 +83,40 @@ export function ConfirmDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 text-workspace-muted hover:text-workspace-text"
+          className={cn('absolute right-4 top-4', tone === 'radio' ? 'text-radio-muted hover:text-radio-text' : 'text-workspace-muted hover:text-workspace-text')}
           aria-label={cancelLabel}
         >
           <X className="h-5 w-5" />
         </button>
         <h2
           id="confirm-dialog-title"
-          className="pr-8 text-lg font-semibold text-workspace-text"
+          className={cn('pr-8 text-lg font-semibold', tone === 'radio' ? 'text-radio-text' : 'text-workspace-text')}
         >
           {title}
         </h2>
         <p
           id="confirm-dialog-description"
-          className="mt-2 text-sm leading-relaxed text-workspace-secondary"
+          className={cn('mt-2 text-sm leading-relaxed', tone === 'radio' ? 'text-radio-secondary' : 'text-workspace-secondary')}
         >
           {description}
         </p>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button ref={cancelButtonRef} variant="ghost" onClick={onCancel}>
+          <Button
+            ref={cancelButtonRef}
+            variant="ghost"
+            onClick={onCancel}
+            className={cn(tone === 'radio' && RADIO_BUTTON)}
+          >
             {cancelLabel}
           </Button>
           <Button
-            variant={destructive ? 'destructive' : 'default'}
+            variant={tone === 'radio' ? 'ghost' : destructive ? 'destructive' : 'default'}
             onClick={onConfirm}
-            className={cn(destructive && 'bg-red-500 hover:bg-red-600')}
+            className={cn(
+              tone === 'radio'
+                ? cn(RADIO_BUTTON, 'font-semibold')
+                : destructive && 'bg-red-500 hover:bg-red-600'
+            )}
           >
             {confirmLabel}
           </Button>
