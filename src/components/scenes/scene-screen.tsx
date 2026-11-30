@@ -27,12 +27,14 @@ import {
   postScenarioEvents,
   sendScenarioEnd,
 } from '@/lib/scenario/api';
+import { labelSep } from '@/lib/scenario/label';
 import { sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import {
   sceneMicConsented,
   setFinishedScene,
   setSceneMicConsented,
-  takeStartedScene,
+  peekStartedScene,
+  releaseStartedScene,
   type StartedScene,
 } from '@/lib/scenario/session';
 import { getTelegramWebApp, isTelegramWebApp } from '@/lib/telegram';
@@ -98,9 +100,11 @@ const fromSegments = (segments: ScenarioOpeningSegment[]): PartLine[] =>
  */
 export function SceneScreen({ locale }: { locale: string }) {
   const router = useRouter();
-  const [scene] = useState<StartedScene | null>(() => takeStartedScene());
+  // Read in render, handed over after mount (KAZI-1537): a second render of the initializer sees the same scene.
+  const [scene] = useState<StartedScene | null>(() => peekStartedScene());
   useEffect(() => {
-    if (!scene) router.replace(scenesHref(locale));
+    if (scene) releaseStartedScene(scene);
+    else router.replace(scenesHref(locale));
   }, [scene, router, locale]);
   if (!scene) return null;
   return <SceneView scene={scene} locale={locale} />;
@@ -150,7 +154,14 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   phaseRef.current = phase;
 
   // ---- Ending: once, whichever way the user leaves. `pagehide` because closing a tab never unmounts.
+  // The unmount ending waits one task (KAZI-1537): React's development StrictMode runs this effect's cleanup and
+  // then the effect again on first mount, and that remount cancels it. A real unmount has no remount, so it ends.
+  const pendingEnd = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
+    if (pendingEnd.current !== null) {
+      clearTimeout(pendingEnd.current);
+      pendingEnd.current = null;
+    }
     const end = () => {
       if (over.current && serverEnded.current) return;
       over.current = true;
@@ -163,7 +174,12 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     window.addEventListener('pagehide', end);
     return () => {
       window.removeEventListener('pagehide', end);
-      end();
+      // The voice stops at once; the ending itself waits for the remount check above.
+      upload.current?.stop();
+      pendingEnd.current = setTimeout(() => {
+        pendingEnd.current = null;
+        end();
+      }, 0);
     };
   }, [sessionId]);
 
@@ -566,7 +582,9 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
 
   return (
     <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="scene-screen" data-phase={phase}>
-      <header className="flex items-center gap-3 bg-radio-bar px-4 py-2">
+      <header className="bg-radio-bar px-4 py-2">
+        {/* KAZI-1537: the header's ends line up with the talk's column, not the window's edges, on desktop. */}
+        <div className="mx-auto flex max-w-2xl items-center gap-3" data-testid="scene-header-row">
         <button type="button" onClick={end} data-testid="scene-end" className="min-h-11 rounded-lg px-3 text-sm font-medium text-radio-text hover:bg-radio-surface-raised">
           {t('end')}
         </button>
@@ -582,6 +600,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
         <span className="shrink-0 text-xs text-radio-secondary" data-testid="scene-turn">
           {t('turn', { n: turnNo, total: card.turns_max })}
         </span>
+        </div>
       </header>
       <p className="sr-only" role="status">{`${card.role_name}, ${t('aiLabel')}`}</p>
 
@@ -607,7 +626,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
                 {item.suggest ? (
                   <p className="mt-1 text-sm text-radio-secondary" data-testid="scene-suggest">
                     {t('suggest')}
-                    {': '}
+                    {labelSep(locale)}
                     <span lang="en" className="text-radio-text">
                       {item.suggest}
                     </span>
@@ -873,7 +892,7 @@ function GoalsSheet({
             return (
               <li key={goal.key} data-testid="scene-goals-goal" data-done={done ? 'true' : 'false'}>
                 <p className="flex items-start gap-2 text-sm text-radio-text">
-                  <span className={cn('mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', done ? 'border-radio-ring bg-radio-surface-raised' : 'border-radio-surface-raised')}>
+                  <span className={cn('mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', done ? 'border-radio-ring bg-radio-surface-raised' : 'border-radio-muted')}>
                     {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : null}
                   </span>
                   <span>
@@ -889,7 +908,7 @@ function GoalsSheet({
                         <button
                           type="button"
                           lang="en"
-                          aria-expanded={open === e.text}
+                          aria-pressed={open === e.text}
                           onClick={() => {
                             setOpen((cur) => (cur === e.text ? null : e.text));
                             onExpression();

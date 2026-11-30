@@ -22,6 +22,19 @@ export function setStartedScene(s: StartedScene): void {
   started = s;
 }
 
+/**
+ * The scene Start opened, without handing it over yet (KAZI-1537). A render may run twice (React's development
+ * StrictMode calls a state initializer twice), so reading must not consume; `releaseStartedScene` does, after mount.
+ */
+export function peekStartedScene(): StartedScene | null {
+  return started;
+}
+
+/** Hands `s` over for good: a later scene screen (or a reload) does not get it again. A newer scene is kept. */
+export function releaseStartedScene(s: StartedScene): void {
+  if (started === s) started = null;
+}
+
 /** The scene Start opened, once: a second scene screen (or a reload) does not get it again. */
 export function takeStartedScene(): StartedScene | null {
   const s = started;

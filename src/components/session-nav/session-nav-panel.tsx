@@ -39,7 +39,7 @@ import {
   filterSessionViewRows,
   navigateToSessionNavTarget,
   openAgentSessionTarget,
-  resolveActiveNavRowId,
+  activeConversationRowId,
   type SessionNavBadgeKind,
   type SessionNavRow,
   type SessionNavViewTab,
@@ -211,7 +211,7 @@ export function SessionNavPanel({
     [spaces]
   );
 
-  const activeId = resolveActiveNavRowId(pathname);
+  const activeId = activeConversationRowId(pathname, locale);
   const showHubActions =
     !spacesMode && Boolean(activeHubAgentId) && viewTab === 'agent';
   const listRows = spacesMode ? filteredSpaceRows : agentRows;

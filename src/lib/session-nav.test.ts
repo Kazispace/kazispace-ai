@@ -209,3 +209,18 @@ describe('session-nav', () => {
     expect(filterSessionViewRows(sessionRows, 'engineer')[0]?.agentId).toBe('cv_builder');
   });
 });
+
+describe('activeConversationRowId (KAZI-1537)', () => {
+  it('no row is current off Exam: Scenes, Radio, Messages, Me', async () => {
+    const { activeConversationRowId } = await import('@/lib/session-nav');
+    for (const p of ['/zh/scenes', '/zh/scenes/card/coffee', '/zh/scenes/play', '/zh/radio', '/zh/messages', '/zh/mine']) {
+      expect(activeConversationRowId(p, 'zh')).toBeNull();
+    }
+  });
+  it('on Exam it is the row resolveActiveNavRowId gives', async () => {
+    const { activeConversationRowId, resolveActiveNavRowId } = await import('@/lib/session-nav');
+    for (const p of ['/zh', '/zh/clinic']) {
+      expect(activeConversationRowId(p, 'zh')).toBe(resolveActiveNavRowId(p));
+    }
+  });
+});

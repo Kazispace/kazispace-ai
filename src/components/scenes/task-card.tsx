@@ -19,6 +19,7 @@ import {
   ackScenarioDisclaimer,
   startScenario,
 } from '@/lib/scenario/api';
+import { labelSep } from '@/lib/scenario/label';
 import { isScenarioLocale, scenePlayHref, scenesHref } from '@/lib/scenario/routes';
 import { setStartedScene } from '@/lib/scenario/session';
 import { useUIStore } from '@/lib/store';
@@ -187,7 +188,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
             </section>
             <p className="text-sm text-workspace-secondary" data-testid="scene-can-do">
               {t('card.canDo')}
-              {': '}
+              {labelSep(locale)}
               <span lang="en">{card.can_do}</span>
             </p>
             <p className="text-xs text-workspace-muted" data-testid="scene-length">
