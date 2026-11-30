@@ -11,6 +11,9 @@ import { cn } from '@/lib/utils';
  * Unlike the tab bar, this really is a set of tabs on one screen: a tab list of two tabs,
  * each controlling the panel below, arrow keys moving between them. The only row of tabs
  * inside a destination; it stays under the header while the content scrolls.
+ *
+ * KAZI-1535 (kazispace-ui Exam 0.11, D51): the switch row takes Radio's dark blue-purple look
+ * (`radio.*` tokens, D48); the rest of the Exam page keeps the app's usual light look.
  */
 export function ExamModeSwitch({
   mode,
@@ -33,13 +36,16 @@ export function ExamModeSwitch({
   };
 
   return (
-    <div className="shrink-0 border-b border-workspace-border bg-white px-4 py-2">
+    <div
+      data-testid="exam-mode-switch-row"
+      className="shrink-0 bg-gradient-to-r from-radio-bg-top to-radio-bg-bottom px-4 py-2 rtl:bg-gradient-to-l"
+    >
       <div
         role="tablist"
         aria-label={t('modes')}
         onKeyDown={onKeyDown}
         data-testid="exam-mode-switch"
-        className="mx-auto flex w-full max-w-md rounded-full bg-gray-100 p-1 md:mx-0"
+        className="mx-auto flex w-full max-w-md rounded-full bg-radio-surface p-1 md:mx-0"
       >
         {EXAM_MODES.map((m) => {
           const selected = m === mode;
@@ -59,10 +65,11 @@ export function ExamModeSwitch({
               onClick={() => onChange(m)}
               className={cn(
                 // At least 44px tall (size.touch-target); the selected one is filled and bolder.
-                'min-h-11 flex-1 rounded-full px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                // Selected: Radio's accent gradient with white text; the other: Radio's secondary text.
+                'min-h-11 flex-1 rounded-full px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-radio-ring',
                 selected
-                  ? 'bg-white font-semibold text-workspace-text shadow-sm'
-                  : 'font-medium text-workspace-secondary hover:text-workspace-text'
+                  ? 'bg-gradient-to-r from-radio-accent-start to-radio-accent-end font-semibold text-radio-on-accent shadow-sm'
+                  : 'font-medium text-radio-secondary hover:text-radio-text'
               )}
             >
               {t(`mode.${m}`)}
