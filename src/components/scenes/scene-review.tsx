@@ -297,8 +297,8 @@ function GoalRow({ goal }: { goal: ScenarioReviewGoal }) {
         </p>
       ) : null}
       {evidence ? (
-        // The user's own line, as a quote.
-        <blockquote lang="en" className="mt-2 border-l-2 border-radio-muted pl-3 text-sm text-radio-secondary" data-testid="scene-review-evidence">
+        // The user's own line, as a quote; the bar on the leading (logical start) edge (#338 R1).
+        <blockquote lang="en" className="mt-2 border-s-2 border-radio-muted ps-3 text-sm text-radio-secondary" data-testid="scene-review-evidence">
           {evidence}
         </blockquote>
       ) : level === 'not_met' ? (

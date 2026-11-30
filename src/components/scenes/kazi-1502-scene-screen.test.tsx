@@ -753,6 +753,9 @@ describe('Review', () => {
     const ev = qa('scene-review-goal').map((g) => g.querySelector('[data-testid="scene-review-evidence"]')!);
     expect(ev.map((e) => e.tagName)).toEqual(['BLOCKQUOTE', 'BLOCKQUOTE', 'P', 'P']);
     expect(ev[0].getAttribute('lang')).toBe('en');
+    // The bar is on the leading edge: logical sides, so it follows the reading direction (#338 R1).
+    expect(ev[0].className).toMatch(/(^|\s)border-s-2(\s|$)/);
+    expect(ev[0].className).not.toMatch(/border-l-|(^|\s)pl-/);
     // Every level drawn the same apart from its mark and words: one chip class.
     const chips = qa('scene-review-level').map((c) => c.className);
     expect(new Set(chips).size).toBe(1);
