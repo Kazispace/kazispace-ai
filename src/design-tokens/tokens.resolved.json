@@ -366,8 +366,8 @@
   },
   "color.tab-bar.border": {
     "type": "color",
-    "value": "#2C2D78",
-    "ref": "{color.radio.surface}"
+    "value": "#A9ABE6",
+    "ref": "{color.radio.text-muted}"
   },
   "color.tab-bar.item": {
     "type": "color",

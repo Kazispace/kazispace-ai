@@ -71,7 +71,8 @@ describe('mobile tab bar colours (D54)', () => {
   it('the bar is Radio\'s bar colour and its labels are Radio text colours', () => {
     const v = (p: string) => (tokens as unknown as Record<string, { value: string }>)[p].value;
     expect(lookup('tab-bar.bg')).toBe(v('color.radio.bar'));
-    expect(lookup('tab-bar.border')).toBe(v('color.radio.surface'));
+    // A light edge, so it shows where the bar meets the dark Radio and Scenes pages (#126 R1).
+    expect(lookup('tab-bar.border')).toBe(v('color.radio.text-muted'));
     expect(lookup('tab-bar.item')).toBe(v('color.radio.text-muted'));
     expect(lookup('tab-bar.item-active')).toBe(v('color.radio.text-primary'));
   });
@@ -79,7 +80,7 @@ describe('mobile tab bar colours (D54)', () => {
 
 // The JSON is a verbatim copy from kazispace-ui. If it is edited by hand (or
 // re-copied without updating README.md), this hash no longer matches.
-const SOURCE_SHA256 = 'a75c849a5773287775d8fe4f887b3485d46fb915291e4f3d6196eace3228648b';
+const SOURCE_SHA256 = '328324877250f3cca50285160309809d92753e93ef8a1e249d22ae5f1d58b742';
 
 describe('design tokens copy', () => {
   it('is the verbatim kazispace-ui file recorded in README.md', () => {
