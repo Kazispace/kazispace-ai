@@ -117,6 +117,10 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
         </div>
       </header>
       <main className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
+        {/* Exactly one page heading in every state, read but not drawn (Scenario English 0.7, Review: Page heading; KAZI-1545). */}
+        <h1 className="sr-only" data-testid="scene-review-heading">
+          {t('review.title')}
+        </h1>
         {!offered ? null : state.kind === 'pending' ? (
           <p role="status" className="flex items-center gap-2 text-sm text-radio-secondary" data-testid="scene-review-wait">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -233,9 +237,10 @@ function ReviewSummary({ review, lastResult }: { review: ScenarioReview; lastRes
       <div className="min-w-0 flex-1 space-y-1.5">
         {review.result ? (
           // `cannot_judge` is not a failure and is not drawn as one: no red (Result labels).
-          <h1 data-testid="scene-review-result">
+          // Not a heading (0.7): the page heading is `scenes.review.title`.
+          <div data-testid="scene-review-result">
             <ResultBadge result={review.result} label={t(RESULT_KEY[review.result])} testId="scene-review-result-badge" className="px-2.5 py-1 text-sm font-medium" />
-          </h1>
+          </div>
         ) : null}
         {goals ? (
           <p className="text-sm font-medium text-radio-text" data-testid="scene-review-count">
