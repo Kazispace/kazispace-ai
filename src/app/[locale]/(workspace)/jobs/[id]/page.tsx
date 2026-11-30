@@ -15,7 +15,7 @@ export default function JobDetailPage({ params }: JobDetailPageProps) {
 
   return (
     <div className="h-full overflow-y-auto bg-gray-50">
-      <main className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <Link
           href={`/${locale}/jobs`}
           className="text-sm text-primary font-medium mb-4 inline-block"
@@ -23,7 +23,7 @@ export default function JobDetailPage({ params }: JobDetailPageProps) {
           {t("backToList")}
         </Link>
         <JobDetailBody jobId={id} locale={locale} density="page" />
-      </main>
+      </div>
     </div>
   );
 }

@@ -116,7 +116,7 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
           <BackLink href={listHref} label={tNav('scenes')} tone="scenes" />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
+      <div className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
         {/* Exactly one page heading in every state, read but not drawn (Scenario English 0.7, Review: Page heading; KAZI-1545). */}
         <h1 className="sr-only" data-testid="scene-review-heading">
           {t('review.title')}
@@ -216,7 +216,7 @@ export function SceneReview({ locale, sessionId, cardKey = null }: { locale: str
             </div>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

@@ -6,8 +6,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SESSION_NAV_STORAGE_KEY } from '@/lib/session-nav';
+import { useUIStore } from '@/lib/store';
 
 const pathnameRef = vi.hoisted(() => ({ value: '/en/chat' }));
+// KAZI-1550: the Telegram Mini App branch (no shell chrome) is driven by this.
+const tmaRef = vi.hoisted(() => ({ value: false }));
 
 const panelLoad = vi.hoisted(() => {
   let resolveMod: ((value: { SessionNavPanel: unknown }) => void) | null = null;
@@ -63,7 +66,7 @@ vi.mock('next-intl', () => ({
 }));
 
 vi.mock('@/lib/telegram', () => ({
-  isTelegramWebApp: () => false,
+  isTelegramWebApp: () => tmaRef.value,
 }));
 
 vi.mock('@/lib/session-nav/load-session-nav-panels', () => ({
@@ -194,6 +197,8 @@ describe('KAZI-578 SessionNav first-paint mount timing', () => {
     act(() => {
       root?.unmount();
     });
+    tmaRef.value = false;
+    useUIStore.getState().setTelegramMiniApp(false);
     host?.remove();
     root = null;
     host = null;
@@ -389,5 +394,73 @@ describe('KAZI-578 SessionNav first-paint mount timing', () => {
       );
     });
     expect(host!.querySelector('[data-testid="exam-mode-switch"]')).toBeNull();
+  });
+  // KAZI-1550: one main landmark per page, owned by the shell; it never carries another role and is never hidden.
+  const mainLandmarks = (el: ParentNode) =>
+    Array.from(el.querySelectorAll('main, [role="main"]')).filter((m) => !m.hasAttribute('role') || m.getAttribute('role') === 'main');
+
+  it('KAZI-1550: a page in the shell has exactly one main landmark, the shell\'s', async () => {
+    installViewport({ desktop: true, innerWidth: 1280 });
+    pathnameRef.value = '/en/mine';
+    await act(async () => {
+      root!.render(
+        <SessionNavShell locale="en">
+          <div data-testid="page">mine</div>
+        </SessionNavShell>
+      );
+    });
+    const mains = mainLandmarks(host!);
+    expect(mains).toHaveLength(1);
+    expect(mains[0].contains(host!.querySelector('[data-testid="page"]'))).toBe(true);
+    expect(host!.querySelectorAll('main')).toHaveLength(1);
+  });
+
+  it('KAZI-1550: Exam keeps one main landmark in Chat and in Form; the tab panels keep their ids, roles and labels', async () => {
+    installViewport({ desktop: true, innerWidth: 1280 });
+    pathnameRef.value = '/en/chat';
+    await act(async () => {
+      root!.render(
+        <SessionNavShell locale="en">
+          <div data-testid="main-col">chat</div>
+        </SessionNavShell>
+      );
+    });
+    expect(host!.querySelector('[data-testid="exam-mode-switch"]')).not.toBeNull();
+    let mains = mainLandmarks(host!);
+    expect(mains).toHaveLength(1);
+    expect(mains[0].hasAttribute('role')).toBe(false);
+    const chat = host!.querySelector('[data-testid="main-col"]')!.closest('[role="tabpanel"]')!;
+    expect(chat.id).toBe('exam-mode-panel-chat');
+    expect(chat.getAttribute('aria-labelledby')).toBe('exam-mode-tab-chat');
+    expect(mains[0].contains(chat)).toBe(true);
+
+    await act(async () => {
+      host!.querySelector<HTMLButtonElement>('[data-testid="exam-mode-form"]')!.click();
+    });
+    mains = mainLandmarks(host!);
+    expect(mains).toHaveLength(1);
+    expect(mains[0].hasAttribute('hidden')).toBe(false);
+    const form = host!.querySelector('[data-testid="exam-form-panel"]')!;
+    expect(form.getAttribute('role')).toBe('tabpanel');
+    expect(form.id).toBe('exam-mode-panel-form');
+    expect(mains[0].contains(form)).toBe(true);
+    expect(host!.querySelector('#exam-mode-panel-chat')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('KAZI-1550: in the Telegram Mini App (no shell chrome) the page still has exactly one main landmark', async () => {
+    tmaRef.value = true;
+    useUIStore.getState().setTelegramMiniApp(true);
+    pathnameRef.value = '/en/mine';
+    await act(async () => {
+      root!.render(
+        <SessionNavShell locale="en">
+          <div data-testid="page">mine</div>
+        </SessionNavShell>
+      );
+    });
+    expect(host!.querySelector('[data-testid="exam-mode-switch"]')).toBeNull();
+    const mains = mainLandmarks(host!);
+    expect(mains).toHaveLength(1);
+    expect(mains[0].contains(host!.querySelector('[data-testid="page"]'))).toBe(true);
   });
 });

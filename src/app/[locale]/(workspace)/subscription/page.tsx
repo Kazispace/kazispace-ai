@@ -67,7 +67,7 @@ export default function SubscriptionPage({ params }: SubscriptionPageProps) {
       <div className="px-4 pt-2 max-w-lg mx-auto">
         <SubscriptionBackLink locale={locale} />
       </div>
-      <main className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-kazi-navy">{t("subscriptionTitle")}</h1>
           {!isLoading && (
@@ -143,7 +143,7 @@ export default function SubscriptionPage({ params }: SubscriptionPageProps) {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

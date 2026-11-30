@@ -75,7 +75,7 @@ export function SceneRecords({ locale }: { locale: string }) {
           <BackLink href={scenesHref(locale)} label={tNav('scenes')} tone="scenes" />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg flex-1 space-y-4 overflow-y-auto px-4 pb-6 pt-2">
+      <div className="mx-auto w-full max-w-lg flex-1 space-y-4 overflow-y-auto px-4 pb-6 pt-2">
         <h1 className="text-xl font-semibold text-radio-text">{t('records.open')}</h1>
         {!enabled ? null : load === 'loading' ? (
           <div aria-busy="true" data-testid="scene-records-loading" className="space-y-3">
@@ -111,7 +111,7 @@ export function SceneRecords({ locale }: { locale: string }) {
             <ClearSceneRecords onCleared={() => { setRecords([]); setNext(null); }} variant="link" />
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

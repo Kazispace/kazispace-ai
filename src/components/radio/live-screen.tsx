@@ -808,7 +808,7 @@ function LiveSessionView({
       <p className="sr-only" role="status" data-testid="radio-live-announce">
         {`${host.name}, ${t('aiLabel')}`}
       </p>
-      <main className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto px-4 py-4">
         <ol className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="radio-live-captions" aria-live="polite">
           {captions.map((c) => (
             <li
@@ -864,7 +864,7 @@ function LiveSessionView({
             ) : null}
           </section>
         ) : null}
-      </main>
+      </div>
 
       <footer className="px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3">
         {consentOpen && phase === 'talk' ? (

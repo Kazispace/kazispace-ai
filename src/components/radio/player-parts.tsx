@@ -436,7 +436,7 @@ export function PlayerShell({
           {aigcLabel}
         </p>
       ) : null}
-      <main className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 pb-4">{children}</main>
+      <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 pb-4">{children}</div>
       {/* The microphone's reserved space (Look · Space for the microphone): above the bottom safe area, never in it. */}
       {footer ? (
         <div className="mx-auto w-full max-w-2xl px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3" data-testid="radio-player-footer">

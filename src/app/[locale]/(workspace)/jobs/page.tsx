@@ -53,7 +53,7 @@ export default function JobsPage({ params }: JobsPageProps) {
       <div className="px-4 pt-2 max-w-lg mx-auto">
         <BackLink href={`/${locale}/chat`} label={tNav("chat")} />
       </div>
-      <main className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-2">{t("title")}</h1>
         {engineTotal != null && (
           <p className="text-sm text-gray-500 mb-6">
@@ -187,7 +187,7 @@ export default function JobsPage({ params }: JobsPageProps) {
         {!isProUser && upgradeHint && items.length > 0 && (
           <p className="text-xs text-gray-500 text-center mt-6">{upgradeHint}</p>
         )}
-      </main>
+      </div>
     </div>
   );
 }

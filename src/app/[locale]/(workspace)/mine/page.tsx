@@ -67,7 +67,7 @@ export default function MinePage({ params }: MinePageProps) {
     // Me is a top-level destination inside the workspace shell (kazispace-ui D2):
     // the icon rail / bottom tab bar replace the retired navy header + bottom nav.
     <div className="h-full overflow-y-auto bg-gray-bg">
-      <main className="py-6 px-4 max-w-lg mx-auto space-y-6">
+      <div className="py-6 px-4 max-w-lg mx-auto space-y-6">
         <h1 className="text-xl font-semibold text-workspace-text">{tNav("me")}</h1>
         {/* User Card — compact hero (~25% of prior stacked layout) */}
         <Card className="bg-gradient-to-br from-kazi-navy to-kazi-navy2 border-0">
@@ -224,7 +224,7 @@ export default function MinePage({ params }: MinePageProps) {
             </CardContent>
           </Card>
         </button>
-      </main>
+      </div>
     </div>
   );
 }

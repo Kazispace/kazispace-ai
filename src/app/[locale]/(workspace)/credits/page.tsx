@@ -29,7 +29,7 @@ export default function CreditsPage({ params }: CreditsPageProps) {
       <div className="px-4 pt-2 max-w-lg mx-auto">
         <BackLink href={`/${locale}/mine`} label={tNav("me")} />
       </div>
-      <main className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-6">{t("title")}</h1>
 
         {!mounted || isLoading ? (
@@ -60,7 +60,7 @@ export default function CreditsPage({ params }: CreditsPageProps) {
         <Link href={`/${locale}/subscription`}>
           <Button className="w-full py-6">{t("buyCredits")}</Button>
         </Link>
-      </main>
+      </div>
     </div>
   );
 }

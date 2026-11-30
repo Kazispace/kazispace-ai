@@ -301,10 +301,10 @@ function ProfilePageContent({ locale }: { locale: string }) {
   if (!isLoggedIn) {
     return (
       <ProfilePageShell locale={locale} backToChat={backToChat}>
-        <main className="pt-2 pb-6 px-4 max-w-lg mx-auto text-center space-y-4">
+        <div className="pt-2 pb-6 px-4 max-w-lg mx-auto text-center space-y-4">
           <p className="text-sm text-gray-600">{t("loginRequired")}</p>
           <Button onClick={() => router.push(`/${locale}/login`)}>{t("signIn")}</Button>
-        </main>
+        </div>
       </ProfilePageShell>
     );
   }
@@ -312,16 +312,16 @@ function ProfilePageContent({ locale }: { locale: string }) {
   if (isLoading) {
     return (
       <ProfilePageShell locale={locale} backToChat={backToChat}>
-        <main className="pt-2 pb-6 px-4 max-w-lg mx-auto flex justify-center">
+        <div className="pt-2 pb-6 px-4 max-w-lg mx-auto flex justify-center">
           <div className="w-8 h-8 border-2 border-gray-200 border-t-primary rounded-full animate-spin" />
-        </main>
+        </div>
       </ProfilePageShell>
     );
   }
 
   return (
     <ProfilePageShell locale={locale} backToChat={backToChat}>
-      <main className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-2">{t("title")}</h1>
         {(returnToCv ||
           (profileCompletion && !profileCompletion.minimumComplete)) && (
@@ -533,7 +533,7 @@ function ProfilePageContent({ locale }: { locale: string }) {
             </Button>
           </div>
         </form>
-      </main>
+      </div>
     </ProfilePageShell>
   );
 }
@@ -544,9 +544,9 @@ export default function ProfilePage({ params }: ProfilePageProps) {
     <Suspense
       fallback={
         <ProfilePageShell locale={locale}>
-          <main className="pt-2 pb-6 px-4 max-w-lg mx-auto flex justify-center">
+          <div className="pt-2 pb-6 px-4 max-w-lg mx-auto flex justify-center">
             <div className="w-8 h-8 border-2 border-gray-200 border-t-primary rounded-full animate-spin" />
-          </main>
+          </div>
         </ProfilePageShell>
       }
     >

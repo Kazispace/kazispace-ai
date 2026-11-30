@@ -152,7 +152,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
           <BackLink href={scenesHref(locale)} label={tNav('scenes')} tone="scenes" />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
+      <div className="mx-auto w-full max-w-lg flex-1 space-y-5 overflow-y-auto px-4 pb-6 pt-2">
         {leave ? null : access === null ? (
           <div aria-busy="true" data-testid="scene-card-loading" className="space-y-3">
             <div className="h-8 w-2/3 animate-pulse rounded bg-radio-surface" />
@@ -215,7 +215,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
             </p>
           </>
         )}
-      </main>
+      </div>
       {shown ? (
         <footer className="mx-auto w-full max-w-lg space-y-2 px-4 py-3">
           {/* KAZI-1540 (0.4): the length, one line just above Start. */}

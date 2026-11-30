@@ -38,7 +38,7 @@ export default function LedgerPage({ params }: LedgerPageProps) {
       <div className="px-4 pt-2 max-w-lg mx-auto">
         <BackLink href={`/${locale}/mine`} label={tNav("me")} />
       </div>
-      <main className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-6">{t("title")}</h1>
 
         <div className="grid grid-cols-2 gap-4 mb-6">
@@ -81,7 +81,7 @@ export default function LedgerPage({ params }: LedgerPageProps) {
             <p className="text-sm mt-2">{t("emptyState")}</p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }
