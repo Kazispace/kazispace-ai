@@ -720,6 +720,36 @@ describe('Review', () => {
     expect(q('scene-review-result')).not.toBeNull();
   });
 
+  // KAZI-1545 (Scenario English 0.7, Review: Page heading): exactly one h1, `scenes.review.title`, in every state.
+  it('0.7: one page heading in every state, and the result badge is not it', async () => {
+    const heading = () => {
+      const h1s = Array.from(container.querySelectorAll('h1'));
+      expect(h1s).toHaveLength(1);
+      expect(h1s[0].textContent).toBe('scenes.review.title');
+      expect(h1s[0].className).toContain('sr-only');
+    };
+    const states: [string, () => void][] = [
+      ['pending', () => m.review.mockResolvedValue(ok({ ...READY, status: 'pending', result: null, goals: null, fixes: [], expressions: [], retry_after_ms: 60_000 }))],
+      ['ready', () => m.review.mockResolvedValue(ok(READY))],
+      ['ready, no result', () => m.review.mockResolvedValue(ok({ ...READY, result: null }))],
+      ['ready, nothing shown', () => m.review.mockResolvedValue(ok({ ...READY, result: null, goals: null }))],
+      ['failed, no result', () => m.review.mockResolvedValue(ok({ ...READY, status: 'failed', result: null, goals: null, fixes: [], lines: ['OK.'] }))],
+      ['none', () => m.review.mockResolvedValue(fail(409, 'scenario_no_review'))],
+      ['error', () => m.review.mockResolvedValue(fail(500))],
+    ];
+    for (const [name, arrange] of states) {
+      arrange();
+      await act(async () => root.render(<SceneReview locale="zh" sessionId={`ss-${name}`} />));
+      await settle();
+      expect(q('scene-review')?.getAttribute('data-state'), name).toBe(name.split(',')[0] === 'failed' || name.startsWith('ready') ? 'review' : name);
+      heading();
+    }
+    m.review.mockResolvedValue(ok(READY));
+    await act(async () => root.render(<SceneReview locale="zh" sessionId="ss-badge" />));
+    await settle();
+    expect(q('scene-review-result')?.closest('h1,h2,h3')).toBeNull();
+  });
+
   // KAZI-1542 (Scenario English 0.6, Review layout).
   it('0.6: a summary card with the ring, the result badge, the met count and last time', async () => {
     setFinishedScene({ sessionId: 'ss1', cardKey: 'team_meeting_b1', lastResult: LAST });

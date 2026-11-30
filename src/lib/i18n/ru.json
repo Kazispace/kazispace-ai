@@ -1259,6 +1259,7 @@
 		},
 		"done": "Done",
 		"review": {
+			"title": "Your review",
 			"open": "See your review",
 			"wait": "Putting your review together…",
 			"failed": "We couldn't put this review together. Here is what you said.",
