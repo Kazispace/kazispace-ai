@@ -254,6 +254,8 @@ describe('The scene list: covers, tags and badges (KAZI-1539, Scenario English 0
     // #335 R1: two lines, not cut to one (the end of a B1/B2 title is what tells the levels apart); and the card's
     // hover is an outline, so the badge's surface-raised fill keeps its shape.
     expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.className).toContain('line-clamp-2');
+    // …and no display utility beside it: `block` overrides the -webkit-box line-clamp needs (#336 R2).
+    expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.className).not.toMatch(/(^|\s)(block|flex|inline-block)(\s|$)/);
     expect(cards[0].className).not.toContain('hover:bg-radio-surface-raised');
     expect(cards[0].querySelector('[data-testid="scene-card-level"]')?.className).toContain('border-radio-muted');
     const badge = cards[1].querySelector('[data-testid="scene-card-result"]') as HTMLElement;
@@ -283,11 +285,29 @@ describe('The task card', () => {
     expect(q('scene-task-card')?.textContent).toContain('A customer at the counter.');
     expect(q('scene-task-card')?.textContent).toContain('the barista');
     const goals = qa('scene-goal');
-    expect(goals.map((g) => g.querySelector('p')?.textContent)).toEqual([
-      '1.点一杯饮品，说清大小',
-      '2.说清堂食还是外带',
-      '3.说怎么付款',
+    expect(goals.map((g) => g.querySelector('[data-testid="scene-goal-text"]')?.textContent)).toEqual([
+      '点一杯饮品，说清大小',
+      '说清堂食还是外带',
+      '说怎么付款',
     ]);
+    // KAZI-1540 (0.4): numbered in a circle (decorative; the <ol> numbers them for assistive technology).
+    expect(goals.map((g) => g.querySelector('[data-testid="scene-goal-number"]')?.textContent)).toEqual(['1', '2', '3']);
+    expect(goals[0].closest('ol')).not.toBeNull();
+    expect(goals[0].querySelector('[data-testid="scene-goal-number"]')?.getAttribute('aria-hidden')).toBe('true');
+    // Who is who: one card, an icon per row; the header carries the scene's cover and the level tag; the expressions
+    // are chips; "after this" and the length sit together above Start.
+    expect(q('scene-who')?.querySelectorAll('svg')).toHaveLength(2);
+    expect(q('scene-who')?.querySelectorAll('dt > svg')).toHaveLength(2); // valid <dl>: the icon inside the <dt>
+    expect(q('scene-card-header')?.querySelector('[data-testid="radio-cover"]')?.getAttribute('data-kind')).toBe('scene');
+    expect(q('scene-card-header')?.querySelector('[data-testid="scene-card-level"]')?.textContent).toBe('scenes.cardLevel.a2');
+    const chip = goals[0].querySelector('[data-testid="scene-expression"]')?.className ?? '';
+    expect(chip).toContain('bg-radio-surface-raised'); // filled, no outline: not a button (kazispace-ui #122 R1)
+    expect(chip).not.toContain('border');
+
+    // The length above Start; "after this" in the body, in full (kazispace-ui #122 R2).
+    expect(q('scene-length')?.closest('footer')?.querySelector('[data-testid="scene-start"]')).not.toBeNull();
+    expect(q('scene-can-do')?.closest('footer')).toBeNull();
+    expect(q('scene-can-do')?.className).not.toContain('line-clamp');
     const exprs = (g: HTMLElement) => Array.from(g.querySelectorAll('[data-testid="scene-expression"]')).map((e) => e.textContent);
     // Grouped under the goal they help, shown as written ("..." included).
     expect(exprs(goals[0])).toEqual(['Could I have ...', "I'd like a large ..."]);

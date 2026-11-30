@@ -3,9 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, MessagesSquare, User, type LucideIcon } from 'lucide-react';
 
 import { BackLink } from '@/components/navigation/back-link';
+import { RadioCover } from '@/components/radio/radio-cover';
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
@@ -23,7 +24,7 @@ import { labelSep } from '@/lib/scenario/label';
 import { isScenarioLocale, scenePlayHref, scenesHref } from '@/lib/scenario/routes';
 import { setStartedScene } from '@/lib/scenario/session';
 import { useUIStore } from '@/lib/store';
-import type { ScenarioCard, ScenarioGoal } from '@/types/scenario';
+import type { ScenarioCard, ScenarioGoal, ScenarioHomeCard } from '@/types/scenario';
 import { RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
 
@@ -39,6 +40,7 @@ import { cn } from '@/lib/utils';
 export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string }) {
   const t = useTranslations('scenes');
   const tNav = useTranslations('nav');
+  const tPlayer = useTranslations('radio.player');
   const tStates = useTranslations('states');
   const router = useRouter();
   const routerRef = useRef(router);
@@ -55,7 +57,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
   // resend never starts a second scene.
   const requestId = useRef<string | null>(null);
 
-  const card: ScenarioCard | null = home?.cards.find((c) => c.key === cardKey) ?? null;
+  const card: ScenarioHomeCard | null = home?.cards.find((c) => c.key === cardKey) ?? null;
   const goList = () => routerRef.current.replace(scenesHref(locale));
   const goListRef = useRef(goList);
   goListRef.current = goList;
@@ -170,15 +172,30 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
           </div>
         ) : (
           <>
-            <div>
-              <h1 className="text-xl font-semibold text-radio-text">{card.title_zh}</h1>
-              <p lang="en" className="mt-1 text-sm text-radio-secondary">
-                {card.title_en}
-              </p>
+            {/* KAZI-1540 (0.4): the cover beside the titles and the level tag; the cover follows the title in the
+                markup (order-first) so its "AI" note is read after the title. */}
+            <div className="flex items-center gap-4" data-testid="scene-card-header">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-xl font-semibold text-radio-text">{card.title_zh}</h1>
+                <p lang="en" className="mt-1 text-sm text-radio-secondary">
+                  {card.title_en}
+                </p>
+                <span data-testid="scene-card-level" className="mt-2 inline-block rounded border border-radio-muted px-1.5 py-0.5 text-xs text-radio-secondary">
+                  {t(`cardLevel.${card.level}`)}
+                </span>
+              </div>
+              <RadioCover
+                kind="scene"
+                size={96}
+                src={card.cover_url}
+                aiBadge={home?.availability.aigc_label ?? true}
+                aiBadgeLabel={tPlayer('aigcCover')}
+                className="order-first"
+              />
             </div>
-            <dl className="space-y-2 text-sm">
-              <Who label={t('card.you')} value={card.learner_role} />
-              <Who label={t('card.them')} value={card.role_name} />
+            <dl className="space-y-3 rounded-xl bg-radio-surface p-4 text-sm" data-testid="scene-who">
+              <Who icon={User} label={t('card.you')} value={card.learner_role} />
+              <Who icon={MessagesSquare} label={t('card.them')} value={card.role_name} />
             </dl>
             <section aria-labelledby="scene-goals">
               <h2 id="scene-goals" className="text-sm font-semibold text-radio-text">
@@ -190,21 +207,25 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
                 ))}
               </ol>
             </section>
+            {/* KAZI-1540 (0.4, #122 R2): "after this" in the body, in full — never cut. */}
             <p className="text-sm text-radio-secondary" data-testid="scene-can-do">
               {t('card.canDo')}
               {labelSep(locale)}
               <span lang="en">{card.can_do}</span>
-            </p>
-            <p className="text-xs text-radio-muted" data-testid="scene-length">
-              {t('turns', { n: card.turns_max })}
-              {' · '}
-              {t('card.time')}
             </p>
           </>
         )}
       </main>
       {shown ? (
         <footer className="mx-auto w-full max-w-lg space-y-2 px-4 py-3">
+          {/* KAZI-1540 (0.4): the length, one line just above Start. */}
+          {card ? (
+            <p className="text-xs text-radio-secondary" data-testid="scene-length">
+              {t('turns', { n: card.turns_max })}
+              {' · '}
+              {t('card.time')}
+            </p>
+          ) : null}
           {left <= 0 ? (
             // Not an error: no red.
             <p className="text-xs text-radio-secondary" data-testid="scene-none-left">
@@ -246,10 +267,14 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
   );
 }
 
-function Who({ label, value }: { label: string; value: string }) {
+function Who({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="flex gap-2">
-      <dt className="shrink-0 text-radio-muted">{label}</dt>
+    <div className="flex items-start gap-3">
+      {/* The icon inside the <dt>: a <dl> group may hold only <dt>/<dd> (kazispace-ai #336 R1). */}
+      <dt className="flex shrink-0 items-start gap-3 text-radio-muted">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        {label}
+      </dt>
       <dd lang="en" className="text-radio-text">
         {value}
       </dd>
@@ -262,17 +287,32 @@ function GoalRow({ n, goal, card, label }: { n: number; goal: ScenarioGoal; card
   const expressions = card.target_expressions.filter((e) => e.goal === goal.key);
   return (
     <li className="rounded-xl bg-radio-surface p-3" data-testid="scene-goal">
-      <p className="text-sm text-radio-text">
-        <span className="mr-2 text-radio-muted">{n}.</span>
-        {goal.text}
+      <p className="flex items-start gap-3 text-sm text-radio-text">
+        {/* KAZI-1540 (0.4): the number in a circle. Decorative: the list is an <ol>, which assistive technology numbers. */}
+        <span
+          aria-hidden
+          data-testid="scene-goal-number"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-radio-muted text-xs text-radio-secondary"
+        >
+          {n}
+        </span>
+        <span className="pt-0.5" data-testid="scene-goal-text">
+          {goal.text}
+        </span>
       </p>
       {expressions.length ? (
         <>
-          <p className="mt-2 text-xs text-radio-muted">{label}</p>
-          <ul className="mt-1 space-y-1">
+          <p className="ml-9 mt-2 text-xs text-radio-muted">{label}</p>
+          {/* KAZI-1540 (0.4): chips, not tap targets — filled, no outline (an outline marks a button in Scenes). */}
+          <ul className="ml-9 mt-1.5 flex flex-wrap gap-2">
             {expressions.map((e) => (
               // Shown as written, "..." included: it marks where the user's own words go.
-              <li key={e.text} lang="en" className="text-sm text-radio-secondary" data-testid="scene-expression">
+              <li
+                key={e.text}
+                lang="en"
+                className="rounded-full bg-radio-surface-raised px-3 py-1 text-sm text-radio-text"
+                data-testid="scene-expression"
+              >
                 {e.text}
               </li>
             ))}
