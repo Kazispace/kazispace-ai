@@ -361,13 +361,23 @@
   },
   "color.tab-bar.bg": {
     "type": "color",
-    "value": "#F7EDE2",
-    "ref": "{color.sand.100}"
+    "value": "#16174A",
+    "ref": "{color.radio.bar}"
   },
   "color.tab-bar.border": {
     "type": "color",
-    "value": "#E8D8C4",
-    "ref": "{color.sand.200}"
+    "value": "#A9ABE6",
+    "ref": "{color.radio.text-muted}"
+  },
+  "color.tab-bar.item": {
+    "type": "color",
+    "value": "#A9ABE6",
+    "ref": "{color.radio.text-muted}"
+  },
+  "color.tab-bar.item-active": {
+    "type": "color",
+    "value": "#FFFFFF",
+    "ref": "{color.radio.text-primary}"
   },
   "color.action.primary": {
     "type": "color",
