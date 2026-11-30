@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Loader2, Mic, MicOff } from 'lucide-react';
+import { Check, Lightbulb, Loader2, MessagesSquare, Mic, MicOff } from 'lucide-react';
 
 import { BlockedHelpDialog, ListeningIndicator } from '@/components/radio/voice-parts';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
@@ -576,6 +576,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   const activeKey = player.playing ? `${part.key}-${part.lines[player.index]?.seq}` : null;
   const micOpen = phase === 'talk' && !micBlock && !showTaskDone;
   const turnNo = Math.min(turnsDone + 1, card.turns_max);
+  const metCount = card.goals.filter((g) => goals[g.key] === true).length;
   const cover = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
   const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-5 text-sm font-medium text-white ring-2 ring-radio-ring disabled:opacity-60';
   const plain = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-radio-muted px-4 text-sm text-radio-text';
@@ -602,10 +603,18 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
         </span>
         </div>
       </header>
+      {/* KAZI-1541 (0.5): the turn bar — decorative, the counter text says the same. */}
+      <div aria-hidden className="h-1 w-full bg-radio-muted/30" data-testid="scene-turn-bar">
+        <div
+          className="h-full bg-radio-progress transition-[width] duration-300"
+          style={{ width: `${Math.round((Math.min(turnsDone, card.turns_max) / card.turns_max) * 100)}%` }}
+        />
+      </div>
       <p className="sr-only" role="status">{`${card.role_name}, ${t('aiLabel')}`}</p>
 
       <main className="flex-1 overflow-y-auto px-4 py-4">
-        <div className="mx-auto mb-3 flex max-w-2xl justify-end">
+        {/* KAZI-1541 (0.5): the goal strip — a mark per goal and the count; one tap target for the goals sheet. */}
+        <div className="mx-auto mb-4 max-w-2xl">
           <button
             type="button"
             onClick={() => {
@@ -613,38 +622,60 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               sendEvent('scenario_hint_tap');
             }}
             data-testid="scene-goals-open"
-            className={plain}
+            aria-label={`${t('goals.open')}, ${t('goalsMet', { met: metCount, total: card.goals.length })}`}
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-radio-surface px-3 py-2 text-left text-sm text-radio-secondary hover:ring-1 hover:ring-radio-muted"
           >
-            {t('goals.open')}
+            <span className="flex items-center gap-1.5" aria-hidden>
+              {card.goals.map((g) => (
+                <GoalMark key={g.key} done={goals[g.key] === true} />
+              ))}
+            </span>
+            <span aria-hidden data-testid="scene-goals-count">
+              {t('goalsMet', { met: metCount, total: card.goals.length })}
+            </span>
           </button>
         </div>
         <ol className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="scene-talk" aria-live="polite">
-          {talk.map((item) =>
+          {talk.map((item, i) =>
             item.who === 'you' ? (
-              <li key={item.key} data-testid="scene-you" className="self-end text-right">
-                <span className="inline-block rounded-xl bg-radio-surface-raised px-3 py-2 text-sm text-radio-secondary">{t('youSpoke')}</span>
+              <li key={item.key} data-testid="scene-you" className="flex flex-col items-end gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-2xl rounded-br-sm bg-radio-surface-raised px-3 py-2 text-sm text-radio-secondary">
+                  <Mic className="h-3.5 w-3.5" aria-hidden />
+                  {t('youSpoke')}
+                </span>
                 {item.suggest ? (
-                  <p className="mt-1 text-sm text-radio-secondary" data-testid="scene-suggest">
-                    {t('suggest')}
-                    {labelSep(locale)}
-                    <span lang="en" className="text-radio-text">
-                      {item.suggest}
+                  // KAZI-1541 (0.5): the suggestion as a hint card.
+                  <p className="flex max-w-[85%] items-start gap-2 rounded-xl bg-radio-surface px-3 py-2 text-left text-sm" data-testid="scene-suggest">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-radio-now" aria-hidden />
+                    <span>
+                      <span className="text-radio-muted">
+                        {t('suggest')}
+                        {labelSep(locale)}
+                      </span>
+                      <span lang="en" className="text-radio-text">
+                        {item.suggest}
+                      </span>
                     </span>
                   </p>
                 ) : null}
               </li>
             ) : (
-              <li
-                key={item.key}
-                lang="en"
-                data-testid="scene-line"
-                aria-current={item.key === activeKey ? 'true' : undefined}
-                className={cn(
-                  'rounded-xl px-3 py-2 text-base leading-relaxed',
-                  item.key === activeKey ? 'bg-radio-surface font-medium text-radio-text shadow-sm' : 'text-radio-secondary'
-                )}
-              >
-                {item.text}
+              <li key={item.key} lang="en" data-testid="scene-line" aria-current={item.key === activeKey ? 'true' : undefined} className="flex items-start gap-2">
+                {/* KAZI-1541 (0.5): the role's icon leads the first line of each answer; later lines keep its space. */}
+                <span aria-hidden className="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-radio-surface-raised" data-testid="scene-role-icon" style={{ visibility: startsAnswer(talk, i) ? 'visible' : 'hidden' }}>
+                  <MessagesSquare className="h-3.5 w-3.5 text-radio-secondary" />
+                </span>
+                <span
+                  data-testid="scene-bubble"
+                  className={cn(
+                    'max-w-[85%] rounded-2xl rounded-tl-sm px-3 py-2 text-base leading-relaxed',
+                    item.key === activeKey
+                      ? 'bg-radio-surface-raised font-medium text-radio-text ring-2 ring-radio-ring'
+                      : 'bg-radio-surface text-radio-secondary'
+                  )}
+                >
+                  {item.text}
+                </span>
               </li>
             )
           )}
@@ -716,6 +747,10 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
         <div className={cover}>
           {/* Escape is "Keep going": the choice that ends nothing. */}
           <TrapDialog onEscape={keepGoing} role="dialog" aria-labelledby="scene-task-done-title" data-testid="scene-task-done" className="w-full max-w-md rounded-2xl bg-radio-surface p-5 outline-none">
+            {/* KAZI-1541 (0.5): a decorative check. */}
+            <span aria-hidden data-testid="scene-task-done-check" className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-radio-now text-radio-bar">
+              <Check className="h-5 w-5" />
+            </span>
             <h2 id="scene-task-done-title" className="text-base font-semibold text-radio-text">
               {t('taskDone.title')}
             </h2>
@@ -862,6 +897,32 @@ function SceneConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: 
   );
 }
 
+/** A role line starts an answer when nothing, or something other than the same part's line, is before it. */
+function startsAnswer(talk: TalkItem[], i: number): boolean {
+  const prev = talk[i - 1];
+  if (!prev || prev.who !== 'role') return true;
+  const part = (key: string) => key.slice(0, key.lastIndexOf('-'));
+  return part(prev.key) !== part(talk[i].key);
+}
+
+/** A goal's mark (Scenario English 0.5, Goal strip): done ⇒ a filled now-playing circle with a check. */
+function GoalMark({ done, size = 'sm' }: { done: boolean; size?: 'sm' | 'md' }) {
+  const box = size === 'md' ? 'h-5 w-5' : 'h-4 w-4';
+  return (
+    <span
+      data-testid="scene-goal-mark"
+      data-done={done ? 'true' : 'false'}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center rounded-full',
+        box,
+        done ? 'bg-radio-now text-radio-bar' : 'border border-radio-muted'
+      )}
+    >
+      {done ? <Check className={size === 'md' ? 'h-3.5 w-3.5' : 'h-3 w-3'} aria-hidden /> : null}
+    </span>
+  );
+}
+
 /**
  * The goals sheet (scenario-english.md, The goals sheet): the task card's goals, ticked when the latest
  * progress says done, and the useful expressions under the goal they help. Never what the user said.
@@ -892,15 +953,16 @@ function GoalsSheet({
             return (
               <li key={goal.key} data-testid="scene-goals-goal" data-done={done ? 'true' : 'false'}>
                 <p className="flex items-start gap-2 text-sm text-radio-text">
-                  <span className={cn('mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', done ? 'border-radio-ring bg-radio-surface-raised' : 'border-radio-muted')}>
-                    {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : null}
+                  <span aria-hidden className="mt-0.5">
+                    <GoalMark done={done} size="md" />
                   </span>
                   <span>
                     {goal.text}
                     {done ? <span className="sr-only">{` (${t('goal.met')})`}</span> : null}
                   </span>
                 </p>
-                <ul className="ml-7 mt-1 space-y-1">
+                {/* Toggles here, so outlined like every button in Scenes (0.5); the task card's chips are filled. */}
+                <ul className="ml-7 mt-2 flex flex-wrap gap-2">
                   {card.target_expressions
                     .filter((e) => e.goal === goal.key)
                     .map((e) => (
@@ -914,7 +976,7 @@ function GoalsSheet({
                             onExpression();
                           }}
                           data-testid="scene-goals-expression"
-                          className={cn('min-h-11 rounded-lg px-2 text-left text-sm text-radio-secondary hover:bg-radio-surface-raised', open === e.text && 'font-medium text-radio-text')}
+                          className={cn('min-h-11 rounded-lg border border-radio-muted px-3 text-left text-sm text-radio-secondary hover:bg-radio-surface-raised', open === e.text && 'bg-radio-surface-raised font-medium text-radio-text')}
                         >
                           {e.text}
                         </button>
