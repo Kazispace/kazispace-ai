@@ -94,6 +94,7 @@ import { SceneScreen } from '@/components/scenes/scene-screen';
 import { sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import { finishedSceneFor, peekStartedScene, setFinishedScene, setStartedScene, takeStartedScene } from '@/lib/scenario/session';
 import type { ScenarioCard, ScenarioReview, ScenarioSession, ScenarioTurn } from '@/types/scenario';
+import { lightLookClasses } from '@/components/scenes/scenes-look';
 
 const CARD: ScenarioCard = {
   key: 'team_meeting_b1',
@@ -610,6 +611,9 @@ describe('Review', () => {
     expect(goals.map((g) => g.querySelector('[data-testid="scene-review-mark"]')?.getAttribute('data-mark'))).toEqual([
       'met', 'partial', 'not_met', 'unknown',
     ]);
+    // KAZI-1538 (D52): the review in the dark look; no result drawn in red.
+    expect(q('scene-review')?.className).toContain('from-radio-bg-top');
+    expect(lightLookClasses(container)).toEqual([]);
     expect(goals.map((g) => g.querySelector('[data-testid="scene-review-evidence"]')?.textContent)).toEqual([
       'How about Monday?', 'Um... Wednesday?', 'scenes.review.neverSaid', 'scenes.review.unknown',
     ]);

@@ -19,8 +19,11 @@ export function BackLink({
 }: {
   href: string;
   label: string;
-  /** `radio`: on Radio's own dark look (KAZI-1512, kazispace-ui D48), the radio's secondary text colour. */
-  tone?: 'default' | 'radio';
+  /**
+   * `radio`: on Radio's own dark look (KAZI-1512, kazispace-ui D48), the radio's secondary text colour.
+   * `scenes`: on Scenes' dark look (KAZI-1538, kazispace-ui D52, Scenario English — Look: links), the primary text colour.
+   */
+  tone?: 'default' | 'radio' | 'scenes';
 }) {
   const t = useTranslations('nav');
   return (
@@ -28,7 +31,7 @@ export function BackLink({
       href={href}
       aria-label={t('backTo', { destination: label })}
       onClick={() => markNavIntent()}
-      className={`inline-flex min-h-11 items-center gap-1 text-sm font-medium hover:underline ${tone === 'radio' ? 'text-radio-secondary' : 'text-primary'}`}
+      className={`inline-flex min-h-11 items-center gap-1 text-sm font-medium hover:underline ${tone === 'radio' ? 'text-radio-secondary' : tone === 'scenes' ? 'text-radio-text' : 'text-primary'}`}
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
       {label}
