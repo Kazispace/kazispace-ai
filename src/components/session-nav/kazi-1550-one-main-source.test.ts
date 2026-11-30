@@ -12,17 +12,18 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(__dirname, '..', '..');
 const ALLOWED = new Set(['components/session-nav/session-nav-shell.tsx', 'components/home/homepage.tsx']);
 
-function tsxFiles(dir: string): string[] {
+// .ts as well as .tsx: a helper can build a <main> with createElement (#340 R1).
+function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return tsxFiles(path);
-    return name.endsWith('.tsx') && !/\.test\.tsx$/.test(name) ? [path] : [];
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.tsx?$/.test(name) && !/\.(test|test-utils)\.tsx?$/.test(name) && !name.endsWith('.d.ts') ? [path] : [];
   });
 }
 
 describe('KAZI-1550: one main landmark per page', () => {
-  it('only the shell and the public homepage open a <main> (or role="main")', () => {
-    const files = tsxFiles(SRC);
+  it('only the shell and the public homepage open a <main> (JSX, role="main" or createElement)', () => {
+    const files = sourceFiles(SRC);
     // A scan that finds nothing proves nothing: the shell must be among the files read.
     expect(files.map((f) => relative(SRC, f).split(sep).join('/'))).toContain('components/session-nav/session-nav-shell.tsx');
     const offenders = files
@@ -31,7 +32,7 @@ describe('KAZI-1550: one main landmark per page', () => {
       .filter(({ text }) =>
         text
           .split('\n')
-          .some((line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && (/<main\b/.test(line) || /role=["']main["']/.test(line))),
+          .some((line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && (/<main\b/.test(line) || /role=["']main["']/.test(line) || /createElement\(\s*["']main["']/.test(line))),
       )
       .map(({ file }) => file);
     expect(offenders, 'use a <div> (or <section aria-labelledby>): the shell owns the page\'s <main>').toEqual([]);
