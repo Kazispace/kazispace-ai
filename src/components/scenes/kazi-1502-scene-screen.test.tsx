@@ -449,6 +449,52 @@ describe('Cards that cover the screen', () => {
   });
 });
 
+describe('Layout (KAZI-1541, Scenario English 0.5)', () => {
+  it('the turn bar follows the turns taken; the goal strip shows a mark per goal and the count', async () => {
+    m.progress.mockResolvedValue(ok({ ...PROGRESS, goals: { propose: true, split: false } }));
+    await mount();
+    expect((q('scene-turn-bar')?.firstElementChild as HTMLElement).style.width).toBe('0%');
+    expect(q('scene-turn-bar')?.getAttribute('aria-hidden')).toBe('true'); // decorative: the counter text says it
+    expect(qa('scene-goal-mark').map((g) => g.getAttribute('data-done'))).toEqual(['false', 'false']);
+    await say(ok(reply()));
+    expect((q('scene-turn-bar')?.firstElementChild as HTMLElement).style.width).toBe('10%');
+    expect(qa('scene-goal-mark').map((g) => g.getAttribute('data-done'))).toEqual(['true', 'false']);
+    expect(q('scene-goals-count')?.textContent).toBe('scenes.goalsMet:{"met":1,"total":2}');
+    expect(q('scene-goals-open')?.getAttribute('aria-label')).toBe('scenes.goals.open, scenes.goalsMet:{"met":1,"total":2}');
+    // A card-shaped tap target (kazispace-ui #123 R1): filled, a trailing chevron, a hover ring — no outline.
+    expect(q('scene-goals-open')?.querySelector('svg.lucide-chevron-right')).not.toBeNull();
+    expect(q('scene-goals-open')?.className).toContain('hover:ring-1');
+  });
+
+  it('role lines in bubbles: the icon leads each answer, the line playing is raised and ringed', async () => {
+    await mount();
+    const bubbles = qa('scene-bubble');
+    expect(bubbles).toHaveLength(1);
+    expect(bubbles[0].className).toContain('ring-radio-ring'); // the opening is playing
+    expect((qa('scene-role-icon')[0] as HTMLElement).style.visibility).toBe('visible');
+    await played();
+    expect(qa('scene-bubble')[0].className).not.toContain('ring-radio-ring');
+    expect(qa('scene-bubble')[0].className).toContain('bg-radio-surface');
+  });
+
+  it("the user's marker has a microphone icon and never their words; the suggestion is a hint card", async () => {
+    await mount();
+    await say(ok(reply({ used_chinese: true, suggest: 'How about Wednesday?' })));
+    expect(q('scene-you')?.querySelector('svg')).not.toBeNull();
+    const hint = q('scene-suggest') as HTMLElement;
+    expect(hint.className).toContain('bg-radio-surface');
+    expect(hint.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('the task done card carries a decorative check', async () => {
+    m.progress.mockResolvedValue(ok({ ...PROGRESS, goals: { propose: true, split: true }, task_done: true }));
+    await mount();
+    await say(ok(reply()));
+    await played();
+    expect(q('scene-task-done-check')?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
 describe('The goals sheet', () => {
   it('opening it and tapping an expression are reported; it never shows what the user said', async () => {
     await mount();
@@ -461,6 +507,7 @@ describe('The goals sheet', () => {
     expect(marks.every((c) => !/border-radio-surface-raised(\s|$)/.test(c))).toBe(true);
     const expr = qa('scene-goals-expression')[0];
     expect(expr.hasAttribute('aria-expanded')).toBe(false);
+    expect(expr.className).toContain('border-radio-muted'); // a toggle: outlined (Scenario English 0.5)
     expect(expr.getAttribute('aria-pressed')).toBe('false');
     await click(expr);
     expect(qa('scene-goals-expression')[0].getAttribute('aria-pressed')).toBe('true');
