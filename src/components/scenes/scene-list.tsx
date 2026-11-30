@@ -97,7 +97,7 @@ export function SceneList({ locale }: { locale: string }) {
             <Link
               href={sceneRecordsHref(locale)}
               data-testid="scenes-records-open"
-              className="flex min-h-11 items-center justify-between rounded-xl bg-radio-surface px-4 py-3 text-sm font-medium text-radio-text hover:bg-radio-surface-raised"
+              className="flex min-h-11 items-center justify-between rounded-xl bg-radio-surface px-4 py-3 text-sm font-medium text-radio-text hover:ring-1 hover:ring-radio-muted"
             >
               {t('records.open')}
               <ChevronRight className="h-4 w-4 text-radio-muted" aria-hidden />

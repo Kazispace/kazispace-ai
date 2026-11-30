@@ -461,6 +461,9 @@ describe('Layout (KAZI-1541, Scenario English 0.5)', () => {
     expect(qa('scene-goal-mark').map((g) => g.getAttribute('data-done'))).toEqual(['true', 'false']);
     expect(q('scene-goals-count')?.textContent).toBe('scenes.goalsMet:{"met":1,"total":2}');
     expect(q('scene-goals-open')?.getAttribute('aria-label')).toBe('scenes.goals.open, scenes.goalsMet:{"met":1,"total":2}');
+    // A card-shaped tap target (kazispace-ui #123 R1): filled, a trailing chevron, a hover ring — no outline.
+    expect(q('scene-goals-open')?.querySelector('svg.lucide-chevron-right')).not.toBeNull();
+    expect(q('scene-goals-open')?.className).toContain('hover:ring-1');
   });
 
   it('role lines in bubbles: the icon leads each answer, the line playing is raised and ringed', async () => {

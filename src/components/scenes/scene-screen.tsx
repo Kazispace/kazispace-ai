@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Lightbulb, Loader2, MessagesSquare, Mic, MicOff } from 'lucide-react';
+import { Check, ChevronRight, Lightbulb, Loader2, MessagesSquare, Mic, MicOff } from 'lucide-react';
 
 import { BlockedHelpDialog, ListeningIndicator } from '@/components/radio/voice-parts';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
@@ -630,9 +630,11 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
                 <GoalMark key={g.key} done={goals[g.key] === true} />
               ))}
             </span>
-            <span aria-hidden data-testid="scene-goals-count">
+            <span aria-hidden data-testid="scene-goals-count" className="flex-1">
               {t('goalsMet', { met: metCount, total: card.goals.length })}
             </span>
+            {/* A card-shaped tap target (0.5 Look): filled, a chevron, a hover ring. */}
+            <ChevronRight className="h-4 w-4 shrink-0 text-radio-muted" aria-hidden />
           </button>
         </div>
         <ol className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="scene-talk" aria-live="polite">

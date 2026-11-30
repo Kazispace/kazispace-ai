@@ -264,6 +264,7 @@ describe('The scene list: covers, tags and badges (KAZI-1539, Scenario English 0
     expect(badge.className).toContain('bg-radio-surface-raised');
     expect(q('scenes-left')?.className).toContain('rounded-full');
     expect(q('scenes-records-open')?.className).toContain('bg-radio-surface');
+    expect(q('scenes-records-open')?.className).toContain('hover:ring-1'); // card-shaped tap target (0.5 Look)
     expect(lightLookClasses(container)).toEqual([]);
   });
 });
