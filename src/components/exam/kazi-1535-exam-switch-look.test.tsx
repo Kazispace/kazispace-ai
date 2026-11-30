@@ -40,6 +40,9 @@ describe('Exam switch look (D51)', () => {
   it('the row is the Radio page gradient, the track a Radio card', () => {
     expect(q('exam-mode-switch-row').className).toContain('from-radio-bg-top');
     expect(q('exam-mode-switch-row').className).toContain('to-radio-bg-bottom');
+    // Leading edge to trailing edge (Exam 0.11): left to right, right to left in an RTL locale.
+    expect(q('exam-mode-switch-row').className).toContain('bg-gradient-to-r');
+    expect(q('exam-mode-switch-row').className).toContain('rtl:bg-gradient-to-l');
     expect(q('exam-mode-switch').className).toContain('bg-radio-surface');
   });
 

@@ -38,7 +38,7 @@ export function ExamModeSwitch({
   return (
     <div
       data-testid="exam-mode-switch-row"
-      className="shrink-0 bg-gradient-to-r from-radio-bg-top to-radio-bg-bottom px-4 py-2"
+      className="shrink-0 bg-gradient-to-r from-radio-bg-top to-radio-bg-bottom px-4 py-2 rtl:bg-gradient-to-l"
     >
       <div
         role="tablist"
