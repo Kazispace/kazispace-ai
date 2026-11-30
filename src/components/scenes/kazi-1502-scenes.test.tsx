@@ -295,6 +295,7 @@ describe('The task card', () => {
     // Who is who: one card, an icon per row; the header carries the scene's cover and the level tag; the expressions
     // are chips; "after this" and the length sit together above Start.
     expect(q('scene-who')?.querySelectorAll('svg')).toHaveLength(2);
+    expect(q('scene-who')?.querySelectorAll('dt > svg')).toHaveLength(2); // valid <dl>: the icon inside the <dt>
     expect(q('scene-card-header')?.querySelector('[data-testid="radio-cover"]')?.getAttribute('data-kind')).toBe('scene');
     expect(q('scene-card-header')?.querySelector('[data-testid="scene-card-level"]')?.textContent).toBe('scenes.cardLevel.a2');
     const chip = goals[0].querySelector('[data-testid="scene-expression"]')?.className ?? '';

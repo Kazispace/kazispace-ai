@@ -272,8 +272,11 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
 function Who({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-radio-muted" aria-hidden />
-      <dt className="shrink-0 text-radio-muted">{label}</dt>
+      {/* The icon inside the <dt>: a <dl> group may hold only <dt>/<dd> (kazispace-ai #336 R1). */}
+      <dt className="flex shrink-0 items-start gap-3 text-radio-muted">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        {label}
+      </dt>
       <dd lang="en" className="text-radio-text">
         {value}
       </dd>
