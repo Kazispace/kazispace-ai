@@ -207,25 +207,23 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
                 ))}
               </ol>
             </section>
+            {/* KAZI-1540 (0.4, #122 R2): "after this" in the body, in full — never cut. */}
+            <p className="text-sm text-radio-secondary" data-testid="scene-can-do">
+              {t('card.canDo')}
+              {labelSep(locale)}
+              <span lang="en">{card.can_do}</span>
+            </p>
           </>
         )}
       </main>
       {shown ? (
         <footer className="mx-auto w-full max-w-lg space-y-2 px-4 py-3">
-          {/* KAZI-1540 (0.4): "after this" and the length, one line just above Start. */}
+          {/* KAZI-1540 (0.4): the length, one line just above Start. */}
           {card ? (
-            <p className="line-clamp-2 text-xs text-radio-secondary" data-testid="scene-after">
-              <span data-testid="scene-can-do">
-                {t('card.canDo')}
-                {labelSep(locale)}
-                <span lang="en">{card.can_do}</span>
-              </span>
+            <p className="text-xs text-radio-secondary" data-testid="scene-length">
+              {t('turns', { n: card.turns_max })}
               {' · '}
-              <span data-testid="scene-length">
-                {t('turns', { n: card.turns_max })}
-                {' · '}
-                {t('card.time')}
-              </span>
+              {t('card.time')}
             </p>
           ) : null}
           {left <= 0 ? (

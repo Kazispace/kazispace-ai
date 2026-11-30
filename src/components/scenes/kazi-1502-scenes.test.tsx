@@ -254,6 +254,8 @@ describe('The scene list: covers, tags and badges (KAZI-1539, Scenario English 0
     // #335 R1: two lines, not cut to one (the end of a B1/B2 title is what tells the levels apart); and the card's
     // hover is an outline, so the badge's surface-raised fill keeps its shape.
     expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.className).toContain('line-clamp-2');
+    // …and no display utility beside it: `block` overrides the -webkit-box line-clamp needs (#336 R2).
+    expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.className).not.toMatch(/(^|\s)(block|flex|inline-block)(\s|$)/);
     expect(cards[0].className).not.toContain('hover:bg-radio-surface-raised');
     expect(cards[0].querySelector('[data-testid="scene-card-level"]')?.className).toContain('border-radio-muted');
     const badge = cards[1].querySelector('[data-testid="scene-card-result"]') as HTMLElement;
@@ -301,8 +303,11 @@ describe('The task card', () => {
     const chip = goals[0].querySelector('[data-testid="scene-expression"]')?.className ?? '';
     expect(chip).toContain('bg-radio-surface-raised'); // filled, no outline: not a button (kazispace-ui #122 R1)
     expect(chip).not.toContain('border');
-    expect(q('scene-after')?.className).toContain('line-clamp-2');
-    expect(q('scene-after')?.closest('footer')?.querySelector('[data-testid="scene-start"]')).not.toBeNull();
+
+    // The length above Start; "after this" in the body, in full (kazispace-ui #122 R2).
+    expect(q('scene-length')?.closest('footer')?.querySelector('[data-testid="scene-start"]')).not.toBeNull();
+    expect(q('scene-can-do')?.closest('footer')).toBeNull();
+    expect(q('scene-can-do')?.className).not.toContain('line-clamp');
     const exprs = (g: HTMLElement) => Array.from(g.querySelectorAll('[data-testid="scene-expression"]')).map((e) => e.textContent);
     // Grouped under the goal they help, shown as written ("..." included).
     expect(exprs(goals[0])).toEqual(['Could I have ...', "I'd like a large ..."]);
