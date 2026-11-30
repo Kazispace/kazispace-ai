@@ -218,6 +218,50 @@ describe('The scene list', () => {
   });
 });
 
+describe('The scene list: covers, tags and badges (KAZI-1539, Scenario English 0.3 · D53)', () => {
+  const covered = (aigc_label?: boolean) =>
+    ok({
+      ...HOME,
+      cards: HOME.cards.map((c, i) => ({ ...c, cover_url: i === 0 ? 'https://signed/cover.png' : null })),
+      availability: { ...HOME.availability, ...(aigc_label === undefined ? {} : { aigc_label }) },
+    });
+
+  it('a cover per card: the image where cover_url is set, the scene fallback where it is null', async () => {
+    m.home.mockResolvedValue(covered(true));
+    await mountList();
+    const covers = qa('scene-card').map((c) => c.querySelector('[data-testid="radio-cover"]') as HTMLElement);
+    expect(covers.map((c) => c.getAttribute('data-kind'))).toEqual(['scene', 'scene']);
+    expect(covers.map((c) => c.getAttribute('data-image'))).toEqual(['true', 'false']);
+    expect(covers[1].className).toContain('from-radio-accent-start');
+  });
+
+  it('the AI badge only on an image cover, only where availability.aigc_label is true', async () => {
+    m.home.mockResolvedValue(covered(true));
+    await mountList();
+    expect(qa('scene-card').map((c) => Boolean(c.querySelector('[data-testid="radio-cover-ai"]')))).toEqual([true, false]);
+    act(() => root.unmount());
+    root = createRoot(container);
+    m.home.mockResolvedValue(covered(false));
+    await mountList();
+    expect(qa('scene-card').some((c) => c.querySelector('[data-testid="radio-cover-ai"]'))).toBe(false);
+  });
+
+  it('the English title under the Chinese one, the level as a tag, last time as a badge with its mark; no red', async () => {
+    await mountList();
+    const cards = qa('scene-card');
+    expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.textContent).toBe(HOME.cards[0].title_en);
+    expect(cards[0].querySelector('[data-testid="scene-card-title-en"]')?.getAttribute('lang')).toBe('en');
+    expect(cards[0].querySelector('[data-testid="scene-card-level"]')?.className).toContain('border-radio-muted');
+    const badge = cards[1].querySelector('[data-testid="scene-card-result"]') as HTMLElement;
+    expect(badge.textContent).toBe('scenes.result.notDone');
+    expect(badge.querySelector('svg')).not.toBeNull(); // a mark, never colour alone
+    expect(badge.className).toContain('bg-radio-surface-raised');
+    expect(q('scenes-left')?.className).toContain('rounded-full');
+    expect(q('scenes-records-open')?.className).toContain('bg-radio-surface');
+    expect(lightLookClasses(container)).toEqual([]);
+  });
+});
+
 describe('Screens and back', () => {
   it('the list is the destination; the task card and the scene screen hide the tab bar', () => {
     expect(isTopLevelScreen(scenesHref('zh'), 'zh')).toBe(true);

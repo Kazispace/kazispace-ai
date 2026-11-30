@@ -46,6 +46,14 @@ export interface ScenarioAvailability {
   asr: boolean;
   tts: boolean;
   llm: boolean;
+  /** KAZI-1539 (Scenario English 0.3, Covers): true ⇒ the small "AI" badge on scene covers. */
+  aigc_label?: boolean;
+}
+
+/** A card on the scene list (`GET scenario/home`): the card plus its cover (KAZI-1539, D53). */
+export interface ScenarioHomeCard extends ScenarioCard {
+  /** Signed for 15 minutes; `null` ⇒ the fallback (also when the image fails to load). */
+  cover_url?: string | null;
 }
 
 export interface ScenarioLimits {
@@ -55,7 +63,7 @@ export interface ScenarioLimits {
 }
 
 export interface ScenarioHome {
-  cards: ScenarioCard[];
+  cards: ScenarioHomeCard[];
   last_results: Record<string, ScenarioLastResult>;
   sessions_left_today: number;
   availability: ScenarioAvailability;

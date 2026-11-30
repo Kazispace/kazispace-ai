@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, CircleHelp, Contrast, type LucideIcon } from 'lucide-react';
 
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { isScenarioLocale, sceneCardHref, sceneRecordsHref } from '@/lib/scenario/routes';
-import type { ScenarioCard, ScenarioLastResult, ScenarioResult } from '@/types/scenario';
+import { RadioCover } from '@/components/radio/radio-cover';
+import type { ScenarioHomeCard, ScenarioLastResult, ScenarioResult } from '@/types/scenario';
 import { RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
 
@@ -76,19 +77,30 @@ export function SceneList({ locale }: { locale: string }) {
         ) : (
           <>
             {/* 0 left is not an error: no red (The scene list). The cards still open; Start is disabled there. */}
-            <p className="text-xs text-radio-secondary" data-testid="scenes-left">
+            {/* KAZI-1539 (0.3): a pill — radio.surface fill, secondary text, the same at 0. */}
+            <p className="inline-flex rounded-full bg-radio-surface px-3 py-1 text-xs text-radio-secondary" data-testid="scenes-left">
               {home.sessions_left_today > 0 ? t('left', { n: home.sessions_left_today }) : t('noneLeft')}
             </p>
             <ul className="space-y-3">
               {home.cards.map((card) => (
                 <li key={card.key}>
-                  <SceneCardRow locale={locale} card={card} last={home.last_results?.[card.key] ?? null} />
+                  <SceneCardRow
+                    locale={locale}
+                    card={card}
+                    last={home.last_results?.[card.key] ?? null}
+                    aiBadge={home.availability.aigc_label ?? true}
+                  />
                 </li>
               ))}
             </ul>
-            <Link href={sceneRecordsHref(locale)} data-testid="scenes-records-open" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-radio-text hover:underline">
+            {/* KAZI-1539 (0.3): a full-width row with a chevron. */}
+            <Link
+              href={sceneRecordsHref(locale)}
+              data-testid="scenes-records-open"
+              className="flex min-h-11 items-center justify-between rounded-xl bg-radio-surface px-4 py-3 text-sm font-medium text-radio-text hover:bg-radio-surface-raised"
+            >
               {t('records.open')}
-              <ChevronRight className="h-4 w-4" aria-hidden />
+              <ChevronRight className="h-4 w-4 text-radio-muted" aria-hidden />
             </Link>
           </>
         )}
@@ -97,30 +109,64 @@ export function SceneList({ locale }: { locale: string }) {
   );
 }
 
-function SceneCardRow({ locale, card, last }: { locale: string; card: ScenarioCard; last: ScenarioLastResult | null }) {
+const RESULT_MARK: Record<ScenarioResult, LucideIcon> = { passed: Check, not_done: Contrast, cannot_judge: CircleHelp };
+
+/**
+ * A scene card (Scenario English 0.3, The scene list · Covers · The list's tags, pill and badge; KAZI-1539, D53):
+ * the cover on the leading side, the Chinese title with the English one under it, the level tag and turns, and a
+ * result badge where the card has a last result. The cover follows the title in the markup (pulled to the front with
+ * `order-first`) so its "AI" note is read after the title.
+ */
+function SceneCardRow({
+  locale,
+  card,
+  last,
+  aiBadge,
+}: {
+  locale: string;
+  card: ScenarioHomeCard;
+  last: ScenarioLastResult | null;
+  aiBadge: boolean;
+}) {
   const t = useTranslations('scenes');
+  const tPlayer = useTranslations('radio.player');
+  const Mark = last ? RESULT_MARK[last.result] : null;
   return (
     <Link
       href={sceneCardHref(locale, card.key)}
       data-testid="scene-card"
-      className="flex items-center gap-3 rounded-xl bg-radio-surface p-4 hover:bg-radio-surface-raised"
+      className="flex items-center gap-3 rounded-xl bg-radio-surface p-3 hover:bg-radio-surface-raised"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-radio-text">{card.title_zh}</span>
-        <span className="mt-1 block text-xs text-radio-secondary">
-          <span data-testid="scene-card-level">{t(`cardLevel.${card.level}`)}</span>
-          {' · '}
-          {t('turns', { n: card.turns_max })}
+        <span lang="en" className="block truncate text-xs text-radio-secondary" data-testid="scene-card-title-en">
+          {card.title_en}
         </span>
-        {/* A card with no entry shows nothing here: no "not tried yet" (The scene list, Last time). */}
-        {last ? (
-          <span className="mt-1 block text-xs text-radio-muted" data-testid="scene-card-last">
-            {t(RESULT_KEY[last.result])}
-            {' · '}
-            {t('goalsMet', { met: last.goals_met, total: last.goals_total })}
+        <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-radio-muted">
+          <span data-testid="scene-card-level" className="rounded border border-radio-muted px-1.5 py-0.5 text-radio-secondary">
+            {t(`cardLevel.${card.level}`)}
+          </span>
+          <span>{t('turns', { n: card.turns_max })}</span>
+        </span>
+        {/* A card with no entry shows nothing here: no "not tried yet" (The scene list, Last time). Never red. */}
+        {last && Mark ? (
+          <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs" data-testid="scene-card-last">
+            <span data-testid="scene-card-result" className="inline-flex items-center gap-1 rounded-full bg-radio-surface-raised px-2 py-0.5 text-radio-text">
+              <Mark className="h-3.5 w-3.5" aria-hidden />
+              {t(RESULT_KEY[last.result])}
+            </span>
+            <span className="text-radio-muted">{t('goalsMet', { met: last.goals_met, total: last.goals_total })}</span>
           </span>
         ) : null}
       </span>
+      <RadioCover
+        kind="scene"
+        size={64}
+        src={card.cover_url}
+        aiBadge={aiBadge}
+        aiBadgeLabel={tPlayer('aigcCover')}
+        className="order-first"
+      />
       <ChevronRight className="h-4 w-4 shrink-0 text-radio-muted" aria-hidden />
     </Link>
   );
