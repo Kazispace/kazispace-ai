@@ -119,6 +119,11 @@ describe('The records', () => {
     expect(rows[0].textContent).toContain('scenes.result.notDone');
     expect(rows[0].textContent).toContain('scenes.goalsMet:{"met":2,"total":3}');
     expect(rows[0].getAttribute('href')).toBe(sceneReviewHref('zh', 's1', 'team_meeting_b1'));
+    // KAZI-1542 (0.6): the result badge, as on the scene list; a card-shaped tap target (chevron, hover ring).
+    expect(rows[0].querySelector('[data-testid="scene-record-result"]')?.getAttribute('data-result')).toBe('not_done');
+    expect(rows[0].querySelector('[data-testid="scene-record-chevron"]')).not.toBeNull();
+    expect(rows[0].className).toContain('hover:ring-radio-muted');
+    expect(rows[1].querySelector('[data-testid="scene-record-last"]')).toBeNull();
     // A scene whose result is not shown: no label, no count, and nothing said about it.
     expect(rows[1].textContent).not.toContain('scenes.result');
     expect(rows[1].textContent).not.toContain('scenes.goalsMet');
@@ -134,6 +139,9 @@ describe('The records', () => {
     expect(row.tagName).toBe('DIV');
     expect(row.getAttribute('data-review')).toBe('gone');
     expect(row.textContent).toContain('scenes.records.expired');
+    // KAZI-1542 (0.6): no chevron, no hover ring.
+    expect(row.querySelector('[data-testid="scene-record-chevron"]')).toBeNull();
+    expect(row.className).not.toContain('hover:');
   });
 
   it('a scene that is no longer offered: said in place of the title, and its review has no "again"', async () => {

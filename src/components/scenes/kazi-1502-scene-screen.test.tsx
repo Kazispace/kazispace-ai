@@ -719,4 +719,56 @@ describe('Review', () => {
     await click(q('scene-review-error')!.querySelector('button'));
     expect(q('scene-review-result')).not.toBeNull();
   });
+
+  // KAZI-1542 (Scenario English 0.6, Review layout).
+  it('0.6: a summary card with the ring, the result badge, the met count and last time', async () => {
+    setFinishedScene({ sessionId: 'ss1', cardKey: 'team_meeting_b1', lastResult: LAST });
+    m.review.mockResolvedValue(ok(READY));
+    await mountReview();
+    const summary = q('scene-review-summary')!;
+    expect(summary.querySelector('[data-testid="scene-review-result-badge"]')?.getAttribute('data-result')).toBe('not_done');
+    // The same count the records keep: only `met` goals (1 of 4 here), in words; the ring is decorative.
+    expect(summary.querySelector('[data-testid="scene-review-count"]')?.textContent).toBe('scenes.goalsMet:{"met":1,"total":4}');
+    const ring = summary.querySelector('[data-testid="scene-review-ring"]')!;
+    expect(ring.getAttribute('aria-hidden')).toBe('true');
+    expect(ring.getAttribute('data-share')).toBe('0.25');
+    expect(summary.querySelector('[data-testid="scene-review-last-time"]')).not.toBeNull();
+  });
+
+  it('0.6: no result and no goals, no summary card; a result alone has no ring and no count', async () => {
+    m.review.mockResolvedValue(ok({ ...READY, result: null, goals: null }));
+    await mountReview();
+    expect(q('scene-review-summary')).toBeNull();
+    m.review.mockResolvedValue(ok({ ...READY, goals: null }));
+    await act(async () => root.render(<SceneReview locale="zh" sessionId="ss2" />));
+    await settle();
+    expect(q('scene-review-summary')).not.toBeNull();
+    expect(q('scene-review-ring')).toBeNull();
+    expect(q('scene-review-count')).toBeNull();
+  });
+
+  it('0.6: the user own line is a quote; "never said" and "unknown" are not', async () => {
+    m.review.mockResolvedValue(ok(READY));
+    await mountReview();
+    const ev = qa('scene-review-goal').map((g) => g.querySelector('[data-testid="scene-review-evidence"]')!);
+    expect(ev.map((e) => e.tagName)).toEqual(['BLOCKQUOTE', 'BLOCKQUOTE', 'P', 'P']);
+    expect(ev[0].getAttribute('lang')).toBe('en');
+    // Every level drawn the same apart from its mark and words: one chip class.
+    const chips = qa('scene-review-level').map((c) => c.className);
+    expect(new Set(chips).size).toBe(1);
+  });
+
+  it('0.6: again is the primary action, other stays outlined; fixes not struck through; expressions are chips', async () => {
+    setFinishedScene({ sessionId: 'ss1', cardKey: 'team_meeting_b1', lastResult: null });
+    m.review.mockResolvedValue(ok(READY));
+    await mountReview();
+    expect(q('scene-review-again')?.className).toContain('from-radio-accent-start');
+    expect(q('scene-review-other')?.className).toContain('border-radio-muted');
+    expect(q('scene-review-other')?.className).not.toContain('from-radio-accent-start');
+    expect(q('scene-review-fixes')?.innerHTML).not.toMatch(/line-through|<s>|<del>/);
+    expect(q('scene-review-better')?.className).toContain('font-semibold');
+    expect(q('scene-review-expression')?.tagName).toBe('LI');
+    expect(q('scene-review-expression')?.querySelector('a,button')).toBeNull();
+    expect(lightLookClasses(container)).toEqual([]);
+  });
 });

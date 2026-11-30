@@ -2,21 +2,16 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Check, ChevronRight, CircleHelp, Contrast, type LucideIcon } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { isScenarioLocale, sceneCardHref, sceneRecordsHref } from '@/lib/scenario/routes';
 import { RadioCover } from '@/components/radio/radio-cover';
-import type { ScenarioHomeCard, ScenarioLastResult, ScenarioResult } from '@/types/scenario';
+import { RESULT_KEY, ResultBadge } from '@/components/scenes/result-badge';
+import type { ScenarioHomeCard, ScenarioLastResult } from '@/types/scenario';
 import { RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
-
-const RESULT_KEY: Record<ScenarioResult, string> = {
-  passed: 'result.passed',
-  not_done: 'result.notDone',
-  cannot_judge: 'result.cannotJudge',
-};
 
 /**
  * The Scenes destination (KAZI-1502; kazispace-ui scenario-english.md 0.1, Who sees it · The scene list):
@@ -109,8 +104,6 @@ export function SceneList({ locale }: { locale: string }) {
   );
 }
 
-const RESULT_MARK: Record<ScenarioResult, LucideIcon> = { passed: Check, not_done: Contrast, cannot_judge: CircleHelp };
-
 /**
  * A scene card (Scenario English 0.3, The scene list · Covers · The list's tags, pill and badge; KAZI-1539, D53):
  * the cover on the leading side, the Chinese title with the English one under it, the level tag and turns, and a
@@ -130,7 +123,6 @@ function SceneCardRow({
 }) {
   const t = useTranslations('scenes');
   const tPlayer = useTranslations('radio.player');
-  const Mark = last ? RESULT_MARK[last.result] : null;
   return (
     <Link
       href={sceneCardHref(locale, card.key)}
@@ -149,12 +141,9 @@ function SceneCardRow({
           <span>{t('turns', { n: card.turns_max })}</span>
         </span>
         {/* A card with no entry shows nothing here: no "not tried yet" (The scene list, Last time). Never red. */}
-        {last && Mark ? (
+        {last ? (
           <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs" data-testid="scene-card-last">
-            <span data-testid="scene-card-result" className="inline-flex items-center gap-1 rounded-full bg-radio-surface-raised px-2 py-0.5 text-radio-text">
-              <Mark className="h-3.5 w-3.5" aria-hidden />
-              {t(RESULT_KEY[last.result])}
-            </span>
+            <ResultBadge result={last.result} label={t(RESULT_KEY[last.result])} testId="scene-card-result" />
             <span className="text-radio-muted">{t('goalsMet', { met: last.goals_met, total: last.goals_total })}</span>
           </span>
         ) : null}

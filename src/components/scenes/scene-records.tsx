@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 
 import { BackLink } from '@/components/navigation/back-link';
-import { RESULT_KEY } from '@/components/scenes/scene-review';
+import { RESULT_KEY, ResultBadge } from '@/components/scenes/result-badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -118,29 +118,44 @@ export function SceneRecords({ locale }: { locale: string }) {
 
 function RecordRow({ locale, record, date }: { locale: string; record: ScenarioRecord; date: string }) {
   const t = useTranslations('scenes');
+  const goals = record.goals_met != null && record.goals_total != null ? { met: record.goals_met, total: record.goals_total } : null;
+  // Scenario English 0.6, Practice records: the date, then the result badge (as on the scene list) and the count.
   const body = (
-    <>
+    <span className="min-w-0 flex-1">
       <span className="block text-base font-semibold text-radio-text">{record.title_zh ?? t('records.removed')}</span>
-      <span className="mt-1 block text-xs text-radio-secondary">
-        {date}
-        {record.result ? ` · ${t(RESULT_KEY[record.result])}` : ''}
-        {record.goals_met != null && record.goals_total != null ? ` · ${t('goalsMet', { met: record.goals_met, total: record.goals_total })}` : ''}
-      </span>
-    </>
+      <span className="mt-1 block text-xs text-radio-muted">{date}</span>
+      {record.result || goals ? (
+        <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs" data-testid="scene-record-last">
+          {record.result ? (
+            <ResultBadge result={record.result} label={t(RESULT_KEY[record.result])} testId="scene-record-result" />
+          ) : null}
+          {goals ? <span className="text-radio-muted">{t('goalsMet', goals)}</span> : null}
+        </span>
+      ) : null}
+    </span>
   );
-  const frame = 'block rounded-xl bg-radio-surface p-4';
+  const frame = 'flex items-center gap-3 rounded-xl bg-radio-surface p-4';
   if (!record.review_available) {
-    // Not a tap target: the review is no longer kept; the row stays.
+    // Not a tap target: the review is no longer kept; the row stays. No chevron, no hover ring.
     return (
       <div className={frame} data-testid="scene-record" data-review="gone">
-        {body}
-        <span className="mt-1 block text-xs text-radio-muted">{t('records.expired')}</span>
+        <span className="min-w-0 flex-1">
+          {body}
+          <span className="mt-1 block text-xs text-radio-muted">{t('records.expired')}</span>
+        </span>
       </div>
     );
   }
+  // A card-shaped tap target (Look): filled, a trailing chevron, a ring on hover.
   return (
-    <Link href={sceneReviewHref(locale, record.session_id, record.title_zh ? record.card_key : null)} className={`${frame} hover:bg-radio-surface-raised`} data-testid="scene-record" data-review="kept">
+    <Link
+      href={sceneReviewHref(locale, record.session_id, record.title_zh ? record.card_key : null)}
+      className={`${frame} hover:ring-1 hover:ring-radio-muted`}
+      data-testid="scene-record"
+      data-review="kept"
+    >
       {body}
+      <ChevronRight className="h-4 w-4 shrink-0 text-radio-muted" aria-hidden data-testid="scene-record-chevron" />
     </Link>
   );
 }
