@@ -51,12 +51,12 @@ const config: Config = {
           navy2: t('color.navy.800'),
           'brand-accent': t('color.brand.accent'),
         },
-        /** Mobile tab bar (kazispace-ui decisions D24): warm sand, so it never reads as the cool screen above. */
+        /** Mobile tab bar (kazispace-ui D54, KAZI-1552): Radio's dark bar on every page. ❌ Former (D24): warm sand. */
         'tab-bar': {
           bg: t('color.tab-bar.bg'),
           border: t('color.tab-bar.border'),
-          item: t('color.text.secondary'),
-          'item-active': t('color.text.primary'),
+          item: t('color.tab-bar.item'),
+          'item-active': t('color.tab-bar.item-active'),
           'icon-active': t('color.action.on-primary'),
         },
         'clinic-bubble': t('color.chat.assistant-bg'),
