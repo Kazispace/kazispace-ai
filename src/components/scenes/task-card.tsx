@@ -214,7 +214,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
         <footer className="mx-auto w-full max-w-lg space-y-2 px-4 py-3">
           {/* KAZI-1540 (0.4): "after this" and the length, one line just above Start. */}
           {card ? (
-            <p className="text-xs text-radio-secondary" data-testid="scene-after">
+            <p className="line-clamp-2 text-xs text-radio-secondary" data-testid="scene-after">
               <span data-testid="scene-can-do">
                 {t('card.canDo')}
                 {labelSep(locale)}
@@ -302,14 +302,14 @@ function GoalRow({ n, goal, card, label }: { n: number; goal: ScenarioGoal; card
       {expressions.length ? (
         <>
           <p className="ml-9 mt-2 text-xs text-radio-muted">{label}</p>
-          {/* KAZI-1540 (0.4): chips, not tap targets. */}
+          {/* KAZI-1540 (0.4): chips, not tap targets — filled, no outline (an outline marks a button in Scenes). */}
           <ul className="ml-9 mt-1.5 flex flex-wrap gap-2">
             {expressions.map((e) => (
               // Shown as written, "..." included: it marks where the user's own words go.
               <li
                 key={e.text}
                 lang="en"
-                className="rounded-full border border-radio-muted px-3 py-1 text-sm text-radio-text"
+                className="rounded-full bg-radio-surface-raised px-3 py-1 text-sm text-radio-text"
                 data-testid="scene-expression"
               >
                 {e.text}

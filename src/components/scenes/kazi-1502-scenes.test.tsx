@@ -297,7 +297,10 @@ describe('The task card', () => {
     expect(q('scene-who')?.querySelectorAll('svg')).toHaveLength(2);
     expect(q('scene-card-header')?.querySelector('[data-testid="radio-cover"]')?.getAttribute('data-kind')).toBe('scene');
     expect(q('scene-card-header')?.querySelector('[data-testid="scene-card-level"]')?.textContent).toBe('scenes.cardLevel.a2');
-    expect(goals[0].querySelector('[data-testid="scene-expression"]')?.className).toContain('rounded-full');
+    const chip = goals[0].querySelector('[data-testid="scene-expression"]')?.className ?? '';
+    expect(chip).toContain('bg-radio-surface-raised'); // filled, no outline: not a button (kazispace-ui #122 R1)
+    expect(chip).not.toContain('border');
+    expect(q('scene-after')?.className).toContain('line-clamp-2');
     expect(q('scene-after')?.closest('footer')?.querySelector('[data-testid="scene-start"]')).not.toBeNull();
     const exprs = (g: HTMLElement) => Array.from(g.querySelectorAll('[data-testid="scene-expression"]')).map((e) => e.textContent);
     // Grouped under the goal they help, shown as written ("..." included).
