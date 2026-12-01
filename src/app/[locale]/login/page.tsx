@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { LoginIntro } from "@/components/home/login-intro";
 import { requestOtp, verifyOtp, getMe } from "@/lib/api-client";
 import { isValidOtpPhone } from "@/lib/api-mappers";
@@ -208,9 +208,10 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
           <p className="text-sm text-workspace-secondary" data-testid="login-tagline">
             {t("tagline")}
           </p>
-          <CardTitle className="text-xl" data-testid="login-title">
+          {/* The page's only h1 (#346 R1): the screen's own title, not the intro's repeated hero line. */}
+          <h1 className="text-xl font-semibold leading-none tracking-tight" data-testid="login-title">
             {mode === "signup" ? t("signUpTitle") : t("title")}
-          </CardTitle>
+          </h1>
         </CardHeader>
         <CardContent>
           {sessionExpired && (

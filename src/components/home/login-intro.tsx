@@ -20,9 +20,10 @@ const TECH = ['native', 'memory', 'react'] as const;
  */
 export function LoginIntro() {
   const t = useTranslations('home');
-  // Which site this is comes from the address; the server render does not know it, so the
-  // international list is drawn first and swapped after mount (the panel is desktop-only).
-  const [site, setSite] = useState<HomepageSite>('intl');
+  // Which site this is comes from the address, which the server render of this client page does
+  // not know. The chips are drawn only once it is known, so `.cn` never shows the two
+  // international chips first and then five (#346 R1).
+  const [site, setSite] = useState<HomepageSite | null>(null);
   useEffect(() => {
     const param = new URLSearchParams(window.location.search).get('site');
     setSite(siteForRequest(window.location.host, param).site);
@@ -30,7 +31,8 @@ export function LoginIntro() {
 
   return (
     <div className="hidden flex-col justify-center gap-8 px-16 py-12 text-radio-text lg:flex" data-testid="login-intro">
-      <h2 className="max-w-[460px] text-[30px] font-semibold leading-tight">{t('hero.title')}</h2>
+      {/* Not a heading: it repeats the homepage's hero line; the screen's h1 is its title (#346 R1). */}
+      <p className="max-w-[460px] text-[30px] font-semibold leading-tight">{t('hero.title')}</p>
       <ul className="flex flex-col gap-5">
         {FEATURES.map(({ id, Icon }) => (
           <li key={id} className="flex items-start gap-4">
@@ -47,8 +49,8 @@ export function LoginIntro() {
       <p className="text-[13px] font-medium text-radio-muted">
         {TECH.map((id) => t(`tech.${id}.title`)).join(' · ')}
       </p>
-      <div className="flex flex-wrap gap-2" data-testid="login-exams">
-        {examsFor(site).map((id) => (
+      <div className="flex min-h-[34px] flex-wrap gap-2" data-testid="login-exams">
+        {(site ? examsFor(site) : []).map((id) => (
           <span
             key={id}
             data-exam={id}
