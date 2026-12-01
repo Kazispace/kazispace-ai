@@ -127,7 +127,7 @@ locale 前缀不能省。常用：
 
 **不要**用 `/zh/english` 当 ET 写作入口。写作表单走 Clinic 对话或 `ielts_prep` Space 的气泡 / 弹窗，不跳到独立 `/english` 页。
 
-公开路径（middleware 不查 cookie）：`/`、`/login`、`/chat`、`/tma`。`/spaces/*`、`/clinic/*`、`/jobs` 等要 cookie。
+公开路径（middleware 不查 cookie）：`/`、`/login`、`/chat`、`/tma`。`/spaces/*`、`/clinic/*` 等要 cookie。`/cv`、`/jobs`、`/interview`（及其子路径）已删除，middleware 在查 cookie 之前就重定向到考试（KAZI-1564）。
 
 ### 4.1 新建 Space（浏览器）
 

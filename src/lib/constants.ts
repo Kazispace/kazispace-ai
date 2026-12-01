@@ -17,8 +17,6 @@ export const ROUTES = {
   SUBSCRIPTION: '/subscription',
   CREDITS: '/credits',
   LEDGER: '/ledger',
-  CV: '/cv',
-  INTERVIEW: '/interview',
   TMA_LAUNCH: '/tma/launch',
 } as const;
 

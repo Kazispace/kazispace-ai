@@ -181,7 +181,6 @@ export function spaceMessageRowFingerprint(message: SpaceChatMessage): string {
     message.content,
     message.contentPending ? 'pending' : '',
     message.status ?? '',
-    String(message.cards?.length ?? 0),
     String(message.nextActions?.length ?? 0),
     String(message.customComponents?.length ?? 0),
     // KAZI-651 Phase A review (PR #212): without these, a row that gains a

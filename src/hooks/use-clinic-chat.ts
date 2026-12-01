@@ -157,7 +157,6 @@ function normalizeHistoryMessage(
     ...(envelope && envelope.nextActions.length > 0
       ? { nextActions: envelope.nextActions }
       : {}),
-    ...(envelope && envelope.cards.length > 0 ? { cards: envelope.cards } : {}),
     ...(envelope?.citations && envelope.citations.length > 0
       ? { citations: envelope.citations }
       : {}),
@@ -180,7 +179,6 @@ export function clinicHistoryFingerprint(message: SpaceChatMessage): string {
     message.id,
     message.content,
     message.contentPending ? 'pending' : '',
-    String(message.cards?.length ?? 0),
     // Review on PR #217: this fingerprint predates KAZI-651 and was never
     // updated when `normalizeHistoryMessage` started extracting
     // intent/citations/capabilityId/playbookId (same lesson C.1a already
@@ -526,7 +524,6 @@ export function useClinicChat(locale?: string) {
           referral,
           spaceNudge,
           nextActions,
-          cards,
           citations,
           capabilityId,
           playbookId,
@@ -576,7 +573,6 @@ export function useClinicChat(locale?: string) {
                 ...(referral ? { referral } : {}),
                 ...(spaceNudge ? { spaceNudge } : {}),
                 ...(nextActions.length > 0 ? { nextActions } : {}),
-                ...(cards.length > 0 ? { cards } : {}),
                 ...(citations && citations.length > 0 ? { citations } : {}),
                 ...(capabilityId ? { capabilityId } : {}),
                 ...(playbookId !== undefined ? { playbookId } : {}),

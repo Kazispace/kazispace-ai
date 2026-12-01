@@ -36,20 +36,15 @@ describe('KAZI-573 keep-alive shell contracts', () => {
     expect(host).toMatch(/ClinicShell locale=\{locale\} active=\{isClinic\}/);
   });
 
-  it('hides inactive workspaces and does not mount panels when inactive', () => {
+  // ❌ Former: also "does not mount panels when inactive" (the job sprint's panel workspace;
+  // KAZI-1564 removed it).
+  it('hides inactive workspaces', () => {
     const host = readFileSync(
       path.resolve(__dirname, './space-workspace-keep-alive.tsx'),
       'utf8'
     );
-    const panels = readFileSync(
-      path.resolve(__dirname, './space-panels-workspace.tsx'),
-      'utf8'
-    );
     expect(host).toMatch(/active=\{active\}/);
     expect(host).toMatch(/!active && 'hidden'/);
-    expect(panels).toMatch(/useActiveWorkspaceRailEvents/);
-    expect(panels).toMatch(/useActiveWorkspacePortalWrite/);
-    expect(panels).toMatch(/SpacePanelHost/);
   });
 
   it('ClinicShell gates rail events on active and does not remount-bootstrap', () => {
@@ -68,7 +63,7 @@ describe('KAZI-573 keep-alive shell contracts', () => {
       path.resolve(__dirname, './space-chat-pane.tsx'),
       'utf8'
     );
-    expect(pane).toMatch(/useActiveWorkspaceRailEvents\(active && !hasCvPanel/);
+    expect(pane).toMatch(/useActiveWorkspaceRailEvents\(active,/);
     expect(pane).not.toMatch(/window\.addEventListener/);
   });
 });

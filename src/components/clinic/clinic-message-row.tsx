@@ -9,10 +9,10 @@ import {
   AGENT_REGISTRY,
   getAgentLabel,
 } from '@/lib/agents/registry';
-import type { StrategySelectTurnContext } from '@/lib/strategy-select';
+import type { TurnContext } from '@/lib/chat/turn-context';
 import type { SpaceNudgePayload } from '@/lib/spaces/space-nudge';
 import type { SpaceChatMessage } from '@/lib/spaces/turn';
-import type { ChatJobCard, ChatMessage, ChatNextAction } from '@/types';
+import type { ChatMessage, ChatNextAction } from '@/types';
 import type { ReplyFormSubmitHandler } from '@/lib/reply-form';
 import type { ExamPickerOption } from '@/types/english-tutor-envelope';
 
@@ -28,7 +28,7 @@ export type ClinicMessageRowProps = {
    * (`message.role === 'user' ? 'user' : 'assistant'`), so the union is safe.
    */
   message: SpaceChatMessage | ChatMessage;
-  strategy: StrategySelectTurnContext;
+  turn: TurnContext;
   locale: string;
   isAgentMode: boolean;
   isStreamingEmpty: boolean;
@@ -42,9 +42,8 @@ export type ClinicMessageRowProps = {
   onNextAction: (action: ChatNextAction) => void;
   onFocusComposer: () => void;
   onExamSelect: (option: ExamPickerOption) => void;
-  /** ET and CV `meta.form` answers (KAZI-1041 / KAZI-1145). */
+  /** English tutor `meta.form` answers (KAZI-1041). */
   onEtFormSubmit: ReplyFormSubmitHandler;
-  onJobCardClick: (card: ChatJobCard) => void;
 };
 
 function clinicMessageRowEqual(
@@ -53,9 +52,7 @@ function clinicMessageRowEqual(
 ): boolean {
   return (
     prev.message === next.message &&
-    prev.strategy.activeNextActions === next.strategy.activeNextActions &&
-    prev.strategy.selectedStrategyPayload ===
-      next.strategy.selectedStrategyPayload &&
+    prev.turn.activeNextActions === next.turn.activeNextActions &&
     prev.locale === next.locale &&
     prev.isAgentMode === next.isAgentMode &&
     prev.isStreamingEmpty === next.isStreamingEmpty &&
@@ -70,15 +67,14 @@ function clinicMessageRowEqual(
     prev.onFocusComposer === next.onFocusComposer &&
     prev.onExamSelect === next.onExamSelect &&
     prev.onEtFormSubmit === next.onEtFormSubmit &&
-    prev.strategy.latestTurn === next.strategy.latestTurn &&
-    prev.strategy.etFormPrefill === next.strategy.etFormPrefill &&
-    prev.onJobCardClick === next.onJobCardClick
+    prev.turn.latestTurn === next.turn.latestTurn &&
+    prev.turn.etFormPrefill === next.turn.etFormPrefill
   );
 }
 
 function ClinicMessageRowImpl({
   message,
-  strategy,
+  turn,
   locale,
   isAgentMode,
   isStreamingEmpty,
@@ -93,7 +89,6 @@ function ClinicMessageRowImpl({
   onFocusComposer,
   onExamSelect,
   onEtFormSubmit,
-  onJobCardClick,
 }: ClinicMessageRowProps) {
   const referralEntry = useMemo(
     () =>
@@ -153,9 +148,7 @@ function ClinicMessageRowImpl({
       referral={message.referral}
       spaceNudge={!isAgentMode ? message.spaceNudge : undefined}
       nextActions={message.nextActions}
-      selectedStrategyPayload={strategy.selectedStrategyPayload}
       assistantMeta={message.assistantMeta}
-      cards={message.cards}
       citations={message.citations}
       customComponents={message.customComponents}
       capabilityId={!isAgentMode ? message.capabilityId : undefined}
@@ -199,13 +192,12 @@ function ClinicMessageRowImpl({
           : undefined
       }
       referralDisabled={referralDisabled}
-      onNextAction={strategy.activeNextActions ? onNextAction : undefined}
+      onNextAction={turn.activeNextActions ? onNextAction : undefined}
       onFocusComposer={onFocusComposer}
       onExamSelect={onExamSelect}
       onEtFormSubmit={onEtFormSubmit}
-      etFormActive={strategy.latestTurn === true}
-      etFormPrefill={strategy.etFormPrefill}
-      onJobCardClick={onJobCardClick}
+      etFormActive={turn.latestTurn === true}
+      etFormPrefill={turn.etFormPrefill}
       actionsDisabled={actionsDisabled}
     />
   );

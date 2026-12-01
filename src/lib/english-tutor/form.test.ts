@@ -13,7 +13,7 @@ import {
   type EtForm,
 } from '@/lib/english-tutor/form';
 import objectiveFixture from '@/lib/english-tutor/__fixtures__/kazi1075_objective_set_form.json';
-import { mapStrategySelectTurnContexts } from '@/lib/strategy-select';
+import { mapTurnContexts } from '@/lib/chat/turn-context';
 
 /** Shapes copied from the KAZI-1040 staging write-back (JIRA comment 13492). */
 const WRITING = {
@@ -134,7 +134,7 @@ describe('freeze rule: position, never form_id', () => {
       { role: 'user', content: 'too short' },
       { role: 'assistant', content: 'Send the full essay', assistantMeta: { ...meta, error: 'SHORT_DRAFT' } },
     ];
-    const contexts = mapStrategySelectTurnContexts(messages, 'zh');
+    const contexts = mapTurnContexts(messages);
     expect(contexts.map((c) => c.latestTurn)).toEqual([false, false, true]);
     expect(parseEtForm(messages[0].assistantMeta)?.form_id).toBe(
       parseEtForm(messages[2].assistantMeta)?.form_id
@@ -179,7 +179,7 @@ describe('writing_revision (KAZI-1044)', () => {
     ];
     expect(revisionPrefill(messages, 2)).toBe('My essay.');
     expect(revisionPrefill(messages, 0)).toBeUndefined();
-    expect(mapStrategySelectTurnContexts(messages, 'zh').map((c) => c.etFormPrefill)).toEqual([
+    expect(mapTurnContexts(messages).map((c) => c.etFormPrefill)).toEqual([
       undefined,
       undefined,
       'My essay.',

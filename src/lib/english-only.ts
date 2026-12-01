@@ -1,13 +1,14 @@
 /**
  * KAZI-1560: KaziSpace is the user's AI partner for learning English. Job search, CVs and mock
- * interviews are no longer offered: their pages stay in the code, but nothing in the UI leads
- * there. These helpers decide what a server-driven surface (chat next actions, next-step cards)
- * must not render.
+ * interviews are no longer offered. These helpers decide what a server-driven surface (chat next
+ * actions, next-step cards) must not render: the server may still send the old action types.
+ * KAZI-1564 deleted the pages themselves; the middleware sends their old URLs to Exam
+ * (`retiredCareerRedirectPath`, using `isRetiredAppPath` below).
  */
 import { isSupportedLocale } from '@/lib/constants';
 import type { ChatNextAction } from '@/types/chat-envelope';
 
-/** First path segments of the retired job / CV / interview pages. */
+/** First path segments of the retired (deleted, KAZI-1564) job / CV / interview pages. */
 const RETIRED_PATH_SEGMENTS: ReadonlySet<string> = new Set([
   'cv',
   'jobs',

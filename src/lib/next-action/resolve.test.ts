@@ -16,16 +16,16 @@ import {
 } from '@/lib/next-action/resolve';
 
 describe('next-action resolve (KAZI-321)', () => {
-  it('does not deep-link mock_interview by type alone', () => {
-    expect(
-      resolveNextActionHref('en', { type: 'mock_interview' })
-    ).toBeNull();
+  // ❌ Former: `open_interview` opened /interview, `open_list` the job list, a `/cv` path the CV rail.
+  // ✅ KAZI-1564: those pages are gone; such actions are never rendered (english-only.ts), and an
+  // old explicit path is only locale-prefixed (the middleware sends /cv, /jobs, /interview to Exam).
+  it('no longer deep-links job / CV / interview actions by type', () => {
+    for (const type of ['mock_interview', 'open_interview', 'open_list', 'view_job_recommendations', 'cv_builder']) {
+      expect(resolveNextActionHref('en', { type }), type).toBeNull();
+    }
   });
 
-  it('deep-links open_interview and explicit paths', () => {
-    expect(
-      resolveNextActionHref('en', { type: 'open_interview' })
-    ).toBe('/en/interview');
+  it('locale-prefixes explicit paths', () => {
     expect(
       resolveNextActionHref('ru', {
         type: 'mock_interview',
@@ -37,7 +37,7 @@ describe('next-action resolve (KAZI-321)', () => {
         type: 'cv_builder',
         path: '/en/cv?job_id=job-1',
       })
-    ).toBe('/en/chat?open_cv=1&job_id=job-1');
+    ).toBe('/en/cv?job_id=job-1');
   });
 
   // Page header spec 0.2, "Back target": reply buttons open plan / profile with a
@@ -53,24 +53,26 @@ describe('next-action resolve (KAZI-321)', () => {
       '/en/profile?return=chat'
     );
     // An explicit query from the backend is kept as sent.
-    expect(resolveNextActionHref('en', { type: 'open_list', path: '/profile?return=cv' })).toBe(
-      '/en/profile?return=cv'
+    expect(resolveNextActionHref('en', { type: 'open_list', path: '/profile?return=chat' })).toBe(
+      '/en/profile?return=chat'
     );
   });
 
   it('resolves locale-specific in-chat prompts', () => {
-    expect(
-      resolveNextActionChatPrompt({ type: 'mock_interview' }, 'zh')
-    ).toContain('面试');
-    expect(
-      resolveNextActionChatPrompt({ type: 'mock_interview' }, 'en')
-    ).toMatch(/mock interview|practice interview/i);
+    expect(resolveNextActionChatPrompt({ type: 'english_tutor' }, 'en')).toMatch(/english/i);
+    expect(resolveNextActionChatPrompt({ type: 'english_tutor' }, 'zh')).toBeTruthy();
     expect(
       resolveNextActionChatPrompt({
-        type: 'cv_builder',
-        payload: '  Tailor my CV  ',
+        type: 'task_select',
+        payload: '  Speaking practice  ',
       }, 'en')
-    ).toBe('Tailor my CV');
+    ).toBe('Speaking practice');
+  });
+
+  it('sends no prompt for a retired job / CV / interview action type', () => {
+    for (const type of ['mock_interview', 'cv_builder', 'edit_cv', 'job_search']) {
+      expect(resolveNextActionChatPrompt({ type }, 'en'), type).toBeNull();
+    }
   });
 
   it('returns null prompt for navigation-only actions', () => {
@@ -80,20 +82,14 @@ describe('next-action resolve (KAZI-321)', () => {
   });
 
   it('falls back to English prompts for unknown locale keys', () => {
-    const enPrompt = resolveInSpaceChatPrompt('en', 'job_search');
+    const enPrompt = resolveInSpaceChatPrompt('en', 'english_tutor');
     expect(enPrompt).toBeTruthy();
-    expect(resolveInSpaceChatPrompt('xx' as 'en', 'job_search')).toBe(enPrompt);
+    expect(resolveInSpaceChatPrompt('xx' as 'en', 'english_tutor')).toBe(enPrompt);
   });
 
   it('uses only known inSpacePrompts keys in every locale bundle', () => {
     const bundles = { en, ru, kk, uz, zh };
-    const allowed = new Set<InSpaceChatPromptType>([
-      'mock_interview',
-      'cv_builder',
-      'edit_cv',
-      'english_tutor',
-      'job_search',
-    ]);
+    const allowed = new Set<InSpaceChatPromptType>(['english_tutor']);
     for (const locale of SUPPORTED_LOCALES) {
       const prompts = bundles[locale].chat.inSpacePrompts;
       if (!prompts) continue;

@@ -41,7 +41,6 @@ import type {
   BillingSummary,
   CurrentPlan,
   LedgerEntry,
-  ChatJobCard,
   ChatNextAction,
   TelegramWebappResponse,
 } from '@/types';
@@ -464,12 +463,10 @@ export interface ClinicChatResponse {
   response?: {
     text?: string;
     next_actions?: ChatNextAction[];
-    cards?: ChatJobCard[];
   };
   assistant_response?: {
     content?: string;
     next_actions?: ChatNextAction[];
-    cards?: ChatJobCard[];
   };
   message_id?: string;
   messageId?: string;
@@ -596,7 +593,6 @@ export function parseClinicReply(data: ClinicChatResponse | undefined): {
   referral?: { agentId: string; reason: string };
   spaceNudge?: SpaceNudgePayload;
   nextActions: ChatNextAction[];
-  cards: ChatJobCard[];
   citations?: import('@/lib/clinic/citation-list').CitationItem[];
   capabilityId?: import('@/lib/clinic/search-capability').SearchCapabilityId;
   playbookId?: string | null;
@@ -606,7 +602,7 @@ export function parseClinicReply(data: ClinicChatResponse | undefined): {
   assistantMessageId?: string;
 } {
   if (!data) {
-    return { reply: '', nextActions: [], cards: [] };
+    return { reply: '', nextActions: [] };
   }
 
   const envelope = parseAssistantEnvelope(data);
@@ -654,7 +650,6 @@ export function parseClinicReply(data: ClinicChatResponse | undefined): {
     referral,
     ...(spaceNudge ? { spaceNudge } : {}),
     nextActions: envelope.nextActions,
-    cards: envelope.cards,
     ...(envelope.citations?.length ? { citations: envelope.citations } : {}),
     ...(envelope.capabilityId ? { capabilityId: envelope.capabilityId } : {}),
     ...(envelope.playbookId !== undefined

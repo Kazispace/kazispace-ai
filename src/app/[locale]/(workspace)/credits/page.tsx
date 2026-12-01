@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { BackLink } from "@/components/navigation/back-link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, Mic } from "lucide-react";
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import { useBilling } from "@/hooks/use-billing";
 
@@ -22,6 +22,8 @@ export default function CreditsPage({ params }: CreditsPageProps) {
 
   useEffect(() => setMounted(true), []);
 
+  // `cvCredits` is the account's whole balance (api-mappers); the old interview-credit bucket is no
+  // longer shown on its own (KAZI-1564).
   const total = balance?.cvCredits ?? 0;
 
   return (
@@ -37,21 +39,12 @@ export default function CreditsPage({ params }: CreditsPageProps) {
         ) : error ? (
           <p className="text-center text-red-500 py-12">{t("loadError")}</p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-1 gap-4 mb-8">
             <Card>
               <CardContent className="p-6 text-center">
                 <FileText className="w-8 h-8 text-primary mx-auto mb-3" />
                 <div className="text-4xl font-extrabold text-kazi-navy">{total}</div>
                 <div className="text-sm text-gray-500 mt-1">{t("totalCredits")}</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <Mic className="w-8 h-8 text-blue-500 mx-auto mb-3" />
-                <div className="text-4xl font-extrabold text-kazi-navy">
-                  {balance?.interviewCredits ?? 0}
-                </div>
-                <div className="text-sm text-gray-500 mt-1">{t("currentBalance")}</div>
               </CardContent>
             </Card>
           </div>

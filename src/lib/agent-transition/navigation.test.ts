@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CV_BUILDER_AGENT_ID } from '@/lib/cv-agent-config';
 import { ENGLISH_TUTOR_AGENT_ID } from '@/lib/english-tutor-config';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
 import {
   isNavigationPending,
   normalizeNavigationHref,
@@ -11,18 +9,17 @@ import {
 import type { AgentSurfaceId } from '@/lib/agent-transition/types';
 
 const LOCALE = 'en';
-const SURFACES: AgentSurfaceId[] = ['clinic', 'cv', 'interview', 'english'];
+// ❌ Former: also 'cv' and 'interview' (KAZI-1564 removed them).
+const SURFACES: AgentSurfaceId[] = ['clinic', 'english'];
 
 describe('planNavigation', () => {
-  it('returns to clinic from hub surfaces', () => {
-    for (const from of ['cv', 'interview', 'english'] as const) {
-      const plan = planNavigation(LOCALE, from, null);
-      expect(plan).toEqual({
-        shouldNavigate: true,
-        href: '/en/chat',
-        targetSurface: 'clinic',
-      });
-    }
+  it('returns to clinic from the English surface', () => {
+    const plan = planNavigation(LOCALE, 'english', null);
+    expect(plan).toEqual({
+      shouldNavigate: true,
+      href: '/en/chat',
+      targetSurface: 'clinic',
+    });
   });
 
   it('does not navigate when already on clinic and target is null', () => {
@@ -33,76 +30,31 @@ describe('planNavigation', () => {
   });
 
   it('does not navigate for same-surface hub agent', () => {
-    expect(planNavigation(LOCALE, 'cv', CV_BUILDER_AGENT_ID)).toMatchObject({
+    expect(planNavigation(LOCALE, 'english', ENGLISH_TUTOR_AGENT_ID)).toMatchObject({
       shouldNavigate: false,
       href: null,
-      targetSurface: 'cv',
-    });
-    expect(planNavigation(LOCALE, 'interview', MOCK_INTERVIEW_AGENT_ID)).toMatchObject({
-      shouldNavigate: false,
-      targetSurface: 'interview',
+      targetSurface: 'english',
     });
   });
 
-  it('navigates cross-surface for dedicated hub agents', () => {
-    const cases: Array<{
-      from: AgentSurfaceId;
-      agentId: string;
-      href: string;
-      surface: AgentSurfaceId;
-    }> = [
-      { from: 'clinic', agentId: CV_BUILDER_AGENT_ID, href: '/en/chat?open_cv=1', surface: 'cv' },
-      {
-        from: 'clinic',
-        agentId: MOCK_INTERVIEW_AGENT_ID,
-        href: '/en/interview',
-        surface: 'interview',
-      },
-      {
-        from: 'clinic',
-        agentId: ENGLISH_TUTOR_AGENT_ID,
-        href: '/en/spaces?template=ielts_prep', // KAZI-1171: English Space, not /english
-        surface: 'english',
-      },
-      {
-        from: 'cv',
-        agentId: MOCK_INTERVIEW_AGENT_ID,
-        href: '/en/interview',
-        surface: 'interview',
-      },
-      {
-        from: 'interview',
-        agentId: CV_BUILDER_AGENT_ID,
-        href: '/en/chat?open_cv=1',
-        surface: 'cv',
-      },
-      {
-        from: 'english',
-        agentId: CV_BUILDER_AGENT_ID,
-        href: '/en/chat?open_cv=1',
-        surface: 'cv',
-      },
-    ];
-
+  it('navigates from clinic to the English Space for the English tutor', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true'); // KAZI-1171: English Space needs Spaces on
-    for (const { from, agentId, href, surface } of cases) {
-      const plan = planNavigation(LOCALE, from, agentId);
-      expect(plan, `${from} → ${agentId}`).toEqual({
-        shouldNavigate: true,
-        href,
-        targetSurface: surface,
-      });
-    }
+    expect(planNavigation(LOCALE, 'clinic', ENGLISH_TUTOR_AGENT_ID)).toEqual({
+      shouldNavigate: true,
+      href: '/en/spaces?template=ielts_prep', // KAZI-1171: English Space, not /english
+      targetSurface: 'english',
+    });
     vi.unstubAllEnvs();
   });
 
-  it('routes in-clinic agents to clinic chat surface', () => {
-    const plan = planNavigation(LOCALE, 'cv', 'job_search');
-    expect(plan).toEqual({
-      shouldNavigate: true,
-      href: '/en/chat',
-      targetSurface: 'clinic',
-    });
+  it('routes a retired job / CV / interview agent to the clinic chat (KAZI-1564)', () => {
+    for (const agentId of ['job_search', 'cv_builder', 'mock_interview']) {
+      expect(planNavigation(LOCALE, 'english', agentId)).toEqual({
+        shouldNavigate: true,
+        href: '/en/chat',
+        targetSurface: 'clinic',
+      });
+    }
   });
 
   it('covers all from-surface × to-null combinations', () => {
@@ -124,7 +76,7 @@ describe('isNavigationPending', () => {
       isNavigationPending({
         shouldNavigate: false,
         href: null,
-        targetSurface: 'cv',
+        targetSurface: 'clinic',
       })
     ).toBe(false);
   });
@@ -136,41 +88,41 @@ describe('isNavigationPending', () => {
     expect(
       isNavigationPending({
         shouldNavigate: true,
-        href: '/en/chat?open_cv=1',
-        targetSurface: 'cv',
+        href: '/en/chat?session=1',
+        targetSurface: 'clinic',
       })
     ).toBe(true);
 
     vi.stubGlobal('window', {
-      location: { pathname: '/en/chat', search: '?open_cv=1' },
+      location: { pathname: '/en/chat', search: '?session=1' },
     });
     expect(
       isNavigationPending({
         shouldNavigate: true,
-        href: '/en/chat?open_cv=1',
-        targetSurface: 'cv',
+        href: '/en/chat?session=1',
+        targetSurface: 'clinic',
       })
     ).toBe(false);
 
     vi.stubGlobal('window', {
-      location: { pathname: '/en/interview', search: '' },
+      location: { pathname: '/en/spaces', search: '' },
     });
     expect(
       isNavigationPending({
         shouldNavigate: true,
-        href: '/en/interview?job_id=1',
-        targetSurface: 'interview',
+        href: '/en/spaces?template=ielts_prep',
+        targetSurface: 'english',
       })
     ).toBe(true);
 
     vi.stubGlobal('window', {
-      location: { pathname: '/en/interview', search: '?job_id=1' },
+      location: { pathname: '/en/spaces', search: '?template=ielts_prep' },
     });
     expect(
       isNavigationPending({
         shouldNavigate: true,
-        href: '/en/interview?job_id=1',
-        targetSurface: 'interview',
+        href: '/en/spaces?template=ielts_prep',
+        targetSurface: 'english',
       })
     ).toBe(false);
   });

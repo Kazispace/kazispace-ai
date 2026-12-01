@@ -4,21 +4,21 @@ import {
   ClinicMessageRow,
   type ClinicMessageRowProps,
 } from '@/components/clinic/clinic-message-row';
-import type { StrategySelectTurnContext } from '@/lib/strategy-select';
+import type { TurnContext } from '@/lib/chat/turn-context';
 import type { SpaceChatMessage } from '@/lib/spaces/turn';
 import type { ChatMessage } from '@/types';
 
 export type ClinicMessageListBodyProps = {
   /** See ClinicMessageRowProps.message — union covers isAgentMode's ChatMessage[] too. */
   messages: (SpaceChatMessage | ChatMessage)[];
-  strategyContexts: StrategySelectTurnContext[];
+  turnContexts: TurnContext[];
   isStreaming: boolean;
-} & Omit<ClinicMessageRowProps, 'message' | 'strategy' | 'isStreamingEmpty'>;
+} & Omit<ClinicMessageRowProps, 'message' | 'turn' | 'isStreamingEmpty'>;
 
 /** Shared map used by short threads and as the Virtuoso loading/failure fallback. */
 export function StaticClinicMessageRows({
   messages,
-  strategyContexts,
+  turnContexts,
   isStreaming,
   locale,
   isAgentMode,
@@ -33,7 +33,6 @@ export function StaticClinicMessageRows({
   onFocusComposer,
   onExamSelect,
   onEtFormSubmit,
-  onJobCardClick,
 }: ClinicMessageListBodyProps) {
   return (
     <>
@@ -41,7 +40,7 @@ export function StaticClinicMessageRows({
         <ClinicMessageRow
           key={message.id}
           message={message}
-          strategy={strategyContexts[messageIndex] ?? {}}
+          turn={turnContexts[messageIndex] ?? {}}
           locale={locale}
           isAgentMode={isAgentMode}
           isStreamingEmpty={isStreaming && message.content === ''}
@@ -56,7 +55,6 @@ export function StaticClinicMessageRows({
           onFocusComposer={onFocusComposer}
           onExamSelect={onExamSelect}
           onEtFormSubmit={onEtFormSubmit}
-          onJobCardClick={onJobCardClick}
         />
       ))}
     </>

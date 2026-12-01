@@ -1,4 +1,5 @@
-import { buildClinicChatHref, buildClinicCvRailOpenHref } from '@/lib/cv-entry';
+import { isListedAgent } from '@/lib/agents/registry';
+import { topLevelHref } from '@/lib/top-level-nav';
 import { STORAGE_KEYS } from './constants';
 import { resolveStartParam } from './telegram';
 
@@ -18,13 +19,13 @@ export type TmaPendingAction =
   | { type: 'clinic' }
   | { type: 'restore' }
   | { type: 'subscription' }
-  | { type: 'jobs' }
   | { type: 'profile' }
-  | { type: 'job'; jobId: string }
-  | { type: 'cv' }
-  | { type: 'cv_job'; jobId: string }
-  | { type: 'interview' }
-  | { type: 'interview_job'; jobId: string };
+  /** KAZI-1564: a retired job / CV / interview start param; it opens Exam. */
+  | { type: 'exam' };
+
+/** Start params of the retired job / CV / interview pages (`job_<id>`, `cv_job_<id>`, …). */
+const RETIRED_START_PARAMS: ReadonlySet<string> = new Set(['jobs', 'cv', 'interview']);
+const RETIRED_START_PARAM_PREFIXES: readonly string[] = ['job_', 'cv_job_', 'interview_job_'];
 
 /** Routes that clinic-shell must handle after landing on /chat. */
 export function shouldPersistTmaAction(action: TmaPendingAction): boolean {
@@ -35,20 +36,10 @@ export function routeForTmaAction(locale: string, action: TmaPendingAction): str
   switch (action.type) {
     case 'subscription':
       return `/${locale}/subscription`;
-    case 'jobs':
-      return `/${locale}/jobs`;
     case 'profile':
       return `/${locale}/profile`;
-    case 'job':
-      return `/${locale}/jobs/${encodeURIComponent(action.jobId)}`;
-    case 'cv':
-      return buildClinicCvRailOpenHref(locale);
-    case 'cv_job':
-      return buildClinicCvRailOpenHref(locale, action.jobId);
-    case 'interview':
-      return `/${locale}/interview`;
-    case 'interview_job':
-      return `/${locale}/interview?job_id=${encodeURIComponent(action.jobId)}`;
+    case 'exam':
+      return topLevelHref(locale, 'exam');
     case 'activate_agent':
     case 'clinic':
     case 'restore':
@@ -69,48 +60,20 @@ export function parseStartParam(startParam: string | null | undefined): TmaPendi
     return { type: 'clinic' };
   }
 
-  if (param === 'jobs') {
-    return { type: 'jobs' };
-  }
-
   if (param === 'profile') {
     return { type: 'profile' };
   }
 
-  if (param === 'cv') {
-    return { type: 'cv' };
-  }
-
-  if (param === 'interview') {
-    return { type: 'interview' };
-  }
-
-  if (param.startsWith('interview_job_')) {
-    return {
-      type: 'interview_job',
-      jobId: clampId(param.slice('interview_job_'.length), 'jobId'),
-    };
-  }
-
-  if (param.startsWith('cv_job_')) {
-    return {
-      type: 'cv_job',
-      jobId: clampId(param.slice('cv_job_'.length), 'jobId'),
-    };
+  // KAZI-1564: job search, CVs and mock interviews are gone; their old links open Exam.
+  if (RETIRED_START_PARAMS.has(param) || RETIRED_START_PARAM_PREFIXES.some((p) => param.startsWith(p))) {
+    return { type: 'exam' };
   }
 
   if (param.startsWith('agent_')) {
-    return {
-      type: 'activate_agent',
-      agentId: clampId(param.slice('agent_'.length), 'agentId'),
-    };
-  }
-
-  if (param.startsWith('job_')) {
-    return {
-      type: 'job',
-      jobId: clampId(param.slice('job_'.length), 'jobId'),
-    };
+    const agentId = clampId(param.slice('agent_'.length), 'agentId');
+    // A retired job / CV / interview agent cannot be opened any more (KAZI-1564).
+    if (!isListedAgent(agentId)) return { type: 'exam' };
+    return { type: 'activate_agent', agentId };
   }
 
   if (param === 'billing_pro') {

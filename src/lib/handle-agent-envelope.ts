@@ -2,7 +2,6 @@ import { AGENT_REGISTRY } from '@/lib/agents/registry';
 import { parseAssistantEnvelope } from '@/lib/chat-envelope';
 import type {
   AssistantWorkflow,
-  ChatJobCard,
   ChatNextAction,
   ParsedAssistantEnvelope,
 } from '@/types/chat-envelope';
@@ -18,7 +17,6 @@ export type AgentEscalation = {
 export type AssistantMessageEnvelopeFields = {
   content: string;
   nextActions?: ChatNextAction[];
-  cards?: ChatJobCard[];
   workflow?: AssistantWorkflow;
   intent?: string;
   /** assistant_response.meta — e.g. recommended_strategy_id (KAZI-400). */
@@ -61,9 +59,6 @@ export function buildAssistantMessageFields(
   if (envelope.intent) fields.intent = envelope.intent;
   if (envelope.nextActions.length > 0) {
     fields.nextActions = envelope.nextActions;
-  }
-  if (envelope.cards.length > 0) {
-    fields.cards = envelope.cards;
   }
   if (envelope.workflow) {
     fields.workflow = envelope.workflow;

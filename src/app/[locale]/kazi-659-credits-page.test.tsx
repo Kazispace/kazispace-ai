@@ -61,13 +61,13 @@ describe('KAZI-659 /credits page', () => {
     });
 
     expect(host?.textContent).toContain('title');
-    // Review follow-up (PR #215): a bare `toContain('3')`/`toContain('5')`
-    // still passes if cvCredits/interviewCredits render in the swapped card --
-    // pin each value to its own `.text-4xl` card in DOM order instead.
+    // KAZI-1564: one card, the whole balance (`cvCredits` is the account balance in api-mappers);
+    // the old interview-credit bucket is no longer shown on its own.
     const values = Array.from(host?.querySelectorAll('.text-4xl') ?? []).map(
       (el) => el.textContent
     );
-    expect(values).toEqual(['3', '5']);
+    expect(values).toEqual(['3']);
+    expect(host?.textContent).not.toContain('currentBalance');
     expect(host?.textContent).not.toContain('loadError');
   });
 

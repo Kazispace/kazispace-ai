@@ -11,7 +11,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
 import type { SpaceDetail } from '@/types/spaces';
 
 const pathnameRef = vi.hoisted(() => ({ value: '/zh/chat' }));

@@ -19,8 +19,7 @@
     "gen:api:full": "npm run sync:openapi && npm run gen:api",
     "smoke": "bash scripts/smoke.sh",
     "smoke:health": "bash scripts/smoke-health.sh",
-    "smoke:routes": "bash scripts/smoke-routes.sh",
-    "smoke:cv-upload": "bash scripts/smoke-cv-upload.sh"
+    "smoke:routes": "bash scripts/smoke-routes.sh"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.0",

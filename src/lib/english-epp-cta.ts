@@ -4,7 +4,6 @@ const ENGLISH_CTA_TYPES: EnglishCtaType[] = [
   'start_training',
   'retake_assessment',
   'view_history',
-  'view_sample_jobs',
 ];
 
 export function isEnglishCtaType(value: string): value is EnglishCtaType {

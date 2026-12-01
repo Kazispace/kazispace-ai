@@ -46,22 +46,10 @@
 		"proBadge": "Pro Plan",
 		"sprintBadge": "Sprint Active",
 		"buyCreditsLabel": "Buy Credits",
-		"cvCreditsLabel": "CV Credits",
-		"mockInterviewsLabel": "Mock Prep",
 		"streakLabel": "Streak Days",
 		"streakUnit": "days",
 		"upgradeButton": "Upgrade Plan / Buy Credits",
-		"jobPrepGroupTitle": "Prep & Learn",
-		"cvRepoLabel": "My Resume Repo",
-		"cvRepoValue": "2 Drafts",
-		"interviewRecordsLabel": "Mock Interview Records",
-		"interviewRecordsValue": "3 Completed",
-		"dailyTasksLabel": "Daily Career Tasks",
-		"dailyTasksValue": "1 Todo",
 		"profilePreferencesGroupTitle": "Profile",
-		"targetRoleLabel": "Target Role & Level",
-		"sprintPlanLabel": "Career Sprint Plan",
-		"sprintPlanValue": "30 mins/day",
 		"bindTelegramLabel": "Link Telegram Account",
 		"tgUnlinked": "Unlinked",
 		"tgLinked": "Linked",
@@ -72,11 +60,6 @@
 		"interfaceLanguageLabel": "Interface Language",
 		"hapticFeedbackLabel": "Haptic Feedback",
 		"logoutLabel": "Sign out",
-		"cvLoading": "Navigating to resume repository...",
-		"interviewLoading": "Opening interview records...",
-		"sprintLoading": "Opening daily sprint tasks...",
-		"profileRoleLoading": "Loading target role preferences...",
-		"profileGoalsLoading": "Loading preparation goal settings...",
 		"billingLoading": "Opening subscription checkout...",
 		"ledgerLoading": "Retrieving credit audit logs...",
 		"linkedAccountsGroupTitle": "Linked accounts",
@@ -98,15 +81,10 @@
 		"displayNameLabel": "Display Name",
 		"displayNamePlaceholder": "Enter your nickname/name",
 		"countryLabel": "Country / Region",
-		"careerGoalLabel": "Career Goal",
-		"targetRoleLabel": "Target Role",
-		"targetRolePlaceholder": "e.g. Senior Software Engineer",
 		"englishLevelLabel": "English level",
 		"currentStatusLabel": "Current Status",
 		"educationLabel": "Education",
 		"educationPlaceholder": "Describe your school, degree, major...",
-		"experienceLabel": "Work Experience",
-		"experiencePlaceholder": "Describe your companies, roles, achievements...",
 		"saveButton": "Save Changes",
 		"cancelButton": "Cancel",
 		"saveSuccess": "Profile updated successfully",
@@ -117,7 +95,6 @@
 		"signIn": "Sign in",
 		"displayNameReadOnly": "Display name is managed by your account channel",
 		"countryUnset": "Select country",
-		"careerGoalUnset": "Select a goal (optional)",
 		"englishLevelUnset": "Select level (optional)",
 		"weeklyHoursLabel": "Weekly study time",
 		"weeklyHoursUnset": "Choose hours per week",
@@ -131,7 +108,6 @@
 		},
 		"completionBannerTitle": "A few basics are still missing",
 		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
-		"gateContextCv": "Complete the fields below to continue building your CV.",
 		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Your profile language preference is {lang}. Switch the interface to match?",
 		"preferenceMismatchAction": "Switch to {lang}",
@@ -167,24 +143,15 @@
 			"cn": "China (CN)",
 			"other": "Other Country"
 		},
-		"goals": {
-			"better_job": "Find a Better Job",
-			"interview_prep": "Prep Mock Interviews",
-			"cv_build": "Build Professional CV"
-		},
 		"statuses": {
-			"student": "Student",
-			"employed": "Employed",
-			"job_seeker": "Job Seeker"
+			"student": "Student"
 		}
 	},
 	"billing": {
 		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Buy Credits",
 		"proTab": "PRO Subscription",
-		"sprintTab": "Career Sprint",
 		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
-		"sprintTabDesc": "Structured short-term target roadmaps for quick job preparation.",
 		"proMonthlyName": "PRO Monthly",
 		"proAnnualName": "PRO Annual",
 		"savePercentage": "Save 40%",
@@ -193,32 +160,6 @@
 		"proFeature2": "Adaptive practice for your exam",
 		"proFeature3": "Instant feedback on writing and speaking",
 		"proFeature4": "Your English passport, kept up to date",
-		"freeFeature1": "1 Resume Draft",
-		"freeFeature2": "1 Mock Interview Practice",
-		"freeFeature3": "Standard Scoring Only",
-		"freeFeature4": "No Role Optimization",
-		"sprint7dName": "7-Day Sprint",
-		"sprint14dName": "14-Day Sprint",
-		"sprint28dName": "28-Day Sprint",
-		"sprint7dDesc": "Get mock feedback & 1 optimized CV draft",
-		"sprint14dDesc": "Intense interview training & deep CV rewrite",
-		"sprint28dDesc": "Habit formation & deep readiness improvement",
-		"cvCreditsTab": "CV Credits",
-		"interviewCreditsTab": "Interview Credits",
-		"cvTabDesc": "Re-generating/optimizing a resume consumes 1 CV credit.",
-		"interviewTabDesc": "Submitting a mock interview consumes 1 Interview credit.",
-		"cvPack1Name": "CV Tryout Pack",
-		"cvPack2Name": "CV Value Pack",
-		"cvPack3Name": "CV Sprint Pack",
-		"cvPack1Desc": "1 Resume Credit",
-		"cvPack2Desc": "5 Resume Credits",
-		"cvPack3Desc": "10 Resume Credits",
-		"interviewPack1Name": "Interview Tryout",
-		"interviewPack2Name": "Interview Value",
-		"interviewPack3Name": "Interview Sprint",
-		"interviewPack1Desc": "1 Interview Credit",
-		"interviewPack2Desc": "3 Interview Credits",
-		"interviewPack3Desc": "5 Interview Credits",
 		"payNow": "Purchase Now",
 		"simulatePayment": "Simulate Stripe Payment",
 		"cardInputTitle": "Enter Card Details",
@@ -235,17 +176,11 @@
 	"ledger": {
 		"title": "Credits Ledger",
 		"balanceSummary": "Credits Summary",
-		"cvCredits": "CV Credits",
-		"interviewCredits": "Interview Credits",
 		"allFilter": "All",
 		"consumptionFilter": "Usage",
 		"rechargeFilter": "Recharge",
 		"emptyState": "No transaction logs found",
 		"comingSoon": "Transaction history coming soon",
-		"typeCvConsume": "Resume Optimization",
-		"typeInterviewConsume": "Mock Interview Prep",
-		"typeCvRecharge": "CV Credits Recharge",
-		"typeInterviewRecharge": "Interview Credits Recharge",
 		"typeWelcomeGift": "Welcome Gift Reward",
 		"typeProRecharge": "PRO Subscription Reward",
 		"detailPrice": "Paid {price}",
@@ -317,8 +252,6 @@
 		"noFiles": "No files yet",
 		"noFilesHint": "Files you upload through chat will appear here",
 		"allFiles": "All",
-		"categoryCvUploads": "CV Uploads",
-		"categoryCvGenerated": "Generated CVs",
 		"categoryDocument": "Documents",
 		"categoryRecording": "Recordings",
 		"downloadFile": "Download",
@@ -346,7 +279,6 @@
 		"templateBlank": "Blank chat",
 		"templateBlankDesc": "Free-form conversation with no preset workflow",
 		"templateJobSprint": "Job sprint",
-		"templateJobSprintDesc": "CV polish, mock interviews, and job search progress",
 		"templateIelts": "IELTS prep",
 		"templateIeltsDesc": "Speaking and writing practice with score tracking",
 		"browseMoreComingSoon": "Browse more templates (coming soon)",
@@ -360,22 +292,9 @@
 		"apiNotReadyHint": "Ensure backend SPACES_ENABLED is on",
 		"emptyState": "Send a message to start",
 		"blankWelcome": "Free-form chat with no preset workflow. Send a message to begin.",
-		"jobSprintWelcome": "Share your job search goals. Use the side panel for CV and mock interview tools.",
 		"ieltsWelcome": "Share your study goals. Use the side panel for English passport and progress tools.",
-		"panelChat": "Chat",
-		"panelCv": "CV",
-		"panelInterview": "Mock interview",
-		"panelEnglish": "English passport",
-		"workspacePanels": "Workspace panels",
-		"cvPanelHint": "Mention CV polish in chat, or open the full CV workspace.",
-		"interviewPanelHint": "Interview readiness for the job linked to this space.",
-		"eppPanelHint": "English passport level and dimensions for this space.",
-		"eppPanelEmpty": "No English passport level yet.",
 		"unsupportedTemplate": "This space template is not supported yet",
 		"unsupportedTemplateHint": "Create a different space type from the sidebar.",
-		"panelUnavailable": "Panel not available",
-		"panelUnavailableDetail": "Panel \"{panelId}\" is not implemented for this template.",
-		"templateWorkspaceComingSoon": "The multi-panel workspace for this template is coming soon.",
 		"composerPlaceholder": "Type a message…",
 		"composerMuted": "This space is archived or in trash — restore to continue chatting.",
 		"scrollToLatest": "Jump to latest messages",
@@ -420,43 +339,6 @@
 					"emailShort": "Delay apology email",
 					"translatePaste": "Translate the following English into Chinese and keep technical terms accurate:\n\n",
 					"translatePasteShort": "EN → ZH (precise terms)"
-				}
-			},
-			"job": {
-				"caps": {
-					"cv": {
-						"label": "Polish CV",
-						"insert": "Help me improve my CV for ",
-						"desc": "Resume structure and wording"
-					},
-					"cover": {
-						"label": "Cover letter",
-						"insert": "Help me write a cover letter for ",
-						"desc": "Cover letter draft"
-					},
-					"interview": {
-						"label": "Mock interview",
-						"insert": "Run a mock interview for the role of ",
-						"desc": "Practice interview"
-					},
-					"salary": {
-						"label": "Salary prep",
-						"insert": "Help me prepare for salary negotiation for ",
-						"desc": "Negotiation practice in interview context"
-					},
-					"match": {
-						"label": "Role match",
-						"insert": "Based on my background, suggest matching job directions for ",
-						"desc": "Job matching"
-					}
-				},
-				"examples": {
-					"optimizeCv": "Help me optimize this IT specialist CV for a mid-level backend role; highlight quantified project impact:\n\n",
-					"optimizeCvShort": "Polish backend CV",
-					"mockInterview": "Simulate a senior backend technical interview. You are the interviewer — start with system design.",
-					"mockInterviewShort": "Mock tech interview",
-					"matchRoles": "Based on my background, suggest 3 better-matching job directions and explain why.",
-					"matchRolesShort": "Match job directions"
 				}
 			},
 			"ielts": {
@@ -540,57 +422,7 @@
 		"nudgeDismiss": "Not now",
 		"nudgeCreateFailed": "Could not create space",
 		"nudgeGenericTemplate": "this space",
-		"statusLabel": "Status: {status}",
-		"panelsLayout": "Multi-panel workspace"
-	},
-	"jobs": {
-		"title": "Job recommendations",
-		"loading": "Loading jobs…",
-		"loadError": "Could not load job list",
-		"empty": "No recommendations yet. Complete your profile in chat first.",
-		"loginBanner": "Sign in to see personalized job recommendations.",
-		"signIn": "Sign in",
-		"matchScore": "Match {score}%",
-		"matchLevel": {
-			"excellent": "Excellent match",
-			"good": "Good match",
-			"fair": "Fair match"
-		},
-		"matchDimensions": {
-			"skills": "Skills",
-			"experience": "Experience",
-			"language": "Language",
-			"preference": "Preferences"
-		},
-		"overallMatch": "Match analysis",
-		"requiredSkills": "Required skills",
-		"locked": "Pro",
-		"unlockPro": "Unlock with Pro",
-		"viewDetails": "View details",
-		"upgradeHint": "Upgrade to see more tailored roles",
-		"engineTotal": "{count} roles matched for you",
-		"detailTitle": "Job details",
-		"detailLoading": "Loading…",
-		"detailError": "Job not found",
-		"closeDetail": "Close job details",
-		"resizeDetail": "Resize job details",
-		"navBack": "Back",
-		"navForward": "Forward",
-		"applyEmbedBlocked": "If this page looks blank, open it in a new tab.",
-		"applyOpenExternal": "Open in new tab",
-		"apply": "Apply",
-		"proLocked": "Pro features locked",
-		"whyMatched": "Why this fits you",
-		"gaps": "Gaps to close",
-		"backToList": "← Back to jobs",
-		"profileCtaHint": "Complete your profile in chat to unlock full job recommendations.",
-		"ctaCompleteProfile": "Complete profile",
-		"cta": {
-			"edit_cv": "Improve CV",
-			"start_interview": "Practice interview",
-			"assess_readiness": "Check interview readiness",
-			"unlock_pro": "Unlock with Pro"
-		}
+		"statusLabel": "Status: {status}"
 	},
 	"chat": {
 		"title": "{name} · AI partner for learning English",
@@ -648,29 +480,13 @@
 			"saveFailed": "Could not save document"
 		},
 		"actions": {
-			"open_list": "View job recommendations",
-			"view_job_recommendations": "View job recommendations",
 			"upgrade_pro": "Upgrade to Pro",
 			"return_to_clinic": "Back to Serík",
-			"mock_interview": "Practice interview",
-			"open_interview": "Open Mock Interview",
 			"english_tutor": "Practice English",
-			"complete_profile": "Complete profile",
-			"job_search": "Talk to job search expert",
-			"edit_cv": "Improve CV",
-			"cv_builder": "Open CV Builder"
-		},
-		"strategySelect": {
-			"groupLabel": "Choose a CV strategy",
-			"recommendedBadge": "Recommended",
-			"recommendedOption": "Recommended: {label}"
+			"complete_profile": "Complete profile"
 		},
 		"inSpacePrompts": {
-			"mock_interview": "I want to practice a mock interview",
-			"cv_builder": "Help me improve my CV",
-			"edit_cv": "Help me improve my CV",
-			"english_tutor": "I want to practice English",
-			"job_search": "Help me find a job"
+			"english_tutor": "I want to practice English"
 		}
 	},
 	"referral": {
@@ -817,145 +633,25 @@
 	},
 	"credits": {
 		"title": "Buy Credits",
-		"currentBalance": "Current balance",
 		"buyCredits": "Buy Credits",
 		"totalCredits": "Total credits",
 		"loading": "Loading...",
 		"loadError": "Could not load balance"
 	},
 	"cv": {
-		"title": "CV Builder",
-		"subtitle": "Chat with AI to build your resume",
 		"closeRail": "Close CV workspace",
-		"subtitleWithJob": "Tailoring your CV for {jobId}",
-		"backToMine": "← Back to profile",
-		"loginBanner": "Sign in to build and save your CV.",
-		"signIn": "Sign in",
-		"onboardingBanner": "Complete your career profile in chat before building a CV.",
-		"completeProfile": "Go to chat",
-		"profileBanner": "Complete your profile before using CV Builder.",
-		"goToProfile": "Go to profile",
-		"sessionLoading": "Starting CV session…",
-		"inputPlaceholder": "Describe your experience or ask for changes…",
-		"previewTitle": "Live preview",
-		"previewDebugTitle": "Preview & debug",
-		"previewSubtitle": "Updates as you chat",
-		"previewLoading": "Generating preview…",
-		"previewEmpty": "Your CV preview will appear here",
-		"previewEmptyHint": "Chat with the assistant to build your resume, or upload an existing one.",
-		"previewPendingDownload": "Resume generated. Tap the button below to download PDF.",
-		"tabResume": "My resume",
-		"tabChat": "Chat",
-		"workspacePanels": "Workspace panels",
-		"agentWelcome": "Tell me about your experience, upload a resume, or ask me to tailor it for a job.",
-		"welcomePromptUpload": "Upload resume",
-		"welcomePromptExperience": "Describe experience",
-		"welcomePromptTailor": "Tailor for a job",
-		"welcomePromptExperienceText": "I'd like to build my resume from scratch. Here's my background:",
-		"welcomePromptTailorText": "Help me tailor my resume for a specific job.",
-		"composerHint": "Enter to send · Shift+Enter for new line",
-		"diffTitle": "Suggested changes",
-		"diffSubtitle": "Review job-specific edits before confirming",
-		"diffAdded": "Added",
-		"diffRemoved": "Removed",
-		"diffModified": "Modified",
-		"confirmChanges": "Accept changes",
-		"regenerate": "Regenerate",
-		"newCv": "New CV",
-		"newCvConfirmTitle": "Start a new CV?",
-		"newCvConfirmBody": "Your current draft stays in the sidebar. Starting fresh creates a new session — use this when you want a separate resume.",
-		"newCvConfirmAction": "Start new session",
-		"newCvConfirmCancel": "Keep current",
-		"sessionsTitle": "Your CVs",
-		"sessionResumedBanner": "Resumed your previous CV session.",
-		"readOnlyBanner": "This session has ended. Start a new CV to continue editing.",
-		"escalationSwitching": "Switching expert…",
-		"escalationFailed": "Could not switch expert. Try again.",
-		"escalationRecoveryHint": "Navigation did not complete.",
-		"escalationRecoveryAction": "Open {agentName}",
-		"uploadResume": "Upload resume",
-		"uploading": "Uploading resume…",
-		"parsedHintsTitle": "Parsed from resume",
-		"uploadErrorAgentNotActive": "Activate CV Builder before uploading a resume.",
-		"uploadErrorFormat": "Use a PDF or DOCX file.",
-		"uploadErrorSize": "File must be 10MB or smaller.",
-		"uploadErrorValidation": "Invalid file. Use PDF or DOCX under 10MB.",
-		"uploadErrorGeneric": "Failed to upload resume.",
-		"uploadErrorNetwork": "Upload failed — check your connection and try again. Parsing can take up to a minute.",
-		"uploadErrorBackendNotReady": "Resume upload is not available on the server yet. Please try again after the backend is updated.",
-		"uploadErrorServer": "Server error while processing your resume. Please try again in a moment.",
-		"downloadPdf": "Download PDF",
-		"downloadPdfShort": "Download resume",
-		"currentVersion": "Current",
-		"noVersions": "No versions yet",
-		"versionTab": "Versions",
-		"exportingPdf": "Preparing PDF…",
-		"exportErrorGeneric": "Failed to download PDF.",
-		"exportErrorNotFound": "CV document not found. Generate your CV first.",
-		"exportErrorUnavailable": "PDF export is not available on the server yet.",
-		"exportErrorTimeout": "PDF export timed out — please try again.",
-		"downloadDocx": "Download DOCX",
-		"exportingDocx": "Preparing DOCX…",
-		"exportErrorGenericDocx": "Failed to download DOCX.",
-		"exportErrorUnavailableDocx": "DOCX export is not available on the server yet.",
-		"exportErrorTimeoutDocx": "DOCX export timed out — please try again.",
-		"switchTemplate": "Try another template",
-		"switchingTemplate": "Switching…",
-		"switchTemplateError": "Could not switch templates. Please try again.",
-		"parsedSectionKeys": {
-			"target_role": "Target role",
-			"skills": "Skills",
-			"experience": "Experience",
-			"education": "Education",
-			"summary": "Summary",
-			"contact": "Contact"
-		},
-		"pipelineAria": "CV builder progress",
-		"stepIntake": "Intake",
-		"stepAnalyze": "Analyze",
-		"stepGenerate": "Generate",
-		"stepReview": "Review",
-		"stepDone": "Done",
-		"workflow": {
-			"intake": "Intake",
-			"analyze": "Analyze",
-			"generate": "Generate",
-			"review": "Review",
-			"done": "Done"
-		},
 		"railHub": {
 			"title": "Studio",
 			"subtitle": "What you made in chat, ready to work on",
-			"zonesLabel": "Zones",
-			"zoneCareer": "Career",
-			"zoneWork": "Work",
-			"zoneFinance": "Finance",
 			"zoneBusiness": "Business",
 			"zoneBusinessHint": "Spaces and future business tools.",
-			"tileCv": "Resumes",
-			"tileCvHint": "Preview, export, tailor",
-			"tileInterview": "Interview",
-			"tileInterviewHint": "Mock practice",
 			"tileEnglish": "English",
-			"tileEnglishHint": "Coach & tools",
-			"tileJobs": "Jobs",
-			"tileJobsHint": "Search & saved roles",
 			"tileSpaces": "Spaces",
-			"assetNewResume": "New resume",
-			"assetReadiness": "Readiness",
-			"resumeIndex": "Resume {index}",
-			"sessionInterview": "Interview",
 			"sessionEnglish": "English",
-			"olderResumes": "Older resumes ({count})",
-			"olderInterviews": "Older interviews ({count})",
 			"olderEnglishSessions": "Older English sessions ({count})",
 			"openWorkspaceRail": "Open workspace panel",
-			"workspaceRailUseCvPanel": "This space already has a CV panel on the right — use it from there.",
-			"zoneComingSoon": "Coming soon",
 			"backToHub": "Back to Studio",
 			"assetV2": {
-				"categoryResume": "Resumes",
-				"categoryInterview": "Interview",
 				"olderAssets": "Older ({count})",
 				"historyBadge": "Past",
 				"indexFailedNoRetry": "Generation failed",
@@ -963,26 +659,8 @@
 				"previewUnavailable": "Preview is not available for this file.",
 				"deepLinkFailed": "Could not open this file. Try again from the asset list.",
 				"loginRequired": "Sign in to view your career files."
-			}
-		},
-		"form": {
-			"open": "Open form",
-			"reopen": "Continue filling in",
-			"back": "Back",
-			"next": "Next",
-			"stepOf": "Step {current} of {total}",
-			"addItem": "Add another",
-			"removeItem": "Remove",
-			"required": "Required",
-			"loadingResume": "Loading your resume…",
-			"loadFailed": "Couldn't load your resume.",
-			"wizardSent": "Submitted my resume details",
-			"archiveSent": "{count, plural, one {Archive # resume} other {Archive # resumes}}",
-			"selectAtLeastOne": "Select at least one resume.",
-			"chooseFile": "Choose file",
-			"uploaded": "Uploaded {name}",
-			"pastePlaceholder": "Paste your resume here…",
-			"editElsewhere": "This resume was changed outside the form. Tell me in the chat what to change."
+			},
+			"resizeRail": "Resize panel"
 		}
 	},
 	"nba": {
@@ -996,26 +674,6 @@
 			"title": "Complete your profile",
 			"description": "Answer a few questions so we can recommend the best next step for you."
 		},
-		"start_interview": {
-			"title": "Take a mock interview",
-			"description": "Practice for your target role and get AI feedback on your answers."
-		},
-		"view_job_recommendations": {
-			"title": "View matching jobs",
-			"description": "See roles picked for your profile and choose where to start preparing."
-		},
-		"start_job_focused_preparation": {
-			"title": "Prepare for your target job",
-			"description": "You've seen matching roles — start CV or interview prep for your pick."
-		},
-		"continue_highest_leverage_preparation": {
-			"title": "Update your CV",
-			"description": "Polish your resume for your target role while momentum is high."
-		},
-		"return_via_new_job_opportunity": {
-			"title": "See new job matches",
-			"description": "Fresh roles match your profile — start with the top pick."
-		},
 		"upgrade_to_unlock_more": {
 			"title": "Unlock more with Pro",
 			"description": "Upgrade for unlimited practice and full feedback on writing and speaking."
@@ -1023,10 +681,6 @@
 		"use_pro_to_accelerate_results": {
 			"title": "Keep growing with Pro",
 			"description": "Use Pro to practise more and get full feedback."
-		},
-		"edit_cv": {
-			"title": "Build your CV",
-			"description": "Create or update your resume with the CV Builder."
 		},
 		"pay_upgrade": {
 			"title": "Upgrade your plan",
@@ -1062,177 +716,6 @@
 		"trackAria": "Session progress",
 		"progressLabel": "Progress"
 	},
-	"interview": {
-		"title": "Mock Interview Practice",
-		"subtitle": "Answer 3 questions and get AI feedback on clarity, relevance, and confidence.",
-		"intakeWelcome": "I'll run a **mock interview** with you — answer 3 practice questions and get feedback on clarity, relevance, and confidence.\n\n**Which role?** Type any job title in the box below, or tap a suggestion chip.",
-		"intakeSuggestions": {
-			"itSupport": "IT Support",
-			"dataAnalyst": "Data Analyst",
-			"sales": "Sales"
-		},
-		"intakePlaceholder": "Type a role to practice (e.g. Data Analyst)…",
-		"prepPrompt": "When you're ready, tap **Start interview** or **Skip prep** below.",
-		"workspaceTitle": "Interview history",
-		"workspaceHint": "Past reports and readiness checks live here — not in the chat.",
-		"viewHistory": "View growth history",
-		"viewReadiness": "Job readiness check",
-		"viewProfile": "View readiness profile",
-		"workflow": {
-			"prep": "Prep",
-			"questions": "Questions",
-			"feedback": "Feedback",
-			"report": "Report"
-		},
-		"subtitleWithJob": "Practice for job {jobId}",
-		"subtitleWithJobDetail": "{title} · {company}",
-		"sessionLoading": "Preparing your interview…",
-		"sessionEnded": "This interview session has ended.",
-		"startFailed": "Could not start the interview. Please try again.",
-		"languageHint": "You can answer in English, Russian, or mixed language.",
-		"backToMine": "← Back to profile",
-		"loginBanner": "Sign in to save your interview results and track progress.",
-		"signIn": "Sign in",
-		"loading": "Loading…",
-		"newInterview": "New Interview",
-		"questionOf": "Question {current} of {total}",
-		"progressLabel": "Question {current} / {total}",
-		"completed": "Completed",
-		"inputPlaceholder": "Type your answer… (Enter to send)",
-		"feedbackPending": "Generating your personalized feedback…",
-		"feedbackContentMissing": "Feedback is not available yet. Please try again in a moment.",
-		"checkFeedback": "Check Feedback",
-		"practiceAgain": "Practice Again",
-		"buildCv": "Build My CV",
-		"prepTitle": "Interview prep",
-		"prepFocusAreas": "Focus areas",
-		"prepSampleQuestions": "Sample questions",
-		"prepDuration": "About {min} min",
-		"startInterview": "Start interview",
-		"skipPrep": "Skip prep",
-		"optimizeCv": "Optimize CV for this role",
-		"drillComingSoon": "Focused drill practice is coming soon.",
-		"cta": {
-			"weaknessDrill": "Practice one focused question",
-			"viewJobs": "View job recommendations",
-			"backToClinic": "Back to Serík",
-			"continue": "Continue"
-		},
-		"feedbackTitle": "Interview Feedback — {role}",
-		"feedbackTitleGeneric": "Interview Feedback",
-		"overallSummary": "Overall Summary",
-		"strengths": "Strengths",
-		"improvements": "Areas to Improve",
-		"weaknessTags": "Focus areas",
-		"sampleAnswer": "Sample Better Answer",
-		"nextStep": "Your Next Step",
-		"scores": {
-			"clarity": "Clarity",
-			"relevance": "Relevance",
-			"confidence": "Confidence"
-		},
-		"recordingsTitle": "Interview Recordings",
-		"noRecordings": "No recordings yet",
-		"noTranscript": "Transcript not available",
-		"interviewer": "Interviewer",
-		"you": "You",
-		"transcript": "Transcript",
-		"feedback": "Feedback",
-		"overallScore": "Overall Score",
-		"aiFeedback": "AI Feedback",
-		"downloadRecording": "Download Recording",
-		"irp": {
-			"loadingProfile": "Loading your interview profile…",
-			"profileLoadFailed": "Could not load your interview profile.",
-			"provisionalShort": "provisional",
-			"provisionalBanner": "Provisional profile — complete {remaining} more training round(s) for a formal IRP.",
-			"featureDisabled": "Interview profile is not enabled yet.",
-			"profileTitle": "Interview readiness profile",
-			"levelUnknown": "In progress",
-			"trainingRounds": "{count} training rounds completed",
-			"levelProgress": "Progress to next level",
-			"dimensionsTitle": "Six dimensions",
-			"strengths": "Strengths",
-			"improvements": "Focus areas",
-			"provisionalBannerShort": "Scores are provisional until you complete 3 training rounds.",
-			"dimensions": {
-				"content_quality": "Content quality",
-				"expression_logic": "Expression & logic",
-				"language_ability": "Language ability",
-				"behavioral_presence": "Behavioral presence",
-				"stress_handling": "Stress handling",
-				"industry_depth": "Industry depth"
-			},
-			"cta": {
-				"startTraining": "Start training",
-				"readinessCheck": "Check job readiness",
-				"growthHistory": "Growth history",
-				"editCv": "Build my CV",
-				"viewJobs": "View jobs",
-				"continue": "Continue"
-			},
-			"readiness": {
-				"title": "Job interview readiness",
-				"pageTitle": "Interview readiness",
-				"miniTitle": "Your readiness for this role",
-				"loading": "Calculating readiness…",
-				"viewDetails": "View details",
-				"noProfile": "Complete at least one training round to see readiness.",
-				"startTraining": "Start training",
-				"gapTitle": "Gap analysis",
-				"impact": "{points} impact points",
-				"lockedGaps": "+{count} more gaps on PRO",
-				"freeLimit": "Daily free readiness check used. Upgrade to PRO for unlimited checks and full gap analysis.",
-				"freeLimitBlocked": "You've used today's free readiness check. Try again tomorrow or upgrade to PRO.",
-				"upgradePro": "Upgrade to PRO",
-				"trainingPlan": "Recommended training",
-				"trainingItem": "{type} · {rounds} rounds",
-				"practiceForJob": "Practice for this job",
-				"refresh": "Refresh",
-				"back": "← Back to interview",
-				"backToInterview": "Back to interview",
-				"jobRequired": "Select a job to check your interview readiness.",
-				"tier": {
-					"large_gap": "Large gap — significant preparation needed",
-					"needs_prep": "Needs preparation",
-					"competitive": "Competitive candidate",
-					"strong": "Strong match",
-					"dominant": "Dominant — well prepared"
-				}
-			},
-			"practice": {
-				"chatPromptWithGaps": "Help me practice for an interview. The target role is {title}. Focus on these readiness weaknesses: {weaknesses}.",
-				"chatPrompt": "Help me practice for an interview. The target role is {title}.",
-				"chatPromptNoTitleWithGaps": "Help me practice for an interview. Focus on these readiness weaknesses: {weaknesses}.",
-				"chatPromptNoTitle": "Help me practice for an interview for the role I was just reviewing.",
-				"weaknessSeparator": "; "
-			},
-			"growth": {
-				"pageTitle": "Growth history",
-				"subtitle": "Track how your interview level evolves over time.",
-				"back": "← Back to interview",
-				"backToInterview": "Back to interview",
-				"empty": "No history yet — complete a training round to start tracking.",
-				"levelCurve": "Level curve",
-				"levelCurveHint": "Level after each training session",
-				"levelScore": "Level {level} · {score} pts",
-				"roundLabel": "R{n}",
-				"recentRounds": "Recent training rounds",
-				"chartNeedsMore": "Complete 3+ rounds to see the level curve.",
-				"badges": "Badges",
-				"proHint": "Upgrade to PRO for heatmap and badges."
-			},
-			"profile": {
-				"back": "← Back to interview",
-				"backToInterview": "Back to interview"
-			},
-			"diagnosis": {
-				"title": "Profile update",
-				"updating": "Updating your interview profile…",
-				"deltaHint": "Changes from this session"
-			}
-		}
-	},
 	"english": {
 		"loading": "Loading…",
 		"featureDisabled": "English passport is not enabled yet.",
@@ -1250,7 +733,6 @@
 		"workspaceLinks": {
 			"onboarding": "Set up passport",
 			"passportDetail": "Passport dashboard",
-			"sampleJobs": "Sample eligible jobs",
 			"growth": "Growth history"
 		},
 		"quickActionNav": "Opening {action}…",
@@ -1303,7 +785,6 @@
 				"startTraining": "Start today's training",
 				"retakeAssessment": "Retake assessment",
 				"viewHistory": "Growth history",
-				"viewSampleJobs": "View sample jobs",
 				"continue": "Continue"
 			}
 		},
@@ -1345,17 +826,6 @@
 			"feedbackTitle": "Session feedback",
 			"speakingDelta": "Speaking +{delta} this session",
 			"backToPassport": "Back to passport"
-		},
-		"aha": {
-			"eligibleJobs": "Jobs you could apply for now",
-			"eligibleCount": "{count} roles match your level (sample)",
-			"previewDisclaimer": "Preview before assessment — complete the test for your real level.",
-			"matchEligible": "eligible",
-			"matchBorderline": "borderline",
-			"matchGap": "gap",
-			"jobRequirement": "Requires L{required} · You L{user} · {match}",
-			"unlockPreview": "Unlock with more practice",
-			"levelsNeeded": "+{n} levels"
 		},
 		"growth": {
 			"featureDisabled": "English passport is not enabled yet.",
@@ -1508,7 +978,6 @@
 		"offline": "You're offline. Messages will send when you're back online."
 	},
 	"studio": {
-		"resumes": "Resumes",
 		"archived": "Archived",
 		"views": "{count, plural, one {# view} other {# views}}",
 		"archive": "Archive",
@@ -1521,14 +990,9 @@
 		"sections": {
 			"passport": "English passport",
 			"radio": "Personal radio",
-			"classroom": "My classroom",
-			"jobHistory": "Job history",
-			"resumes": "Resumes"
+			"classroom": "My classroom"
 		},
 		"comingSoon": "Coming soon",
-		"jobHistoryEmpty": "No mock interviews yet.",
-		"viewJobs": "See recommended jobs",
-		"resumesEmpty": "No resumes yet. Ask in a space and Kazi will write one with you.",
 		"passport": {
 			"empty": "No English passport level yet. Practise in your English space and your ability is recorded here.",
 			"openSpace": "Practise in my English space"

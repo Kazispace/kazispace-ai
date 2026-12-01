@@ -34,7 +34,7 @@ import {
   resolveSurfaceFromPathname,
   getDedicatedHubAgentFromPathname,
 } from '@/lib/agent-transition/surfaces';
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 import type { SessionNavPanelMode } from '@/lib/session-nav';
 import {
   buildSpaceNavRowsFiltered,
@@ -277,10 +277,10 @@ function SessionNavShellLayout({
   ]);
 
   const handleRequestNewSession = useCallback(
-    async (agentId: string, options?: { jobId?: string }) => {
-      const result = await requestNewSession(agentId, options);
+    async (agentId: string) => {
+      const result = await requestNewSession(agentId);
       if (result.ok) {
-        const agent = AGENT_REGISTRY.find((entry) => entry.agentId === agentId);
+        const agent = findAgentEntry(agentId);
         const agentName = agent ? getAgentLabel(agent, locale, 'name') : agentId;
         showToast(t('newSessionStarted', { agent: agentName }), 'info');
         void refresh(true);
@@ -296,7 +296,7 @@ function SessionNavShellLayout({
     const result = await confirmAbandonAndNew();
     if (result.ok) {
       const agent = confirmAgentId
-        ? AGENT_REGISTRY.find((entry) => entry.agentId === confirmAgentId)
+        ? findAgentEntry(confirmAgentId)
         : undefined;
       const agentName = agent
         ? getAgentLabel(agent, locale, 'name')
@@ -389,8 +389,8 @@ function SessionNavShellLayout({
   const controllerValue = useMemo(
     () => ({
       openPanel,
-      requestNewSession: (agentId: string, options?: { jobId?: string }) => {
-        void handleRequestNewSession(agentId, options);
+      requestNewSession: (agentId: string) => {
+        void handleRequestNewSession(agentId);
       },
     }),
     [handleRequestNewSession, openPanel]

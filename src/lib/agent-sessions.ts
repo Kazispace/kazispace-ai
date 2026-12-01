@@ -1,10 +1,9 @@
 import type { AgentSessionSummary, ChatMessage } from '@/types';
 import type {
   AssistantWorkflow,
-  ChatJobCard,
   ChatNextAction,
 } from '@/types/chat-envelope';
-import { hydrateStrategyPayloadUserLabels } from '@/lib/strategy-select';
+import { hydrateTransportPayloadUserLabels } from '@/lib/chat/turn-context';
 
 export type RawAgentHistoryMessage = {
   id?: string;
@@ -15,7 +14,6 @@ export type RawAgentHistoryMessage = {
   timestamp?: string;
   created_at?: string;
   next_actions?: ChatNextAction[];
-  cards?: ChatJobCard[];
   workflow?: AssistantWorkflow;
   intent?: string;
 };
@@ -44,13 +42,10 @@ export function mapAgentHistoryToChatMessages(
       ...(Array.isArray(raw.next_actions) && raw.next_actions.length > 0
         ? { nextActions: raw.next_actions }
         : {}),
-      ...(Array.isArray(raw.cards) && raw.cards.length > 0
-        ? { cards: raw.cards }
-        : {}),
       ...(raw.workflow ? { workflow: raw.workflow } : {}),
     };
   });
-  return locale ? hydrateStrategyPayloadUserLabels(mapped, locale) : mapped;
+  return locale ? hydrateTransportPayloadUserLabels(mapped, locale) : mapped;
 }
 
 /** Stable ordering: active first, then most recently updated. */

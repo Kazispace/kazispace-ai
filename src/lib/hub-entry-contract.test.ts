@@ -68,7 +68,7 @@ describe('planClinicHandoff', () => {
   });
 
   it('routes in-clinic agents back to clinic from hub surfaces', () => {
-    for (const from of ['cv', 'interview', 'english'] as const) {
+    for (const from of ['english'] as const) {
       const plan = planNavigation(LOCALE, from, 'job_search');
       expect(plan).toEqual({
         shouldNavigate: true,

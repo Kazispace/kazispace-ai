@@ -9,23 +9,19 @@ export const EXAM_ACTIONS: ReadonlySet<string> = new Set([
   'use_pro_to_accelerate_results',
 ]);
 
+/**
+ * KAZI-1564 (ai #349 R1): no row names a job, CV or interview page. Those pages are deleted;
+ * their next steps render no card (`isHiddenNbaAction`), and the middleware sends any old link
+ * to Exam.
+ */
 const REDIRECT_TO_SEGMENT: Record<string, string> = {
   '/onboarding': 'chat',
-  '/interview/sessions/new': 'interview',
-  '/job-recommendations': 'jobs',
-  '/cv/documents': 'cv',
   '/billing': 'subscription',
 };
 
 const ACTION_TO_SEGMENT: Record<string, string> = {
   complete_profile: 'profile',
-  start_interview: 'interview',
-  view_job_recommendations: 'jobs',
-  start_job_focused_preparation: 'jobs',
-  continue_highest_leverage_preparation: 'cv',
-  return_via_new_job_opportunity: 'jobs',
   upgrade_to_unlock_more: 'subscription',
-  edit_cv: 'cv',
   pay_upgrade: 'subscription',
 };
 

@@ -10,7 +10,6 @@ import type {
   EnglishOnboardingRequest,
   EnglishProfile,
   EnglishProfileHistory,
-  EnglishSampleJobs,
   EnglishTrainingSession,
 } from '@/types';
 
@@ -115,19 +114,6 @@ export async function getEnglishProfileHistory(params?: {
   const qs = search.toString();
   return englishJsonRequest<EnglishProfileHistory>(
     `/api/v1/english/profile/history${qs ? `?${qs}` : ''}`
-  );
-}
-
-export async function getEnglishSampleJobs(params?: {
-  display_level?: number;
-}): Promise<ApiResponse<EnglishSampleJobs>> {
-  const search = new URLSearchParams();
-  if (params?.display_level != null) {
-    search.set('display_level', String(params.display_level));
-  }
-  const qs = search.toString();
-  return englishJsonRequest<EnglishSampleJobs>(
-    `/api/v1/english/sample-jobs${qs ? `?${qs}` : ''}`
   );
 }
 

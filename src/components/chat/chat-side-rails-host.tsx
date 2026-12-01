@@ -14,22 +14,14 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { useIsDesktop } from '@/hooks/use-is-desktop';
-import type { AgentSurfaceId } from '@/lib/agent-transition/types';
 import { publishSessionNavChatSideRailOpen } from '@/lib/session-nav-events';
 import { useEmbeddedInWorkspaceShell } from '@/lib/workspace-shell-context';
 import { useWorkspaceRailPortal } from '@/lib/workspace-rail-portal';
-import type { JobPracticeContext } from '@/types/jobs';
 import { cn } from '@/lib/utils';
 
-/** KAZI-565: rails only load when opened — keep them out of Clinic/Space first paint. */
-const CvWorkspaceRail = dynamic(
-  () =>
-    import('@/components/cv/cv-workspace-rail').then((m) => m.CvWorkspaceRail),
-  { ssr: false }
-);
-const JobDetailRail = dynamic(
-  () =>
-    import('@/components/jobs/job-detail-rail').then((m) => m.JobDetailRail),
+/** KAZI-565: the rail only loads when opened — keep it out of Clinic/Space first paint. */
+const WorkspaceRail = dynamic(
+  () => import('@/components/workspace/workspace-rail').then((m) => m.WorkspaceRail),
   { ssr: false }
 );
 
@@ -39,32 +31,13 @@ const MAX_RAIL_WIDTH = 720;
 const KEYBOARD_STEP_PX = 16;
 const WIDTH_STORAGE_KEY = 'ks.chatSideRail.width.v1';
 
-export interface CvRailState {
-  open: boolean;
-  jobId?: string | null;
-  /** Skip icon hub and open CV panel (e.g. in-chat handoff to CV builder). */
-  drillDown?: boolean;
-  /** Clinic: zone/tile hub. Space blank template: CV panel only (no hub). */
-  hubEnabled?: boolean;
-}
-
-/** Passed into CV rail when host is Space (blank template); Clinic omits → defaults. */
-export interface CvRailTransitionContext {
-  fromSurface: AgentSurfaceId;
-  returnHref?: string;
-}
-
 interface ChatSideRailsHostProps {
   locale: string;
   children: ReactNode;
   className?: string;
-  jobId: string | null;
-  onCloseJob: () => void;
-  cvRail: CvRailState;
-  onCloseCv: () => void;
-  cvRailTransition?: CvRailTransitionContext;
-  onPracticeForJob?: (ctx: JobPracticeContext) => void;
-  practiceDisabled?: boolean;
+  /** The workspace rail (Studio assets) is open. */
+  railOpen: boolean;
+  onCloseRail: () => void;
 }
 
 function clampRailWidth(width: number, containerWidth: number): number {
@@ -97,22 +70,18 @@ function writeStoredWidth(width: number): void {
 }
 
 /**
- * Clinic / Space chat column + optional right rail (job detail or CV workspace).
- * CV rail takes precedence over job rail when both are requested.
+ * Clinic / Space chat column + optional right rail (the workspace rail).
+ *
+ * ❌ Former: the rail was the CV workspace or a job's details. ✅ KAZI-1564: both are gone.
  */
 export function ChatSideRailsHost({
   locale,
   children,
   className,
-  jobId,
-  onCloseJob,
-  cvRail,
-  onCloseCv,
-  cvRailTransition,
-  onPracticeForJob,
-  practiceDisabled = false,
+  railOpen,
+  onCloseRail,
 }: ChatSideRailsHostProps) {
-  const tJobs = useTranslations('jobs');
+  const tHub = useTranslations('cv.railHub');
   const isDesktop = useIsDesktop();
   const embeddedInWorkspace = useEmbeddedInWorkspaceShell();
   const railPortal = useWorkspaceRailPortal();
@@ -123,12 +92,8 @@ export function ChatSideRailsHost({
   const [isResizing, setIsResizing] = useState(false);
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
 
-  const railKind = cvRail.open ? 'cv' : jobId ? 'job' : null;
-  const railOpen = Boolean(railKind);
-  const onCloseRail = cvRail.open ? onCloseCv : onCloseJob;
-
   const prevRailOpenRef = useRef(railOpen);
-  // Publish only on open↔closed transitions (not cv↔job) to avoid Context Header flash.
+  // Publish only on open↔closed transitions to avoid Context Header flash.
   useEffect(() => {
     if (prevRailOpenRef.current === railOpen) return;
     prevRailOpenRef.current = railOpen;
@@ -160,13 +125,13 @@ export function ChatSideRailsHost({
   }, [setRailWidth]);
 
   useEffect(() => {
-    if (!railKind) return;
+    if (!railOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCloseRail();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [railKind, onCloseRail]);
+  }, [railOpen, onCloseRail]);
 
   useEffect(() => {
     if (!isResizing) return;
@@ -254,26 +219,7 @@ export function ChatSideRailsHost({
     setRailWidth(next, true);
   };
 
-  const railInner =
-    railKind === 'cv' ? (
-      <CvWorkspaceRail
-        locale={locale}
-        jobId={cvRail.jobId}
-        drillDown={cvRail.drillDown}
-        hubEnabled={cvRail.hubEnabled ?? true}
-        onClose={onCloseCv}
-        transitionFromSurface={cvRailTransition?.fromSurface}
-        transitionReturnHref={cvRailTransition?.returnHref}
-      />
-    ) : railKind === 'job' && jobId ? (
-      <JobDetailRail
-        jobId={jobId}
-        locale={locale}
-        onClose={onCloseJob}
-        onPracticeForJob={onPracticeForJob}
-        practiceDisabled={practiceDisabled}
-      />
-    ) : null;
+  const railInner = railOpen ? <WorkspaceRail locale={locale} onClose={onCloseRail} /> : null;
 
   const railDesktopAside =
     railInner ? (
@@ -300,7 +246,7 @@ export function ChatSideRailsHost({
           aria-valuenow={railWidth}
           aria-valuemin={MIN_RAIL_WIDTH}
           aria-valuemax={MAX_RAIL_WIDTH}
-          aria-label={tJobs('resizeDetail')}
+          aria-label={tHub('resizeRail')}
           onPointerDown={onResizePointerDown}
           onKeyDown={onResizeKeyDown}
           className={cn(

@@ -1,4 +1,5 @@
-export type AgentSurfaceId = 'clinic' | 'cv' | 'interview' | 'english';
+/** ❌ Former: also 'cv' and 'interview' (KAZI-1564 removed them). */
+export type AgentSurfaceId = 'clinic' | 'english';
 
 export interface NavigationPlan {
   shouldNavigate: boolean;

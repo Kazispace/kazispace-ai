@@ -78,12 +78,10 @@ describe('space-nav', () => {
     expect(isClinicChatPathname('/zh/english')).toBe(false);
   });
 
-  it('shouldPinWorkspaceNavPanel pins chat, spaces, clinic hub, and dedicated hub routes', () => {
+  it('shouldPinWorkspaceNavPanel pins chat, spaces and clinic hub', () => {
     expect(shouldPinWorkspaceNavPanel('/zh/chat')).toBe(true);
     expect(shouldPinWorkspaceNavPanel('/zh/clinic/hub')).toBe(true);
     expect(shouldPinWorkspaceNavPanel('/zh/spaces/sp_abc123')).toBe(true);
-    expect(shouldPinWorkspaceNavPanel('/zh/interview')).toBe(true);
-    expect(shouldPinWorkspaceNavPanel('/zh/cv')).toBe(true);
     expect(shouldPinWorkspaceNavPanel('/zh/profile')).toBe(false);
     expect(shouldPinWorkspaceNavPanel('/zh/mine')).toBe(false);
   });

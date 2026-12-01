@@ -19,8 +19,7 @@ import { useSpaceDetail } from '@/hooks/use-space-detail';
 import { useSpaceLifecycle } from '@/hooks/use-space-lifecycle';
 import { canRunSpaceLifecycle } from '@/lib/spaces/lifecycle';
 import { getDedicatedHubAgentFromPathname, getSurfacePath } from '@/lib/agent-transition/surfaces';
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
-import { CV_BUILDER_AGENT_ID } from '@/lib/cv-agent-config';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 import { CLINIC_SPACE_ID, TEMPLATE_I18N_KEYS } from '@/lib/spaces/constants';
 import {
   formatRegisteredCapabilityLabel,
@@ -28,7 +27,7 @@ import {
   shouldUseGlobalAgentForContextHeader,
 } from '@/lib/spaces/capability';
 import { isClinicChatPathname, readableSpaceName, resolveSpaceIdFromPathname } from '@/lib/space-nav';
-import { publishSessionNavOpenFile, publishSessionNavToggleWorkspaceRail } from '@/lib/session-nav-events';
+import { publishSessionNavToggleWorkspaceRail } from '@/lib/session-nav-events';
 import {
   resolveContextHeaderSession,
   resolveSessionNavBadge,
@@ -134,7 +133,7 @@ export function SessionContextHeader({
       };
     }
     const agent = agentId
-      ? AGENT_REGISTRY.find((entry) => entry.agentId === agentId)
+      ? findAgentEntry(agentId)
       : undefined;
 
     if (agent) {
@@ -166,7 +165,7 @@ export function SessionContextHeader({
         null;
       const capabilityLabel = capabilityId
         ? formatRegisteredCapabilityLabel(capabilityId, (id) => {
-            const entry = AGENT_REGISTRY.find((a) => a.agentId === id);
+            const entry = findAgentEntry(id);
             if (!entry) return null;
             return {
               emoji: entry.emoji,
@@ -259,19 +258,6 @@ export function SessionContextHeader({
   const handleOpenSessionFile = (file: SessionLibraryFile) => {
     if (file.download_url) {
       window.open(file.download_url, '_blank', 'noopener,noreferrer');
-      closeDrawer();
-      return;
-    }
-    if (
-      agentId === CV_BUILDER_AGENT_ID &&
-      file.session_id &&
-      file.name === 'resume.md'
-    ) {
-      publishSessionNavOpenFile({
-        agentId,
-        sessionId: file.session_id,
-        fileName: file.name,
-      });
       closeDrawer();
       return;
     }

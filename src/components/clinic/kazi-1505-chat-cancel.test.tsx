@@ -66,7 +66,7 @@ function row(onEtFormSubmit: ReturnType<typeof vi.fn>, actionsDisabled = false) 
     root.render(
       <SpaceMessageRow
         message={message}
-        strategy={{ latestTurn: true }}
+        turn={{ latestTurn: true }}
         locale="zh"
         actionsDisabled={actionsDisabled}
         onRetryById={noop}
@@ -74,7 +74,6 @@ function row(onEtFormSubmit: ReturnType<typeof vi.fn>, actionsDisabled = false) 
         onFocusComposer={noop}
         onExamSelect={noop}
         onEtFormSubmit={onEtFormSubmit}
-        onJobCardClick={noop}
       />
     )
   );

@@ -7,7 +7,7 @@ import { Loader2, Play } from 'lucide-react';
 
 import { openHubAgentSession } from '@/lib/hub-agent-open';
 import { getAgentHubPath } from '@/lib/agent-transition/surfaces';
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 import type { SupportedLocale } from '@/lib/constants';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -37,7 +37,7 @@ export function ClinicParkedCapabilityBanner({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  const agent = AGENT_REGISTRY.find((entry) => entry.agentId === session.agent_id);
+  const agent = findAgentEntry(session.agent_id);
   const displayName = agent
     ? getAgentLabel(agent, locale as SupportedLocale, 'name')
     : session.agent_id;

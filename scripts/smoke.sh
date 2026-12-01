@@ -47,10 +47,6 @@ echo ""
 echo ">> KAZI-1171 /english redirects to Studio"
 bash "$ROOT/scripts/smoke-kazi1171-studio-ia.sh"
 
-echo ""
-echo ">> AUTO-02 CV upload proxy"
-bash "$ROOT/scripts/smoke-cv-upload.sh"
-
 echo "============================================================"
 echo "ALL FE SMOKE PASSED"
 echo "Next: manual Tier A/B — see kazispace-test/docs/frontend/DEPLOY-SMOKE-TEST.md"

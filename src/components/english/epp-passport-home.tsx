@@ -17,8 +17,7 @@ import { TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EppDimensionBars } from '@/components/english/epp-dimension-bars';
-import { clampPct } from '@/lib/interview-irp-utils';
-import { cn } from '@/lib/utils';
+import { clampPct, cn } from '@/lib/utils';
 import type { EnglishProfile } from '@/types';
 
 interface EppPassportHomeProps {

@@ -20,7 +20,6 @@ describe('KAZI-651 Phase C.1b: useSpaceStore.reset() preserves the __clinic__ sl
           isStreaming: false,
           replyNotice: null,
           activeCapability: null,
-          activePanelHint: null,
         },
         sp_real: {
           masterSessionId: 'sess_real',
@@ -30,7 +29,6 @@ describe('KAZI-651 Phase C.1b: useSpaceStore.reset() preserves the __clinic__ sl
           isStreaming: false,
           replyNotice: null,
           activeCapability: null,
-          activePanelHint: null,
         },
       },
       spaceLruOrder: ['sp_real', CLINIC_SPACE_ID],
@@ -79,7 +77,6 @@ describe('KAZI-651 Phase C.1b review discovery: setActiveSpaceId LRU touch-to-fr
           isStreaming: false,
           replyNotice: null,
           activeCapability: null,
-          activePanelHint: null,
         },
         sp_b: {
           masterSessionId: null,
@@ -89,7 +86,6 @@ describe('KAZI-651 Phase C.1b review discovery: setActiveSpaceId LRU touch-to-fr
           isStreaming: false,
           replyNotice: null,
           activeCapability: null,
-          activePanelHint: null,
         },
       },
       spaceLruOrder: ['sp_b', 'sp_a'],

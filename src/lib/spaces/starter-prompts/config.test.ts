@@ -11,7 +11,7 @@ import {
 } from '@/lib/spaces/starter-prompts/config';
 
 describe('resolveStarterConfig (KAZI-240)', () => {
-  it('returns sorted configs for the three official templates', () => {
+  it('returns sorted configs for the official templates', () => {
     for (const id of Object.keys(STARTER_BY_TEMPLATE)) {
       const cfg = resolveStarterConfig(id, { assertInDev: true });
       expect(cfg).not.toBeNull();
@@ -58,14 +58,11 @@ describe('resolveStarterConfig (KAZI-240)', () => {
     expect(TEMPLATE_ALLOWLIST.blank_conversation).toEqual(['generic_chat']);
   });
 
-  it('job_sprint chip mapping matches PRD §6.2', () => {
-    const cfg = resolveStarterConfig('job_sprint')!;
-    const byId = Object.fromEntries(cfg.capabilities.map((c) => [c.id, c]));
-    expect(byId.cv.capability_id).toBe('cv_builder');
-    expect(byId.cover.capability_id).toBe('cv_builder');
-    expect(byId.interview.capability_id).toBe('mock_interview');
-    expect(byId.salary.capability_id).toBe('mock_interview');
-    expect(byId.match.capability_id).toBe('job_search');
+  // ❌ Former (PRD §6.2): job_sprint had CV / interview / job-match chips.
+  // ✅ KAZI-1564: an old job sprint opens as a plain chat with no starter prompts.
+  it('has no job_sprint starters', () => {
+    expect(resolveStarterConfig('job_sprint')).toBeNull();
+    expect(Object.keys(TEMPLATE_ALLOWLIST)).not.toContain('job_sprint');
   });
 
   it('assertStarterAllowlist throws on out-of-allowlist id', () => {

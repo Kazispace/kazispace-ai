@@ -1,9 +1,8 @@
 import { fetchAgentMessages, fetchCurrentAgentSessions } from '@/lib/agent-api';
 import { resolveSurfaceForAgent } from '@/lib/agent-transition/surfaces';
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
+import { ENGLISH_TUTOR_AGENT_ID } from '@/lib/english-tutor-config';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 import { apiRequest } from '@/lib/api-client';
-import { CV_BUILDER_AGENT_ID } from '@/lib/cv-agent-config';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
 import type { ApiResponse } from '@/types';
 import type {
   SessionLibraryFile,
@@ -37,7 +36,7 @@ function mockFilesForSession(
   locale = 'en'
 ): SessionLibraryFile[] {
   const hub = hubSegmentForAgent(session.agent_id);
-  const agent = AGENT_REGISTRY.find((entry) => entry.agentId === session.agent_id);
+  const agent = findAgentEntry(session.agent_id);
   const agentName = agent ? getAgentLabel(agent, locale, 'name') : session.agent_id;
   const base = {
     agent_id: session.agent_id,
@@ -46,34 +45,6 @@ function mockFilesForSession(
     hub_segment: hub,
     updated_at: session.updated_at ?? null,
   };
-
-  if (session.agent_id === CV_BUILDER_AGENT_ID) {
-    return [
-      {
-        file_id: `${session.session_id}_resume_md`,
-        name: 'resume.md',
-        mime_type: 'text/markdown',
-        ...base,
-      },
-      {
-        file_id: `${session.session_id}_upload`,
-        name: 'uploaded-resume.pdf',
-        mime_type: 'application/pdf',
-        ...base,
-      },
-    ];
-  }
-
-  if (session.agent_id === MOCK_INTERVIEW_AGENT_ID) {
-    return [
-      {
-        file_id: `${session.session_id}_prep`,
-        name: 'interview-prep.md',
-        mime_type: 'text/markdown',
-        ...base,
-      },
-    ];
-  }
 
   return [
     {
@@ -100,7 +71,7 @@ function buildMockSessionFiles(
 ): SessionLibraryFile[] {
   const session: AgentSessionSummary = {
     session_id: sessionId,
-    agent_id: agentId ?? CV_BUILDER_AGENT_ID,
+    agent_id: agentId ?? ENGLISH_TUTOR_AGENT_ID,
     status: 'active',
     title: 'Current session',
   };
@@ -116,7 +87,7 @@ async function buildMockSearchHits(query: string): Promise<SessionLibrarySearchH
   const hits: SessionLibrarySearchHit[] = [];
 
   for (const session of sessions) {
-    const agent = AGENT_REGISTRY.find((entry) => entry.agentId === session.agent_id);
+    const agent = findAgentEntry(session.agent_id);
     const agentName = agent ? getAgentLabel(agent, 'en', 'name') : session.agent_id;
     const hub = hubSegmentForAgent(session.agent_id);
     const title = `${agentName} · ${session.title}`;

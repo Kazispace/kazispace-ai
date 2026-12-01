@@ -1,6 +1,5 @@
 import { getActiveAgent } from '@/lib/agent-api';
 import { isDedicatedHubAgent } from '@/lib/agent-transition/surfaces';
-import { isCvBuilderAgent } from '@/lib/cv-agent-config';
 import { deactivateToClinic } from '@/lib/deactivate-to-clinic';
 import { leaveDedicatedHubForClinic } from '@/lib/leave-dedicated-hub';
 import { useAgentStore } from '@/lib/store';
@@ -10,12 +9,14 @@ import { useAgentStore } from '@/lib/store';
  * chat"): make sure the main chat is what opens, leaving a current specialist
  * the way "Back to Clinic" does.
  *
- * - Mock interview, English tutor (dedicated hubs) and the CV builder: Clinic
- *   already opens the main chat while they are current, so this is navigation
- *   only. Their server session stays open and can be resumed (navigation
- *   pattern, "Returning to the main chat"; ADR-005).
- * - Any other specialist would be resumed inline in Clinic, so it is left on
- *   the server first. Best effort: a failed exit still opens Chat.
+ * - The English tutor (a dedicated hub): Clinic already opens the main chat
+ *   while it is current, so this is navigation only. Its server session stays
+ *   open and can be resumed (navigation pattern, "Returning to the main chat";
+ *   ADR-005).
+ * - Any other specialist is left on the server first, best effort (a failed
+ *   exit still opens Chat). ❌ Former: the mock interview and the CV builder
+ *   were navigation only too, to be resumed later; KAZI-1564 retired them, so
+ *   a session of theirs can no longer be resumed and is left like the rest.
  */
 export async function leaveToMainChat(locale: string): Promise<void> {
   let agentId = useAgentStore.getState().activeAgentId ?? null;
@@ -23,7 +24,7 @@ export async function leaveToMainChat(locale: string): Promise<void> {
     const active = await getActiveAgent();
     agentId = active.data?.active_agent ?? null;
   }
-  if (!agentId || isDedicatedHubAgent(agentId) || isCvBuilderAgent(agentId)) {
+  if (!agentId || isDedicatedHubAgent(agentId)) {
     leaveDedicatedHubForClinic();
     return;
   }

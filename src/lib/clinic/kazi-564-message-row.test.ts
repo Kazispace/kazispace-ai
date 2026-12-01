@@ -2,20 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'fs';
 import path from 'path';
 
-import {
-  mapStrategySelectTurnContexts,
-  resolveStrategySelectTurnContext,
-} from '@/lib/strategy-select';
+import { mapTurnContexts, resolveTurnContext } from '@/lib/chat/turn-context';
 import { spaceMessageRowEqual } from '@/components/spaces/space-message-row';
 import type { SpaceMessageRowProps } from '@/components/spaces/space-message-row';
 import type { SpaceChatMessage } from '@/lib/spaces/turn';
 import type { ChatNextAction } from '@/types/chat-envelope';
 
-const strategyActions: ChatNextAction[] = [
+const practiceActions: ChatNextAction[] = [
   {
-    type: 'strategy_select',
-    label: { zh: '在现有版本上精修', en: 'Refine current version' },
-    payload: '__strategy:continue_current',
+    type: 'et_next_practice',
+    label: { zh: '再练一题', en: 'One more' },
+    payload: 'one more',
   },
 ];
 
@@ -35,7 +32,7 @@ function rowProps(
   const noop = () => undefined;
   return {
     message,
-    strategy: {},
+    turn: {},
     locale: 'en',
     actionsDisabled: false,
     onRetryById: noop,
@@ -43,29 +40,25 @@ function rowProps(
     onFocusComposer: noop,
     onExamSelect: noop,
     onEtFormSubmit: noop,
-    onJobCardClick: noop,
     ...overrides,
   };
 }
 
 describe('KAZI-564 message row isolation', () => {
-  it('precomputes the same strategy context as per-row resolve', () => {
+  it('precomputes the same turn context as per-row resolve', () => {
     const messages = [
-      msg('a1', 'assistant', 'pick', { nextActions: strategyActions }),
-      msg('u1', 'user', '在现有版本上精修'),
-      msg('a2', 'assistant', 'ok'),
+      msg('a1', 'assistant', 'pick', { nextActions: practiceActions }),
+      msg('u1', 'user', '再练一题'),
+      msg('a2', 'assistant', 'ok', { nextActions: practiceActions }),
     ];
-    const mapped = mapStrategySelectTurnContexts(messages, 'zh');
+    const mapped = mapTurnContexts(messages);
     expect(mapped).toHaveLength(3);
     mapped.forEach((ctx, index) => {
-      expect(ctx).toEqual(
-        resolveStrategySelectTurnContext(messages, index, 'zh')
-      );
+      expect(ctx).toEqual(resolveTurnContext(messages, index));
     });
-    expect(mapped[0]?.selectedStrategyPayload).toBe(
-      '__strategy:continue_current'
-    );
+    // Answered below ⇒ no longer active; the latest turn's actions stay active.
     expect(mapped[0]?.activeNextActions).toBeUndefined();
+    expect(mapped[2]?.activeNextActions).toBe(practiceActions);
   });
 
   it('append/patch of row N does not break equality of stable N-1 rows', () => {
@@ -77,7 +70,6 @@ describe('KAZI-564 message row isolation', () => {
       onFocusComposer: () => undefined,
       onExamSelect: () => undefined,
       onEtFormSubmit: () => undefined,
-      onJobCardClick: () => undefined,
     };
 
     const prevFirst = rowProps(first, handlers);
@@ -93,8 +85,8 @@ describe('KAZI-564 message row isolation', () => {
     // that row MUST re-render (its form freezes) even though its message is stable.
     expect(
       spaceMessageRowEqual(
-        rowProps(first, { ...handlers, strategy: { latestTurn: true } }),
-        rowProps(first, { ...handlers, strategy: { latestTurn: false } })
+        rowProps(first, { ...handlers, turn: { latestTurn: true } }),
+        rowProps(first, { ...handlers, turn: { latestTurn: false } })
       )
     ).toBe(false);
 
@@ -128,15 +120,15 @@ describe('KAZI-564 message row isolation', () => {
       ),
       'utf8'
     );
-    expect(spacePane).toMatch(/mapStrategySelectTurnContexts/);
+    expect(spacePane).toMatch(/mapTurnContexts/);
     expect(spacePane).toMatch(/SpaceMessageList/);
-    expect(spacePane).not.toMatch(/resolveStrategySelectTurnContext\(/);
+    expect(spacePane).not.toMatch(/resolveTurnContext\(/);
     expect(spaceList).toMatch(/SpaceMessageRow/);
-    expect(spaceList).not.toMatch(/resolveStrategySelectTurnContext\(/);
-    expect(clinicPane).toMatch(/mapStrategySelectTurnContexts/);
+    expect(spaceList).not.toMatch(/resolveTurnContext\(/);
+    expect(clinicPane).toMatch(/mapTurnContexts/);
     expect(clinicPane).toMatch(/ClinicMessageList/);
-    expect(clinicPane).not.toMatch(/resolveStrategySelectTurnContext\(/);
+    expect(clinicPane).not.toMatch(/resolveTurnContext\(/);
     expect(clinicList).toMatch(/ClinicMessageRow/);
-    expect(clinicList).not.toMatch(/resolveStrategySelectTurnContext\(/);
+    expect(clinicList).not.toMatch(/resolveTurnContext\(/);
   });
 });

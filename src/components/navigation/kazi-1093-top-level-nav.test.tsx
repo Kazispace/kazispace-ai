@@ -41,7 +41,6 @@ describe('resolveTopLevelDestination', () => {
   it.each([
     ['/en/chat', 'exam'],
     ['/en/spaces/abc', 'exam'],
-    ['/en/interview', 'exam'],
     ['/en/clinic/hub', 'me'],
     ['/en/radio', 'radio'],
     ['/en/radio/story/s1', 'radio'],
@@ -137,13 +136,8 @@ describe('isTopLevelScreen', () => {
     ['/en/credits', false],
     ['/en/ledger', false],
     ['/en/subscription', false],
-    ['/en/jobs', false],
-    // #314 review: the interview's report pages are sub-screens; the interview is a conversation.
-    ['/en/interview', true],
-    ['/en/interview/growth', false],
-    ['/en/interview/readiness', false],
-    ['/en/interview/profile', false],
-    ['/en/jobs/42', false],
+    // ❌ Former (#314 review): the job pages and the interview's report pages were sub-screens.
+    // ✅ KAZI-1564: those pages are gone (the middleware sends their URLs to Exam).
   ])('%s → %s', (path, expected) => {
     expect(isTopLevelScreen(path, 'en')).toBe(expected);
   });

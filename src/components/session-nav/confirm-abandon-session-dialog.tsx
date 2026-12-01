@@ -7,7 +7,7 @@ import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 
 interface ConfirmAbandonSessionDialogProps {
   open: boolean;
@@ -28,7 +28,7 @@ export function ConfirmAbandonSessionDialog({
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const agent = agentId
-    ? AGENT_REGISTRY.find((entry) => entry.agentId === agentId)
+    ? findAgentEntry(agentId)
     : undefined;
   const agentName = agent ? getAgentLabel(agent, locale, 'name') : agentId;
 

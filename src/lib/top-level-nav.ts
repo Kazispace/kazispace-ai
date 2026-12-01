@@ -100,7 +100,8 @@ export function resolveTopLevelDestination(
 
 /** Screens reached from a top-level destination; they hide the mobile tab bar. */
 // Derived from ME_SUB_SCREENS so a new Me sub-page cannot be added to only one list.
-const SUB_SCREEN_SEGMENTS = [...ME_SUB_SCREENS, 'jobs'];
+// ❌ Former: also `jobs` (KAZI-1564: the job pages are gone).
+const SUB_SCREEN_SEGMENTS = [...ME_SUB_SCREENS];
 
 /**
  * True on a top-level screen (Exam, Radio's home, Scenes, Messages, Me), where the mobile
@@ -115,10 +116,5 @@ export function isTopLevelScreen(pathname: string, locale: string): boolean {
   // Scenario English (KAZI-1502; scenario-english.md, Screens and back): the scene list is the destination;
   // the task card, the scene screen, the review and the practice records are sub-screens.
   if (first === SCENES_SEGMENT) return segments.length === 1;
-  // The interview's report pages (readiness, growth, profile) are pages, not conversations:
-  // sub-screens of Exam with their own back link to the interview, so no tab bar and no
-  // Chat / Form switch (kazispace-ui Navigation 3.1, Exam 0.2; #314 review). The interview
-  // itself, `/interview`, is a conversation.
-  if (first === 'interview') return segments.length === 1;
   return !(first && SUB_SCREEN_SEGMENTS.includes(first));
 }

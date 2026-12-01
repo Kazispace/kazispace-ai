@@ -97,11 +97,12 @@ describe('KAZI-659 /profile page', () => {
   });
 
   // Page header spec 0.2, "Back target": opened from Chat (`?return=chat` from a reply
-  // button, `?return=cv` from the CV gate) the back link returns to Chat.
+  // button) the back link returns to Chat. ❌ Former: `?return=cv` from the CV builder's gate
+  // did too; KAZI-1564 removed the CV builder, so it is an ordinary visit (back to Me).
   it.each([
     ['', '/en/mine'],
     ['?return=chat', '/en/chat'],
-    ['?return=cv', '/en/chat'],
+    ['?return=cv', '/en/mine'],
   ])('back link for %j goes to %s', async (search, href) => {
     searchRef.value = search;
     useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: true });

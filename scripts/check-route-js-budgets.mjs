@@ -1,47 +1,29 @@
 #!/usr/bin/env node
 /**
  * KAZI-654 — JS budgets (decoded bytes) for the bundles behind the routes
- * with the worst recent perf incidents: Space, Interview, English, CV.
+ * with the worst recent perf incidents. ❌ Former: Space, Interview, English, CV.
+ * ✅ KAZI-1171 removed English; KAZI-1564 removed Interview, and the CV
+ * builder's right-rail chunk is now the Studio assets rail (`workspace_rail`).
  *
  * File-resolution mechanics (readJson/fileSize/manifest reading) live in
  * scripts/lib/js-budget-measure.mjs, shared with check-clinic-js-budget.mjs
  * (KAZI-665) — this script only decides *which* files each route's budget
  * asks about, via the two modes below.
  *
- * Two measurement modes, because "first-load JS for this page" is not the
- * same question for every route here (review finding on PR #209 — thanks,
- * this caught a real gap):
+ * - `page_key` mode (space): same approach as scripts/check-clinic-js-budget.mjs
+ *   (KAZI-567) — sum the files `app-build-manifest.json` lists as first-load JS
+ *   for that page. `spaces/[spaceId]/page.tsx` itself renders nothing (KAZI-573:
+ *   its layout hosts `SpaceWorkspaceKeepAlive`, which *statically* imports
+ *   `SpaceWorkspace` — eagerly, for every route under `(workspace)`). So this
+ *   "space" number is really gating that eager import's weight, not route-owned
+ *   code — legitimate to gate; see the JSON's `budget_policy`/`scope_note`.
  *
- * - `page_key` mode (interview, english, space): same approach as
- *   scripts/check-clinic-js-budget.mjs (KAZI-567) — sum the files
- *   `app-build-manifest.json` lists as first-load JS for that page.
- *   `spaces/[spaceId]/page.tsx` itself renders nothing (KAZI-573: its
- *   layout hosts `SpaceWorkspaceKeepAlive`, which *statically* imports
- *   `SpaceWorkspace` — eagerly, for every route under `(workspace)`). So
- *   this "space" number is really gating that eager import's weight, not
- *   route-owned code — legitimate to gate, just not what the label implies
- *   on its own; see the JSON's `budget_policy`/`scope_note` fields.
- *
- * - `loadable_key` mode (cv): `/[locale]/(workspace)/cv/page.tsx` is a
- *   redirect-only stub (real CV UI never renders there), so measuring its
- *   page_key was actually re-measuring the same shared "space" graph above
- *   under a different name — it caught nothing CV-specific. The actual CV
- *   builder (`CvWorkspaceRail`) is its own `next/dynamic()` chunk mounted
- *   from Clinic's chat-side-rails-host.tsx, never part of any page's
- *   first-load graph. `.next/react-loadable-manifest.json` maps that
- *   dynamic import's source location to its real chunk file list — that's
- *   what this mode measures instead.
- *
- * What "space" is actually gating (review finding on PR #209): its page_key
- * (`spaces/[spaceId]/page.tsx`) renders `null` — its whole measured total is
- * the *shared* (workspace) layout tax (SessionNav + SpaceWorkspaceKeepAlive,
- * which eagerly imports `SpaceWorkspace`) that interview/english/cv also pay
- * as part of their own totals. "space" is the most sensitive detector for a
- * regression there (its budget has the least headroom relative to a graph
- * that's ~100% shared chunks), but interview/english would eventually trip
- * too if that shared tax grew enough. This is intentional: KAZI-573 made
- * `SpaceWorkspaceKeepAlive` an eager import for every workspace route, so
- * gating its weight via the cheapest page to measure it from is legitimate.
+ * - `loadable_key` mode (workspace_rail): the rail is its own `next/dynamic()`
+ *   chunk mounted from chat-side-rails-host.tsx, never part of any page's
+ *   first-load graph. `.next/react-loadable-manifest.json` maps that dynamic
+ *   import's source location to its real chunk file list — that's what this
+ *   mode measures (review finding on PR #209: measuring a redirect-only page's
+ *   page_key re-measured the shared "space" graph under another name).
  *
  * Budgets here are a starting gate, not a target size (see
  * route-js-budgets.json's `budget_policy`) — see also `scope_note` there for

@@ -18,14 +18,8 @@ describe('KAZI-566 load / switch shell contracts', () => {
     expect(src).not.toMatch(/fonts\.gstatic\.com/);
   });
 
-  it('does not mount SpacePanelHost while the panel is CSS-hidden', () => {
-    const src = readFileSync(
-      path.resolve(__dirname, './space-panels-workspace.tsx'),
-      'utf8'
-    );
-    expect(src).toMatch(/desktopPanelOpen \|\| mobileView !== 'chat'/);
-    expect(src).toMatch(/SpacePanelHost/);
-  });
+  // ❌ Former: the job sprint's panel workspace must not mount SpacePanelHost while hidden.
+  // ✅ KAZI-1564: the panel workspace is gone with the job sprint's CV and interview panels.
 
   it('follows new messages with instant scroll, not smooth', () => {
     const src = readFileSync(
@@ -37,8 +31,8 @@ describe('KAZI-566 load / switch shell contracts', () => {
   });
 
   it('remounts SpaceChatPane per space.id so A→B does not reuse historyReady', () => {
-    const panels = readFileSync(
-      path.resolve(__dirname, './space-panels-workspace.tsx'),
+    const ielts = readFileSync(
+      path.resolve(__dirname, './ielts-prep-workspace.tsx'),
       'utf8'
     );
     const blank = readFileSync(
@@ -53,7 +47,7 @@ describe('KAZI-566 load / switch shell contracts', () => {
       path.resolve(__dirname, './space-chat-pane.tsx'),
       'utf8'
     );
-    expect(panels).toMatch(/<SpaceChatPane\s+key=\{space\.id\}/);
+    expect(ielts).toMatch(/<SpaceChatPane\s+key=\{space\.id\}/);
     expect(blank).toMatch(/<SpaceChatPane\s+key=\{space\.id\}/);
     expect(workspace).toMatch(/<SpaceWorkspaceFrame key=\{space\.id\}>/);
     expect(pane).toMatch(/spaceChatFirstPaintKind/);

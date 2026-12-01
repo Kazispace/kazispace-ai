@@ -48,7 +48,7 @@ export interface AuthState {
 }
 
 // Chat types
-import type { AssistantWorkflow, ChatJobCard, ChatNextAction } from './chat-envelope';
+import type { ChatNextAction } from './chat-envelope';
 
 export interface ReferralPayload {
   agentId: string;
@@ -58,7 +58,7 @@ export interface ReferralPayload {
 
 export type { SpaceNudgePayload } from '@/lib/spaces/space-nudge';
 
-export type { ChatJobCard, ChatNextAction, LocalizedLabel, ParsedAssistantEnvelope, AssistantWorkflow, WorkflowStep, WorkflowStepStatus } from './chat-envelope';
+export type { ChatNextAction, LocalizedLabel, ParsedAssistantEnvelope, AssistantWorkflow, WorkflowStep, WorkflowStepStatus } from './chat-envelope';
 
 export interface ChatMessage {
   id: string;
@@ -76,7 +76,6 @@ export interface ChatMessage {
   referral?: ReferralPayload;
   spaceNudge?: import('@/lib/spaces/space-nudge').SpaceNudgePayload;
   nextActions?: ChatNextAction[];
-  cards?: ChatJobCard[];
   /** Research sources from citation_list custom_component (KAZI-223). */
   citations?: import('@/lib/clinic/citation-list').CitationItem[];
   /** Search capability for chip / short-answer density (KAZI-234). */
@@ -211,7 +210,6 @@ export interface ActivateAgentResponse {
   response?: {
     text?: string;
     next_actions?: ChatNextAction[];
-    cards?: ChatJobCard[];
     meta?: AgentChatMeta;
   };
   meta?: AgentChatMeta;
@@ -240,7 +238,6 @@ export interface ExitAgentSessionResponse extends DeactivateAgentResponse {
 export type OpenAgentSessionOptions = {
   master_session_id?: string;
   handoff_message?: string;
-  job_id?: string;
   /** Lifecycle-Park: clear parked / resume Current (sessions/open). */
   space_id?: string;
 };
@@ -249,30 +246,15 @@ export type NewAgentSessionOptions = OpenAgentSessionOptions & {
   confirm_abandon?: boolean;
 };
 
+/**
+ * `meta` on an agent reply. ❌ Former: also the CV builder's preview / diff / document id and the
+ * mock interview's session patch and question counters (KAZI-1564 removed both agents).
+ */
 export interface AgentChatMeta {
-  cv_preview_markdown?: string;
-  cv_content?: string;
-  document_id?: number | string | null;
-  diff?: unknown | null;
   pipeline_state?: string;
-  buttons?: string[];
   error_code?: string;
   paywall_source?: string;
   event?: string;
-  /** L4 nested session patch (mock interview etc.); parsed defensively via interview-agent-meta.ts. */
-  agent_session_patch?: unknown;
-  agentSessionPatch?: unknown;
-  mock_interview?: unknown;
-  mockInterview?: unknown;
-  question_index?: number;
-  question_count?: number;
-  analysis?: {
-    cv_analysis?: {
-      parsed_sections?: Record<string, string>;
-      parsed?: boolean;
-      skipped?: boolean;
-    };
-  };
 }
 
 export interface AgentChatResponse {
@@ -295,7 +277,6 @@ export interface AgentChatResponse {
   response?: {
     text?: string;
     next_actions?: ChatNextAction[];
-    cards?: ChatJobCard[];
     meta?: AgentChatMeta;
   };
   meta?: AgentChatMeta;
@@ -335,140 +316,9 @@ export interface AgentMessagesResponse {
 }
 
 export type {
-  JobDetailResponse,
-  JobMatchAnalysis,
-  JobMatchLevel,
-  JobPrimaryCtaValue,
-  JobRecommendationItem,
-  JobRecommendationsResponse,
-} from './jobs';
-
-export type { MatchAnalysisScores as JobMatchScores } from './api-schema';
-
-// CV Builder (KAZI-23 / API §6)
-export type { CvChatRequest, CvChatResponse, CvDiffChange, CvDiffPayload } from './api-schema';
-
-export type {
   NextBestActionItem,
   NextBestActionResponse,
 } from './nba';
-
-export interface CvChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  workflow?: import('./chat-envelope').AssistantWorkflow;
-  nextActions?: import('./chat-envelope').ChatNextAction[];
-  cards?: import('./chat-envelope').ChatJobCard[];
-}
-
-// Mock Interview (KAZI-25 / API §7)
-export type InterviewQuestion = import('./api-schema').InterviewQuestionBlock;
-
-export interface CreateInterviewSessionRequest {
-  target_role: string;
-  interview_level: string;
-  source_channel?: string;
-  answer_mode?: string;
-  job_id?: string;
-}
-
-export type { CreateInterviewSessionResponse, InterviewPrepCard } from './api-schema';
-export type {
-  InterviewCta,
-  InterviewCtaType,
-  InterviewJobContext,
-  InterviewWeaknessTag,
-  PrepAckAction,
-  PrepAckRequest,
-  PrepAckResponse,
-} from './interview-contract';
-
-export interface CreateInterviewSessionResponseExtended {
-  prep_ack_required?: boolean;
-  mode?: string;
-  job_id?: string | null;
-  target_role?: string;
-}
-
-export interface SubmitInterviewAnswerRequest {
-  question_id: string;
-  answer_text: string;
-}
-
-export interface SubmitInterviewAnswerResponse {
-  session_id: string;
-  status: string;
-  loading_hint?: string;
-  next_question?: InterviewQuestion;
-}
-
-export interface InterviewFeedbackSummary {
-  scores?: {
-    clarity?: number;
-    relevance?: number;
-    confidence?: number;
-  };
-  overall_summary?: string;
-  strengths?: string[];
-  improvements?: string[];
-  sample_better_answer?: string;
-  next_step?: string;
-  weakness_tags?: import('./interview-contract').InterviewWeaknessTag[];
-  tier?: 'free' | 'pro';
-}
-
-/** KAZI-135/137 — BE-rendered feedback turn (Chat Envelope SSOT). */
-export interface InterviewAssistantResponse {
-  content?: string;
-  next_actions?: ChatNextAction[];
-  workflow?: AssistantWorkflow;
-  cards?: ChatJobCard[];
-}
-
-export interface InterviewSessionDetail {
-  session_id: string;
-  status: string;
-  target_role?: string;
-  feedback_summary?: InterviewFeedbackSummary;
-  assistant_response?: InterviewAssistantResponse;
-  message?: string;
-  ctas?: import('./interview-contract').InterviewCta[];
-  job_id?: string | null;
-  prep_ack_required?: boolean;
-  prep_card?: import('./api-schema').InterviewPrepCard | null;
-}
-
-export interface InterviewMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  workflow?: import('./chat-envelope').AssistantWorkflow;
-  nextActions?: import('./chat-envelope').ChatNextAction[];
-  cards?: import('./chat-envelope').ChatJobCard[];
-}
-
-export type {
-  InterviewProfile,
-  InterviewProfileStatus,
-  InterviewReadinessCheckRequest,
-  InterviewReadinessResult,
-  InterviewReadinessSummary,
-  InterviewScoringMethod,
-  IrpCtaHint,
-  IrpCtaType,
-  IrpDimensionKey,
-  IrpDimensionScore,
-  IrpDimensions,
-  IrpProfileHistory,
-  IrpProfileHistoryItem,
-  IrpProfileTags,
-  ReadinessCheckSource,
-  ReadinessGapItem,
-  ReadinessTier,
-} from './interview-profile';
-
-export { IRP_DIMENSION_ORDER, parseReadinessCheckSource } from './interview-profile';
 
 export type {
   EnglishAssessmentCompleteResult,
@@ -489,10 +339,6 @@ export type {
   EnglishProfileStatus,
   EnglishProfileTags,
   EnglishProficiencySummary,
-  EnglishSampleJobMatch,
-  EnglishSampleJobPreview,
-  EnglishSampleJobs,
-  EnglishSampleJobUnlock,
   EnglishSelfAssessedBand,
   EnglishSessionStatus,
   EnglishTrainingFeedback,

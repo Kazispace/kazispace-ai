@@ -26,24 +26,20 @@ export function resolveSpaceIdFromPathname(pathname: string): string | null {
   }
 }
 
-/** True only for `/{locale}/chat` — not dedicated hub routes (`/cv`, `/interview`). */
+/** True only for `/{locale}/chat`. */
 export function isClinicChatPathname(pathname: string): boolean {
   const segments = pathname.split('/').filter(Boolean);
   return segments.length >= 2 && segments[1] === 'chat';
 }
 
-const DEDICATED_HUB_SEGMENTS = new Set(['cv', 'interview']);
-
 /** Workspace routes that keep the nav list pinned on desktop (ADR-006).
  * Deliberately independent of NEXT_PUBLIC_SPACES_ENABLED — pin is about chrome
- * visibility (/chat, hubs, spaces), not whether spaces list rows are populated.
+ * visibility (/chat, clinic hub, spaces), not whether spaces list rows are populated.
  */
 export function shouldPinWorkspaceNavPanel(pathname: string): boolean {
   if (isClinicChatPathname(pathname)) return true;
   if (isClinicHubPathname(pathname)) return true;
-  if (resolveSpaceIdFromPathname(pathname)) return true;
-  const segments = pathname.split('/').filter(Boolean);
-  return segments.length >= 2 && DEDICATED_HUB_SEGMENTS.has(segments[1]!);
+  return resolveSpaceIdFromPathname(pathname) !== null;
 }
 
 /** @deprecated Use shouldPinWorkspaceNavPanel */

@@ -8,7 +8,6 @@ export const SESSION_NAV_SESSION_OPENED_EVENT = 'kazi-session-nav-session-opened
 
 export const SESSION_NAV_SESSION_EXITED_EVENT = 'kazi-session-nav-session-exited';
 
-export const SESSION_NAV_OPEN_FILE_EVENT = 'kazi-session-nav-open-file';
 
 /** Open Clinic / Space right-rail workspace hub (icon tiles). */
 export const SESSION_NAV_OPEN_WORKSPACE_RAIL_EVENT =
@@ -59,12 +58,6 @@ export function publishSessionNavChatSideRailOpen(open: boolean): void {
   );
 }
 
-export type SessionNavOpenFileDetail = {
-  agentId: string;
-  sessionId: string;
-  fileName: string;
-};
-
 export type SessionNavSelectHistoryDetail = {
   agentId: string;
   sessionId: string;
@@ -108,11 +101,3 @@ export function publishSessionNavSessionExited(agentId: string): void {
   );
 }
 
-export function publishSessionNavOpenFile(detail: SessionNavOpenFileDetail): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(
-    new CustomEvent<SessionNavOpenFileDetail>(SESSION_NAV_OPEN_FILE_EVENT, {
-      detail,
-    })
-  );
-}
