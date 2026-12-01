@@ -102,18 +102,18 @@ export const AGENT_REGISTRY: AgentRegistryEntry[] = [
       zh: '英语教练',
     },
     description: {
-      en: 'Career English passport & workplace practice',
-      ru: 'Паспорт английского и практика для работы',
-      kk: 'Мансаптық ағылшын паспорты мен практика',
-      uz: 'Karyera ingliz pasporti va amaliyot',
-      zh: '职场英语护照与实战练习',
+      en: 'Your English level and passport',
+      ru: 'Ваш уровень английского и паспорт',
+      kk: 'Your English level and passport',
+      uz: 'Your English level and passport',
+      zh: '你的英语水平和护照',
     },
     promptHint: {
-      en: 'Practice English for your career goals',
-      ru: 'Потренируй английский для карьеры',
-      kk: 'Мансап үшін ағылшын жаттығыңыз',
-      uz: 'Karyera uchun ingliz mashq qiling',
-      zh: '为职业目标练习英语',
+      en: 'Practise English for your exam',
+      ru: 'Потренируйте английский для экзамена',
+      kk: 'Practise English for your exam',
+      uz: 'Practise English for your exam',
+      zh: '为你的考试练英语',
     },
   },
   {
@@ -144,6 +144,26 @@ export const AGENT_REGISTRY: AgentRegistryEntry[] = [
   },
 ];
 
+/**
+ * KAZI-1560: KaziSpace is now an English-learning partner. These agents stay in the registry
+ * (old sessions, deep links and referrals still resolve), but no list in the UI offers them.
+ */
+export const RETIRED_CAREER_AGENT_IDS: ReadonlySet<string> = new Set([
+  'job_search',
+  'cv_builder',
+  'mock_interview',
+  'career_sprint',
+]);
+
+export function isListedAgent(agentId: string | null | undefined): boolean {
+  return Boolean(agentId) && !RETIRED_CAREER_AGENT_IDS.has(agentId as string);
+}
+
+/** The agents the UI offers (welcome view, switcher, agent list). */
+export const LISTED_AGENT_REGISTRY: AgentRegistryEntry[] = AGENT_REGISTRY.filter((agent) =>
+  isListedAgent(agent.agentId)
+);
+
 export function getAgentLabel(
   agent: AgentRegistryEntry,
   locale: string,
@@ -153,38 +173,20 @@ export function getAgentLabel(
   return agent[field][loc] ?? agent[field].en;
 }
 
-/** Quick-reply chips shown in expert mode (UX §3.3) */
+/**
+ * Quick-reply chips shown in expert mode (UX §3.3). KAZI-1560: the job/CV/interview agents'
+ * chips are gone with their entry points.
+ */
 export const AGENT_QUICK_REPLIES: Record<
   string,
   Record<SupportedLocale, string[]>
 > = {
-  job_search: {
-    en: ['💰 Salary focus', '🌍 Remote only', '📈 Career growth', '🏢 Almaty jobs'],
-    ru: ['💰 Зарплата', '🌍 Remote', '📈 Рост', '🏢 Алматы'],
-    kk: ['💰 Жалақы', '🌍 Remote', '📈 Өсу', '🏢 Алматы'],
-    uz: ['💰 Maosh', '🌍 Remote', '📈 O\'sish', '🏢 Olmaota'],
-    zh: ['💰 薪资优先', '🌍 只要远程', '📈 职业发展', '🏢 阿拉木图'],
-  },
-  mock_interview: {
-    en: ['Behavioral questions', 'Technical round', 'English practice'],
-    ru: ['Поведенческие вопросы', 'Техническое интервью', 'Практика английского'],
-    kk: ['Мінез-құлық сұрақтары', 'Техникалық сұхбат', 'Ағылшын практикасы'],
-    uz: ['Xulq-atvor savollari', 'Texnik suhbat', 'Ingliz amaliyoti'],
-    zh: ['行为面试', '技术面试', '英语练习'],
-  },
   english_tutor: {
-    en: ['Quick 5-min test', 'Workplace speaking', 'View my passport'],
-    ru: ['Быстрый тест 5 мин', 'Рабочий разговор', 'Мой паспорт'],
-    kk: ['5 минуттық тест', 'Жұмыс сөйлесуі', 'Паспортым'],
-    uz: ['5 daqiqalik test', 'Ish suhbati', 'Pasportim'],
-    zh: ['5分钟快测', '职场口语', '查看护照'],
-  },
-  cv_builder: {
-    en: ['Add work experience', 'Tailor for a job', 'Improve summary'],
-    ru: ['Добавить опыт', 'Под вакансию', 'Улучшить summary'],
-    kk: ['Жұмыс тәжірибесін қосу', 'Вакансияға бейімдеу', 'Summary жақсарту'],
-    uz: ['Ish tajribasini qo\'shish', 'Vakansiyaga moslash', 'Summary yaxshilash'],
-    zh: ['添加工作经历', '针对岗位优化', '改进摘要'],
+    en: ['Quick 5-min test', 'Speaking practice', 'View my passport'],
+    ru: ['Быстрый тест 5 мин', 'Устная практика', 'Мой паспорт'],
+    kk: ['5 минуттық тест', 'Speaking practice', 'Паспортым'],
+    uz: ['5 daqiqalik test', 'Speaking practice', 'Pasportim'],
+    zh: ['5分钟快测', '口语练习', '查看护照'],
   },
 };
 

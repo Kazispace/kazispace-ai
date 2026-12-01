@@ -1,5 +1,6 @@
 import type { ChatMessage } from '@/types';
 import type { ChatNextAction } from '@/types/chat-envelope';
+import { englishOnlyNextActions } from '@/lib/english-only';
 
 type ClinicNbaMessage = Pick<ChatMessage, 'role' | 'nextActions'>;
 
@@ -25,6 +26,7 @@ export function resolveLatestClinicNextActions(
     if (messages[i].role === 'user') return [];
   }
 
-  const actions = messages[latestAssistantIdx].nextActions;
-  return actions && actions.length > 0 ? [...actions] : [];
+  // KAZI-1560: only the actions that render count — a reply whose actions were all job / CV /
+  // interview ones shows none, so Clinic Starter is not hidden behind it.
+  return englishOnlyNextActions(messages[latestAssistantIdx].nextActions);
 }

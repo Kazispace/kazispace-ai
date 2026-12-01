@@ -4,8 +4,10 @@ import { resolveLatestClinicNextActions } from '@/lib/clinic/starter-prompts/cli
 import type { ChatNextAction } from '@/types/chat-envelope';
 import type { ChatMessage } from '@/types';
 
+// ❌ Former fixture: `open_interview` ("Continue mock interview"). ✅ KAZI-1560: job / CV /
+// interview actions no longer render, so the fixture is an English action.
 const continueMock: ChatNextAction[] = [
-  { type: 'open_interview', label: 'Continue mock interview' },
+  { type: 'english_tutor', label: 'Keep practising' },
 ];
 
 describe('resolveLatestClinicNextActions', () => {
@@ -66,5 +68,21 @@ describe('resolveLatestClinicNextActions', () => {
 
     messages[0] = { role: 'assistant', nextActions: continueMock };
     expect(resolveLatestClinicNextActions(messages)).toEqual(continueMock);
+  });
+
+  it('KAZI-1560: ignores job / CV / interview actions (they never render, so they hide nothing)', () => {
+    expect(
+      resolveLatestClinicNextActions([
+        {
+          role: 'assistant',
+          nextActions: [{ type: 'job_search' }, { type: 'edit_cv' }, { type: 'open_interview' }],
+        },
+      ])
+    ).toEqual([]);
+    expect(
+      resolveLatestClinicNextActions([
+        { role: 'assistant', nextActions: [{ type: 'mock_interview' }, ...continueMock] },
+      ])
+    ).toEqual(continueMock);
   });
 });

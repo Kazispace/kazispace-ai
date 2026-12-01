@@ -75,8 +75,10 @@ describe('KAZI-1556: bubble width and alignment (D56, D57)', () => {
 
 // #343 R1: from 60 messages the lists are virtualized and each row gets a wrapper. It must stay a flex column, or
 // align-self is ignored and every bubble sits on the left at full width.
-describe('KAZI-1556: a reply with job cards (D57, #344 R1)', () => {
-  it('has the same sender line at the column edge and centred bubble; only the cards get the 92% row', () => {
+// ❌ Former (#344 R1): a reply with job cards laid its cards out in their own wider 92% row.
+// ✅ KAZI-1560: job cards are no longer rendered; the reply is laid out like any other.
+describe('KAZI-1556: a reply that carries job cards (D57, #344 R1; KAZI-1560)', () => {
+  it('has the same sender line at the column edge and centred bubble, and renders no cards', () => {
     const cards = [{ type: 'job', job_id: 'j1', title: 'Data analyst', company: 'Bank' }];
     act(() => root.render(<MessageBubble role="assistant" content="三个岗位：" streamComplete cards={cards} />));
     expect(classes(row())).toEqual(expect.arrayContaining(['w-full', 'self-stretch']));
@@ -87,7 +89,8 @@ describe('KAZI-1556: a reply with job cards (D57, #344 R1)', () => {
     expect(classes(body)).toEqual(expect.arrayContaining(['self-center', 'max-w-[85vw]']));
     // Nothing between the row and the sender line narrows it.
     for (let el = sender.parentElement; el && el !== row(); el = el.parentElement) expect(classes(el)).not.toContain('max-w-[85%]');
-    expect(container.querySelector('.max-w-\\[92\\%\\]')).not.toBeNull();
+    expect(container.querySelector('.max-w-\\[92\\%\\]')).toBeNull();
+    expect(container.textContent).not.toContain('Data analyst');
   });
 });
 

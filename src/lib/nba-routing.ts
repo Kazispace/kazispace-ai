@@ -14,7 +14,7 @@ const ACTION_TO_SEGMENT: Record<string, string> = {
   continue_highest_leverage_preparation: 'cv',
   return_via_new_job_opportunity: 'jobs',
   upgrade_to_unlock_more: 'subscription',
-  use_pro_to_accelerate_results: 'cv',
+  use_pro_to_accelerate_results: 'subscription',
   edit_cv: 'cv',
   pay_upgrade: 'subscription',
 };
@@ -25,6 +25,9 @@ export function resolveNbaHref(
   redirectUrl: string,
   actionType: string
 ): string {
+  // KAZI-1560: completing the profile always opens the profile page (it used to follow
+  // `/onboarding` into chat, or be swapped for the CV builder on Me).
+  if (actionType === 'complete_profile') return `/${locale}/profile`;
   const segment =
     REDIRECT_TO_SEGMENT[redirectUrl] ?? ACTION_TO_SEGMENT[actionType];
   if (segment) {

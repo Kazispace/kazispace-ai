@@ -1,18 +1,18 @@
 /**
  * Clinic Starter Prompts — independent static config (KAZI-258 / PRD §3.4).
+ * KAZI-1560: ask / grammar / speaking / writing, with English-practice examples.
  * Do **not** reuse blank_conversation Space config.
  */
 
 import type { SpaceStarterConfig } from '@/lib/spaces/starter-prompts/types';
 import { resolveStarterCollapsed } from '@/lib/spaces/starter-prompts/config';
 
-/** Honest capability tags for analytics / future routing — Clinic-reachable only. */
-export const CLINIC_STARTER_ALLOWLIST = [
-  'cv_builder',
-  'job_search',
-  'mock_interview',
-  'generic_chat',
-] as const;
+/**
+ * Honest capability tags for analytics / future routing — Clinic-reachable only.
+ * ❌ Former: cv_builder / job_search / mock_interview. ✅ KAZI-1560: KaziSpace is an English-learning
+ * partner; every starter goes to the Clinic chat itself.
+ */
+export const CLINIC_STARTER_ALLOWLIST = ['generic_chat'] as const;
 
 export type ClinicStarterCapabilityId =
   (typeof CLINIC_STARTER_ALLOWLIST)[number];
@@ -34,50 +34,50 @@ export const CLINIC_STARTER_CONFIG: SpaceStarterConfig = {
       priority: 10,
     },
     {
-      id: 'cv',
-      labelKey: 'starter.caps.cv.label',
-      insertTextKey: 'starter.caps.cv.insert',
-      descriptionKey: 'starter.caps.cv.desc',
-      capability_id: 'cv_builder',
+      id: 'grammar',
+      labelKey: 'starter.caps.grammar.label',
+      insertTextKey: 'starter.caps.grammar.insert',
+      descriptionKey: 'starter.caps.grammar.desc',
+      capability_id: 'generic_chat',
       priority: 20,
     },
     {
-      id: 'jobs',
-      labelKey: 'starter.caps.jobs.label',
-      insertTextKey: 'starter.caps.jobs.insert',
-      descriptionKey: 'starter.caps.jobs.desc',
-      capability_id: 'job_search',
+      id: 'speaking',
+      labelKey: 'starter.caps.speaking.label',
+      insertTextKey: 'starter.caps.speaking.insert',
+      descriptionKey: 'starter.caps.speaking.desc',
+      capability_id: 'generic_chat',
       priority: 30,
     },
     {
-      id: 'interview',
-      labelKey: 'starter.caps.interview.label',
-      insertTextKey: 'starter.caps.interview.insert',
-      descriptionKey: 'starter.caps.interview.desc',
-      capability_id: 'mock_interview',
+      id: 'writing',
+      labelKey: 'starter.caps.writing.label',
+      insertTextKey: 'starter.caps.writing.insert',
+      descriptionKey: 'starter.caps.writing.desc',
+      capability_id: 'generic_chat',
       priority: 40,
     },
   ],
   examples: [
     {
-      id: 'cvOptimize',
-      promptKey: 'starter.examples.cvOptimize',
-      shortLabelKey: 'starter.examples.cvOptimizeShort',
-      capability_id: 'cv_builder',
+      id: 'quickGrammar',
+      promptKey: 'starter.examples.quickGrammar',
+      shortLabelKey: 'starter.examples.quickGrammarShort',
+      capability_id: 'generic_chat',
       priority: 10,
     },
     {
-      id: 'kzJobs',
-      promptKey: 'starter.examples.kzJobs',
-      shortLabelKey: 'starter.examples.kzJobsShort',
-      capability_id: 'job_search',
+      id: 'speakingPart2',
+      promptKey: 'starter.examples.speakingPart2',
+      shortLabelKey: 'starter.examples.speakingPart2Short',
+      capability_id: 'generic_chat',
       priority: 20,
     },
     {
-      id: 'interviewPrep',
-      promptKey: 'starter.examples.interviewPrep',
-      shortLabelKey: 'starter.examples.interviewPrepShort',
-      capability_id: 'mock_interview',
+      id: 'usefulWords',
+      promptKey: 'starter.examples.usefulWords',
+      shortLabelKey: 'starter.examples.usefulWordsShort',
+      capability_id: 'generic_chat',
       priority: 30,
     },
   ],

@@ -2,32 +2,18 @@
 
 import Link from 'next/link';
 import { useMessages, useTranslations } from 'next-intl';
-import {
-  Briefcase,
-  FileText,
-  Mic,
-  Sparkles,
-  Target,
-  User,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
+import { Sparkles, User, Zap, type LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { isHiddenNbaAction } from '@/lib/nba-display';
 import { resolveNbaHref } from '@/lib/nba-routing';
+import { useAuthStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { NextBestActionItem } from '@/types';
 
 const ACTION_ICONS: Record<string, LucideIcon> = {
   complete_profile: User,
-  start_interview: Mic,
-  view_job_recommendations: Briefcase,
-  start_job_focused_preparation: Target,
-  continue_highest_leverage_preparation: FileText,
-  return_via_new_job_opportunity: Briefcase,
-  upgrade_to_unlock_more: Zap,
   use_pro_to_accelerate_results: Sparkles,
-  edit_cv: FileText,
   pay_upgrade: Zap,
 };
 
@@ -63,6 +49,7 @@ interface NbaActionCardProps {
 
 export function NbaActionCard({ locale, action, className }: NbaActionCardProps) {
   const t = useTranslations('nba');
+  const missingMinimum = useAuthStore((s) => s.user?.profileCompletion?.missingMinimum);
   const messages = (useMessages().nba ?? {}) as NbaMessages;
   const key = actionI18nKey(action.action_type);
   const Icon = ACTION_ICONS[action.action_type] ?? Sparkles;
@@ -76,6 +63,9 @@ export function NbaActionCard({ locale, action, className }: NbaActionCardProps)
     'description',
     action.description
   );
+
+  // KAZI-1560: job / CV / interview next steps are no longer offered — render no card.
+  if (isHiddenNbaAction(action, href, missingMinimum)) return null;
 
   return (
     <div

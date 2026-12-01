@@ -118,9 +118,9 @@
 			"thirty": "20+ soat"
 		},
 		"completionBannerTitle": "Bir nechta asosiy maydonlar to'ldirilmagan",
-		"completionBannerHint": "Quyidagi maydonlarni to'ldiring — rezyume konstruktori va shaxsiy tavsiyalar ochiladi.",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
 		"gateContextCv": "Rezyumeni davom ettirish uchun quyidagi maydonlarni to'ldiring.",
-		"gateContextGeneral": "To'liq profil ish va tayyorgarlik tavsiyalarini yaxshilaydi.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Profil til afzalligi: {lang}. Interfeysni moslashtirasizmi?",
 		"preferenceMismatchAction": "{lang} ga o'tish",
 		"missingFields": {
@@ -157,20 +157,20 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "PRO / Sprintga o'tish",
+		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Kreditlar sotib olish",
 		"proTab": "PRO obunasi",
 		"sprintTab": "Karyera sprinti",
-		"proTabDesc": "Cheksiz AI amaliyoti va ATS rezyume optimallashtirishni oching.",
+		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
 		"sprintTabDesc": "Tez ishga tayyorlanish uchun tizimli qisqa muddatli rejalar.",
 		"proMonthlyName": "Oylik PRO",
 		"proAnnualName": "Yillik PRO",
 		"savePercentage": "Tejamkorlik 40%",
 		"billedAnnually": "Yiliga bir marta yechish",
-		"proFeature1": "Cheksiz rezyume yaratish",
-		"proFeature2": "Cheksiz tayyorgarlik suhbatlari",
-		"proFeature3": "To'liq 4D diagnostika va teskari aloqa",
-		"proFeature4": "Kengaytirilgan AI rolni optimallashtirish",
+		"proFeature1": "Unlimited micro practice",
+		"proFeature2": "Adaptive practice for your exam",
+		"proFeature3": "Instant feedback on writing and speaking",
+		"proFeature4": "Your English passport, kept up to date",
 		"freeFeature1": "1 ta rezyume loyihasi",
 		"freeFeature2": "1 ta suhbat mashqi",
 		"freeFeature3": "Faqat asosiy baholash",
@@ -293,26 +293,26 @@
 		}
 	},
 	"chat": {
-		"title": "{name} · AI karyera hamkori",
-		"backToClinic": "← Klinikaga qaytish",
+		"title": "{name} · AI partner for learning English",
+		"backToClinic": "← Serík'ka qaytish",
 		"status": {
 			"online": "Onlayn",
 			"offline": "Oflayn"
 		},
 		"welcome": {
-			"greeting": "👋 Salom! Men {name}, sizning AI karyera hamkoringiz.",
-			"prompt": "Savolingizni yozing yoki mutaxassis tanlang:",
+			"greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
+			"prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
 			"title": "Xush kelibsiz",
-			"desc": "Ingliz tili va yaxshiroq karyera uchun AI hamkor"
+			"desc": "Your AI partner for learning English"
 		},
 		"input": {
-			"placeholder": "Karyera haqida yozing…"
+			"placeholder": "Ask about English, or say what you'd like to practise…"
 		},
 		"actions": {
 			"open_list": "Ish tavsiyalarini ko'rish",
 			"view_job_recommendations": "Ish tavsiyalarini ko'rish",
 			"upgrade_pro": "Pro ga o'tish",
-			"return_to_clinic": "Klinikaga qaytish",
+			"return_to_clinic": "Serík'ka qaytish",
 			"mock_interview": "Suhbat mashqi",
 			"open_interview": "Mock Interview ochish",
 			"english_tutor": "Ingliz amaliyoti",
@@ -347,7 +347,7 @@
 	"errors": {
 		"profileIncomplete": "Shaxsiylashtirish uchun profilni to'ldiring — bu yerda suhbatni davom ettira olasiz.",
 		"comingSoon": "Tez orada",
-		"failedReturnToClinic": "Klinikaga qaytib bo'lmadi",
+		"failedReturnToClinic": "Serík'ka qaytib bo'lmadi",
 		"failedActivateExpert": "Ekspertni faollashtirib bo'lmadi"
 	},
 	"sessionNav": {
@@ -355,7 +355,8 @@
 		"confirmAbandonBody": "Joriy {agent} sessiyasi hali davom etmoqda. Yangisini boshlash uni arxivlaydi.",
 		"confirmAbandonAction": "Yangi boshlash",
 		"confirmAbandonCancel": "Bekor qilish",
-		"confirmAbandonFallbackAgent": "vazifa"
+		"confirmAbandonFallbackAgent": "vazifa",
+		"clinic": "Serík"
 	},
 	"agentSessions": {
 		"sessionHistory": "Sessiya tarixi",
@@ -386,14 +387,14 @@
 			"fluent": "Erkin"
 		},
 		"starter": {
-			"regionLabel": "Klinika takliflari",
+			"regionLabel": "Suggested starters",
 			"tryThese": "Bularni sinab ko'ring",
 			"collapse": "Yig'ish",
 			"caps": {
 				"ask": {
-					"label": "Erkin savol",
-					"insert": "Savolim bor: ",
-					"desc": "Ochiq karyera savoli"
+					"label": "Ask anything",
+					"insert": "I have a question: ",
+					"desc": "Questions about English or your exam"
 				},
 				"cv": {
 					"label": "Rezyume",
@@ -409,6 +410,21 @@
 					"label": "Suhbat",
 					"insert": "Suhbatga tayyorlanishga yordam bering: ",
 					"desc": "Suhbat maslahatlari va mashq"
+				},
+				"grammar": {
+					"label": "Practise grammar",
+					"insert": "Give me a few grammar questions at my level",
+					"desc": "Short sets at your level"
+				},
+				"speaking": {
+					"label": "Practise speaking",
+					"insert": "Ask me a speaking question and mark my answer",
+					"desc": "A question, your answer, feedback"
+				},
+				"writing": {
+					"label": "Mark my writing",
+					"insert": "Mark this and show me a better version: ",
+					"desc": "A score and a better version"
 				}
 			},
 			"examples": {
@@ -417,7 +433,13 @@
 				"kzJobs": "Qozog'istonda men uchun qanday ishlar talab qilinmoqda?",
 				"kzJobsShort": "Talab ishlar",
 				"interviewPrep": "Keyingi ish suhbatiga qanday tayyorlanaman? Ro'yxat bering",
-				"interviewPrepShort": "Suhbat ro'yxati"
+				"interviewPrepShort": "Suhbat ro'yxati",
+				"quickGrammar": "Give me 5 quick grammar questions at my level",
+				"quickGrammarShort": "Quick grammar",
+				"speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
+				"speakingPart2Short": "Speaking Part 2",
+				"usefulWords": "Teach me 5 useful words for my exam, with example sentences",
+				"usefulWordsShort": "5 useful words"
 			}
 		},
 		"switching": "Mutaxassis almashtirilmoqda…",
@@ -425,11 +447,11 @@
 		"closeSwitcher": "Yopish",
 		"switchHint": "Boshqa mutaxassis tanlansa, sessiya almashtiriladi",
 		"activateFailed": "Mutaxassisni ochib bo'lmadi",
-		"deactivateFailed": "Klinikaga qaytib bo'lmadi",
-		"agentErrorFallback": "Mutaxassis mavjud emas — klinikaga qaytdi",
+		"deactivateFailed": "Serík'ka qaytib bo'lmadi",
+		"agentErrorFallback": "Mutaxassis mavjud emas — Serík'ka qaytdi",
 		"layerAria": "Joriy ish maydoni qatlami",
-		"layerClinic": "Klinika",
-		"layerClinicActive": "Serík bilan umumiy martaba murabbiyligi",
+		"layerClinic": "Serík",
+		"layerClinicActive": "Practising English with Serík",
 		"layerAgentActive": "Mutaxassis sessiyasi faol",
 		"layerResolving": "Sessiyangiz tiklanmoqda…",
 		"historyLoading": "Suhbat yuklanmoqda…",
@@ -444,7 +466,7 @@
 		"parkResumeFailed": "Vazifani davom ettirib bo'lmadi"
 	},
 	"subscription": {
-		"title": "PRO / Sprint yangilash",
+		"title": "Upgrade to PRO",
 		"proTab": "PRO obuna",
 		"sprintTab": "Karyera Sprint",
 		"proMonthlyName": "PRO oylik",
@@ -621,7 +643,7 @@
 		"cta": "Davom etish",
 		"default": {
 			"title": "Keyingi qadamingiz",
-			"description": "KaziSpace bilan martaba yo'lingizni davom eting."
+			"description": "Keep practising English with KaziSpace."
 		},
 		"complete_profile": {
 			"title": "Profilni to'ldiring",
@@ -648,12 +670,12 @@
 			"description": "Yangi mos lavozimlar paydo bo'ldi — eng yaxshisidan boshlang."
 		},
 		"upgrade_to_unlock_more": {
-			"title": "Ko'proq vakansiya oching",
-			"description": "Har bir lavozim uchun AI tayyorgarlik uchun Pro-ga o'ting."
+			"title": "Unlock more with Pro",
+			"description": "Upgrade for unlimited practice and full feedback on writing and speaking."
 		},
 		"use_pro_to_accelerate_results": {
 			"title": "Pro bilan o'sishni davom eting",
-			"description": "Maqsadingizga tezroq yetish uchun Pro vositalaridan foydalaning."
+			"description": "Use Pro to practise more and get full feedback."
 		},
 		"edit_cv": {
 			"title": "Rezyume yarating",
@@ -661,7 +683,7 @@
 		},
 		"pay_upgrade": {
 			"title": "Tarifni yangilang",
-			"description": "Ish qidiruvini tezlashtirish uchun Pro imkoniyatlarini oching."
+			"description": "Unlock Pro for more practice and full feedback."
 		}
 	},
 	"hub": {
@@ -726,7 +748,7 @@
 		"cta": {
 			"weaknessDrill": "Bitta savolni mashq qilish",
 			"viewJobs": "Vakansiyalarni ko'rish",
-			"backToClinic": "Klinikaga qaytish",
+			"backToClinic": "Serík'ka qaytish",
 			"continue": "Davom etish"
 		},
 		"feedbackTitle": "Fikr-mulohaza — {role}",
@@ -833,7 +855,7 @@
 	"english": {
 		"loading": "Yuklanmoqda…",
 		"featureDisabled": "Ingliz pasporti hali yoqilmagan.",
-		"backToClinic": "Klinikaga",
+		"backToClinic": "Serík'ka",
 		"onboarding": {
 			"title": "Karyera ingliz pasporti",
 			"subtitle": "Ikki savol va ~5 daqiqalik test.",
@@ -861,7 +883,7 @@
 			"levelProgress": "Joriy darajadagi progress",
 			"levelLocked": "Daraja L{level} qulflangan. Haqiqiy ballni oshirish uchun mashq qiling.",
 			"dimensionsTitle": "To'rt o'lchov",
-			"backToClinic": "Klinikaga",
+			"backToClinic": "Serík'ka",
 			"dimensions": {
 				"speaking": "Gapirish",
 				"writing": "Yozish",
@@ -976,7 +998,8 @@
 				"grammatical_range": "Grammatika",
 				"fluency_coherence": "Oqimlilik"
 			}
-		}
+		},
+		"workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions."
 	},
 	"tma": {
 		"launching": "KaziSpace ochilmoqda…",
@@ -989,8 +1012,8 @@
 	},
 	"errorBoundary": {
 		"title": "Nimadir noto'g'ri ketdi",
-		"description": "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring yoki klinikaga qayting.",
-		"backToClinic": "Klinikaga qaytish"
+		"description": "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring yoki Serík'ka qayting.",
+		"backToClinic": "Serík'ka qaytish"
 	},
 	"states": {
 		"retry": "Qayta urinish",

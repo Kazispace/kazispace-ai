@@ -129,9 +129,9 @@
 			"thirty": "20+ hours"
 		},
 		"completionBannerTitle": "A few basics are still missing",
-		"completionBannerHint": "Fill in the items below to unlock CV Builder and personalized recommendations.",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
 		"gateContextCv": "Complete the fields below to continue building your CV.",
-		"gateContextGeneral": "A complete profile helps us recommend jobs and tailor your prep plan.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Your profile language preference is {lang}. Switch the interface to match?",
 		"preferenceMismatchAction": "Switch to {lang}",
 		"missingFields": {
@@ -178,20 +178,20 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "Upgrade to PRO / Sprint",
+		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Buy Credits",
 		"proTab": "PRO Subscription",
 		"sprintTab": "Career Sprint",
-		"proTabDesc": "Unlock unlimited AI practice and ATS CV optimization.",
+		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
 		"sprintTabDesc": "Structured short-term target roadmaps for quick job preparation.",
 		"proMonthlyName": "PRO Monthly",
 		"proAnnualName": "PRO Annual",
 		"savePercentage": "Save 40%",
 		"billedAnnually": "Billed annually",
-		"proFeature1": "Unlimited Resume Generation",
-		"proFeature2": "Unlimited Mock Interviews",
-		"proFeature3": "Comprehensive 4D Diagnostic Feedback",
-		"proFeature4": "Advanced AI Role Rewriting",
+		"proFeature1": "Unlimited micro practice",
+		"proFeature2": "Adaptive practice for your exam",
+		"proFeature3": "Instant feedback on writing and speaking",
+		"proFeature4": "Your English passport, kept up to date",
 		"freeFeature1": "1 Resume Draft",
 		"freeFeature2": "1 Mock Interview Practice",
 		"freeFeature3": "Standard Scoring Only",
@@ -266,8 +266,8 @@
 	},
 	"sessionNav": {
 		"iconRail": "Session navigation",
-		"clinic": "Clinic",
-		"clinicTitle": "Serík · Clinic",
+		"clinic": "Serík",
+		"clinicTitle": "Serík",
 		"agents": "Agents",
 		"files": "Files",
 		"search": "Search",
@@ -278,7 +278,7 @@
 		"collapsePanel": "Collapse panel",
 		"openPanel": "Open session list",
 		"comingSoon": "Coming soon",
-		"clinicInlineHint": "Start from Clinic chat",
+		"clinicInlineHint": "Start from the chat with Serík",
 		"workspace": "Workspace",
 		"badgeInProgress": "In progress",
 		"badgeResumable": "Resume",
@@ -332,7 +332,7 @@
 		"filesLoginCta": "Sign in",
 		"noSearchResults": "No results",
 		"searchInSession": "Search messages in this session",
-		"backToClinic": "Back to clinic",
+		"backToClinic": "Back to Serík",
 		"moreActions": "More actions",
 		"closeDrawer": "Close",
 		"filePreviewUnavailable": "File preview is not available yet",
@@ -368,7 +368,7 @@
 		"workspacePanels": "Workspace panels",
 		"cvPanelHint": "Mention CV polish in chat, or open the full CV workspace.",
 		"interviewPanelHint": "Interview readiness for the job linked to this space.",
-		"eppPanelHint": "English passport level, dimensions, and sample jobs for this space.",
+		"eppPanelHint": "English passport level and dimensions for this space.",
 		"eppPanelEmpty": "No English passport level yet.",
 		"unsupportedTemplate": "This space template is not supported yet",
 		"unsupportedTemplateHint": "Create a different space type from the sidebar.",
@@ -592,20 +592,20 @@
 		}
 	},
 	"chat": {
-		"title": "{name} · AI Career Partner",
-		"backToClinic": "← Back to clinic",
+		"title": "{name} · AI partner for learning English",
+		"backToClinic": "← Back to Serík",
 		"status": {
 			"online": "Online",
 			"offline": "Offline"
 		},
 		"welcome": {
-			"greeting": "👋 Hi! I'm {name}, your AI career partner.",
-			"prompt": "Tell me what's on your mind, or pick a specialist below:",
+			"greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
+			"prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
 			"title": "Welcome to KaziSpace",
-			"desc": "Your AI partner for English and a better career"
+			"desc": "Your AI partner for learning English"
 		},
 		"input": {
-			"placeholder": "Talk to me about your career…"
+			"placeholder": "Ask about English, or say what you'd like to practise…"
 		},
 		"processing": "Processing…",
 		"processingSearch": "Looking it up…",
@@ -650,7 +650,7 @@
 			"open_list": "View job recommendations",
 			"view_job_recommendations": "View job recommendations",
 			"upgrade_pro": "Upgrade to Pro",
-			"return_to_clinic": "Back to clinic",
+			"return_to_clinic": "Back to Serík",
 			"mock_interview": "Practice interview",
 			"open_interview": "Open Mock Interview",
 			"english_tutor": "Practice English",
@@ -692,7 +692,7 @@
 		"llmBusy": "The AI is busy right now. Please try again in a moment.",
 		"llmBusyWithRetry": "The AI is busy right now. Please try again in {seconds}s.",
 		"comingSoon": "Coming soon",
-		"failedReturnToClinic": "Failed to return to clinic",
+		"failedReturnToClinic": "Failed to return to Serík",
 		"failedActivateExpert": "Failed to activate expert"
 	},
 	"agentSessions": {
@@ -726,14 +726,14 @@
 			"fluent": "Fluent"
 		},
 		"starter": {
-			"regionLabel": "Clinic suggested starters",
+			"regionLabel": "Suggested starters",
 			"tryThese": "Try these",
 			"collapse": "Collapse",
 			"caps": {
 				"ask": {
 					"label": "Ask anything",
 					"insert": "I have a question: ",
-					"desc": "Open-ended career questions"
+					"desc": "Questions about English or your exam"
 				},
 				"cv": {
 					"label": "Improve CV",
@@ -749,6 +749,21 @@
 					"label": "Interview prep",
 					"insert": "Help me prepare for interviews: ",
 					"desc": "Interview tips and practice"
+				},
+				"grammar": {
+					"label": "Practise grammar",
+					"insert": "Give me a few grammar questions at my level",
+					"desc": "Short sets at your level"
+				},
+				"speaking": {
+					"label": "Practise speaking",
+					"insert": "Ask me a speaking question and mark my answer",
+					"desc": "A question, your answer, feedback"
+				},
+				"writing": {
+					"label": "Mark my writing",
+					"insert": "Mark this and show me a better version: ",
+					"desc": "A score and a better version"
 				}
 			},
 			"examples": {
@@ -757,7 +772,13 @@
 				"kzJobs": "What jobs are in demand in Kazakhstan for someone like me?",
 				"kzJobsShort": "In-demand jobs",
 				"interviewPrep": "How do I prepare for my next job interview? Give me a checklist",
-				"interviewPrepShort": "Interview checklist"
+				"interviewPrepShort": "Interview checklist",
+				"quickGrammar": "Give me 5 quick grammar questions at my level",
+				"quickGrammarShort": "Quick grammar",
+				"speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
+				"speakingPart2Short": "Speaking Part 2",
+				"usefulWords": "Teach me 5 useful words for my exam, with example sentences",
+				"usefulWordsShort": "5 useful words"
 			}
 		},
 		"switching": "Switching expert…",
@@ -765,11 +786,11 @@
 		"closeSwitcher": "Close",
 		"switchHint": "Selecting another expert will switch your session",
 		"activateFailed": "Could not open expert",
-		"deactivateFailed": "Could not return to clinic",
-		"agentErrorFallback": "Expert unavailable — returned to clinic",
+		"deactivateFailed": "Could not return to Serík",
+		"agentErrorFallback": "Expert unavailable — returned to Serík",
 		"layerAria": "Current workspace layer",
-		"layerClinic": "Clinic",
-		"layerClinicActive": "General career coaching with Serík",
+		"layerClinic": "Serík",
+		"layerClinicActive": "Practising English with Serík",
 		"layerAgentActive": "Expert session in progress",
 		"layerResolving": "Restoring your session…",
 		"historyLoading": "Loading conversation…",
@@ -786,7 +807,7 @@
 		"parkResumeFailed": "Could not resume the task"
 	},
 	"subscription": {
-		"title": "Upgrade to PRO / Sprint",
+		"title": "Upgrade to PRO",
 		"proTab": "PRO Subscription",
 		"sprintTab": "Career Sprint",
 		"proMonthlyName": "PRO Monthly",
@@ -968,7 +989,7 @@
 		"cta": "Continue",
 		"default": {
 			"title": "Your next step",
-			"description": "Continue your career journey with KaziSpace."
+			"description": "Keep practising English with KaziSpace."
 		},
 		"complete_profile": {
 			"title": "Complete your profile",
@@ -995,12 +1016,12 @@
 			"description": "Fresh roles match your profile — start with the top pick."
 		},
 		"upgrade_to_unlock_more": {
-			"title": "Unlock more relevant jobs",
-			"description": "Upgrade to Pro for AI prep on every matching role."
+			"title": "Unlock more with Pro",
+			"description": "Upgrade for unlimited practice and full feedback on writing and speaking."
 		},
 		"use_pro_to_accelerate_results": {
 			"title": "Keep growing with Pro",
-			"description": "Use your Pro tools to move faster toward your career goal."
+			"description": "Use Pro to practise more and get full feedback."
 		},
 		"edit_cv": {
 			"title": "Build your CV",
@@ -1008,7 +1029,7 @@
 		},
 		"pay_upgrade": {
 			"title": "Upgrade your plan",
-			"description": "Unlock Pro features to accelerate your job search."
+			"description": "Unlock Pro for more practice and full feedback."
 		}
 	},
 	"hub": {
@@ -1077,7 +1098,7 @@
 		"cta": {
 			"weaknessDrill": "Practice one focused question",
 			"viewJobs": "View job recommendations",
-			"backToClinic": "Back to clinic",
+			"backToClinic": "Back to Serík",
 			"continue": "Continue"
 		},
 		"feedbackTitle": "Interview Feedback — {role}",
@@ -1198,7 +1219,7 @@
 	"english": {
 		"loading": "Loading…",
 		"featureDisabled": "English passport is not enabled yet.",
-		"backToClinic": "Back to clinic",
+		"backToClinic": "Back to Serík",
 		"loginBanner": "Sign in to save your English practice and track your passport.",
 		"signIn": "Sign in",
 		"chatWelcome": "I'm your **English coach** for career growth — quick assessment, workplace speaking, and a proficiency passport.\n\n**What would you like to do?** Type below or tap a suggestion chip.",
@@ -1208,7 +1229,7 @@
 		"chatOpenFailed": "Could not open your English session. You can still use the links on the right.",
 		"chatEmptyReply": "…",
 		"workspaceTitle": "English tools",
-		"workspaceHint": "Passport details, sample jobs, and history — use chips below for quick starts.",
+		"workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions.",
 		"workspaceLinks": {
 			"onboarding": "Set up passport",
 			"passportDetail": "Passport dashboard",
@@ -1254,7 +1275,7 @@
 			"levelProgress": "Progress in current level",
 			"levelLocked": "Level locked at L{level}. Keep training to raise your real score.",
 			"dimensionsTitle": "Four dimensions",
-			"backToClinic": "Back to clinic",
+			"backToClinic": "Back to Serík",
 			"dimensions": {
 				"speaking": "Speaking",
 				"writing": "Writing",
@@ -1458,8 +1479,8 @@
 	},
 	"errorBoundary": {
 		"title": "Something went wrong",
-		"description": "An unexpected error occurred. You can try again or go back to the clinic.",
-		"backToClinic": "Back to clinic"
+		"description": "An unexpected error occurred. You can try again or go back to Serík.",
+		"backToClinic": "Back to Serík"
 	},
 	"states": {
 		"retry": "Try again",

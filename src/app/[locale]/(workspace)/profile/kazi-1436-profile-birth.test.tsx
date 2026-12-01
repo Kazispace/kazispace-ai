@@ -128,16 +128,17 @@ describe('KAZI-1436 profile birth year-month', () => {
 
   it('an untouched field sends nothing for it', async () => {
     await mount(user({ birthYearMonth: '1990-03', targetRole: '' }));
-    patchMe.mockResolvedValue({ success: true, data: user({ birthYearMonth: '1990-03', currentStatus: 'employed' }) });
+    patchMe.mockResolvedValue({ success: true, data: user({ birthYearMonth: '1990-03', englishLevel: 'intermediate' }) });
     setSelect('profile-birth-year', '1990'); // same value
+    // ❌ Former: changed Current status (employed). ✅ KAZI-1560: that field is gone; English level stays.
     act(() => {
-      const statusSelect = Array.from(document.querySelectorAll('select')).find((s) =>
-        Array.from(s.options).some((o) => o.value === 'employed')
+      const levelSelect = Array.from(document.querySelectorAll('select')).find((s) =>
+        Array.from(s.options).some((o) => o.value === 'intermediate')
       )!;
-      statusSelect.value = 'employed';
-      statusSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      levelSelect.value = 'intermediate';
+      levelSelect.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await submit();
-    expect(patchMe).toHaveBeenCalledWith({ current_status: 'employed' });
+    expect(patchMe).toHaveBeenCalledWith({ english_level: 'intermediate' });
   });
 });

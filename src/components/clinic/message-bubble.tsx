@@ -3,12 +3,13 @@
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Bot, FileText, Clock } from "lucide-react";
+import { AlertCircle, Bot, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AGENT_NAME } from "@/lib/constants";
 import { CitationList } from "./citation-list";
-import { ChatJobTeasers } from "./chat-job-teasers";
 import { MessageEnrichmentActions } from "./message-enrichment-actions";
+import { englishOnlyNextActions, isRetiredIntent } from "@/lib/english-only";
+import { isListedAgent } from "@/lib/agents/registry";
 import { MarkdownContent } from "./markdown-content";
 import { MessageActions } from "./message-actions";
 import { ReferralPrompt } from "./referral-prompt";
@@ -60,6 +61,7 @@ interface MessageBubbleProps {
   /** Historical strategy_select — payload the user chose below this turn. */
   selectedStrategyPayload?: string | null;
   assistantMeta?: Record<string, unknown>;
+  /** KAZI-1560: job cards are no longer rendered; kept so callers need not change. */
   cards?: ChatJobCard[];
   citations?: CitationItem[];
   customComponents?: EnglishTutorEnvelopeComponent[];
@@ -119,7 +121,6 @@ export function MessageBubble({
   nextActions,
   selectedStrategyPayload,
   assistantMeta,
-  cards,
   citations,
   customComponents,
   capabilityId,
@@ -142,7 +143,6 @@ export function MessageBubble({
   etFormActive = false,
   etFormPrefill,
   cvUploadEnabled = true,
-  onJobCardClick,
   referralDisabled,
   actionsDisabled,
 }: MessageBubbleProps) {
@@ -156,6 +156,8 @@ export function MessageBubble({
     !isUser &&
     referral &&
     !referral.dismissed &&
+    // KAZI-1560: never offer a hand-off to a retired job / CV / interview agent.
+    isListedAgent(referral.agentId) &&
     onReferralAccept &&
     onReferralDismiss;
   const showSpaceNudge =
@@ -166,12 +168,12 @@ export function MessageBubble({
     onSpaceNudgeDismiss;
   const showEnrichment =
     !isUser && streamComplete && !isStreaming;
-  const jobCards = cards?.filter((card) => card.type === "job") ?? [];
-  const showJobCards = showEnrichment && jobCards.length > 0;
+  // KAZI-1560: job teasers and job / CV / interview next actions are no longer rendered.
+  const visibleNextActions = englishOnlyNextActions(nextActions);
   const showNextActionRow =
     showEnrichment &&
-    (((nextActions?.length ?? 0) > 0 && onNextAction) ||
-      hasStrategySelectActions(nextActions));
+    ((visibleNextActions.length > 0 && onNextAction) ||
+      hasStrategySelectActions(visibleNextActions));
   const showCitations = showEnrichment && (citations?.length ?? 0) > 0;
   const lowConfidence = showEnrichment && isLowConfidenceMeta(assistantMeta);
   const showEnglishTutorBlocks =
@@ -211,6 +213,7 @@ export function MessageBubble({
     Boolean(intent) &&
     intent !== "CHITCHAT" &&
     !intent!.startsWith("REFERRAL_") &&
+    !isRetiredIntent(intent) &&
     !intentCoveredByCapabilityChip;
   const markdownContent =
     showCitations && content
@@ -249,7 +252,6 @@ export function MessageBubble({
         // (85vw; a share of the padded column would be less of the screen); from 768px, 85% of the conversation
         // column. The user's sits on the right. An assistant or specialist row spans the column: its sender line
         // sits at the column's left edge and its bubble is centred on its own (D57).
-        // A reply with job cards is laid out the same; only its cards get the wider 92% row (#344 R1).
         isUser ? "max-w-[85vw] md:max-w-[85%] self-end" : "w-full self-stretch"
       )}
       data-testid="message-bubble-row"
@@ -355,7 +357,7 @@ export function MessageBubble({
               ) : null}
               {showNextActionRow ? (
                 <MessageEnrichmentActions
-                  actions={nextActions}
+                  actions={visibleNextActions}
                   locale={locale}
                   onAction={onNextAction}
                   disabled={actionsDisabled}
@@ -402,29 +404,12 @@ export function MessageBubble({
             ) : null}
             {showIntentBadge && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full self-start bg-blue-100 text-primary">
-                {intent === "RESUME_OPTIMIZE" ? (
-                  <>
-                    <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    Resume Mode
-                  </>
-                ) : (
-                  intent
-                )}
+                {intent}
               </span>
             )}
           </div>
         </div>
       </div>
-      {showJobCards ? (
-        // The cards' own wider row, centred under the bubble (D56/D57).
-        <div className="w-full max-w-[92%] self-center">
-          <ChatJobTeasers
-            cards={jobCards}
-            locale={locale}
-            onCardClick={onJobCardClick}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

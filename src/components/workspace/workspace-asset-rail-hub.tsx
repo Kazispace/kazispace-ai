@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useState, type ReactNode } from 'react';
-import { Archive, ArchiveRestore, ChevronDown, FileText, Loader2, RefreshCw, X } from 'lucide-react';
+import { Archive, ChevronDown, FileText, Loader2, RefreshCw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { StudioGetStarted } from '@/components/workspace/studio-get-started';
@@ -10,12 +10,6 @@ import { StudioRadio } from '@/components/workspace/studio-radio';
 import { HUB_ASSET_GRID_CLASS } from '@/components/workspace/workspace-side-rail-hub';
 import { useStudioGetStarted } from '@/hooks/use-studio-get-started';
 import { useAuthReady } from '@/hooks/use-auth-ready';
-import {
-  archiveAssetObject,
-  recordAssetObjectView,
-  restoreAssetObject,
-} from '@/lib/asset-objects-api';
-import { useUIStore } from '@/lib/store';
 import {
   retryWorkspaceAssetIndexing,
   useWorkspaceAssetCategoryHistory,
@@ -44,7 +38,8 @@ interface WorkspaceAssetRailHubProps {
   onNavigate?: (path: string) => void;
   /**
    * `studio`: the Studio page, two sections (English passport, My classroom; kazispace-ui D36,
-   * Studio 0.5). `all` (the default): the CV Space's side rail, which keeps every section.
+   * Studio 0.5). `all` (the default): the side rail, which adds the radio section.
+   * KAZI-1560: neither shows job history or resumes any more.
    */
   sections?: 'studio' | 'all';
 }
@@ -64,19 +59,17 @@ const CATEGORY_TONE: Record<WorkspaceAssetCategory, AssetTone> = {
 };
 
 /**
- * Studio (KAZI-1171, Owen 2026-10-26; kazispace-ui D20). Five sections, always shown, in
- * this order: 英语护照 · 个人电台 · 个人教室 · 求职历史 · 个人简历.
+ * Studio (KAZI-1171, Owen 2026-10-26; kazispace-ui D20). Sections, always shown, in this order:
+ * 英语护照 · 个人电台 (side rail only) · 个人教室.
  *
- * ❌ Former (D21): one list per kind, a kind with no items left out, an empty Studio
- * pointing back to Chat, and job listings not in Studio.
- * ✅ Now: the five sections are the layout, so an empty one says so in its own line.
- * 个人教室 is a placeholder. 个人电台 is the way into the radio for a Chinese interface while the
- * radio is on and open to the user (KAZI-1209, D28: `StudioRadio`); ❌ former: it was a placeholder
- * for everyone (KAZIOP-2). 求职历史 holds mock interview results plus
- * a link to job recommendations; the backend keeps no job-search history yet.
+ * ❌ Former (KAZI-1171): five sections, adding 求职历史 (mock interview results plus a "See
+ * recommended jobs" link) and 个人简历 (resumes, with archive / restore).
+ * ✅ KAZI-1560: KaziSpace is an English-learning partner; job history and resumes are no longer
+ * shown, and the interview / resume asset categories are not fetched here.
  *
- * Unchanged: a resume shows how often it was opened and can be archived; archived
- * resumes restore on tap (Core Assets §6.4). The Get started row (D25) sits on top.
+ * An empty section says so in its own line. 个人教室 is a placeholder. 个人电台 is the way into the
+ * radio for a Chinese interface while the radio is on and open to the user (KAZI-1209, D28:
+ * `StudioRadio`). The Get started row (D25) sits on top.
  */
 export function WorkspaceAssetRailHub({
   locale,
@@ -92,68 +85,15 @@ export function WorkspaceAssetRailHub({
   const tV2 = useTranslations('cv.railHub.assetV2');
   const tCv = useTranslations('cv');
 
-  const resumeQuery = useWorkspaceAssets(
-    { scope: WORKSPACE_ASSET_HUB_SCOPE, category: 'resume', includeHistory: false },
-    !studioOnly
-  );
   const englishQuery = useWorkspaceAssets(
     { scope: WORKSPACE_ASSET_HUB_SCOPE, category: 'english', includeHistory: false },
     true
   );
-  const interviewQuery = useWorkspaceAssets(
-    { scope: WORKSPACE_ASSET_HUB_SCOPE, category: 'interview', includeHistory: false },
-    !studioOnly
-  );
   const tStudio = useTranslations('studio');
-  const showToast = useUIStore((s) => s.showToast);
-  const archivedQuery = useWorkspaceAssets(
-    {
-      scope: WORKSPACE_ASSET_HUB_SCOPE,
-      category: 'resume',
-      includeHistory: false,
-      includeArchived: true,
-    },
-    true
-  );
-  const archivedResumes = archivedQuery.items.filter(
-    (item) => item.is_current && item.object_status === 'archived'
-  );
-  const [busyObjectId, setBusyObjectId] = useState<string | null>(null);
-
-  const refreshResumes = () => {
-    void resumeQuery.refresh();
-    void archivedQuery.refresh();
-  };
-
-  // Every open counts, the user's own included (Studio pattern, "Resume view
-  // count"). Recorded only here, when the user opens it, never on list.
-  const openAsset = (asset: WorkspaceAsset) => {
-    onOpenAsset?.(asset);
-    const objectId = asset.provenance?.core_asset_id;
-    if (asset.category === 'resume' && objectId) {
-      void recordAssetObjectView(objectId).then((res) => {
-        if (res.success) void resumeQuery.refresh();
-      });
-    }
-  };
-
-  const changeStatus = async (asset: WorkspaceAsset, to: 'archived' | 'active') => {
-    const objectId = asset.provenance?.core_asset_id;
-    if (!objectId || busyObjectId) return;
-    setBusyObjectId(objectId);
-    const res = to === 'archived' ? await archiveAssetObject(objectId) : await restoreAssetObject(objectId);
-    setBusyObjectId(null);
-    if (!res.success) {
-      showToast(tStudio('actionFailed'), 'error');
-      return;
-    }
-    refreshResumes();
-  };
 
   // Auth gate is independent of asset queries (PR #183 review P1).
   const { ready: authReady, authenticated } = useAuthReady();
 
-  const push = (path: string) => onNavigate?.(path);
   // Get started (Studio pattern; D25): a row of buttons from the server that
   // open the main chat with a request in the composer. Hidden when it fails to
   // load or is empty; an empty Studio then offers "Start in Chat" instead.
@@ -162,19 +102,12 @@ export function WorkspaceAssetRailHub({
     (getStarted.isLoading || getStarted.guides.length > 0);
 
   const settled =
-    authReady &&
-    authenticated &&
-    (studioOnly ? [englishQuery] : [resumeQuery, englishQuery, interviewQuery]).every(
-      (q) => !q.isLoading && !q.error
-    );
-  const hasAny = (
-    q: typeof resumeQuery,
-    category: WorkspaceAssetCategory
-  ) => (q.categories[category] ?? 0) > 0 || (q.historyCounts[category] ?? 0) > 0;
-  // While loading, on error or signed out, keep every list so its own state shows.
-  const showResumes = !settled || hasAny(resumeQuery, 'resume');
-  const showEnglish = !settled || hasAny(englishQuery, 'english');
-  const showInterview = !settled || hasAny(interviewQuery, 'interview');
+    authReady && authenticated && !englishQuery.isLoading && !englishQuery.error;
+  // While loading, on error or signed out, keep the list so its own state shows.
+  const showEnglish =
+    !settled ||
+    (englishQuery.categories.english ?? 0) > 0 ||
+    (englishQuery.historyCounts.english ?? 0) > 0;
 
   return (
     <div
@@ -203,7 +136,8 @@ export function WorkspaceAssetRailHub({
         />
       ) : null}
 
-      {/* KAZI-1171 (Owen 2026-10-26): five sections, always in this order. */}
+      {/* KAZI-1171 (Owen 2026-10-26): sections always in this order. KAZI-1560: job history and
+          resumes are gone. */}
       <StudioSection title={tStudio('sections.passport')} className="pt-2 pr-10">
         <StudioPassport locale={locale} authenticated={authReady && authenticated} />
         {showEnglish ? (
@@ -241,89 +175,6 @@ export function WorkspaceAssetRailHub({
         <StudioComingSoon label={tStudio('comingSoon')} testId="studio-classroom" />
       </StudioSection>
 
-      {/* D36: resumes and job history leave the Studio page; the CV rail keeps them. */}
-      {studioOnly ? null : (
-        <>
-      <StudioSection title={tStudio('sections.jobHistory')}>
-        {showInterview ? (
-          <div className={HUB_ASSET_GRID_CLASS}>
-            <CareerAssetSubcategory
-              category="interview"
-              label={tV2('categoryInterview')}
-              count={interviewQuery.categories.interview}
-              historyCount={interviewQuery.historyCounts.interview}
-              items={interviewQuery.items.filter((item) => item.is_current)}
-              authReady={authReady}
-              authenticated={authenticated}
-              isLoading={interviewQuery.isLoading}
-              error={interviewQuery.error}
-              loginRequiredLabel={tV2('loginRequired')}
-              olderAssetsLabel={tV2('olderAssets', {
-                count: interviewQuery.historyCounts.interview,
-              })}
-              onOpenAsset={onOpenAsset}
-              onRetry={interviewQuery.refresh}
-              t={tV2}
-            />
-          </div>
-        ) : (
-          <p className="text-xs text-workspace-secondary">{tStudio('jobHistoryEmpty')}</p>
-        )}
-        {/* No stored job-search history in the backend yet (KAZI-1171 BE gap): link the live list. */}
-        <button
-          type="button"
-          data-testid="studio-job-recommendations"
-          onClick={() => push(`/${locale}/jobs`)}
-          className="self-start text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          {tStudio('viewJobs')}
-        </button>
-      </StudioSection>
-
-      <StudioSection title={tStudio('sections.resumes')}>
-        {showResumes ? (
-          <div className={HUB_ASSET_GRID_CLASS}>
-            <CareerAssetSubcategory
-              category="resume"
-              label={tV2('categoryResume')}
-              count={resumeQuery.categories.resume}
-              historyCount={resumeQuery.historyCounts.resume}
-              items={resumeQuery.items.filter((item) => item.is_current)}
-              authReady={authReady}
-              authenticated={authenticated}
-              isLoading={resumeQuery.isLoading}
-              error={resumeQuery.error}
-              loginRequiredLabel={tV2('loginRequired')}
-              olderAssetsLabel={tV2('olderAssets', { count: resumeQuery.historyCounts.resume })}
-              onOpenAsset={openAsset}
-              onArchive={(asset) => void changeStatus(asset, 'archived')}
-              busyObjectId={busyObjectId}
-              onRetry={resumeQuery.refresh}
-              t={tV2}
-            />
-          </div>
-        ) : (
-          <p className="text-xs text-workspace-secondary">{tStudio('resumesEmpty')}</p>
-        )}
-        {archivedResumes.length > 0 ? (
-          <>
-            <h3 className="text-[10px] font-medium text-workspace-secondary">{tStudio('archived')}</h3>
-            <div className={HUB_ASSET_GRID_CLASS}>
-              {archivedResumes.map((asset) => (
-                <ArchivedObjectTile
-                  key={asset.asset_id}
-                  asset={asset}
-                  hint={tStudio('restoreHint')}
-                  busy={busyObjectId === asset.provenance?.core_asset_id}
-                  onRestore={() => void changeStatus(asset, 'active')}
-                />
-              ))}
-            </div>
-          </>
-        ) : null}
-      </StudioSection>
-        </>
-      )}
     </div>
   );
 }
@@ -355,38 +206,6 @@ function StudioComingSoon({ label, testId }: { label: string; testId: string }) 
   );
 }
 
-/** An archived object: tap restores it to the in-use list (Studio pattern). */
-function ArchivedObjectTile({
-  asset,
-  hint,
-  busy,
-  onRestore,
-}: {
-  asset: WorkspaceAsset;
-  hint: string;
-  busy: boolean;
-  onRestore: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onRestore}
-      disabled={busy}
-      aria-label={`${asset.display_name}. ${hint}`}
-      data-testid="studio-archived-object"
-      className="relative flex min-w-0 flex-col items-center gap-0.5 rounded-lg p-1 hover:bg-gray-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60"
-    >
-      <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1', TONE_ICON_CLASS.muted)}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArchiveRestore className="h-4 w-4" aria-hidden />}
-      </span>
-      <span className="line-clamp-2 w-full text-center text-[10px] leading-tight text-workspace-secondary">
-        {asset.display_name}
-      </span>
-      <span className="line-clamp-1 w-full text-center text-[9px] leading-tight text-workspace-muted">{hint}</span>
-    </button>
-  );
-}
-
 function SubcategoryHeader({
   label,
   count,
@@ -408,7 +227,7 @@ function SubcategoryHeader({
   );
 }
 
-/** One career subcategory grid (resume / interview) with history fold. */
+/** One asset subcategory grid with history fold. */
 function CareerAssetSubcategory({
   category,
   label,

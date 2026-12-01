@@ -118,9 +118,9 @@
 			"thirty": "20+ сағат"
 		},
 		"completionBannerTitle": "Бірнеше негізгі өрістер толтырылмаған",
-		"completionBannerHint": "Төмендегі өрістерді толтырыңыз — резюме конструкторы мен жеке ұсыныстар ашылады.",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
 		"gateContextCv": "Резюмені жалғастыру үшін төмендегі өрістерді толтырыңыз.",
-		"gateContextGeneral": "Толық профиль жұмыс пен дайындық ұсыныстарын жақсартады.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Профильдегі тіл таңдауы: {lang}. Интерфейсті ауыстыру керек пе?",
 		"preferenceMismatchAction": "{lang} тіліне өту",
 		"missingFields": {
@@ -157,20 +157,20 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "PRO / Спринтке жаңарту",
+		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Кредиттер сатып алу",
 		"proTab": "PRO жазылымы",
 		"sprintTab": "Мансап спринті",
-		"proTabDesc": "Шексіз ИИ жаттығулары мен ATS түйіндеме оптимизациясын ашыңыз.",
+		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
 		"sprintTabDesc": "Жұмысқа жылдам дайындалу үшін құрылымдық қысқа мерзімді жоспарлар.",
 		"proMonthlyName": "Айлық PRO",
 		"proAnnualName": "Жылдық PRO",
 		"savePercentage": "Үнемдеу 40%",
 		"billedAnnually": "Жылына бір рет есептен шығару",
-		"proFeature1": "Шексіз түйіндеме жасау",
-		"proFeature2": "Шексіз дайындық сұхбаттары",
-		"proFeature3": "Толық 4D диагностика мен кері байланыс",
-		"proFeature4": "Жетілдірілген ИИ рөлдерді оңтайландыру",
+		"proFeature1": "Unlimited micro practice",
+		"proFeature2": "Adaptive practice for your exam",
+		"proFeature3": "Instant feedback on writing and speaking",
+		"proFeature4": "Your English passport, kept up to date",
 		"freeFeature1": "1 түйіндеме жобасы",
 		"freeFeature2": "1 сұхбат жаттығуы",
 		"freeFeature3": "Тек негізгі бағалау",
@@ -293,20 +293,20 @@
 		}
 	},
 	"chat": {
-		"title": "{name} · AI мансап серіктесі",
+		"title": "{name} · AI partner for learning English",
 		"backToClinic": "← Кеңеске оралу",
 		"status": {
 			"online": "Желіде",
 			"offline": "Желіде емес"
 		},
 		"welcome": {
-			"greeting": "👋 Сәлеметсіз бе! Мен {name}, сіздің AI мансап серіктесіңіз.",
-			"prompt": "Мәселеңізді айтыңыз немесе маман таңдаңыз:",
+			"greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
+			"prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
 			"title": "Қош келдіңіз",
-			"desc": "Ағылшын тілі мен жақсырақ мансапқа арналған AI серіктес"
+			"desc": "Your AI partner for learning English"
 		},
 		"input": {
-			"placeholder": "Мансап туралы жазыңыз…"
+			"placeholder": "Ask about English, or say what you'd like to practise…"
 		},
 		"messageActions": {
 			"quote": "Дәйексөз",
@@ -343,7 +343,7 @@
 			"open_list": "Жұмыс ұсыныстарын көру",
 			"view_job_recommendations": "Жұмыс ұсыныстарын көру",
 			"upgrade_pro": "Pro-ға көшу",
-			"return_to_clinic": "Клиникаға оралу",
+			"return_to_clinic": "Serík-ке оралу",
 			"mock_interview": "Сұхбат жаттығу",
 			"open_interview": "Mock Interview ашу",
 			"english_tutor": "Ағылшын практикасы",
@@ -378,7 +378,7 @@
 	"errors": {
 		"profileIncomplete": "Жеке мүмкіндіктер үшін мансап профилін толықтырыңыз — мұнда сөйлесуді жалғастыра аласыз.",
 		"comingSoon": "Жақында",
-		"failedReturnToClinic": "Клиникаға оралу сәтсіз аяқталды",
+		"failedReturnToClinic": "Serík-ке оралу сәтсіз аяқталды",
 		"failedActivateExpert": "Сарапшыны іске қосу сәтсіз аяқталды"
 	},
 	"sessionNav": {
@@ -386,7 +386,8 @@
 		"confirmAbandonBody": "Қазіргі {agent} сессиясы әлі жүріп жатыр. Жаңасын бастасаңыз, ол мұрағатталады.",
 		"confirmAbandonAction": "Жаңасын бастау",
 		"confirmAbandonCancel": "Бас тарту",
-		"confirmAbandonFallbackAgent": "тапсырма"
+		"confirmAbandonFallbackAgent": "тапсырма",
+		"clinic": "Serík"
 	},
 	"agentSessions": {
 		"sessionHistory": "Сессия тарихы",
@@ -417,14 +418,14 @@
 			"fluent": "Еркін"
 		},
 		"starter": {
-			"regionLabel": "Клиника ұсыныстары",
+			"regionLabel": "Suggested starters",
 			"tryThese": "Мыналарды байқап көріңіз",
 			"collapse": "Жию",
 			"caps": {
 				"ask": {
-					"label": "Еркін сұрақ",
-					"insert": "Менің сұрағым: ",
-					"desc": "Ашық мансап сұрағы"
+					"label": "Ask anything",
+					"insert": "I have a question: ",
+					"desc": "Questions about English or your exam"
 				},
 				"cv": {
 					"label": "Түйіндеме",
@@ -440,6 +441,21 @@
 					"label": "Сұхбат",
 					"insert": "Сұхбатқа дайындалуға көмектес: ",
 					"desc": "Сұхбат кеңестері мен жаттығу"
+				},
+				"grammar": {
+					"label": "Practise grammar",
+					"insert": "Give me a few grammar questions at my level",
+					"desc": "Short sets at your level"
+				},
+				"speaking": {
+					"label": "Practise speaking",
+					"insert": "Ask me a speaking question and mark my answer",
+					"desc": "A question, your answer, feedback"
+				},
+				"writing": {
+					"label": "Mark my writing",
+					"insert": "Mark this and show me a better version: ",
+					"desc": "A score and a better version"
 				}
 			},
 			"examples": {
@@ -448,7 +464,13 @@
 				"kzJobs": "Қазақстанда маған сай қандай жұмыс орындары сұраныста?",
 				"kzJobsShort": "Сұраныстағы жұмыс",
 				"interviewPrep": "Келесі жұмыс сұхбатына қалай дайындалу керек? Тізім бер",
-				"interviewPrepShort": "Сұхбат тізімі"
+				"interviewPrepShort": "Сұхбат тізімі",
+				"quickGrammar": "Give me 5 quick grammar questions at my level",
+				"quickGrammarShort": "Quick grammar",
+				"speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
+				"speakingPart2Short": "Speaking Part 2",
+				"usefulWords": "Teach me 5 useful words for my exam, with example sentences",
+				"usefulWordsShort": "5 useful words"
 			}
 		},
 		"switching": "Маман ауыстырылуда…",
@@ -460,7 +482,7 @@
 		"agentErrorFallback": "Маман қолжетімсіз — кеңеске оралды",
 		"layerAria": "Ағымдағы жұмыс аймағы қабаты",
 		"layerClinic": "Кеңес",
-		"layerClinicActive": "Serík-пен жалпы мансаптық коучинг",
+		"layerClinicActive": "Practising English with Serík",
 		"layerAgentActive": "Маман сессиясы белсенді",
 		"layerResolving": "Сессияңыз қалпына келтірілуде…",
 		"historyLoading": "Диалог жүктелуде…",
@@ -475,7 +497,7 @@
 		"parkResumeFailed": "Тапсырманы жалғастыру сәтсіз"
 	},
 	"subscription": {
-		"title": "PRO / Sprint жаңарту",
+		"title": "Upgrade to PRO",
 		"proTab": "PRO жазылым",
 		"sprintTab": "Мансап Sprint",
 		"proMonthlyName": "PRO ай сайын",
@@ -652,7 +674,7 @@
 		"cta": "Жалғастыру",
 		"default": {
 			"title": "Келесі қадамыңыз",
-			"description": "KaziSpace-пен мансап жолын жалғастырыңыз."
+			"description": "Keep practising English with KaziSpace."
 		},
 		"complete_profile": {
 			"title": "Профильді толықтырыңыз",
@@ -679,12 +701,12 @@
 			"description": "Жаңа сәйкес лауазымдар пайда болды — үздіктен бастаңыз."
 		},
 		"upgrade_to_unlock_more": {
-			"title": "Көбірек вакансия ашыңыз",
-			"description": "Әр лауазымға AI дайындық үшін Pro-ға өтіңіз."
+			"title": "Unlock more with Pro",
+			"description": "Upgrade for unlimited practice and full feedback on writing and speaking."
 		},
 		"use_pro_to_accelerate_results": {
 			"title": "Pro-мен өсуіңізді жалғастырыңыз",
-			"description": "Мақсатыңызға тезірек жету үшін Pro құралдарын пайдаланыңыз."
+			"description": "Use Pro to practise more and get full feedback."
 		},
 		"edit_cv": {
 			"title": "Түйіндеме жасаңыз",
@@ -692,7 +714,7 @@
 		},
 		"pay_upgrade": {
 			"title": "Тарифті жаңартыңыз",
-			"description": "Жұмыс іздеуді жеделдету үшін Pro мүмкіндіктерін ашыңыз."
+			"description": "Unlock Pro for more practice and full feedback."
 		}
 	},
 	"hub": {
@@ -757,7 +779,7 @@
 		"cta": {
 			"weaknessDrill": "Бір сұрақты жаттығу",
 			"viewJobs": "Вакансияларды көру",
-			"backToClinic": "Клиникаға",
+			"backToClinic": "Serík-ке",
 			"continue": "Жалғастыру"
 		},
 		"feedbackTitle": "Кері байланыс — {role}",
@@ -864,7 +886,7 @@
 	"english": {
 		"loading": "Жүктелуде…",
 		"featureDisabled": "Ағылшын паспорты әлі қосылмаған.",
-		"backToClinic": "Клиникаға",
+		"backToClinic": "Serík-ке",
 		"onboarding": {
 			"title": "Мансаптық ағылшын паспорты",
 			"subtitle": "Екі сұрақ және ~5 минуттық тест.",
@@ -892,7 +914,7 @@
 			"levelProgress": "Ағымдағы деңгейдегі прогресс",
 			"levelLocked": "Деңгей L{level} бекітілді. Нақты баллды көтеру үшін жаттығыңыз.",
 			"dimensionsTitle": "Төрт өлшем",
-			"backToClinic": "Клиникаға",
+			"backToClinic": "Serík-ке",
 			"dimensions": {
 				"speaking": "Сөйлеу",
 				"writing": "Жазу",
@@ -1007,7 +1029,8 @@
 				"grammatical_range": "Грамматика",
 				"fluency_coherence": "Ағындылық"
 			}
-		}
+		},
+		"workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions."
 	},
 	"tma": {
 		"launching": "KaziSpace ашылуда…",
@@ -1020,8 +1043,8 @@
 	},
 	"errorBoundary": {
 		"title": "Бір қате орын алды",
-		"description": "Күтпеген қате орын алды. Қайта көріңіз немесе клиникаға оралыңыз.",
-		"backToClinic": "Клиникаға оралу"
+		"description": "Күтпеген қате орын алды. Қайта көріңіз немесе Serík-ке оралыңыз.",
+		"backToClinic": "Serík-ке оралу"
 	},
 	"states": {
 		"retry": "Қайта көру",

@@ -94,21 +94,18 @@ describe('KAZI-659 /mine page', () => {
     useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: false });
   });
 
-  it('renders the logged-in user’s name and credit balances', async () => {
+  // ❌ Former (PR #215): a credits row with CV credits, mock interviews and a streak tile (always "0").
+  // ✅ KAZI-1560: KaziSpace is an English-learning partner; the row is gone (the streak was fake data).
+  it('renders the logged-in user’s name and no credits row', async () => {
     await act(async () => {
       root!.render(<MinePage params={{ locale: 'en' }} />);
     });
 
     expect(host?.textContent).toContain('Ada Lovelace');
-    // Review follow-up (PR #215): bare `toContain` digits don't catch
-    // cvCredits/interviewCredits rendering in the swapped card -- pin each
-    // to its own credit card in DOM order (cv, interview, streak) instead.
-    // Scoped to the `grid-cols-3` credits row, not `.text-2xl.font-bold`
-    // globally (the page header's own wordmark also matches that class).
-    const values = Array.from(
-      host?.querySelectorAll('.grid-cols-3 .text-2xl.font-bold') ?? []
-    ).map((el) => el.textContent);
-    expect(values).toEqual(['2', '1', '0']);
+    expect(host?.querySelector('.grid-cols-3')).toBeNull();
+    expect(host?.textContent).not.toContain('cvCreditsLabel');
+    expect(host?.textContent).not.toContain('mockInterviewsLabel');
+    expect(host?.textContent).not.toContain('streakLabel');
   });
 
   it('groups Me as D23 sets out: profile, settings, payments, linked accounts, then sign out', async () => {
@@ -128,8 +125,9 @@ describe('KAZI-659 /mine page', () => {
       'billingServicesGroupTitle',
       'linkedAccountsGroupTitle',
     ]);
-    // Profile rows show their current value.
-    expect(host?.textContent).toContain('Data analyst');
+    // Profile rows show their current value. KAZI-1560: English level only; no target role row.
+    expect(host?.textContent).not.toContain('Data analyst');
+    expect(host?.textContent).not.toContain('targetRoleLabel');
     expect(host?.textContent).toContain('englishLevels.intermediate');
     // Payments: balance and history, then subscription.
     const hrefs = Array.from(host?.querySelectorAll('a') ?? []).map((a) => a.getAttribute('href'));
