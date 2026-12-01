@@ -53,33 +53,31 @@ describe('KAZI-659 /subscription page', () => {
     host = null;
   });
 
-  it('renders the PRO tab by default with its features and price', async () => {
+  it('renders the PRO plan with its four features and price', async () => {
     await act(async () => {
       root!.render(<SubscriptionPage params={{ locale: 'en' }} />);
     });
 
     expect(host?.textContent).toContain('proMonthlyName');
-    expect(host?.textContent).toContain('proFeature1');
+    expect(host?.textContent).toContain('proTabDesc');
+    for (const key of ['proFeature1', 'proFeature2', 'proFeature3', 'proFeature4']) {
+      expect(host?.textContent).toContain(key);
+    }
     expect(host?.textContent).not.toContain('sprint7dName');
   });
 
-  it('switches to the Sprint tab on click and shows sprint plans instead', async () => {
+  // ❌ Former: a Sprint tab switched to the 7/14/28-day Career Sprint plans.
+  // ✅ KAZI-1560: Career Sprint is gone; Pro is the only plan, shown without a tab list.
+  it('has no Career Sprint tab and no tab list', async () => {
     await act(async () => {
       root!.render(<SubscriptionPage params={{ locale: 'en' }} />);
     });
 
     const buttons = Array.from(host?.querySelectorAll('button') ?? []);
-    const sprintTabButton = buttons.find((b) => b.textContent === 'sprintTab');
-    expect(sprintTabButton).toBeDefined();
-
-    await act(async () => {
-      sprintTabButton!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-
-    expect(host?.textContent).toContain('sprint7dName');
-    expect(host?.textContent).toContain('sprint14dName');
-    expect(host?.textContent).toContain('sprint28dName');
-    expect(host?.textContent).not.toContain('proFeature1');
+    expect(buttons.find((b) => b.textContent === 'sprintTab')).toBeUndefined();
+    expect(buttons.find((b) => b.textContent === 'proTab')).toBeUndefined();
+    expect(host?.textContent).not.toContain('sprintTab');
+    expect(host?.textContent).not.toContain('sprint14dName');
   });
 
   // Review follow-up (PR #215): the original version of this test counted

@@ -182,16 +182,16 @@
 		"creditsTitle": "购买积分",
 		"proTab": "PRO 订阅",
 		"sprintTab": "职业冲刺",
-		"proTabDesc": "解锁无限 AI 练习与 ATS 简历优化。",
+		"proTabDesc": "解锁无限 AI 练习，以及写作和口语的完整反馈。",
 		"sprintTabDesc": "结构化的短期目标路线图，帮助你快速完成求职准备。",
 		"proMonthlyName": "PRO 月度版",
 		"proAnnualName": "PRO 年度版",
 		"savePercentage": "节省 40%",
 		"billedAnnually": "按年计费",
-		"proFeature1": "无限次生成简历",
-		"proFeature2": "无限次模拟面试",
-		"proFeature3": "全面的四维诊断反馈",
-		"proFeature4": "AI 智能岗位定制改写",
+		"proFeature1": "无限次微练习",
+		"proFeature2": "针对你的考试的适应性练习",
+		"proFeature3": "写作和口语即时反馈",
+		"proFeature4": "持续更新的英语护照",
 		"freeFeature1": "1 份简历草稿",
 		"freeFeature2": "1 次模拟面试练习",
 		"freeFeature3": "仅提供基础评分",
@@ -266,7 +266,7 @@
 	},
 	"sessionNav": {
 		"iconRail": "会话导航",
-		"clinic": "门诊",
+		"clinic": "Serík",
 		"clinicTitle": "Serík · 门诊",
 		"agents": "专家",
 		"files": "文件",
@@ -592,16 +592,16 @@
 		}
 	},
 	"chat": {
-		"title": "{name} · AI 职业伙伴",
+		"title": "{name} · AI 英语学习伙伴",
 		"backToClinic": "← 返回门诊",
 		"welcome": {
-			"greeting": "👋 你好！我是 {name}，你的 AI 职业伙伴。",
-			"prompt": "说说你的职业问题，或选择一位专家：",
+			"greeting": "👋 你好！我是 {name}，你的 AI 英语学习伙伴。",
+			"prompt": "说说你在准备哪个考试，或者想练什么：",
 			"title": "欢迎使用 KaziSpace",
-			"desc": "助你提升英语、找到更好工作的 AI 伙伴"
+			"desc": "你的 AI 英语学习伙伴"
 		},
 		"input": {
-			"placeholder": "和我聊聊你的职业问题…"
+			"placeholder": "问英语问题，或者说说你想练什么…"
 		},
 		"processing": "处理中…",
 		"processingSearch": "正在查询资料…",
@@ -710,14 +710,14 @@
 			"fluent": "流利"
 		},
 		"starter": {
-			"regionLabel": "门诊推荐提问",
+			"regionLabel": "推荐开场",
 			"tryThese": "试试这些",
 			"collapse": "收起",
 			"caps": {
 				"ask": {
-					"label": "自由提问",
-					"insert": "我想问：",
-					"desc": "职业相关的开放式问题"
+					"label": "随便问问",
+					"insert": "我有个问题：",
+					"desc": "关于英语或考试的任何问题"
 				},
 				"cv": {
 					"label": "改简历",
@@ -733,6 +733,21 @@
 					"label": "练面试",
 					"insert": "帮我准备面试：",
 					"desc": "面试技巧与模拟练习"
+				},
+				"grammar": {
+					"label": "练语法",
+					"insert": "给我出几道适合我水平的语法题",
+					"desc": "适合你水平的小练习"
+				},
+				"speaking": {
+					"label": "练口语",
+					"insert": "问我一道口语题，并给我的回答打分",
+					"desc": "一道题，你来答，马上反馈"
+				},
+				"writing": {
+					"label": "批改写作",
+					"insert": "帮我批改这段，并给一个更好的版本：",
+					"desc": "评分和改进示范"
 				}
 			},
 			"examples": {
@@ -741,7 +756,13 @@
 				"kzJobs": "哈萨克斯坦现在有哪些适合我的热门岗位？",
 				"kzJobsShort": "热门岗位",
 				"interviewPrep": "如何准备下一场求职面试？给我一份清单",
-				"interviewPrepShort": "面试清单"
+				"interviewPrepShort": "面试清单",
+				"quickGrammar": "给我 5 道适合我水平的语法小题",
+				"quickGrammarShort": "语法小练",
+				"speakingPart2": "给我一道雅思口语 Part 2 题目，然后给我的回答打分",
+				"speakingPart2Short": "口语 Part 2",
+				"usefulWords": "教我 5 个考试常用词，配上例句",
+				"usefulWordsShort": "5 个常用词"
 			}
 		},
 		"switching": "正在切换专家…",
@@ -755,7 +776,7 @@
 		"switchAgent": "切换专家",
 		"layerAria": "当前工作区层级",
 		"layerClinic": "门诊",
-		"layerClinicActive": "与 Serík 进行通用职业辅导",
+		"layerClinicActive": "和 Serík 练英语",
 		"layerAgentActive": "专家会话进行中",
 		"layerResolving": "正在恢复你的会话…",
 		"historyLoading": "正在加载对话…",
@@ -954,7 +975,7 @@
 		"cta": "继续",
 		"default": {
 			"title": "你的下一步",
-			"description": "继续你在 KaziSpace 的职业之旅。"
+			"description": "继续在 KaziSpace 练英语。"
 		},
 		"complete_profile": {
 			"title": "完善你的资料",
@@ -986,7 +1007,7 @@
 		},
 		"use_pro_to_accelerate_results": {
 			"title": "借助 Pro 持续提升",
-			"description": "使用 Pro 工具，更快实现你的职业目标。"
+			"description": "用 Pro 多练习，拿到完整反馈。"
 		},
 		"edit_cv": {
 			"title": "制作你的简历",
@@ -994,7 +1015,7 @@
 		},
 		"pay_upgrade": {
 			"title": "升级你的套餐",
-			"description": "解锁 Pro 功能，加速你的求职进程。"
+			"description": "解锁 Pro，练得更多、反馈更全。"
 		}
 	},
 	"hub": {
@@ -1029,7 +1050,7 @@
 			"back": "← 返回英语教练"
 		},
 		"workspaceTitle": "英语工具",
-		"workspaceHint": "护照详情、示例岗位与成长记录在此；常用操作请用下方快捷按钮。",
+		"workspaceHint": "护照详情和成长记录在此；常用操作请用下方快捷按钮。",
 		"workspaceLinks": {
 			"onboarding": "设置英语护照",
 			"passportDetail": "护照仪表盘",

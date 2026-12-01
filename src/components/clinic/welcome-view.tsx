@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { getEnglishLevel, setEnglishLevel } from "@/lib/auth";
-import { AGENT_REGISTRY } from "@/lib/agents/registry";
+import { LISTED_AGENT_REGISTRY } from "@/lib/agents/registry";
 import { AgentCard } from "./agent-card";
 import { AGENT_NAME } from "@/lib/constants";
 import { NbaActionCard } from "@/components/nba/nba-action-card";
@@ -66,7 +66,7 @@ export function WelcomeView({
       ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full mb-6">
-        {AGENT_REGISTRY.map((agent) => {
+        {LISTED_AGENT_REGISTRY.map((agent) => {
           const session = sessionsByAgent?.get(agent.agentId);
           const resolved = resolveRegistryAgentBadge(agent, session);
           return (

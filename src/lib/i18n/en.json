@@ -182,16 +182,16 @@
 		"creditsTitle": "Buy Credits",
 		"proTab": "PRO Subscription",
 		"sprintTab": "Career Sprint",
-		"proTabDesc": "Unlock unlimited AI practice and ATS CV optimization.",
+		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
 		"sprintTabDesc": "Structured short-term target roadmaps for quick job preparation.",
 		"proMonthlyName": "PRO Monthly",
 		"proAnnualName": "PRO Annual",
 		"savePercentage": "Save 40%",
 		"billedAnnually": "Billed annually",
-		"proFeature1": "Unlimited Resume Generation",
-		"proFeature2": "Unlimited Mock Interviews",
-		"proFeature3": "Comprehensive 4D Diagnostic Feedback",
-		"proFeature4": "Advanced AI Role Rewriting",
+		"proFeature1": "Unlimited micro practice",
+		"proFeature2": "Adaptive practice for your exam",
+		"proFeature3": "Instant feedback on writing and speaking",
+		"proFeature4": "Your English passport, kept up to date",
 		"freeFeature1": "1 Resume Draft",
 		"freeFeature2": "1 Mock Interview Practice",
 		"freeFeature3": "Standard Scoring Only",
@@ -266,7 +266,7 @@
 	},
 	"sessionNav": {
 		"iconRail": "Session navigation",
-		"clinic": "Clinic",
+		"clinic": "Serík",
 		"clinicTitle": "Serík · Clinic",
 		"agents": "Agents",
 		"files": "Files",
@@ -592,20 +592,20 @@
 		}
 	},
 	"chat": {
-		"title": "{name} · AI Career Partner",
+		"title": "{name} · AI partner for learning English",
 		"backToClinic": "← Back to clinic",
 		"status": {
 			"online": "Online",
 			"offline": "Offline"
 		},
 		"welcome": {
-			"greeting": "👋 Hi! I'm {name}, your AI career partner.",
-			"prompt": "Tell me what's on your mind, or pick a specialist below:",
+			"greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
+			"prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
 			"title": "Welcome to KaziSpace",
-			"desc": "Your AI partner for English and a better career"
+			"desc": "Your AI partner for learning English"
 		},
 		"input": {
-			"placeholder": "Talk to me about your career…"
+			"placeholder": "Ask about English, or say what you'd like to practise…"
 		},
 		"processing": "Processing…",
 		"processingSearch": "Looking it up…",
@@ -726,14 +726,14 @@
 			"fluent": "Fluent"
 		},
 		"starter": {
-			"regionLabel": "Clinic suggested starters",
+			"regionLabel": "Suggested starters",
 			"tryThese": "Try these",
 			"collapse": "Collapse",
 			"caps": {
 				"ask": {
 					"label": "Ask anything",
 					"insert": "I have a question: ",
-					"desc": "Open-ended career questions"
+					"desc": "Questions about English or your exam"
 				},
 				"cv": {
 					"label": "Improve CV",
@@ -749,6 +749,21 @@
 					"label": "Interview prep",
 					"insert": "Help me prepare for interviews: ",
 					"desc": "Interview tips and practice"
+				},
+				"grammar": {
+					"label": "Practise grammar",
+					"insert": "Give me a few grammar questions at my level",
+					"desc": "Short sets at your level"
+				},
+				"speaking": {
+					"label": "Practise speaking",
+					"insert": "Ask me a speaking question and mark my answer",
+					"desc": "A question, your answer, feedback"
+				},
+				"writing": {
+					"label": "Mark my writing",
+					"insert": "Mark this and show me a better version: ",
+					"desc": "A score and a better version"
 				}
 			},
 			"examples": {
@@ -757,7 +772,13 @@
 				"kzJobs": "What jobs are in demand in Kazakhstan for someone like me?",
 				"kzJobsShort": "In-demand jobs",
 				"interviewPrep": "How do I prepare for my next job interview? Give me a checklist",
-				"interviewPrepShort": "Interview checklist"
+				"interviewPrepShort": "Interview checklist",
+				"quickGrammar": "Give me 5 quick grammar questions at my level",
+				"quickGrammarShort": "Quick grammar",
+				"speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
+				"speakingPart2Short": "Speaking Part 2",
+				"usefulWords": "Teach me 5 useful words for my exam, with example sentences",
+				"usefulWordsShort": "5 useful words"
 			}
 		},
 		"switching": "Switching expert…",
@@ -769,7 +790,7 @@
 		"agentErrorFallback": "Expert unavailable — returned to clinic",
 		"layerAria": "Current workspace layer",
 		"layerClinic": "Clinic",
-		"layerClinicActive": "General career coaching with Serík",
+		"layerClinicActive": "Practising English with Serík",
 		"layerAgentActive": "Expert session in progress",
 		"layerResolving": "Restoring your session…",
 		"historyLoading": "Loading conversation…",
@@ -968,7 +989,7 @@
 		"cta": "Continue",
 		"default": {
 			"title": "Your next step",
-			"description": "Continue your career journey with KaziSpace."
+			"description": "Keep practising English with KaziSpace."
 		},
 		"complete_profile": {
 			"title": "Complete your profile",
@@ -1000,7 +1021,7 @@
 		},
 		"use_pro_to_accelerate_results": {
 			"title": "Keep growing with Pro",
-			"description": "Use your Pro tools to move faster toward your career goal."
+			"description": "Use Pro to practise more and get full feedback."
 		},
 		"edit_cv": {
 			"title": "Build your CV",
@@ -1008,7 +1029,7 @@
 		},
 		"pay_upgrade": {
 			"title": "Upgrade your plan",
-			"description": "Unlock Pro features to accelerate your job search."
+			"description": "Unlock Pro for more practice and full feedback."
 		}
 	},
 	"hub": {
@@ -1208,7 +1229,7 @@
 		"chatOpenFailed": "Could not open your English session. You can still use the links on the right.",
 		"chatEmptyReply": "…",
 		"workspaceTitle": "English tools",
-		"workspaceHint": "Passport details, sample jobs, and history — use chips below for quick starts.",
+		"workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions.",
 		"workspaceLinks": {
 			"onboarding": "Set up passport",
 			"passportDetail": "Passport dashboard",

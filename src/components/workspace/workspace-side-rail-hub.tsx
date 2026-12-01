@@ -3,25 +3,16 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   BookOpen,
-  Briefcase,
   ChevronDown,
-  FileText,
-  Gauge,
-  Headphones,
   Languages,
   LayoutGrid,
-  Mic,
-  Plus,
-  ScrollText,
   X,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { useAgentSessionList } from '@/hooks/use-agent-session-list';
-import { CV_BUILDER_AGENT_ID } from '@/lib/cv-agent-config';
 import { ENGLISH_TUTOR_AGENT_ID } from '@/lib/english-tutor-config';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
 import { partitionSessionsByRecency } from '@/lib/workspace-hub-sessions';
 import { useAuthStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -59,42 +50,29 @@ const TONE_ICON_CLASS: Record<AssetTone, string> = {
   muted: 'bg-gray-50 text-workspace-muted ring-gray-200/80',
 };
 
-/** Dense vertical asset hub — zones stacked; each asset is a compact icon link. */
+/**
+ * Dense vertical asset hub — zones stacked; each asset is a compact icon link.
+ *
+ * ❌ Former: a Career zone (new resume, readiness, interview, CV and interview sessions) and a
+ * Work zone (jobs). ✅ KAZI-1560: KaziSpace is an English-learning partner; the hub keeps the
+ * English sessions and Spaces only. `onOpenCv` / `onOpenCvSession` are no longer used.
+ */
 export function WorkspaceSideRailHub({
   locale,
   className,
   showCloseButton = true,
   onClose,
-  onOpenCv,
-  onOpenCvSession,
   onOpenAgentSession,
   onNavigate,
 }: WorkspaceSideRailHubProps) {
   const t = useTranslations('cv.railHub');
   const tCv = useTranslations('cv');
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
-
-  const { sessions: cvSessions, isLoading: cvLoading } = useAgentSessionList(
-    CV_BUILDER_AGENT_ID,
-    isLoggedIn
-  );
-  const { sessions: interviewSessions } = useAgentSessionList(
-    MOCK_INTERVIEW_AGENT_ID,
-    isLoggedIn
-  );
-  const { sessions: englishSessions } = useAgentSessionList(
+  const { sessions: englishSessions, isLoading: englishLoading } = useAgentSessionList(
     ENGLISH_TUTOR_AGENT_ID,
     isLoggedIn
   );
 
-  const cvParts = useMemo(
-    () => partitionSessionsByRecency(cvSessions),
-    [cvSessions]
-  );
-  const interviewParts = useMemo(
-    () => partitionSessionsByRecency(interviewSessions),
-    [interviewSessions]
-  );
   const englishParts = useMemo(
     () => partitionSessionsByRecency(englishSessions),
     [englishSessions]
@@ -120,88 +98,8 @@ export function WorkspaceSideRailHub({
         </button>
       ) : null}
 
-      <ZoneBlock title={t('zoneCareer')} className="pt-2 pr-10">
-        <AssetIcon
-          icon={Plus}
-          tone="resume"
-          label={t('assetNewResume')}
-          onClick={() => onOpenCv?.()}
-        />
-        <AssetIcon
-          icon={Gauge}
-          tone="readiness"
-          label={t('assetReadiness')}
-          onClick={() => push(`/${locale}/interview/readiness`)}
-        />
-        <AssetIcon
-          icon={Mic}
-          tone="interview"
-          label={t('tileInterview')}
-          onClick={() => push(`/${locale}/interview`)}
-        />
-
-        {cvLoading ? (
-          <AssetSkeleton />
-        ) : (
-          <>
-            {cvParts.recent.map((session, index) => (
-              <CvSessionIcon
-                key={session.session_id}
-                session={session}
-                index={index}
-                t={t}
-                onOpen={() => onOpenCvSession?.(session.session_id)}
-              />
-            ))}
-            <CollapsibleOlder
-              label={t('olderResumes', { count: cvParts.older.length })}
-              itemCount={cvParts.older.length}
-            >
-              {cvParts.older.map((session, index) => (
-                <CvSessionIcon
-                  key={session.session_id}
-                  session={session}
-                  index={cvParts.recent.length + index}
-                  t={t}
-                  onOpen={() => onOpenCvSession?.(session.session_id)}
-                />
-              ))}
-            </CollapsibleOlder>
-          </>
-        )}
-
-        {interviewParts.recent.map((session, index) => (
-          <AgentSessionIcon
-            key={session.session_id}
-            icon={Headphones}
-            tone="interview"
-            session={session}
-            index={index}
-            prefix={t('sessionInterview')}
-            onOpen={() =>
-              onOpenAgentSession?.(MOCK_INTERVIEW_AGENT_ID, session.session_id)
-            }
-          />
-        ))}
-        <CollapsibleOlder
-          label={t('olderInterviews', { count: interviewParts.older.length })}
-          itemCount={interviewParts.older.length}
-        >
-          {interviewParts.older.map((session, index) => (
-            <AgentSessionIcon
-              key={session.session_id}
-              icon={Headphones}
-              tone="muted"
-              session={session}
-              index={interviewParts.recent.length + index}
-              prefix={t('sessionInterview')}
-              onOpen={() =>
-                onOpenAgentSession?.(MOCK_INTERVIEW_AGENT_ID, session.session_id)
-              }
-            />
-          ))}
-        </CollapsibleOlder>
-
+      <ZoneBlock title={t('tileEnglish')} className="pt-2 pr-10">
+        {englishLoading ? <AssetSkeleton /> : null}
         {englishParts.recent.map((session, index) => (
           <AgentSessionIcon
             key={session.session_id}
@@ -235,15 +133,6 @@ export function WorkspaceSideRailHub({
             />
           ))}
         </CollapsibleOlder>
-      </ZoneBlock>
-
-      <ZoneBlock title={t('zoneWork')}>
-        <AssetIcon
-          icon={Briefcase}
-          tone="work"
-          label={t('tileJobs')}
-          onClick={() => push(`/${locale}/jobs`)}
-        />
       </ZoneBlock>
 
       <ZoneBlock title={t('zoneBusiness')}>
@@ -314,30 +203,6 @@ function CollapsibleOlder({
         <div className={cn('mt-1', HUB_ASSET_GRID_CLASS)}>{children}</div>
       ) : null}
     </div>
-  );
-}
-
-function CvSessionIcon({
-  session,
-  index,
-  t,
-  onOpen,
-}: {
-  session: AgentSessionSummary;
-  index: number;
-  t: ReturnType<typeof useTranslations<'cv.railHub'>>;
-  onOpen: () => void;
-}) {
-  const exited = session.status === 'exited';
-  const emptyTitle = !session.title?.trim();
-  const icon = exited ? ScrollText : FileText;
-  return (
-    <AssetIcon
-      icon={icon}
-      tone={exited || emptyTitle ? 'muted' : 'resume'}
-      label={formatResumeLabel(session.title, index, t)}
-      onClick={onOpen}
-    />
   );
 }
 
@@ -413,19 +278,6 @@ function AssetSkeleton() {
       ))}
     </>
   );
-}
-
-function formatResumeLabel(
-  title: string,
-  index: number,
-  t: (key: 'resumeIndex', values: { index: number }) => string
-): string {
-  const trimmed = title?.trim();
-  if (trimmed) {
-    if (trimmed.length <= 12) return trimmed;
-    return `${trimmed.slice(0, 11)}…`;
-  }
-  return t('resumeIndex', { index: index + 1 });
 }
 
 function formatSessionShort(

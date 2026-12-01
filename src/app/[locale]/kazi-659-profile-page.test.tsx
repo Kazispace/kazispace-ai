@@ -33,14 +33,18 @@ vi.mock('@/lib/api-client', () => ({
 // React tracks the last value it set on a controlled input via a wrapped
 // property setter; assigning `.value` directly and dispatching 'input' is a
 // no-op from React's perspective. Go through the native setter instead.
-function setInputValue(input: HTMLInputElement, value: string) {
+function setTextAreaValue(textarea: HTMLTextAreaElement, value: string) {
   const nativeSetter = Object.getOwnPropertyDescriptor(
-    window.HTMLInputElement.prototype,
+    window.HTMLTextAreaElement.prototype,
     'value'
   )!.set!;
-  nativeSetter.call(input, value);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
+  nativeSetter.call(textarea, value);
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
 }
+
+// ❌ Former: these tests edited the Target role input. ✅ KAZI-1560: target role (with career goal,
+// current status, work experience and weekly hours) is no longer on the form; they edit Education.
+const educationSelector = 'textarea[placeholder="educationPlaceholder"]';
 
 import ProfilePage from '@/app/[locale]/(workspace)/profile/page';
 
@@ -125,7 +129,7 @@ describe('KAZI-659 /profile page', () => {
   it('loads the current user via getMe and renders the form once logged in', async () => {
     getMeMock.mockResolvedValue({
       success: true,
-      data: sampleUser({ targetRole: 'Backend Engineer' }),
+      data: sampleUser({ targetRole: 'Backend Engineer', education: 'BA English' }),
     });
 
     await act(async () => {
@@ -140,20 +144,84 @@ describe('KAZI-659 /profile page', () => {
     expect(getMeMock).toHaveBeenCalled();
     const form = host?.querySelector('form');
     expect(form).not.toBeNull();
-    const targetRoleInput = host?.querySelector('input[placeholder="targetRolePlaceholder"]') as
-      | HTMLInputElement
-      | undefined;
-    expect(targetRoleInput?.value).toBe('Backend Engineer');
+    const education = host?.querySelector(educationSelector) as HTMLTextAreaElement | undefined;
+    expect(education?.value).toBe('BA English');
+    // KAZI-1560: the career fields are gone from the form.
+    expect(host?.querySelector('input[placeholder="targetRolePlaceholder"]')).toBeNull();
+    for (const key of [
+      'careerGoalLabel',
+      'targetRoleLabel',
+      'currentStatusLabel',
+      'experienceLabel',
+      'weeklyHoursLabel',
+      'goals.better_job',
+      'statuses.job_seeker',
+    ]) {
+      expect(host?.textContent).not.toContain(key);
+    }
+  });
+
+  // KAZI-1560: completeness is decided by the server (`profile_completion`); the page never names a
+  // field the form no longer has, and asks for nothing when only those are missing.
+  it('never names a removed field in the completion banner', async () => {
+    getMeMock.mockResolvedValue({
+      success: true,
+      data: sampleUser({
+        profileCompletion: {
+          overallPct: 50,
+          minimumComplete: false,
+          minimumFieldsCompleted: 3,
+          minimumFieldsTotal: 6,
+          missingMinimum: ['career_goal', 'target_role', 'english_level'],
+        },
+      }),
+    });
+    await act(async () => {
+      root!.render(<ProfilePage params={{ locale: 'en' }} />);
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(host?.textContent).toContain('completionBannerTitle');
+    expect(host?.textContent).toContain('missingFields.english_level');
+    expect(host?.textContent).not.toContain('missingFields.career_goal');
+    expect(host?.textContent).not.toContain('missingFields.target_role');
+  });
+
+  it('shows no banner or gate when only removed fields are missing', async () => {
+    getMeMock.mockResolvedValue({
+      success: true,
+      data: sampleUser({
+        profileCompletion: {
+          overallPct: 50,
+          minimumComplete: false,
+          minimumFieldsCompleted: 3,
+          minimumFieldsTotal: 6,
+          missingMinimum: ['career_goal', 'target_role', 'weekly_hours_budget'],
+        },
+      }),
+    });
+    await act(async () => {
+      root!.render(<ProfilePage params={{ locale: 'en' }} />);
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(host?.querySelector('form')).not.toBeNull();
+    expect(host?.textContent).not.toContain('completionBannerTitle');
+    expect(host?.textContent).not.toContain('gateContextGeneral');
   });
 
   it('saves a changed field and shows a success toast', async () => {
     getMeMock.mockResolvedValue({
       success: true,
-      data: sampleUser({ targetRole: 'Backend Engineer' }),
+      data: sampleUser({ targetRole: 'Backend Engineer', education: 'BA' }),
     });
     patchMeMock.mockResolvedValue({
       success: true,
-      data: sampleUser({ targetRole: 'Staff Engineer' }),
+      data: sampleUser({ targetRole: 'Backend Engineer', education: 'MA Linguistics' }),
     });
 
     await act(async () => {
@@ -164,11 +232,9 @@ describe('KAZI-659 /profile page', () => {
       await Promise.resolve();
     });
 
-    const targetRoleInput = host!.querySelector(
-      'input[placeholder="targetRolePlaceholder"]'
-    ) as HTMLInputElement;
+    const education = host!.querySelector(educationSelector) as HTMLTextAreaElement;
     await act(async () => {
-      setInputValue(targetRoleInput, 'Staff Engineer');
+      setTextAreaValue(education, 'MA Linguistics');
     });
 
     const form = host!.querySelector('form') as HTMLFormElement;
@@ -177,9 +243,8 @@ describe('KAZI-659 /profile page', () => {
       await Promise.resolve();
     });
 
-    expect(patchMeMock).toHaveBeenCalledWith(
-      expect.objectContaining({ target_role: 'Staff Engineer' })
-    );
+    // Only the changed field is sent; the hidden target role is not.
+    expect(patchMeMock).toHaveBeenCalledWith({ education_text: 'MA Linguistics' });
     expect(showToastMock).toHaveBeenCalledWith('saveSuccess', 'info');
   });
 
@@ -198,11 +263,9 @@ describe('KAZI-659 /profile page', () => {
       await Promise.resolve();
     });
 
-    const targetRoleInput = host!.querySelector(
-      'input[placeholder="targetRolePlaceholder"]'
-    ) as HTMLInputElement;
+    const education = host!.querySelector(educationSelector) as HTMLTextAreaElement;
     await act(async () => {
-      setInputValue(targetRoleInput, 'Staff Engineer');
+      setTextAreaValue(education, 'MA Linguistics');
     });
 
     const form = host!.querySelector('form') as HTMLFormElement;
@@ -275,12 +338,12 @@ describe('KAZI-659 /profile page', () => {
     });
 
     it('an unchanged value is not sent with other changes', async () => {
-      patchMeMock.mockResolvedValue({ success: true, data: sampleUser({ nativeLanguage: 'uz', targetRole: 'Lead' }) });
+      patchMeMock.mockResolvedValue({ success: true, data: sampleUser({ nativeLanguage: 'uz', education: 'Lead' }) });
       await load('uz');
-      const input = host!.querySelector('input[placeholder="targetRolePlaceholder"]') as HTMLInputElement;
-      await act(async () => setInputValue(input, 'Lead'));
+      const textarea = host!.querySelector(educationSelector) as HTMLTextAreaElement;
+      await act(async () => setTextAreaValue(textarea, 'Lead'));
       await submit();
-      expect(patchMeMock).toHaveBeenCalledWith({ target_role: 'Lead' });
+      expect(patchMeMock).toHaveBeenCalledWith({ education_text: 'Lead' });
     });
   });
 });

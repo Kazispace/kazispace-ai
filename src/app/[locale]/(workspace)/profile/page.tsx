@@ -20,6 +20,7 @@ import { canEnterCvBuilder } from "@/lib/nba-display";
 import {
   formatMissingFieldFallback,
   isKnownMissingMinimumField,
+  visibleMissingMinimumFields,
 } from "@/lib/profile-completion";
 import {
   LOCALE_LABELS,
@@ -36,6 +37,11 @@ interface ProfilePageProps {
   params: { locale: string };
 }
 
+/**
+ * KAZI-1560: career goal, target role, current status, work experience and weekly hours are no
+ * longer on the form. They stay in the form state, loaded from the user, so a save never sends
+ * them (unchanged fields are not sent).
+ */
 type ProfileForm = {
   displayName: string;
   country: string;
@@ -200,6 +206,12 @@ function ProfilePageContent({ locale }: { locale: string }) {
   const routeLocale = isSupportedLocale(locale) ? locale : null;
   const preferenceMismatch =
     loadedPreference && routeLocale && loadedPreference !== routeLocale;
+  // KAZI-1560: the server decides completeness (`profile_completion`). The career fields are no
+  // longer on this form, so never name them; if only those are missing, ask for nothing.
+  const visibleMissing = visibleMissingMinimumFields(profileCompletion?.missingMinimum ?? []);
+  const needsCompletion = Boolean(
+    profileCompletion && !profileCompletion.minimumComplete && visibleMissing.length > 0
+  );
 
   const applyLoadedUser = useCallback(
     (user: User) => {
@@ -323,8 +335,7 @@ function ProfilePageContent({ locale }: { locale: string }) {
     <ProfilePageShell locale={locale} backToChat={backToChat}>
       <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-2">{t("title")}</h1>
-        {(returnToCv ||
-          (profileCompletion && !profileCompletion.minimumComplete)) && (
+        {(returnToCv || needsCompletion) && (
           <p className="text-sm text-gray-600 mb-4 leading-relaxed">
             {returnToCv ? t("gateContextCv") : t("gateContextGeneral")}
           </p>
@@ -348,16 +359,14 @@ function ProfilePageContent({ locale }: { locale: string }) {
             </Button>
           </div>
         )}
-        {profileCompletion &&
-          !profileCompletion.minimumComplete &&
-          profileCompletion.missingMinimum.length > 0 && (
+        {needsCompletion && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-4">
               <p className="text-sm font-medium text-amber-900">
                 {t("completionBannerTitle")}
               </p>
               <p className="text-xs text-amber-800 mt-1">{t("completionBannerHint")}</p>
               <ul className="text-xs text-amber-900 mt-2 list-disc pl-4 space-y-0.5">
-                {profileCompletion.missingMinimum.map((field) => (
+                {visibleMissing.map((field) => (
                   <li key={field}>{missingFieldLabel(field, t)}</li>
                 ))}
               </ul>
@@ -387,31 +396,6 @@ function ProfilePageContent({ locale }: { locale: string }) {
                   <option value="UZ">{t("countries.uz")}</option>
                   <option value="CN">{t("countries.cn")}</option>
                 </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
-                  {t("careerGoalLabel")}
-                </label>
-                <select
-                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
-                  value={form.careerGoal}
-                  onChange={(e) => setForm({ ...form, careerGoal: e.target.value })}
-                >
-                  <option value="">{t("careerGoalUnset")}</option>
-                  <option value="better_job">{t("goals.better_job")}</option>
-                  <option value="interview_prep">{t("goals.interview_prep")}</option>
-                  <option value="cv_build">{t("goals.cv_build")}</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
-                  {t("targetRoleLabel")}
-                </label>
-                <Input
-                  value={form.targetRole}
-                  onChange={(e) => setForm({ ...form, targetRole: e.target.value })}
-                  placeholder={t("targetRolePlaceholder")}
-                />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">
@@ -464,38 +448,6 @@ function ProfilePageContent({ locale }: { locale: string }) {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1 block">
-                  {t("weeklyHoursLabel")}
-                </label>
-                <select
-                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
-                  value={form.weeklyHoursBudget}
-                  onChange={(e) => setForm({ ...form, weeklyHoursBudget: e.target.value })}
-                >
-                  <option value="">{t("weeklyHoursUnset")}</option>
-                  <option value="5">{t("weeklyHoursOptions.five")}</option>
-                  <option value="10">{t("weeklyHoursOptions.ten")}</option>
-                  <option value="15">{t("weeklyHoursOptions.fifteen")}</option>
-                  <option value="20">{t("weeklyHoursOptions.twenty")}</option>
-                  <option value="30">{t("weeklyHoursOptions.thirty")}</option>
-                </select>
-                <p className="text-xs text-gray-500 mt-1">{t("weeklyHoursHint")}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
-                  {t("currentStatusLabel")}
-                </label>
-                <select
-                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
-                  value={form.currentStatus}
-                  onChange={(e) => setForm({ ...form, currentStatus: e.target.value })}
-                >
-                  <option value="student">{t("statuses.student")}</option>
-                  <option value="employed">{t("statuses.employed")}</option>
-                  <option value="job_seeker">{t("statuses.job_seeker")}</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
                   {t("educationLabel")}
                 </label>
                 <textarea
@@ -503,17 +455,6 @@ function ProfilePageContent({ locale }: { locale: string }) {
                   placeholder={t("educationPlaceholder")}
                   value={form.education}
                   onChange={(e) => setForm({ ...form, education: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">
-                  {t("experienceLabel")}
-                </label>
-                <textarea
-                  className="w-full text-sm border border-input rounded-md p-3 min-h-[120px] bg-background"
-                  placeholder={t("experiencePlaceholder")}
-                  value={form.experience}
-                  onChange={(e) => setForm({ ...form, experience: e.target.value })}
                 />
               </div>
             </CardContent>

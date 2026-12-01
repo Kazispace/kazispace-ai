@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'KaziSpace - AI Career Coach',
-  description: 'AI-powered career preparation platform for Central Asia',
+  title: 'KaziSpace — your AI partner for learning English',
+  description:
+    'Micro practice that adapts to you, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam.',
 };
 
 export default function RootLayout({

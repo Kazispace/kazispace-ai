@@ -45,6 +45,7 @@ import {
   type SessionNavViewTab,
   type SessionViewRow,
 } from '@/lib/session-nav';
+import { isListedAgent } from '@/lib/agents/registry';
 import { CLINIC_SPACE_ID, isArchivedSpaceTemplate } from '@/lib/spaces/constants';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import {
@@ -177,7 +178,10 @@ export function SessionNavPanel({
   const listScrollRef = useRef<HTMLUListElement>(null);
 
   const agentRows = useMemo(() => {
-    const base = buildSessionNavRows(locale, t('clinic'));
+    // KAZI-1560: job/CV/interview agents are no longer offered in any list.
+    const base = buildSessionNavRows(locale, t('clinic')).filter(
+      (row) => !row.agentId || isListedAgent(row.agentId)
+    );
     return filterSessionNavRows(enrichSessionNavRows(base, sessionsByAgent), listQuery);
   }, [listQuery, locale, sessionsByAgent, t]);
 
@@ -189,7 +193,9 @@ export function SessionNavPanel({
   const sessionRows = useMemo(
     () =>
       filterSessionViewRows(
-        buildSessionViewRows(locale, t('clinic'), sessionsByAgent),
+        buildSessionViewRows(locale, t('clinic'), sessionsByAgent).filter(
+          (row) => !row.agentId || isListedAgent(row.agentId)
+        ),
         listQuery
       ),
     [listQuery, locale, sessionsByAgent, t]

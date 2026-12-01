@@ -3,6 +3,7 @@
 import { ChatNextActions } from "@/components/clinic/chat-next-actions";
 import { StrategySelectActions } from "@/components/clinic/strategy-select-actions";
 import { partitionNextActions } from "@/lib/strategy-select";
+import { englishOnlyNextActions } from "@/lib/english-only";
 import { cn } from "@/lib/utils";
 import type { ChatNextAction } from "@/types/chat-envelope";
 
@@ -28,7 +29,8 @@ export function MessageEnrichmentActions({
   placement = "inline",
   className,
 }: MessageEnrichmentActionsProps) {
-  const { strategyActions, genericActions } = partitionNextActions(actions);
+  // KAZI-1560: job / CV / interview actions (and the CV strategy choice) never render.
+  const { strategyActions, genericActions } = partitionNextActions(englishOnlyNextActions(actions));
   const strategyReadOnly = strategyActions.length > 0 && !onAction;
   const showStrategy = strategyActions.length > 0;
   const showGeneric = genericActions.length > 0 && Boolean(onAction);

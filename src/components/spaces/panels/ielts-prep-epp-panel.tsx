@@ -5,13 +5,9 @@ import { useTranslations } from 'next-intl';
 
 import { EppPassportHome } from '@/components/english/epp-passport-home';
 import { EppPassportSkeleton } from '@/components/english/epp-passport-skeleton';
-import { EppSampleJobsPanel } from '@/components/english/epp-sample-jobs-panel';
 import { EnglishAbilitySection } from '@/components/spaces/panels/english-ability-section';
 import { Button } from '@/components/ui/button';
-import {
-  useEnglishProfile,
-  useEnglishSampleJobs,
-} from '@/hooks/use-english-profile';
+import { useEnglishProfile } from '@/hooks/use-english-profile';
 import { EPP_PROFILE_ENABLED } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store';
@@ -44,10 +40,6 @@ export function IeltsPrepEppPanel({ locale, spaceId, className }: IeltsPrepEppPa
   const showPassport =
     profile != null &&
     (profileStatus === 'ready' || profileStatus === 'active');
-
-  const { sampleJobs } = useEnglishSampleJobs(profile?.display_level, {
-    enabled: EPP_PROFILE_ENABLED && isLoggedIn && showPassport,
-  });
 
   if (!isLoggedIn) {
     return (
@@ -98,16 +90,8 @@ export function IeltsPrepEppPanel({ locale, spaceId, className }: IeltsPrepEppPa
             </div>
           ) : null}
 
-          {showPassport && profile ? (
-            <>
-              <EppPassportHome profile={profile} />
-              {sampleJobs ? (
-                <div id="sample-jobs" className="scroll-mt-4 px-4 pb-4">
-                  <EppSampleJobsPanel sampleJobs={sampleJobs} />
-                </div>
-              ) : null}
-            </>
-          ) : null}
+          {/* KAZI-1560: the sample-jobs list under the passport is gone (no job search any more). */}
+          {showPassport && profile ? <EppPassportHome profile={profile} /> : null}
         </>
       )}
     </div>

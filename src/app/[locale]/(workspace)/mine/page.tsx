@@ -16,7 +16,7 @@ import { planBadgeKey } from "@/lib/api-mappers";
 import { getMe } from "@/lib/api-client";
 import { syncUserLanguageCookies } from "@/lib/locale";
 import { resolveMineNbaAction } from "@/lib/nba-display";
-import { LogOut, ChevronRight, LayoutDashboard, CreditCard, FileText, Mic, Zap, Globe, Languages, User, Wallet } from "lucide-react";
+import { LogOut, ChevronRight, LayoutDashboard, CreditCard, Globe, Languages, Wallet } from "lucide-react";
 import { NbaActionCard } from "@/components/nba/nba-action-card";
 import { NbaActionCardSkeleton } from "@/components/nba/nba-action-card-skeleton";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
@@ -34,7 +34,7 @@ export default function MinePage({ params }: MinePageProps) {
   const router = useRouter();
   const { locale } = params;
   const { user, logout, token, isLoggedIn } = useAuthStore();
-  const { balance, plan, isLoading: billingLoading } = useBilling();
+  const { plan } = useBilling();
   const { nba: nbaResponse, isLoading: nbaLoading } = useNbaAction();
 
   const displayName = user?.displayName || "Guest User";
@@ -115,38 +115,9 @@ export default function MinePage({ params }: MinePageProps) {
         ) : isLoggedIn && nbaResponse?.next_best_action ? (
           <NbaActionCard
             locale={locale}
-            action={resolveMineNbaAction(nbaResponse.next_best_action, user)}
+            action={resolveMineNbaAction(nbaResponse.next_best_action)}
           />
         ) : null}
-
-        {/* Credits */}
-        <div className="grid grid-cols-3 gap-3">
-          <Card>
-            <CardContent className="p-4 text-center">
-              <FileText className="w-6 h-6 text-primary mx-auto mb-2" />
-              <div className="text-2xl font-bold text-kazi-navy">
-                {billingLoading ? "…" : (balance?.cvCredits ?? 0)}
-              </div>
-              <div className="text-xs text-workspace-secondary">{t("cvCreditsLabel")}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <Mic className="w-6 h-6 text-blue mx-auto mb-2" />
-              <div className="text-2xl font-bold text-kazi-navy">
-                {billingLoading ? "…" : (balance?.interviewCredits ?? 0)}
-              </div>
-              <div className="text-xs text-workspace-secondary">{t("mockInterviewsLabel")}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <Zap className="w-6 h-6 text-green mx-auto mb-2" />
-              <div className="text-2xl font-bold text-kazi-navy">0</div>
-              <div className="text-xs text-workspace-secondary">{t("streakLabel")}</div>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Upgrade Button */}
         <Link href={`/${locale}/subscription`}>
@@ -156,14 +127,8 @@ export default function MinePage({ params }: MinePageProps) {
         </Link>
 
         {/* Me, grouped as kazispace-ui D23 sets out: profile, settings, payments,
-            linked accounts, then sign out. Resumes and interview records are in Studio. */}
+            linked accounts, then sign out. */}
         <MeGroup title={t("profilePreferencesGroupTitle")}>
-          <MeLinkRow
-            href={`/${locale}/profile`}
-            icon={<User className="w-5 h-5 text-workspace-secondary" />}
-            label={t("targetRoleLabel")}
-            value={user?.targetRole}
-          />
           <MeLinkRow
             href={`/${locale}/profile`}
             icon={<Languages className="w-5 h-5 text-workspace-secondary" />}
