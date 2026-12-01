@@ -27,7 +27,7 @@
 		"noAccount": "New to KaziSpace?",
 		"switchToSignUp": "Sign up",
 		"entering": "Opening KaziSpace…",
-		"tagline": "Your AI partner for learning English"
+		"tagline": "Ingliz tilini o'rganishda AI hamrohingiz"
 	},
 	"mine": {
 		"title": "Profil",
@@ -119,9 +119,9 @@
 			"thirty": "20+ soat"
 		},
 		"completionBannerTitle": "Bir nechta asosiy maydonlar to'ldirilmagan",
-		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
+		"completionBannerHint": "Sizga mos mashqni taklif qilishimiz uchun quyidagi maydonlarni to'ldiring.",
 		"gateContextCv": "Rezyumeni davom ettirish uchun quyidagi maydonlarni to'ldiring.",
-		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
+		"gateContextGeneral": "To'liq profil sizga mos mashq va imtihon rejasini taklif qilishga yordam beradi.",
 		"preferenceMismatchHint": "Profil til afzalligi: {lang}. Interfeysni moslashtirasizmi?",
 		"preferenceMismatchAction": "{lang} ga o'tish",
 		"missingFields": {
@@ -158,20 +158,20 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "Upgrade to PRO",
+		"subscriptionTitle": "PRO'ga o'tish",
 		"creditsTitle": "Kreditlar sotib olish",
 		"proTab": "PRO obunasi",
 		"sprintTab": "Karyera sprinti",
-		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
+		"proTabDesc": "Cheksiz AI mashq hamda yozuv va nutq bo'yicha to'liq fikr-mulohaza.",
 		"sprintTabDesc": "Tez ishga tayyorlanish uchun tizimli qisqa muddatli rejalar.",
 		"proMonthlyName": "Oylik PRO",
 		"proAnnualName": "Yillik PRO",
 		"savePercentage": "Tejamkorlik 40%",
 		"billedAnnually": "Yiliga bir marta yechish",
-		"proFeature1": "Unlimited micro practice",
-		"proFeature2": "Adaptive practice for your exam",
-		"proFeature3": "Instant feedback on writing and speaking",
-		"proFeature4": "Your English passport, kept up to date",
+		"proFeature1": "Cheksiz mikromashq",
+		"proFeature2": "Imtihoningiz uchun moslashuvchan mashq",
+		"proFeature3": "Yozuv va nutq bo'yicha darhol fikr-mulohaza",
+		"proFeature4": "Doim yangilanib turadigan ingliz tili pasportingiz",
 		"freeFeature1": "1 ta rezyume loyihasi",
 		"freeFeature2": "1 ta suhbat mashqi",
 		"freeFeature3": "Faqat asosiy baholash",
@@ -294,20 +294,20 @@
 		}
 	},
 	"chat": {
-		"title": "{name} · AI partner for learning English",
+		"title": "{name} · ingliz tilini o'rganishda AI hamroh",
 		"backToClinic": "← Serík'ka qaytish",
 		"status": {
 			"online": "Onlayn",
 			"offline": "Oflayn"
 		},
 		"welcome": {
-			"greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
-			"prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
+			"greeting": "👋 Assalomu alaykum! Men — {name}, ingliz tilini o'rganishda AI hamrohingizman.",
+			"prompt": "Qaysi imtihonga tayyorlanayotganingizni yoki nimani mashq qilmoqchi ekaningizni ayting:",
 			"title": "Xush kelibsiz",
-			"desc": "Your AI partner for learning English"
+			"desc": "Ingliz tilini o'rganishda AI hamrohingiz"
 		},
 		"input": {
-			"placeholder": "Ask about English, or say what you'd like to practise…"
+			"placeholder": "Ingliz tili haqida so'rang yoki nimani mashq qilmoqchi ekaningizni ayting…"
 		},
 		"actions": {
 			"open_list": "Ish tavsiyalarini ko'rish",
@@ -388,14 +388,14 @@
 			"fluent": "Erkin"
 		},
 		"starter": {
-			"regionLabel": "Suggested starters",
+			"regionLabel": "Boshlash uchun takliflar",
 			"tryThese": "Bularni sinab ko'ring",
 			"collapse": "Yig'ish",
 			"caps": {
 				"ask": {
-					"label": "Ask anything",
-					"insert": "I have a question: ",
-					"desc": "Questions about English or your exam"
+					"label": "Istalgan savol",
+					"insert": "Savolim bor: ",
+					"desc": "Ingliz tili yoki imtihon haqidagi savollar"
 				},
 				"cv": {
 					"label": "Rezyume",
@@ -413,19 +413,19 @@
 					"desc": "Suhbat maslahatlari va mashq"
 				},
 				"grammar": {
-					"label": "Practise grammar",
-					"insert": "Give me a few grammar questions at my level",
-					"desc": "Short sets at your level"
+					"label": "Grammatika",
+					"insert": "Darajamga mos bir nechta grammatika savolini bering",
+					"desc": "Darajangizga mos qisqa to'plamlar"
 				},
 				"speaking": {
-					"label": "Practise speaking",
-					"insert": "Ask me a speaking question and mark my answer",
-					"desc": "A question, your answer, feedback"
+					"label": "Og'zaki nutq",
+					"insert": "Menga og'zaki savol bering va javobimni baholang",
+					"desc": "Savol, javobingiz, fikr-mulohaza"
 				},
 				"writing": {
-					"label": "Mark my writing",
-					"insert": "Mark this and show me a better version: ",
-					"desc": "A score and a better version"
+					"label": "Yozuvimni tekshirish",
+					"insert": "Buni tekshirib, yaxshilangan variantini ko'rsating: ",
+					"desc": "Baho va yaxshilangan variant"
 				}
 			},
 			"examples": {
@@ -435,12 +435,12 @@
 				"kzJobsShort": "Talab ishlar",
 				"interviewPrep": "Keyingi ish suhbatiga qanday tayyorlanaman? Ro'yxat bering",
 				"interviewPrepShort": "Suhbat ro'yxati",
-				"quickGrammar": "Give me 5 quick grammar questions at my level",
-				"quickGrammarShort": "Quick grammar",
-				"speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
+				"quickGrammar": "Darajamga mos 5 ta qisqa grammatika savolini bering",
+				"quickGrammarShort": "Tezkor grammatika",
+				"speakingPart2": "IELTS Speaking Part 2 mavzusini bering va javobimni baholang",
 				"speakingPart2Short": "Speaking Part 2",
-				"usefulWords": "Teach me 5 useful words for my exam, with example sentences",
-				"usefulWordsShort": "5 useful words"
+				"usefulWords": "Imtihonim uchun 5 ta foydali so'zni misol gaplar bilan o'rgating",
+				"usefulWordsShort": "5 ta foydali so'z"
 			}
 		},
 		"switching": "Mutaxassis almashtirilmoqda…",
@@ -452,7 +452,7 @@
 		"agentErrorFallback": "Mutaxassis mavjud emas — Serík'ka qaytdi",
 		"layerAria": "Joriy ish maydoni qatlami",
 		"layerClinic": "Serík",
-		"layerClinicActive": "Practising English with Serík",
+		"layerClinicActive": "Serík bilan ingliz tilini mashq qilish",
 		"layerAgentActive": "Mutaxassis sessiyasi faol",
 		"layerResolving": "Sessiyangiz tiklanmoqda…",
 		"historyLoading": "Suhbat yuklanmoqda…",
@@ -467,7 +467,7 @@
 		"parkResumeFailed": "Vazifani davom ettirib bo'lmadi"
 	},
 	"subscription": {
-		"title": "Upgrade to PRO",
+		"title": "PRO'ga o'tish",
 		"proTab": "PRO obuna",
 		"sprintTab": "Karyera Sprint",
 		"proMonthlyName": "PRO oylik",
@@ -644,7 +644,7 @@
 		"cta": "Davom etish",
 		"default": {
 			"title": "Keyingi qadamingiz",
-			"description": "Keep practising English with KaziSpace."
+			"description": "KaziSpace'da ingliz tilini mashq qilishni davom ettiring."
 		},
 		"complete_profile": {
 			"title": "Profilni to'ldiring",
@@ -671,12 +671,12 @@
 			"description": "Yangi mos lavozimlar paydo bo'ldi — eng yaxshisidan boshlang."
 		},
 		"upgrade_to_unlock_more": {
-			"title": "Unlock more with Pro",
-			"description": "Upgrade for unlimited practice and full feedback on writing and speaking."
+			"title": "Pro bilan ko'proq imkoniyat",
+			"description": "Cheksiz mashq hamda yozuv va nutq bo'yicha to'liq fikr-mulohaza uchun yangilang."
 		},
 		"use_pro_to_accelerate_results": {
 			"title": "Pro bilan o'sishni davom eting",
-			"description": "Use Pro to practise more and get full feedback."
+			"description": "Pro bilan ko'proq mashq qiling va to'liq fikr-mulohaza oling."
 		},
 		"edit_cv": {
 			"title": "Rezyume yarating",
@@ -684,7 +684,7 @@
 		},
 		"pay_upgrade": {
 			"title": "Tarifni yangilang",
-			"description": "Unlock Pro for more practice and full feedback."
+			"description": "Ko'proq mashq va to'liq fikr-mulohaza uchun Pro'ni oching."
 		}
 	},
 	"hub": {
@@ -1000,7 +1000,7 @@
 				"fluency_coherence": "Oqimlilik"
 			}
 		},
-		"workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions."
+		"workspaceHint": "Pasport ma'lumotlari va o'sish shu yerda; tez-tez bajariladigan amallar uchun quyidagi tugmalardan foydalaning."
 	},
 	"tma": {
 		"launching": "KaziSpace ochilmoqda…",
@@ -1030,100 +1030,100 @@
 	},
 	"home": {
 		"meta": {
-			"title": "KaziSpace — your AI partner for learning English",
-			"description": "Micro practice that adapts to you, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			"title": "KaziSpace — ingliz tilini o'rganishda AI hamrohingiz",
+			"description": "Sizga moslashadigan mikromashqlar va darhol fikr-mulohaza. Cambridge English, IELTS, Gaokao, CET-4 va CET-6 hamda Xitoy magistraturasiga kirish imtihoniga tayyorgarlik."
 		},
 		"nav": {
-			"features": "Features",
-			"tech": "Technology",
-			"modes": "Ways to practise"
+			"features": "Imkoniyatlar",
+			"tech": "Texnologiya",
+			"modes": "Mashq turlari"
 		},
-		"signUp": "Sign up",
-		"logIn": "Log in",
-		"openApp": "Open KaziSpace",
+		"signUp": "Ro'yxatdan o'tish",
+		"logIn": "Kirish",
+		"openApp": "KaziSpace'ni ochish",
 		"hero": {
-			"title": "A few minutes a day. Real progress in English.",
-			"body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
-			"imageAlt": "A virtual English tutor helping a learner practise on their phone",
-			"eyebrow": "Micro practice"
+			"title": "Kuniga bir necha daqiqa. Ingliz tilida haqiqiy o'sish.",
+			"body": "Ingliz tilini o'rganishda AI hamrohingiz. Bir necha daqiqadan, eng kerakli mavzuda.",
+			"imageAlt": "Virtual ingliz tili o'qituvchisi telefonda o'quvchiga mashq qilishda yordam bermoqda",
+			"eyebrow": "Mikromashq"
 		},
 		"exams": {
-			"title": "Exams",
+			"title": "Imtihonlar",
 			"cambridge": "Cambridge English",
 			"ielts": "IELTS",
-			"gaokao": "Gaokao English",
-			"cet": "CET-4 and CET-6",
-			"kaoyan": "Postgraduate entrance exam"
+			"gaokao": "Gaokao (ingliz tili)",
+			"cet": "CET-4 va CET-6",
+			"kaoyan": "Magistraturaga kirish imtihoni"
 		},
 		"features": {
-			"title": "Why it works",
+			"title": "Nega samarali",
 			"micro": {
-				"title": "Micro practice",
-				"body": "Minutes a set, any time."
+				"title": "Mikromashq",
+				"body": "Bir to'plamga bir necha daqiqa, istalgan vaqtda."
 			},
 			"adaptive": {
-				"title": "Adaptive practice",
-				"body": "Difficulty follows how you do."
+				"title": "Moslashuvchan mashq",
+				"body": "Qiyinlik natijangizga qarab o'zgaradi."
 			},
 			"feedback": {
-				"title": "Instant feedback",
-				"body": "Marked at once, with a better version."
+				"title": "Darhol fikr-mulohaza",
+				"body": "Darhol baholanadi, yaxshilangan varianti bilan."
 			}
 		},
 		"tech": {
-			"title": "Under the hood",
+			"title": "Ichki tuzilishi",
 			"native": {
-				"title": "AI native",
-				"body": "Built around AI from day one, not a chat box added on."
+				"title": "AI-native",
+				"body": "Birinchi kundan AI asosida yaratilgan, shunchaki chat qo'shilmagan."
 			},
 			"memory": {
-				"title": "Human-like memory",
-				"body": "Remembers your level, your mistakes and your goal."
+				"title": "Insonga o'xshash xotira",
+				"body": "Darajangiz, xatolaringiz va maqsadingizni eslab qoladi."
 			},
 			"react": {
-				"title": "Thinks as it acts",
-				"body": "ReAct: it reasons between steps and adjusts as you answer."
+				"title": "Harakat qilib turib o'ylaydi",
+				"body": "ReAct: har bir qadam orasida o'ylaydi va javoblaringizga moslashadi."
 			}
 		},
 		"modes": {
-			"title": "Four ways to practise",
+			"title": "To'rt xil mashq",
 			"exam": {
-				"title": "Exam practice",
-				"body": "Real question types, marked like the exam."
+				"title": "Imtihon mashqi",
+				"body": "Haqiqiy topshiriq turlari, imtihondagidek baholanadi."
 			},
 			"live": {
-				"title": "Call the host",
-				"body": "Speak live with a radio host."
+				"title": "Boshlovchi bilan aloqa",
+				"body": "Radio boshlovchisi bilan jonli efirda gaplashing."
 			},
 			"stories": {
-				"title": "Easy stories",
-				"body": "Stories at your level; your voice steers."
+				"title": "Yengil hikoyalar",
+				"body": "Darajangizga mos hikoyalar; syujetni ovozingiz bilan boshqarasiz."
 			},
 			"scenes": {
-				"title": "Scene dialogues",
-				"body": "Ordering food, asking the way, travelling."
+				"title": "Vaziyatli muloqotlar",
+				"body": "Ovqat buyurtma qilish, yo'l so'rash, sayohat."
 			}
 		},
 		"platforms": {
-			"title": "Use it where you are",
-			"web": "Web",
-			"webBody": "In any browser, on your computer or phone.",
-			"telegram": "Telegram mini app",
-			"wechat": "WeChat mini program",
-			"miniBody": "Open it inside the app you already use.",
-			"scan": "Scan to open"
+			"title": "O'zingizga qulay joyda foydalaning",
+			"web": "Veb",
+			"webBody": "Kompyuter yoki telefoningizdagi istalgan brauzerda.",
+			"telegram": "Telegram mini-ilovasi",
+			"wechat": "WeChat mini-dasturi",
+			"miniBody": "O'zingiz foydalanadigan ilova ichida oching.",
+			"scan": "Ochish uchun skanerlang"
 		},
 		"closing": {
-			"title": "Start today's micro practice"
+			"title": "Bugungi mikromashqni boshlang"
 		},
 		"footer": {
-			"company": "Company",
-			"contact": "Contact",
-			"legal": "Legal",
-			"terms": "Terms of service",
-			"privacy": "Privacy policy",
-			"language": "Language",
-			"copyright": "© {year} {company}. All rights reserved."
+			"company": "Kompaniya",
+			"contact": "Aloqa",
+			"legal": "Huquqiy ma'lumot",
+			"terms": "Foydalanish shartlari",
+			"privacy": "Maxfiylik siyosati",
+			"language": "Til",
+			"copyright": "© {year} {company}. Barcha huquqlar himoyalangan."
 		}
 	},
 	"exam": {
