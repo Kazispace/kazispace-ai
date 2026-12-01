@@ -27,7 +27,7 @@
 		"noAccount": "New to KaziSpace?",
 		"switchToSignUp": "Sign up",
 		"entering": "Opening KaziSpace…",
-		"tagline": "Your AI partner for learning English"
+		"tagline": "Ingliz tilini o'rganishda AI hamrohingiz"
 	},
 	"mine": {
 		"title": "Profil",
@@ -1030,100 +1030,100 @@
 	},
 	"home": {
 		"meta": {
-			"title": "KaziSpace — your AI partner for learning English",
-			"description": "Micro practice that adapts to you, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			"title": "KaziSpace — ingliz tilini o'rganishda AI hamrohingiz",
+			"description": "Sizga moslashadigan mikromashqlar va darhol fikr-mulohaza. Cambridge English, IELTS, Gaokao, CET-4 va CET-6 hamda Xitoy magistraturasiga kirish imtihoniga tayyorgarlik."
 		},
 		"nav": {
-			"features": "Features",
-			"tech": "Technology",
-			"modes": "Ways to practise"
+			"features": "Imkoniyatlar",
+			"tech": "Texnologiya",
+			"modes": "Mashq turlari"
 		},
-		"signUp": "Sign up",
-		"logIn": "Log in",
-		"openApp": "Open KaziSpace",
+		"signUp": "Ro'yxatdan o'tish",
+		"logIn": "Kirish",
+		"openApp": "KaziSpace'ni ochish",
 		"hero": {
-			"title": "A few minutes a day. Real progress in English.",
-			"body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
-			"imageAlt": "A virtual English tutor helping a learner practise on their phone",
-			"eyebrow": "Micro practice"
+			"title": "Kuniga bir necha daqiqa. Ingliz tilida haqiqiy o'sish.",
+			"body": "Ingliz tilini o'rganishda AI hamrohingiz. Bir necha daqiqadan, eng kerakli mavzuda.",
+			"imageAlt": "Virtual ingliz tili o'qituvchisi telefonda o'quvchiga mashq qilishda yordam bermoqda",
+			"eyebrow": "Mikromashq"
 		},
 		"exams": {
-			"title": "Exams",
+			"title": "Imtihonlar",
 			"cambridge": "Cambridge English",
 			"ielts": "IELTS",
-			"gaokao": "Gaokao English",
-			"cet": "CET-4 and CET-6",
-			"kaoyan": "Postgraduate entrance exam"
+			"gaokao": "Gaokao (ingliz tili)",
+			"cet": "CET-4 va CET-6",
+			"kaoyan": "Magistraturaga kirish imtihoni"
 		},
 		"features": {
-			"title": "Why it works",
+			"title": "Nega samarali",
 			"micro": {
-				"title": "Micro practice",
-				"body": "Minutes a set, any time."
+				"title": "Mikromashq",
+				"body": "Bir to'plamga bir necha daqiqa, istalgan vaqtda."
 			},
 			"adaptive": {
-				"title": "Adaptive practice",
-				"body": "Difficulty follows how you do."
+				"title": "Moslashuvchan mashq",
+				"body": "Qiyinlik natijangizga qarab o'zgaradi."
 			},
 			"feedback": {
-				"title": "Instant feedback",
-				"body": "Marked at once, with a better version."
+				"title": "Darhol fikr-mulohaza",
+				"body": "Darhol baholanadi, yaxshilangan varianti bilan."
 			}
 		},
 		"tech": {
-			"title": "Under the hood",
+			"title": "Ichki tuzilishi",
 			"native": {
-				"title": "AI native",
-				"body": "Built around AI from day one, not a chat box added on."
+				"title": "AI-native",
+				"body": "Birinchi kundan AI asosida yaratilgan, shunchaki chat qo'shilmagan."
 			},
 			"memory": {
-				"title": "Human-like memory",
-				"body": "Remembers your level, your mistakes and your goal."
+				"title": "Insonga o'xshash xotira",
+				"body": "Darajangiz, xatolaringiz va maqsadingizni eslab qoladi."
 			},
 			"react": {
-				"title": "Thinks as it acts",
-				"body": "ReAct: it reasons between steps and adjusts as you answer."
+				"title": "Harakat qilib turib o'ylaydi",
+				"body": "ReAct: har bir qadam orasida o'ylaydi va javoblaringizga moslashadi."
 			}
 		},
 		"modes": {
-			"title": "Four ways to practise",
+			"title": "To'rt xil mashq",
 			"exam": {
-				"title": "Exam practice",
-				"body": "Real question types, marked like the exam."
+				"title": "Imtihon mashqi",
+				"body": "Haqiqiy topshiriq turlari, imtihondagidek baholanadi."
 			},
 			"live": {
-				"title": "Call the host",
-				"body": "Speak live with a radio host."
+				"title": "Boshlovchi bilan aloqa",
+				"body": "Radio boshlovchisi bilan jonli efirda gaplashing."
 			},
 			"stories": {
-				"title": "Easy stories",
-				"body": "Stories at your level; your voice steers."
+				"title": "Yengil hikoyalar",
+				"body": "Darajangizga mos hikoyalar; syujetni ovozingiz bilan boshqarasiz."
 			},
 			"scenes": {
-				"title": "Scene dialogues",
-				"body": "Ordering food, asking the way, travelling."
+				"title": "Vaziyatli muloqotlar",
+				"body": "Ovqat buyurtma qilish, yo'l so'rash, sayohat."
 			}
 		},
 		"platforms": {
-			"title": "Use it where you are",
-			"web": "Web",
-			"webBody": "In any browser, on your computer or phone.",
-			"telegram": "Telegram mini app",
-			"wechat": "WeChat mini program",
-			"miniBody": "Open it inside the app you already use.",
-			"scan": "Scan to open"
+			"title": "O'zingizga qulay joyda foydalaning",
+			"web": "Veb",
+			"webBody": "Kompyuter yoki telefoningizdagi istalgan brauzerda.",
+			"telegram": "Telegram mini-ilovasi",
+			"wechat": "WeChat mini-dasturi",
+			"miniBody": "O'zingiz foydalanadigan ilova ichida oching.",
+			"scan": "Ochish uchun skanerlang"
 		},
 		"closing": {
-			"title": "Start today's micro practice"
+			"title": "Bugungi mikromashqni boshlang"
 		},
 		"footer": {
-			"company": "Company",
-			"contact": "Contact",
-			"legal": "Legal",
-			"terms": "Terms of service",
-			"privacy": "Privacy policy",
-			"language": "Language",
-			"copyright": "© {year} {company}. All rights reserved."
+			"company": "Kompaniya",
+			"contact": "Aloqa",
+			"legal": "Huquqiy ma'lumot",
+			"terms": "Foydalanish shartlari",
+			"privacy": "Maxfiylik siyosati",
+			"language": "Til",
+			"copyright": "© {year} {company}. Barcha huquqlar himoyalangan."
 		}
 	},
 	"exam": {

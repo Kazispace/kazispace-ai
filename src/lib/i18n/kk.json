@@ -27,7 +27,7 @@
 		"noAccount": "New to KaziSpace?",
 		"switchToSignUp": "Sign up",
 		"entering": "Opening KaziSpace…",
-		"tagline": "Your AI partner for learning English"
+		"tagline": "Ағылшын тілін үйренуге арналған AI серігіңіз"
 	},
 	"mine": {
 		"title": "Жеке кабинет",
@@ -1061,100 +1061,100 @@
 	},
 	"home": {
 		"meta": {
-			"title": "KaziSpace — your AI partner for learning English",
-			"description": "Micro practice that adapts to you, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			"title": "KaziSpace — ағылшын тілін үйренуге арналған AI серігіңіз",
+			"description": "Сізге бейімделетін микропрактика және лезде кері байланыс. Cambridge English, IELTS, Гаокао, CET-4 және CET-6, Қытайдағы магистратураға түсу емтиханына дайындық."
 		},
 		"nav": {
-			"features": "Features",
-			"tech": "Technology",
-			"modes": "Ways to practise"
+			"features": "Мүмкіндіктер",
+			"tech": "Технология",
+			"modes": "Жаттығу түрлері"
 		},
-		"signUp": "Sign up",
-		"logIn": "Log in",
-		"openApp": "Open KaziSpace",
+		"signUp": "Тіркелу",
+		"logIn": "Кіру",
+		"openApp": "KaziSpace-ті ашу",
 		"hero": {
-			"title": "A few minutes a day. Real progress in English.",
-			"body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
-			"imageAlt": "A virtual English tutor helping a learner practise on their phone",
-			"eyebrow": "Micro practice"
+			"title": "Күніне бірнеше минут. Ағылшын тілінде нақты прогресс.",
+			"body": "Ағылшын тілін үйренуге арналған AI серігіңіз. Бірнеше минуттан, ең қажетті тақырыпқа.",
+			"imageAlt": "Виртуалды ағылшын тілі мұғалімі телефонда оқушыға жаттығуға көмектесіп отыр",
+			"eyebrow": "Микропрактика"
 		},
 		"exams": {
-			"title": "Exams",
+			"title": "Емтихандар",
 			"cambridge": "Cambridge English",
 			"ielts": "IELTS",
-			"gaokao": "Gaokao English",
-			"cet": "CET-4 and CET-6",
-			"kaoyan": "Postgraduate entrance exam"
+			"gaokao": "Гаокао (ағылшын тілі)",
+			"cet": "CET-4 және CET-6",
+			"kaoyan": "Магистратураға түсу емтиханы"
 		},
 		"features": {
-			"title": "Why it works",
+			"title": "Неліктен тиімді",
 			"micro": {
-				"title": "Micro practice",
-				"body": "Minutes a set, any time."
+				"title": "Микропрактика",
+				"body": "Бір жиынтыққа бірнеше минут, кез келген уақытта."
 			},
 			"adaptive": {
-				"title": "Adaptive practice",
-				"body": "Difficulty follows how you do."
+				"title": "Бейімделгіш жаттығу",
+				"body": "Қиындығы нәтижеңізге қарай өзгереді."
 			},
 			"feedback": {
-				"title": "Instant feedback",
-				"body": "Marked at once, with a better version."
+				"title": "Лезде кері байланыс",
+				"body": "Бірден бағаланады, жақсартылған нұсқасымен."
 			}
 		},
 		"tech": {
-			"title": "Under the hood",
+			"title": "Ішкі құрылымы",
 			"native": {
-				"title": "AI native",
-				"body": "Built around AI from day one, not a chat box added on."
+				"title": "AI-native",
+				"body": "Алғашқы күннен AI негізінде жасалған, жай чат қосылмаған."
 			},
 			"memory": {
-				"title": "Human-like memory",
-				"body": "Remembers your level, your mistakes and your goal."
+				"title": "Адамға ұқсас жад",
+				"body": "Деңгейіңізді, қателеріңізді және мақсатыңызды есте сақтайды."
 			},
 			"react": {
-				"title": "Thinks as it acts",
-				"body": "ReAct: it reasons between steps and adjusts as you answer."
+				"title": "Әрекет ете отырып ойлайды",
+				"body": "ReAct: әр қадам арасында ойланып, жауаптарыңызға қарай бейімделеді."
 			}
 		},
 		"modes": {
-			"title": "Four ways to practise",
+			"title": "Жаттығудың төрт түрі",
 			"exam": {
-				"title": "Exam practice",
-				"body": "Real question types, marked like the exam."
+				"title": "Емтиханға жаттығу",
+				"body": "Нақты тапсырма түрлері, емтихандағыдай бағаланады."
 			},
 			"live": {
-				"title": "Call the host",
-				"body": "Speak live with a radio host."
+				"title": "Жүргізушімен байланыс",
+				"body": "Радио жүргізушісімен тікелей эфирде сөйлесіңіз."
 			},
 			"stories": {
-				"title": "Easy stories",
-				"body": "Stories at your level; your voice steers."
+				"title": "Жеңіл әңгімелер",
+				"body": "Деңгейіңізге сай әңгімелер; сюжетті дауысыңызбен басқарасыз."
 			},
 			"scenes": {
-				"title": "Scene dialogues",
-				"body": "Ordering food, asking the way, travelling."
+				"title": "Жағдаяттық диалогтар",
+				"body": "Тамақ тапсыру, жол сұрау, саяхат."
 			}
 		},
 		"platforms": {
-			"title": "Use it where you are",
-			"web": "Web",
-			"webBody": "In any browser, on your computer or phone.",
-			"telegram": "Telegram mini app",
-			"wechat": "WeChat mini program",
-			"miniBody": "Open it inside the app you already use.",
-			"scan": "Scan to open"
+			"title": "Өзіңізге ыңғайлы жерде қолданыңыз",
+			"web": "Веб",
+			"webBody": "Компьютердегі немесе телефондағы кез келген браузерде.",
+			"telegram": "Telegram мини-қолданбасы",
+			"wechat": "WeChat мини-бағдарламасы",
+			"miniBody": "Өзіңіз қолданып жүрген қолданбаның ішінде ашыңыз.",
+			"scan": "Ашу үшін сканерлеңіз"
 		},
 		"closing": {
-			"title": "Start today's micro practice"
+			"title": "Бүгінгі микропрактиканы бастаңыз"
 		},
 		"footer": {
-			"company": "Company",
-			"contact": "Contact",
-			"legal": "Legal",
-			"terms": "Terms of service",
-			"privacy": "Privacy policy",
-			"language": "Language",
-			"copyright": "© {year} {company}. All rights reserved."
+			"company": "Компания",
+			"contact": "Байланыс",
+			"legal": "Құқықтық ақпарат",
+			"terms": "Пайдалану шарттары",
+			"privacy": "Құпиялылық саясаты",
+			"language": "Тіл",
+			"copyright": "© {year} {company}. Барлық құқықтар қорғалған."
 		}
 	},
 	"exam": {
