@@ -142,6 +142,19 @@ describe('KAZI-659 /login page', () => {
     );
   });
 
+  it('KAZI-1562: says what KaziSpace is: the tagline under the logo, and the desktop intro', () => {
+    const html = renderToStaticMarkup(<LoginPage params={{ locale: 'en' }} />);
+    expect(html).toContain('data-testid="login-tagline"');
+    expect(html).toContain('>tagline<');
+    // The left half: heading, the three features, the technology names and (before the site is
+    // known) the international exams. Hidden below 1024px.
+    expect(html).toMatch(/class="hidden [^"]*lg:flex[^"]*" data-testid="login-intro"/);
+    for (const k of ['hero.title', 'features.micro.title', 'features.adaptive.title', 'features.feedback.title'])
+      expect(html).toContain(k);
+    expect(html).toContain('tech.native.title · tech.memory.title · tech.react.title');
+    expect(Array.from(html.matchAll(/data-exam="([a-z]+)"/g), (m) => m[1])).toEqual(['cambridge', 'ielts']);
+  });
+
   it('opened any other way: titled title, with a switch to sign up', async () => {
     window.history.replaceState(null, '', '/zh/login?redirect=%2Fzh%2Fchat');
     await act(async () => {

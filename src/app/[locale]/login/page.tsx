@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LoginIntro } from "@/components/home/login-intro";
 import { requestOtp, verifyOtp, getMe } from "@/lib/api-client";
 import { isValidOtpPhone } from "@/lib/api-mappers";
 import { topLevelHref } from "@/lib/top-level-nav";
@@ -188,7 +189,11 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     // above and below the card on a typical mobile viewport height. Anchor
     // near the top on small screens instead; revert to centered from `sm:`
     // up, where a shorter/wider viewport doesn't exaggerate the gap.
-    <div className="min-h-screen bg-gradient-to-br from-kazi-navy via-kazi-navy2 to-blue-950 flex items-start sm:items-center justify-center p-4 pt-12 sm:pt-4">
+    // KAZI-1562 (kazispace-ui Homepage 0.5, "Sign-in screen"): Radio's dark background (D48), and
+    // from 1024px a left half that says what KaziSpace is before the form asks for anything.
+    <div className="min-h-screen bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom lg:grid lg:grid-cols-2">
+      <LoginIntro />
+      <div className="flex min-h-screen items-start justify-center p-4 pt-12 sm:items-center sm:pt-4">
       <Card className="w-full max-w-md bg-white/95 backdrop-blur">
         <CardHeader className="text-center pb-2">
           {/* Brand logo, stacked variant for the light card (kazispace-ui decisions D10). */}
@@ -200,6 +205,9 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
             height={96}
             className="mx-auto mb-2 h-24 w-auto"
           />
+          <p className="text-sm text-workspace-secondary" data-testid="login-tagline">
+            {t("tagline")}
+          </p>
           <CardTitle className="text-xl" data-testid="login-title">
             {mode === "signup" ? t("signUpTitle") : t("title")}
           </CardTitle>
@@ -282,6 +290,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
           )}
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

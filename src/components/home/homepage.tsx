@@ -1,14 +1,28 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Globe, MessageCircle, Radio } from 'lucide-react';
+import {
+  BookOpen,
+  Brain,
+  CircleCheckBig,
+  Drama,
+  Globe,
+  GraduationCap,
+  MessageCircle,
+  Mic,
+  RefreshCw,
+  SlidersHorizontal,
+  Sparkles,
+  Timer,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { HomeCtas } from '@/components/home/home-ctas';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
-import { factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
+import { examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
 
 /**
- * KAZI-1245: the public homepage (kazispace-ui Homepage pattern 0.1, decision D30).
- * Not a chat and no product functions: what KaziSpace is, the way in, and the company,
+ * KAZI-1245: the public homepage (kazispace-ui Homepage pattern, decision D30); KAZI-1562 redraws
+ * it to Homepage 0.5 (D58). Not a chat and no product functions: what KaziSpace is, the way in, and the company,
  * contact and legal facts for the site it is served on.
  */
 export async function Homepage({
@@ -36,12 +50,25 @@ export async function Homepage({
   const aiFiling = fact('aiFilingNumber');
   const qr = fact('miniProgramQr');
 
-  // Owen, 2026-11-03: "only mention ET, Private audio station for now" (both sites).
+  // KAZI-1562 (kazispace-ui Homepage 0.5, D58): few words, much information. Every tile is a
+  // title and one line.
   const features = [
-    { id: 'english', Icon: Globe },
-    { id: 'radio', Icon: Radio },
+    { id: 'micro', Icon: Timer },
+    { id: 'adaptive', Icon: SlidersHorizontal },
+    { id: 'feedback', Icon: CircleCheckBig },
   ] as const;
-  const steps = ['ask', 'specialist', 'keep'] as const;
+  const tech = [
+    { id: 'native', Icon: Sparkles },
+    { id: 'memory', Icon: Brain },
+    { id: 'react', Icon: RefreshCw },
+  ] as const;
+  const modes = [
+    { id: 'exam', Icon: GraduationCap },
+    { id: 'live', Icon: Mic },
+    { id: 'stories', Icon: BookOpen },
+    { id: 'scenes', Icon: Drama },
+  ] as const;
+  const exams = examsFor(site);
   const cover = pickHomeCover();
 
   return (
@@ -68,8 +95,11 @@ export async function Homepage({
             <a href="#features" className="hover:text-workspace-text">
               {t('nav.features')}
             </a>
-            <a href="#how-it-works" className="hover:text-workspace-text">
-              {t('nav.howItWorks')}
+            <a href="#tech" className="hover:text-workspace-text">
+              {t('nav.tech')}
+            </a>
+            <a href="#modes" className="hover:text-workspace-text">
+              {t('nav.modes')}
             </a>
             <LocaleSwitcher locale={locale} variant="compact" />
           </nav>
@@ -80,13 +110,28 @@ export async function Homepage({
       </header>
 
       <main>
-        <section className="mx-auto flex max-w-[1120px] flex-col gap-10 px-4 py-10 md:flex-row md:items-center md:gap-16 md:py-24">
-          <div className="flex flex-1 flex-col gap-6">
+        <section className="mx-auto flex max-w-[1120px] flex-col gap-8 px-4 py-10 md:flex-row md:items-center md:gap-16 md:py-16">
+          <div className="flex flex-1 flex-col gap-5">
+            <span className="text-sm font-medium text-primary" data-testid="home-eyebrow">
+              {t('hero.eyebrow')}
+            </span>
             <h1 className="text-[30px] font-semibold leading-tight">{t('hero.title')}</h1>
             <p className="max-w-[480px] text-base text-workspace-secondary">{t('hero.body')}</p>
             <HomeCtas locale={locale} placement="hero" />
+            <div className="flex flex-wrap items-center gap-2" data-testid="home-exams">
+              <span className="text-[13px] font-medium text-workspace-muted">{t('exams.title')}</span>
+              {exams.map((id) => (
+                <span
+                  key={id}
+                  data-exam={id}
+                  className="rounded-full border border-workspace-border bg-white px-3 py-1.5 text-[13px] font-medium text-workspace-secondary"
+                >
+                  {t(`exams.${id}`)}
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="flex justify-center md:w-[480px]">
+          <div className="flex justify-center md:w-[400px]">
             {/* KAZI-1250: one of three covers, chosen per request (the page renders per request). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -102,48 +147,46 @@ export async function Homepage({
         </section>
 
         <section id="features" className="scroll-mt-20 bg-workspace-bg">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-12 md:gap-8 md:py-24">
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
             <h2 className="text-2xl font-semibold">{t('features.title')}</h2>
-            <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
+            <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
               {features.map(({ id, Icon }) => (
-                <li
-                  key={id}
-                  className="flex gap-4 rounded-xl border border-workspace-border bg-white p-4 md:flex-col md:gap-3 md:p-6"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-workspace-text">
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="flex flex-col gap-1">
-                    <span className="text-base font-semibold">{t(`features.${id}.title`)}</span>
-                    <span className="text-sm text-workspace-secondary">{t(`features.${id}.body`)}</span>
-                  </span>
-                </li>
+                <HomeTile key={id} Icon={Icon} title={t(`features.${id}.title`)} body={t(`features.${id}.body`)} />
               ))}
             </ul>
           </div>
         </section>
 
-        <section id="how-it-works" className="scroll-mt-20">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-12 md:gap-8 md:py-24">
-            <h2 className="text-2xl font-semibold">{t('steps.title')}</h2>
-            <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
-              {steps.map((id, i) => (
-                <li key={id} className="flex gap-4 md:flex-col md:gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-white">
-                    {i + 1}
-                  </span>
-                  <span className="flex flex-col gap-1">
-                    <span className="text-base font-semibold">{t(`steps.${id}.title`)}</span>
-                    <span className="text-sm text-workspace-secondary">{t(`steps.${id}.body`)}</span>
-                  </span>
-                </li>
+        {/* Radio's dark look (kazispace-ui D48), as on the tab bar, Radio and Scenes. */}
+        <section
+          id="tech"
+          className="scroll-mt-20 bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom text-radio-text"
+          data-testid="home-tech"
+        >
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
+            <h2 className="text-2xl font-semibold">{t('tech.title')}</h2>
+            <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
+              {tech.map(({ id, Icon }) => (
+                <HomeTile key={id} Icon={Icon} title={t(`tech.${id}.title`)} body={t(`tech.${id}.body`)} dark />
               ))}
-            </ol>
+            </ul>
+          </div>
+        </section>
+
+        <section id="modes" className="scroll-mt-20">
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
+            <h2 className="text-2xl font-semibold">{t('modes.title')}</h2>
+            {/* Two by two on a phone, one row of four on desktop. */}
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
+              {modes.map(({ id, Icon }) => (
+                <HomeTile key={id} Icon={Icon} title={t(`modes.${id}.title`)} body={t(`modes.${id}.body`)} stacked />
+              ))}
+            </ul>
           </div>
         </section>
 
         <section className="bg-workspace-bg">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-12 md:gap-8 md:py-24">
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
             <h2 className="text-2xl font-semibold">{t('platforms.title')}</h2>
             <ul className="grid gap-4 md:grid-cols-2 md:gap-6" data-testid="home-platforms">
               <li className="flex flex-col gap-2 rounded-xl border border-workspace-border bg-white p-4 md:p-6">
@@ -177,7 +220,7 @@ export async function Homepage({
         </section>
 
         <section>
-          <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-4 py-12 text-center md:py-24">
+          <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-4 py-10 text-center md:py-16">
             <h2 className="text-2xl font-semibold">{t('closing.title')}</h2>
             <HomeCtas locale={locale} placement="closing" />
           </div>
@@ -259,5 +302,47 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
       <span className="text-xs font-medium text-workspace-text">{title}</span>
       {children}
     </div>
+  );
+}
+
+/** One tile: an icon, a title and one line (kazispace-ui Homepage 0.5). */
+function HomeTile({
+  Icon,
+  title,
+  body,
+  dark = false,
+  stacked = false,
+}: {
+  Icon: LucideIcon;
+  title: string;
+  body: string;
+  /** On the technology section's dark background. */
+  dark?: boolean;
+  /** Icon above the text (the two-by-two mode tiles); otherwise beside it on a phone. */
+  stacked?: boolean;
+}) {
+  return (
+    <li
+      className={
+        (dark
+          ? 'border-transparent bg-radio-surface '
+          : 'border-workspace-border bg-white ') +
+        (stacked ? 'flex flex-col gap-3 ' : 'flex gap-4 md:flex-col md:gap-3 ') +
+        'rounded-xl border p-4 md:p-5'
+      }
+    >
+      <span
+        className={
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full ' +
+          (dark ? 'bg-white/10 text-radio-secondary' : 'bg-blue-50 text-workspace-secondary')
+        }
+      >
+        <Icon className="h-5 w-5" aria-hidden />
+      </span>
+      <span className="flex flex-col gap-1">
+        <span className={'text-base font-semibold ' + (dark ? 'text-radio-text' : '')}>{title}</span>
+        <span className={'text-sm ' + (dark ? 'text-radio-secondary' : 'text-workspace-secondary')}>{body}</span>
+      </span>
+    </li>
   );
 }

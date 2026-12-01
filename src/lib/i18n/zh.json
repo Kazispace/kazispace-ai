@@ -26,7 +26,8 @@
 		"switchToLogIn": "登录",
 		"noAccount": "还没有账号？",
 		"switchToSignUp": "注册",
-		"entering": "正在进入…"
+		"entering": "正在进入…",
+		"tagline": "你的 AI 英语学习伙伴"
 	},
 	"mine": {
 		"title": "个人中心",
@@ -1223,45 +1224,78 @@
 	},
 	"home": {
 		"meta": {
-			"title": "KaziSpace — 用 AI 学英语，找更好的工作",
-			"description": "和 AI 老师练英语，收听按你的水平讲述的互动英语故事。"
+			"title": "KaziSpace — 你的 AI 英语学习伙伴",
+			"description": "微练习，难度随你调整，答完马上有反馈。备考剑桥英语、雅思、高考英语、四六级和考研英语。"
 		},
 		"nav": {
-			"features": "功能",
-			"howItWorks": "怎么用"
+			"features": "产品特色",
+			"tech": "技术",
+			"modes": "练法"
 		},
 		"signUp": "注册",
 		"logIn": "登录",
 		"openApp": "打开 KaziSpace",
 		"hero": {
-			"title": "AI 英语，助你走向更好的职业",
-			"body": "和 AI 老师练英语，听按你的水平讲的互动英语故事。",
-			"imageAlt": "虚拟顾问通过手机为学习者提供一对一指导"
+			"title": "每天几分钟，英语真进步",
+			"body": "你的 AI 英语学习伙伴。每次几分钟，练你最需要的。",
+			"imageAlt": "虚拟英语老师在手机上陪学习者练习",
+			"eyebrow": "微练习"
+		},
+		"exams": {
+			"title": "支持的考试",
+			"cambridge": "剑桥英语",
+			"ielts": "雅思",
+			"gaokao": "高考英语",
+			"cet": "四六级",
+			"kaoyan": "考研英语"
 		},
 		"features": {
-			"title": "KaziSpace 能做什么",
-			"english": {
-				"title": "英语练习",
-				"body": "和 AI 老师练口语和写作，拿到一本标明你水平的英语护照。"
+			"title": "产品特色",
+			"micro": {
+				"title": "微练习",
+				"body": "几分钟一组，随时练"
 			},
-			"radio": {
-				"title": "个人电台",
-				"body": "用声音决定剧情走向的互动英语故事，按你的水平来讲。"
+			"adaptive": {
+				"title": "适应性练习",
+				"body": "难度跟着你走"
+			},
+			"feedback": {
+				"title": "及时反馈",
+				"body": "答完即评，附改进示范"
 			}
 		},
-		"steps": {
-			"title": "怎么用",
-			"ask": {
-				"title": "说出你的需要",
-				"body": "用你自己的话告诉 AI 伙伴。"
+		"tech": {
+			"title": "背后的技术",
+			"native": {
+				"title": "AI 原生",
+				"body": "为 AI 而生，不是加一个聊天框"
 			},
-			"specialist": {
-				"title": "专家接手",
-				"body": "合适的专家带着你已经说过的内容加入。"
+			"memory": {
+				"title": "类人记忆",
+				"body": "记得你的水平、错题和目标"
 			},
-			"keep": {
-				"title": "进度留着用",
-				"body": "你的英语水平和进度保存在工作室，下次接着用。"
+			"react": {
+				"title": "边执行边思考",
+				"body": "ReAct：先想再做，随你调整"
+			}
+		},
+		"modes": {
+			"title": "四种练法",
+			"exam": {
+				"title": "实战模拟",
+				"body": "真题题型，按考试评分"
+			},
+			"live": {
+				"title": "主播连线",
+				"body": "和主播实时开口说"
+			},
+			"stories": {
+				"title": "轻松故事",
+				"body": "按水平讲，声音选剧情"
+			},
+			"scenes": {
+				"title": "场景对话",
+				"body": "点餐、问路、旅行"
 			}
 		},
 		"platforms": {
@@ -1274,7 +1308,7 @@
 			"scan": "扫码打开"
 		},
 		"closing": {
-			"title": "从一场对话开始"
+			"title": "从今天的微练习开始"
 		},
 		"footer": {
 			"company": "公司",

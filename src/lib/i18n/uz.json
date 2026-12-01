@@ -26,7 +26,8 @@
 		"switchToLogIn": "Log in",
 		"noAccount": "New to KaziSpace?",
 		"switchToSignUp": "Sign up",
-		"entering": "Opening KaziSpace…"
+		"entering": "Opening KaziSpace…",
+		"tagline": "Your AI partner for learning English"
 	},
 	"mine": {
 		"title": "Profil",
@@ -1029,45 +1030,78 @@
 	},
 	"home": {
 		"meta": {
-			"title": "KaziSpace — AI English for a better career",
-			"description": "Practise English with an AI tutor and listen to interactive English stories at your level."
+			"title": "KaziSpace — your AI partner for learning English",
+			"description": "Micro practice that adapts to you, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
 		},
 		"nav": {
 			"features": "Features",
-			"howItWorks": "How it works"
+			"tech": "Technology",
+			"modes": "Ways to practise"
 		},
 		"signUp": "Sign up",
 		"logIn": "Log in",
 		"openApp": "Open KaziSpace",
 		"hero": {
-			"title": "AI English for a better career, globally",
-			"body": "Practise English with an AI tutor, and listen to interactive English stories made for your level.",
-			"imageAlt": "A virtual consultant giving a learner one-to-one advice on their phone"
+			"title": "A few minutes a day. Real progress in English.",
+			"body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
+			"imageAlt": "A virtual English tutor helping a learner practise on their phone",
+			"eyebrow": "Micro practice"
+		},
+		"exams": {
+			"title": "Exams",
+			"cambridge": "Cambridge English",
+			"ielts": "IELTS",
+			"gaokao": "Gaokao English",
+			"cet": "CET-4 and CET-6",
+			"kaoyan": "Postgraduate entrance exam"
 		},
 		"features": {
-			"title": "What KaziSpace does",
-			"english": {
-				"title": "English practice",
-				"body": "Speak and write with an AI tutor, and get an English passport that shows your level."
+			"title": "Why it works",
+			"micro": {
+				"title": "Micro practice",
+				"body": "Minutes a set, any time."
 			},
-			"radio": {
-				"title": "Personal radio",
-				"body": "Interactive English stories you steer with your voice, told at your level."
+			"adaptive": {
+				"title": "Adaptive practice",
+				"body": "Difficulty follows how you do."
+			},
+			"feedback": {
+				"title": "Instant feedback",
+				"body": "Marked at once, with a better version."
 			}
 		},
-		"steps": {
-			"title": "How it works",
-			"ask": {
-				"title": "Say what you need",
-				"body": "Tell your AI partner in your own words."
+		"tech": {
+			"title": "Under the hood",
+			"native": {
+				"title": "AI native",
+				"body": "Built around AI from day one, not a chat box added on."
 			},
-			"specialist": {
-				"title": "A specialist takes over",
-				"body": "The right specialist joins with what you already said."
+			"memory": {
+				"title": "Human-like memory",
+				"body": "Remembers your level, your mistakes and your goal."
 			},
-			"keep": {
-				"title": "Keep your progress",
-				"body": "Your English level and progress are saved in Studio for next time."
+			"react": {
+				"title": "Thinks as it acts",
+				"body": "ReAct: it reasons between steps and adjusts as you answer."
+			}
+		},
+		"modes": {
+			"title": "Four ways to practise",
+			"exam": {
+				"title": "Exam practice",
+				"body": "Real question types, marked like the exam."
+			},
+			"live": {
+				"title": "Call the host",
+				"body": "Speak live with a radio host."
+			},
+			"stories": {
+				"title": "Easy stories",
+				"body": "Stories at your level; your voice steers."
+			},
+			"scenes": {
+				"title": "Scene dialogues",
+				"body": "Ordering food, asking the way, travelling."
 			}
 		},
 		"platforms": {
@@ -1080,7 +1114,7 @@
 			"scan": "Scan to open"
 		},
 		"closing": {
-			"title": "Start with one conversation"
+			"title": "Start today's micro practice"
 		},
 		"footer": {
 			"company": "Company",
