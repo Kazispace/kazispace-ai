@@ -159,6 +159,22 @@ describe('Next-step card (NbaActionCard)', () => {
     expect(host.querySelector('a')?.getAttribute('href')).toBe('/en/subscription');
   });
 
+  it('hides complete_profile when only career fields are missing, keeps it otherwise', async () => {
+    const base = useAuthStore.getState().user!;
+    const withMissing = (missingMinimum: string[]) =>
+      useAuthStore.setState({
+        user: { ...base, profileCompletion: { minimumComplete: false, missingMinimum } } as User,
+      });
+
+    withMissing(['career_goal', 'target_role']);
+    await render(<NbaActionCard locale="en" action={nbaItem('complete_profile', '/profile')} />);
+    expect(host.innerHTML).toBe('');
+
+    withMissing(['career_goal', 'primary_country']);
+    await render(<NbaActionCard locale="en" action={nbaItem('complete_profile', '/profile')} />);
+    expect(host.querySelector('a')?.getAttribute('href')).toBe('/en/profile');
+  });
+
   it('keeps upgrade_to_unlock_more as an upgrade card to the plan page', async () => {
     await render(<NbaActionCard locale="en" action={nbaItem('upgrade_to_unlock_more')} />);
     expect(host.querySelector('a')?.getAttribute('href')).toBe('/en/subscription');

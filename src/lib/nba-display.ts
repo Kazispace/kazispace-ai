@@ -1,4 +1,5 @@
 import { isRetiredAppPath } from '@/lib/english-only';
+import { visibleMissingMinimumFields } from '@/lib/profile-completion';
 import type { NextBestActionItem, User } from '@/types';
 
 /**
@@ -49,9 +50,21 @@ export const HIDDEN_NBA_ACTION_TYPES: ReadonlySet<string> = new Set([
  */
 export function isHiddenNbaAction(
   action: Pick<NextBestActionItem, 'action_type' | 'redirect_url'>,
-  resolvedHref?: string
+  resolvedHref?: string,
+  missingMinimum?: readonly string[]
 ): boolean {
   if (HIDDEN_NBA_ACTION_TYPES.has(action.action_type)) return true;
+  // KAZI-1560 (ai #345 R1): the server may still count a user incomplete only for fields the
+  // profile form no longer shows (career goal, target role…). Then "Complete your profile"
+  // would open a form with nothing to fill in, so the card is not shown. When the user's
+  // completion is unknown (`undefined`), the card stays.
+  if (
+    action.action_type === 'complete_profile' &&
+    missingMinimum !== undefined &&
+    visibleMissingMinimumFields(missingMinimum).length === 0
+  ) {
+    return true;
+  }
   return isRetiredAppPath(action.redirect_url) || isRetiredAppPath(resolvedHref);
 }
 

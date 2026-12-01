@@ -7,6 +7,7 @@ import { Sparkles, User, Zap, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isHiddenNbaAction } from '@/lib/nba-display';
 import { resolveNbaHref } from '@/lib/nba-routing';
+import { useAuthStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { NextBestActionItem } from '@/types';
 
@@ -48,6 +49,7 @@ interface NbaActionCardProps {
 
 export function NbaActionCard({ locale, action, className }: NbaActionCardProps) {
   const t = useTranslations('nba');
+  const missingMinimum = useAuthStore((s) => s.user?.profileCompletion?.missingMinimum);
   const messages = (useMessages().nba ?? {}) as NbaMessages;
   const key = actionI18nKey(action.action_type);
   const Icon = ACTION_ICONS[action.action_type] ?? Sparkles;
@@ -63,7 +65,7 @@ export function NbaActionCard({ locale, action, className }: NbaActionCardProps)
   );
 
   // KAZI-1560: job / CV / interview next steps are no longer offered — render no card.
-  if (isHiddenNbaAction(action, href)) return null;
+  if (isHiddenNbaAction(action, href, missingMinimum)) return null;
 
   return (
     <div
