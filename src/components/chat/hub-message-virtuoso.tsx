@@ -1,5 +1,6 @@
 'use client';
 
+import { CHAT_ROW_WRAPPER, chatVirtuosoRowClass } from '@/lib/chat/virtuoso-row-class';
 import { type ReactNode } from 'react';
 import { Virtuoso } from 'react-virtuoso';
 
@@ -33,15 +34,16 @@ const HUB_MESSAGE_VIRTUOSO_COMPONENTS = {
   Header: HubMessageVirtuosoHeader,
 };
 
-function hubMessageItemClass(
+export function hubMessageItemClass(
   index: number,
   lastIndex: number,
   constrainToColumn: boolean
 ): string | undefined {
+  // A flex column in both branches, so the bubble's align-self works (KAZI-1556, D56; see CHAT_ROW_WRAPPER).
   if (!constrainToColumn) {
-    return index < lastIndex ? 'pb-3' : undefined;
+    return chatVirtuosoRowClass(index, lastIndex, 'pb-3');
   }
-  const parts = ['px-4 max-w-3xl mx-auto w-full'];
+  const parts = [CHAT_ROW_WRAPPER, 'px-4 max-w-3xl mx-auto w-full'];
   if (index === 0) parts.push('pt-4');
   parts.push(index < lastIndex ? 'pb-3' : 'pb-4');
   return parts.join(' ');

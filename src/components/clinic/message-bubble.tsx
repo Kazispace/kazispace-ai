@@ -258,7 +258,8 @@ export function MessageBubble({
       data-testid="message-bubble-row"
       data-align={widenForJobCards ? "wide" : isUser ? "end" : "center"}
     >
-      <div className={cn("flex min-w-0", widenForJobCards && !isUser && "self-start max-w-[85%]")}>
+      {/* A reply with job cards keeps its 92% row; its bubble is centred in it, like every assistant bubble (D56). */}
+      <div className={cn("flex min-w-0", widenForJobCards && !isUser && "self-center max-w-[85%]")}>
         <div className="flex flex-col gap-1 min-w-0">
           {/* D56: the sender's avatar sits on the name line above the bubble; the user's bubble has none. */}
           {!isUser && (
@@ -300,11 +301,11 @@ export function MessageBubble({
                 : "bg-user-bubble text-workspace-text border border-user-bubble-border rounded-br-[4px]"
               : variant === "agent"
                 ? isWorkspace
-                  ? "bg-workspace-active text-workspace-text border border-workspace-border rounded-bl-[4px]"
-                  : "bg-agent-bubble text-gray-900 border border-green-200/80 rounded-bl-[4px]"
+                  ? "bg-workspace-active text-workspace-text border border-workspace-border"
+                  : "bg-agent-bubble text-gray-900 border border-green-200/80"
                 : isWorkspace
-                  ? "bg-workspace-active text-workspace-text border border-workspace-border rounded-bl-[4px]"
-                  : "bg-clinic-bubble text-gray-800 border border-gray-200/80 rounded-bl-[4px]"
+                  ? "bg-workspace-active text-workspace-text border border-workspace-border"
+                  : "bg-clinic-bubble text-gray-800 border border-gray-200/80"
             )}
           >
             {renderAssistantContent()}

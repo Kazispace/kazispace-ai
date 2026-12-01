@@ -2,8 +2,9 @@
  * @vitest-environment jsdom
  *
  * KAZI-1556 (kazispace-ui Message bubble 0.4, D56). Owen, 2026-12-01: 「请扩大到80%。 且居中」; he chose
- * "AI 气泡居中，我的仍靠右" for every chat. A bubble is at most 80% of the conversation column; the user's sits on
- * the right with no avatar (80% of the screen on a phone: 80vw; from 768px, 80% of the column); the assistant's is centred, with its avatar on the name line above.
+ * "AI 气泡居中，我的仍靠右" for every chat. A bubble is at most 80% of the screen width on a phone (80vw) and 80% of
+ * the conversation column from 768px. The user's sits on the right with no avatar; the assistant's is centred, with
+ * its avatar on the name line above and no tail corner.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -15,6 +16,8 @@ vi.mock('next-intl', () => ({
 }));
 
 import { MessageBubble } from '@/components/clinic/message-bubble';
+import { CHAT_ROW_WRAPPER, chatVirtuosoRowClass } from '@/lib/chat/virtuoso-row-class';
+import { hubMessageItemClass } from '@/components/chat/hub-message-virtuoso';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -57,5 +60,25 @@ describe('KAZI-1556: bubble width and alignment (D56)', () => {
     // The name line comes before the bubble text.
     const text = Array.from(container.querySelectorAll('div')).find((d) => d.textContent === '本题为 AI 仿真题。')!;
     expect(sender.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A centred bubble has no tail pointing to one side (#343 R1, Message bubble 0.4).
+    expect(container.innerHTML).not.toContain('rounded-bl-[4px]');
+  });
+});
+
+
+// #343 R1: from 60 messages the lists are virtualized and each row gets a wrapper. It must stay a flex column, or
+// align-self is ignored and every bubble sits on the left at full width.
+describe('KAZI-1556: the virtualized row wrapper is a flex column', () => {
+  const isFlexColumn = (c: string | undefined) => !!c && c.split(/\s+/).includes('flex') && c.split(/\s+/).includes('flex-col');
+  it('Space and Clinic rows, last row included', () => {
+    expect(CHAT_ROW_WRAPPER).toBe('flex flex-col');
+    for (const gap of ['pb-3', 'pb-4'] as const) {
+      expect(isFlexColumn(chatVirtuosoRowClass(0, 5, gap))).toBe(true);
+      expect(chatVirtuosoRowClass(0, 5, gap)).toContain(gap);
+      expect(isFlexColumn(chatVirtuosoRowClass(5, 5, gap))).toBe(true);
+    }
+  });
+  it('Hub rows, inside and outside the column', () => {
+    for (const constrain of [true, false]) for (const i of [0, 3, 5]) expect(isFlexColumn(hubMessageItemClass(i, 5, constrain))).toBe(true);
   });
 });
