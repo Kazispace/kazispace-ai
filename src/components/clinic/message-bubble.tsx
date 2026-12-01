@@ -241,26 +241,22 @@ export function MessageBubble({
     return <span className="whitespace-pre-wrap">{content}</span>;
   };
 
-  // Assistant-only: job cards never attach to user turns, so this never widens user bubbles.
-  const widenForJobCards = showJobCards;
-
   return (
     <div
       className={cn(
         "flex flex-col gap-2 animate-fade-up min-w-0",
-        // KAZI-1556 (kazispace-ui Message bubble 0.4, D56): on a phone a bubble is at most 80% of the screen width
-        // (80vw; 80% of the padded column would be only ~72% of the screen); from 768px, 80% of the conversation
-        // column. The user's sits on the right, the assistant's and a specialist's centred.
-        widenForJobCards
-          ? "w-full max-w-[92%] self-center"
-          : cn("max-w-[80vw] md:max-w-[80%]", isUser ? "self-end" : "self-center")
+        // KAZI-1556 (kazispace-ui Message bubble 0.5, D56/D57): on a phone a bubble is at most 85% of the screen width
+        // (85vw; a share of the padded column would be less of the screen); from 768px, 85% of the conversation
+        // column. The user's sits on the right. An assistant or specialist row spans the column: its sender line
+        // sits at the column's left edge and its bubble is centred on its own (D57).
+        // A reply with job cards is laid out the same; only its cards get the wider 92% row (#344 R1).
+        isUser ? "max-w-[85vw] md:max-w-[85%] self-end" : "w-full self-stretch"
       )}
       data-testid="message-bubble-row"
-      data-align={widenForJobCards ? "wide" : isUser ? "end" : "center"}
+      data-align={isUser ? "end" : "center"}
     >
-      {/* A reply with job cards keeps its 92% row; its bubble is centred in it, like every assistant bubble (D56). */}
-      <div className={cn("flex min-w-0", widenForJobCards && !isUser && "self-center max-w-[85%]")}>
-        <div className="flex flex-col gap-1 min-w-0">
+      <div className={cn("flex min-w-0", !isUser && "w-full")}>
+        <div className={cn("flex flex-col gap-1 min-w-0", !isUser && "w-full")}>
           {/* D56: the sender's avatar sits on the name line above the bubble; the user's bubble has none. */}
           {!isUser && (
             <span className="flex items-center gap-2 px-1" data-testid="message-bubble-sender">
@@ -284,134 +280,144 @@ export function MessageBubble({
               ) : null}
             </span>
           )}
+          {/* D57: the reply column (85% wide) is centred; inside it the bubble and what belongs to it start at the
+              column's left edge, so a short reply lines up with a long one instead of floating to the middle. */}
           <div
             className={cn(
-              "px-4 py-3 rounded-[18px] text-[15px] leading-relaxed break-words",
-              isUser ? "font-medium" : "font-normal",
-              // web_search short-answer: denser body only. CitationList keeps its own
-              // text-sm; research keeps default Markdown long-form spacing (KAZI-225).
-              isWebSearchShortAnswer && "text-[14px] leading-snug",
-              !isUser &&
-                isLongFormAssistant &&
-                !isWorkspace &&
-                "text-gray-900",
-              isUser
-              ? isFailed
-                ? "bg-red-950/40 text-red-200 border border-red-800/60 rounded-br-[4px]"
-                : "bg-user-bubble text-workspace-text border border-user-bubble-border rounded-br-[4px]"
-              : variant === "agent"
-                ? isWorkspace
-                  ? "bg-workspace-active text-workspace-text border border-workspace-border"
-                  : "bg-agent-bubble text-gray-900 border border-green-200/80"
-                : isWorkspace
-                  ? "bg-workspace-active text-workspace-text border border-workspace-border"
-                  : "bg-clinic-bubble text-gray-800 border border-gray-200/80"
+              "flex flex-col gap-1 min-w-0",
+              !isUser && "self-center w-full max-w-[85vw] md:max-w-[85%] items-start"
             )}
+            data-testid="message-bubble-body"
           >
-            {renderAssistantContent()}
-            {showCitations && citations ? (
-              <CitationList
-                items={citations}
-                className={
-                  isWebSearchShortAnswer ? "max-h-40 [&_ul]:max-h-32" : undefined
-                }
-              />
-            ) : null}
-            {showEnglishTutorBlocks ? (
-              <EnglishTutorEnvelopeBlocks
-                components={customComponents ?? []}
-                locale={locale}
-                lowConfidence={lowConfidence}
-                onFocusComposer={onFocusComposer}
-                onExamSelect={onExamSelect}
-              />
-            ) : null}
-            {showEtForm && etForm ? (
-              <EtFormBlock
-                form={etForm}
-                active={etFormActive}
-                prefill={etFormPrefill}
-                onSubmit={actionsDisabled ? undefined : onEtFormSubmit}
-                // KAZI-1505 (Reply form 0.4.1 "Cancel", Chat row): sent through the same form channel as an answer.
-                onCancel={
-                  actionsDisabled || !onEtFormSubmit
-                    ? undefined
-                    : () => onEtFormSubmit(buildEtFormCancel(etForm, tForm("dropSent")))
-                }
-              />
-            ) : null}
-            {showCvForm && cvForm ? (
-              <CvFormBlock
-                form={cvForm}
-                active={etFormActive}
-                uploadEnabled={cvUploadEnabled}
-                onSubmit={actionsDisabled ? undefined : onEtFormSubmit}
-              />
-            ) : null}
-            {showNextActionRow ? (
-              <MessageEnrichmentActions
-                actions={nextActions}
-                locale={locale}
-                onAction={onNextAction}
+            <div
+              className={cn(
+                "px-4 py-3 rounded-[18px] text-[15px] leading-relaxed break-words",
+                isUser ? "font-medium" : "font-normal",
+                // web_search short-answer: denser body only. CitationList keeps its own
+                // text-sm; research keeps default Markdown long-form spacing (KAZI-225).
+                isWebSearchShortAnswer && "text-[14px] leading-snug",
+                !isUser &&
+                  isLongFormAssistant &&
+                  !isWorkspace &&
+                  "text-gray-900",
+                isUser
+                ? isFailed
+                  ? "bg-red-950/40 text-red-200 border border-red-800/60 rounded-br-[4px]"
+                  : "bg-user-bubble text-workspace-text border border-user-bubble-border rounded-br-[4px]"
+                : variant === "agent"
+                  ? isWorkspace
+                    ? "bg-workspace-active text-workspace-text border border-workspace-border"
+                    : "bg-agent-bubble text-gray-900 border border-green-200/80"
+                  : isWorkspace
+                    ? "bg-workspace-active text-workspace-text border border-workspace-border"
+                    : "bg-clinic-bubble text-gray-800 border border-gray-200/80"
+              )}
+            >
+              {renderAssistantContent()}
+              {showCitations && citations ? (
+                <CitationList
+                  items={citations}
+                  className={
+                    isWebSearchShortAnswer ? "max-h-40 [&_ul]:max-h-32" : undefined
+                  }
+                />
+              ) : null}
+              {showEnglishTutorBlocks ? (
+                <EnglishTutorEnvelopeBlocks
+                  components={customComponents ?? []}
+                  locale={locale}
+                  lowConfidence={lowConfidence}
+                  onFocusComposer={onFocusComposer}
+                  onExamSelect={onExamSelect}
+                />
+              ) : null}
+              {showEtForm && etForm ? (
+                <EtFormBlock
+                  form={etForm}
+                  active={etFormActive}
+                  prefill={etFormPrefill}
+                  onSubmit={actionsDisabled ? undefined : onEtFormSubmit}
+                  // KAZI-1505 (Reply form 0.4.1 "Cancel", Chat row): sent through the same form channel as an answer.
+                  onCancel={
+                    actionsDisabled || !onEtFormSubmit
+                      ? undefined
+                      : () => onEtFormSubmit(buildEtFormCancel(etForm, tForm("dropSent")))
+                  }
+                />
+              ) : null}
+              {showCvForm && cvForm ? (
+                <CvFormBlock
+                  form={cvForm}
+                  active={etFormActive}
+                  uploadEnabled={cvUploadEnabled}
+                  onSubmit={actionsDisabled ? undefined : onEtFormSubmit}
+                />
+              ) : null}
+              {showNextActionRow ? (
+                <MessageEnrichmentActions
+                  actions={nextActions}
+                  locale={locale}
+                  onAction={onNextAction}
+                  disabled={actionsDisabled}
+                  selectedStrategyPayload={selectedStrategyPayload}
+                  placement="inline"
+                />
+              ) : null}
+              {showReferral && agentEmoji && agentName && (
+                <ReferralPrompt
+                  agentEmoji={agentEmoji}
+                  agentName={agentName}
+                  reason={referral.reason}
+                  onAccept={onReferralAccept}
+                  onDismiss={onReferralDismiss}
+                  disabled={referralDisabled}
+                />
+              )}
+              {showSpaceNudge && (
+                <SpaceNudgePrompt
+                  nudge={spaceNudge}
+                  onAccept={onSpaceNudgeAccept}
+                  onDismiss={onSpaceNudgeDismiss}
+                  disabled={referralDisabled || actionsDisabled}
+                />
+              )}
+            </div>
+            {showMessageActions && composerTarget ? (
+              <MessageActions
+                content={content}
+                messageId={messageId}
+                serverMessageId={serverMessageId}
+                feedbackEnabled={feedbackEnabled}
+                composerTarget={composerTarget}
                 disabled={actionsDisabled}
-                selectedStrategyPayload={selectedStrategyPayload}
-                placement="inline"
+                className="px-1"
               />
             ) : null}
-            {showReferral && agentEmoji && agentName && (
-              <ReferralPrompt
-                agentEmoji={agentEmoji}
-                agentName={agentName}
-                reason={referral.reason}
-                onAccept={onReferralAccept}
-                onDismiss={onReferralDismiss}
-                disabled={referralDisabled}
-              />
-            )}
-            {showSpaceNudge && (
-              <SpaceNudgePrompt
-                nudge={spaceNudge}
-                onAccept={onSpaceNudgeAccept}
-                onDismiss={onSpaceNudgeDismiss}
-                disabled={referralDisabled || actionsDisabled}
-              />
+            {isFailed ? (
+              <NotSentMarker retryAt={retryAt} onRetry={onRetry} />
+            ) : null}
+            {isQueued ? <QueuedMarker onRetry={onRetry} /> : null}
+            {showCapabilityChip && capabilityId ? (
+              <SearchCapabilityChip playbookId={playbookId} />
+            ) : null}
+            {showIntentBadge && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full self-start bg-blue-100 text-primary">
+                {intent === "RESUME_OPTIMIZE" ? (
+                  <>
+                    <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    Resume Mode
+                  </>
+                ) : (
+                  intent
+                )}
+              </span>
             )}
           </div>
-          {showMessageActions && composerTarget ? (
-            <MessageActions
-              content={content}
-              messageId={messageId}
-              serverMessageId={serverMessageId}
-              feedbackEnabled={feedbackEnabled}
-              composerTarget={composerTarget}
-              disabled={actionsDisabled}
-              className="px-1"
-            />
-          ) : null}
-          {isFailed ? (
-            <NotSentMarker retryAt={retryAt} onRetry={onRetry} />
-          ) : null}
-          {isQueued ? <QueuedMarker onRetry={onRetry} /> : null}
-          {showCapabilityChip && capabilityId ? (
-            <SearchCapabilityChip playbookId={playbookId} />
-          ) : null}
-          {showIntentBadge && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full self-start bg-blue-100 text-primary">
-              {intent === "RESUME_OPTIMIZE" ? (
-                <>
-                  <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Resume Mode
-                </>
-              ) : (
-                intent
-              )}
-            </span>
-          )}
         </div>
       </div>
       {showJobCards ? (
-        // pl-11 = avatar w-8 (32px) + gap-3 (12px) so teasers align with bubble text column.
-        <div className="w-full pl-11">
+        // The cards' own wider row, centred under the bubble (D56/D57).
+        <div className="w-full max-w-[92%] self-center">
           <ChatJobTeasers
             cards={jobCards}
             locale={locale}

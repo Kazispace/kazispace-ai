@@ -40,7 +40,7 @@ export function AssistantTurn({
   const showCards = streamComplete && !isStreaming && jobCards.length > 0;
 
   return (
-    // KAZI-1556 (Message bubble 0.4, D56): the column spans the chat so the bubble's own 80% cap and centring
+    // KAZI-1556 (Message bubble 0.5, D56/D57): the column spans the chat so the bubble's own 85% cap and centring
     // hold; job teasers keep their wider 92% row.
     <div className="flex w-full flex-col gap-2 self-center">
       <div className="flex w-full flex-col gap-2">
@@ -54,8 +54,8 @@ export function AssistantTurn({
         />
 
         {showNextActionRow ? (
-          // Under the centred bubble, the same 80% wide (D56).
-          <div className="w-full max-w-[80vw] self-center md:max-w-[80%]">
+          // Under the centred bubble, the same 85% wide (D57).
+          <div className="w-full max-w-[85vw] self-center md:max-w-[85%]">
             <MessageEnrichmentActions
               actions={nextActions}
               locale={locale}
