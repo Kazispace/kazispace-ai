@@ -59,7 +59,7 @@ describe('KAZI-1556: bubble width and alignment (D56, D57)', () => {
     expect(classes(sender)).not.toContain('self-center');
     // …and the bubble is centred on its own, at most 85% of the screen.
     const body = container.querySelector('[data-testid="message-bubble-body"]')!;
-    expect(classes(body)).toEqual(expect.arrayContaining(['self-center', 'max-w-[85vw]', 'md:max-w-[85%]']));
+    expect(classes(body)).toEqual(expect.arrayContaining(['self-center', 'w-full', 'max-w-[85vw]', 'md:max-w-[85%]', 'items-start']));
     expect(body.contains(sender)).toBe(false);
     expect(sender).not.toBeNull();
     expect(sender.querySelector('svg')).not.toBeNull();

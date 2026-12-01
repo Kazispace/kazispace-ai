@@ -280,11 +280,12 @@ export function MessageBubble({
               ) : null}
             </span>
           )}
-          {/* D57: the bubble and what belongs to it (actions, markers) are centred on their own under the sender line. */}
+          {/* D57: the reply column (85% wide) is centred; inside it the bubble and what belongs to it start at the
+              column's left edge, so a short reply lines up with a long one instead of floating to the middle. */}
           <div
             className={cn(
               "flex flex-col gap-1 min-w-0",
-              !isUser && "self-center max-w-[85vw] md:max-w-[85%]"
+              !isUser && "self-center w-full max-w-[85vw] md:max-w-[85%] items-start"
             )}
             data-testid="message-bubble-body"
           >
