@@ -153,12 +153,14 @@ describe('KAZI-659 /profile page', () => {
       'targetRoleLabel',
       'currentStatusLabel',
       'experienceLabel',
-      'weeklyHoursLabel',
       'goals.better_job',
       'statuses.job_seeker',
     ]) {
       expect(host?.textContent).not.toContain(key);
     }
+    // KAZI-1563: weekly study time is back, after English level.
+    expect(host?.querySelector('[data-testid="profile-weekly-study"]')).not.toBeNull();
+    expect(host?.textContent).toMatch(/englishLevelLabel.*weeklyHoursLabel.*nativeLanguageLabel/);
   });
 
   // KAZI-1560: completeness is decided by the server (`profile_completion`); the page never names a
@@ -189,7 +191,7 @@ describe('KAZI-659 /profile page', () => {
     expect(host?.textContent).not.toContain('missingFields.target_role');
   });
 
-  it('shows no banner or gate when only removed fields are missing', async () => {
+  it('shows no banner or gate when only removed (career) fields are missing', async () => {
     getMeMock.mockResolvedValue({
       success: true,
       data: sampleUser({
@@ -198,7 +200,7 @@ describe('KAZI-659 /profile page', () => {
           minimumComplete: false,
           minimumFieldsCompleted: 3,
           minimumFieldsTotal: 6,
-          missingMinimum: ['career_goal', 'target_role', 'weekly_hours_budget'],
+          missingMinimum: ['career_goal', 'target_role'],
         },
       }),
     });

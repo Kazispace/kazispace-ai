@@ -38,9 +38,10 @@ interface ProfilePageProps {
 }
 
 /**
- * KAZI-1560: career goal, target role, current status, work experience and weekly hours are no
- * longer on the form. They stay in the form state, loaded from the user, so a save never sends
- * them (unchanged fields are not sent).
+ * KAZI-1560: career goal, target role, current status and work experience are no longer on the
+ * form. They stay in the form state, loaded from the user, so a save never sends them (unchanged
+ * fields are not sent). KAZI-1563: weekly study time is back (kazispace-ui Navigation 3.2.1): the
+ * server counts it as required for a complete profile.
  */
 type ProfileForm = {
   displayName: string;
@@ -412,6 +413,29 @@ function ProfilePageContent({ locale }: { locale: string }) {
                   <option value="advanced">{t("englishLevels.advanced")}</option>
                   <option value="fluent">{t("englishLevels.fluent")}</option>
                 </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="profile-weekly-study"
+                  className="text-sm font-medium text-gray-700 mb-1 block"
+                >
+                  {t("weeklyHoursLabel")}
+                </label>
+                <select
+                  id="profile-weekly-study"
+                  data-testid="profile-weekly-study"
+                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                  value={form.weeklyHoursBudget}
+                  onChange={(e) => setForm({ ...form, weeklyHoursBudget: e.target.value })}
+                >
+                  <option value="">{t("weeklyHoursUnset")}</option>
+                  <option value="5">{t("weeklyHoursOptions.five")}</option>
+                  <option value="10">{t("weeklyHoursOptions.ten")}</option>
+                  <option value="15">{t("weeklyHoursOptions.fifteen")}</option>
+                  <option value="20">{t("weeklyHoursOptions.twenty")}</option>
+                  <option value="30">{t("weeklyHoursOptions.thirty")}</option>
+                </select>
+                <p className="text-xs text-gray-500 mt-1">{t("weeklyHoursHint")}</p>
               </div>
               <div>
                 <label

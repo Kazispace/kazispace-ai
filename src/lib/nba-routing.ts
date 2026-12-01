@@ -1,3 +1,14 @@
+import { topLevelHref } from '@/lib/top-level-nav';
+
+/** Next steps that open Exam (kazispace-ui User journey 0.4). */
+export const EXAM_ACTIONS: ReadonlySet<string> = new Set([
+  'start_assessment',
+  'practice_weak_area',
+  'continue_practice',
+  'return_to_practice',
+  'use_pro_to_accelerate_results',
+]);
+
 const REDIRECT_TO_SEGMENT: Record<string, string> = {
   '/onboarding': 'chat',
   '/interview/sessions/new': 'interview',
@@ -14,7 +25,6 @@ const ACTION_TO_SEGMENT: Record<string, string> = {
   continue_highest_leverage_preparation: 'cv',
   return_via_new_job_opportunity: 'jobs',
   upgrade_to_unlock_more: 'subscription',
-  use_pro_to_accelerate_results: 'subscription',
   edit_cv: 'cv',
   pay_upgrade: 'subscription',
 };
@@ -28,6 +38,9 @@ export function resolveNbaHref(
   // KAZI-1560: completing the profile always opens the profile page (it used to follow
   // `/onboarding` into chat, or be swapped for the CV builder on Me).
   if (actionType === 'complete_profile') return `/${locale}/profile`;
+  // KAZI-1563 (kazispace-ui User journey 0.4): the learning cards, and Pro for a subscriber,
+  // open Exam whatever path the server sends.
+  if (EXAM_ACTIONS.has(actionType)) return topLevelHref(locale, 'exam');
   const segment =
     REDIRECT_TO_SEGMENT[redirectUrl] ?? ACTION_TO_SEGMENT[actionType];
   if (segment) {

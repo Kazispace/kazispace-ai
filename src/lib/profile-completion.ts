@@ -24,13 +24,10 @@ export function formatMissingFieldFallback(field: string): string {
 /**
  * KAZI-1560: `profile_completion` is decided by the server. These fields are no longer on the
  * profile form (KaziSpace is an English-learning partner now), so the UI never names them or asks
- * for them; the server's rule is unchanged.
+ * for them. KAZI-1563: weekly study time is on the form again, so it is not hidden any more; the
+ * server stops counting the two career fields (HSM v4.1.5).
  */
-export const HIDDEN_MISSING_MINIMUM_FIELDS: ReadonlySet<string> = new Set([
-  'career_goal',
-  'target_role',
-  'weekly_hours_budget',
-]);
+export const HIDDEN_MISSING_MINIMUM_FIELDS: ReadonlySet<string> = new Set(['career_goal', 'target_role']);
 
 /** The server's `missing_minimum`, without the fields the profile form no longer shows. */
 export function visibleMissingMinimumFields(missing: readonly string[]): string[] {
