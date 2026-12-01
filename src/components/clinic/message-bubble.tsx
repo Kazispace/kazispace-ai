@@ -3,7 +3,7 @@
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Bot, FileText, User, Clock } from "lucide-react";
+import { AlertCircle, Bot, FileText, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AGENT_NAME } from "@/lib/constants";
 import { CitationList } from "./citation-list";
@@ -248,51 +248,39 @@ export function MessageBubble({
     <div
       className={cn(
         "flex flex-col gap-2 animate-fade-up min-w-0",
+        // KAZI-1556 (kazispace-ui Message bubble 0.4, D56): on a phone a bubble is at most 80% of the screen width
+        // (80vw; 80% of the padded column would be only ~72% of the screen); from 768px, 80% of the conversation
+        // column. The user's sits on the right, the assistant's and a specialist's centred.
         widenForJobCards
           ? "w-full max-w-[92%] self-center"
-          : cn(
-              "max-w-[78%]",
-              isUser ? "self-end" : "self-start"
-            )
+          : cn("max-w-[80vw] md:max-w-[80%]", isUser ? "self-end" : "self-center")
       )}
+      data-testid="message-bubble-row"
+      data-align={widenForJobCards ? "wide" : isUser ? "end" : "center"}
     >
-      <div
-        className={cn(
-          "flex gap-4",
-          widenForJobCards && (isUser ? "self-end max-w-[85%]" : "self-start max-w-[85%]")
-        )}
-      >
-        <div
-          className={cn(
-            "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm",
-            isUser
-              ? isWorkspace
-                ? "bg-workspace-input text-workspace-muted"
-                : "bg-gray-100 text-muted-foreground"
-              : isWorkspace
-                ? "bg-workspace-active text-primary"
-                : "bg-blue-100 text-primary"
-          )}
-        >
-          {isUser ? (
-            <User className="h-4 w-4" strokeWidth={2.25} aria-hidden />
-          ) : (
-            <Bot
-              className="h-4 w-4 text-primary"
-              strokeWidth={2.25}
-              aria-hidden
-            />
-          )}
-        </div>
+      <div className={cn("flex min-w-0", widenForJobCards && !isUser && "self-start max-w-[85%]")}>
         <div className="flex flex-col gap-1 min-w-0">
-          {!isUser && displayName && (
-            <span
-              className={cn(
-                "text-xs font-medium px-1",
-                isWorkspace ? "text-workspace-muted" : "text-muted-foreground"
-              )}
-            >
-              {displayName}
+          {/* D56: the sender's avatar sits on the name line above the bubble; the user's bubble has none. */}
+          {!isUser && (
+            <span className="flex items-center gap-2 px-1" data-testid="message-bubble-sender">
+              <span
+                className={cn(
+                  "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0",
+                  isWorkspace ? "bg-workspace-active text-primary" : "bg-blue-100 text-primary"
+                )}
+              >
+                <Bot className="h-3.5 w-3.5 text-primary" strokeWidth={2.25} aria-hidden />
+              </span>
+              {displayName ? (
+                <span
+                  className={cn(
+                    "text-xs font-medium",
+                    isWorkspace ? "text-workspace-muted" : "text-muted-foreground"
+                  )}
+                >
+                  {displayName}
+                </span>
+              ) : null}
             </span>
           )}
           <div
