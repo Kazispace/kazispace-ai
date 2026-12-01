@@ -270,7 +270,7 @@ export function MessageBubble({
           >
             <div
               className={cn(
-                "px-4 py-3 rounded-[18px] text-[15px] leading-relaxed break-words",
+                "px-4 py-3 rounded-bubble text-[15px] leading-relaxed break-words",
                 isUser ? "font-medium" : "font-normal",
                 // web_search short-answer: denser body only. CitationList keeps its own
                 // text-sm; research keeps default Markdown long-form spacing (KAZI-225).

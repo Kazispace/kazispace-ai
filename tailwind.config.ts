@@ -140,7 +140,7 @@ const config: Config = {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        bubble: '18px',
+        bubble: '16px', // KAZI-1578: kazispace-ui Message bubble, radius.xl
         pill: '24px',
       },
       keyframes: {
