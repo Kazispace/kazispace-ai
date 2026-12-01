@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 import { AgentNavIcon } from '@/components/agents/agent-nav-icon';
 import { cn } from '@/lib/utils';
 
@@ -26,7 +26,7 @@ export function LayerIndicator({
 }: LayerIndicatorProps) {
   const t = useTranslations('clinic');
   const agentEntry = activeAgentId
-    ? AGENT_REGISTRY.find((a) => a.agentId === activeAgentId)
+    ? findAgentEntry(activeAgentId)
     : null;
   const agentLabel = agentEntry
     ? getAgentLabel(agentEntry, locale, 'name')

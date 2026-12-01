@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode, useCallback, useMemo, useState } from 'react';
+import { useRef, type ReactNode, useCallback, useMemo, useState } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { MessageBubble } from '@/components/clinic/message-bubble';
@@ -18,42 +18,25 @@ import {
   useSpaceTurn,
   type SpaceSendResult,
 } from '@/hooks/use-space-turn';
-import type { JobPracticeContext } from '@/types/jobs';
-import { buildReadinessPracticePrompt } from '@/lib/jobs/readiness-practice-prompt';
 import {
   resolveNextActionChatPrompt,
   resolveNextActionHref,
 } from '@/lib/next-action/resolve';
-import { mapStrategySelectTurnContexts } from '@/lib/strategy-select';
+import { mapTurnContexts } from '@/lib/chat/turn-context';
 import { SpaceMessageList } from '@/components/spaces/space-message-list';
 import { resolveActionSelectSubmit } from '@/lib/next-action-submit';
 import { isEnglishTutorReviseAction } from '@/lib/english-tutor/custom-components';
-import {
-  buildSpaceCvPanelHref,
-  buildSpaceCvRailHref,
-  CV_OPEN_RAIL_QUERY_PARAM,
-  CV_RAIL_QUERY_PARAM,
-  isLegacyCvHubHref,
-  parseJobIdFromHref,
-  searchParamsRequestCvRailOpen,
-  stripCvRailOpenParams,
-} from '@/lib/cv-entry';
-import { resolveSpacePanels } from '@/lib/spaces/panels';
-import {
-  getSpacePanelReturnHref,
-  resolveSpacePanelAgentConfig,
-} from '@/lib/spaces/panel-agent-config';
 import { spaceChatScrollStorageKey } from '@/lib/spaces/chat-scroll';
 import { spaceChatFirstPaintKind } from '@/lib/spaces/space-history-ready';
 import type { SpaceDetail } from '@/types/spaces';
-import type { ChatJobCard, ChatNextAction } from '@/types/chat-envelope';
+import type { ChatNextAction } from '@/types/chat-envelope';
 import { cn } from '@/lib/utils';
 import { useUIStore } from '@/lib/store';
 import { isAnsweredTurn, type ReplyFormSubmit } from '@/lib/reply-form';
 import { publishSessionNavChatSideRailOpen } from '@/lib/session-nav-events';
 import { useActiveWorkspaceRailEvents } from '@/hooks/use-active-workspace-chrome';
 
-type SpaceWelcomeKey = 'blankWelcome' | 'jobSprintWelcome' | 'ieltsWelcome';
+type SpaceWelcomeKey = 'blankWelcome' | 'ieltsWelcome';
 
 export type SpaceComposerRenderProps = {
   sendMessage: (text: string) => Promise<SpaceSendResult>;
@@ -74,37 +57,6 @@ interface SpaceChatPaneProps {
     | ((ctx: SpaceComposerRenderProps) => ReactNode);
 }
 
-function resolveSpaceCvEntryHref(
-  locale: string,
-  space: SpaceDetail,
-  jobId?: string | null
-): string {
-  const panels = resolveSpacePanels(space);
-  if (panels.some((p) => p.panel_id === 'cv')) {
-    return buildSpaceCvPanelHref(locale, space.id, jobId);
-  }
-  return buildSpaceCvRailHref(locale, space.id, jobId);
-}
-
-function remapCvNavigationForSpace(
-  locale: string,
-  space: SpaceDetail,
-  href: string
-): string {
-  if (isLegacyCvHubHref(href)) {
-    return resolveSpaceCvEntryHref(locale, space, parseJobIdFromHref(href));
-  }
-  const clinicCv = `/${locale}/chat`;
-  if (
-    href.startsWith(clinicCv) &&
-    (href.includes(`${CV_OPEN_RAIL_QUERY_PARAM}=1`) ||
-      href.includes(`${CV_RAIL_QUERY_PARAM}=1`))
-  ) {
-    return resolveSpaceCvEntryHref(locale, space, parseJobIdFromHref(href));
-  }
-  return href;
-}
-
 /** Shared space orchestrator chat column (POST /spaces/{id}/turn). */
 export function SpaceChatPane({
   locale,
@@ -114,19 +66,10 @@ export function SpaceChatPane({
   composer,
 }: SpaceChatPaneProps) {
   const t = useTranslations('spaces');
-  const tPractice = useTranslations('interview.irp.practice');
   const tStates = useTranslations('states');
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const showToast = useUIStore((s) => s.showToast);
   const requestComposerInsert = useUIStore((s) => s.requestComposerInsert);
-  const panels = useMemo(() => resolveSpacePanels(space), [space]);
-  const hasCvPanel = panels.some((p) => p.panel_id === 'cv');
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
-  const [cvRailOpen, setCvRailOpen] = useState(false);
-  const [cvRailJobId, setCvRailJobId] = useState<string | null>(null);
-  const [cvRailDrillDown, setCvRailDrillDown] = useState(false);
-  const [cvRailHubEnabled, setCvRailHubEnabled] = useState(false);
+  const [workspaceRailOpen, setWorkspaceRailOpen] = useState(false);
 
   const publishRail = useCallback(
     (open: boolean) => {
@@ -136,58 +79,28 @@ export function SpaceChatPane({
     [active]
   );
 
-  const closeCvRail = useCallback(() => {
-    setCvRailOpen(false);
-    setCvRailJobId(null);
-    setCvRailDrillDown(false);
-    setCvRailHubEnabled(false);
+  const closeWorkspaceRail = useCallback(() => {
+    setWorkspaceRailOpen(false);
     publishRail(false);
   }, [publishRail]);
 
   const openWorkspaceRail = useCallback(() => {
-    setCvRailJobId(null);
-    setCvRailDrillDown(false);
-    setCvRailHubEnabled(true);
-    setCvRailOpen(true);
+    setWorkspaceRailOpen(true);
     publishRail(true);
   }, [publishRail]);
 
-  const openCvRail = useCallback(
-    (
-      targetJobId?: string | null,
-      options?: { drillDown?: boolean }
-    ) => {
-      const jobId = targetJobId?.trim() || null;
-      setCvRailJobId(jobId);
-      setCvRailDrillDown(Boolean(options?.drillDown) || Boolean(jobId));
-      setCvRailHubEnabled(false);
-      setCvRailOpen(true);
-      publishRail(true);
-    },
-    [publishRail]
-  );
+  const workspaceRailOpenRef = useRef(workspaceRailOpen);
+  workspaceRailOpenRef.current = workspaceRailOpen;
 
-  const openCvRailRef = useRef(openCvRail);
-  openCvRailRef.current = openCvRail;
-  const openWorkspaceRailRef = useRef(openWorkspaceRail);
-  openWorkspaceRailRef.current = openWorkspaceRail;
-  const closeCvRailRef = useRef(closeCvRail);
-  closeCvRailRef.current = closeCvRail;
-  const cvRailOpenRef = useRef(cvRailOpen);
-  cvRailOpenRef.current = cvRailOpen;
-
-  const onOpenWorkspaceRail = useCallback(() => {
-    openWorkspaceRailRef.current();
-  }, []);
   const onToggleWorkspaceRail = useCallback(() => {
-    if (cvRailOpenRef.current) {
-      closeCvRailRef.current();
+    if (workspaceRailOpenRef.current) {
+      closeWorkspaceRail();
       return;
     }
-    openWorkspaceRailRef.current();
-  }, []);
-  useActiveWorkspaceRailEvents(active && !hasCvPanel, {
-    onOpen: onOpenWorkspaceRail,
+    openWorkspaceRail();
+  }, [closeWorkspaceRail, openWorkspaceRail]);
+  useActiveWorkspaceRailEvents(active, {
+    onOpen: openWorkspaceRail,
     onToggle: onToggleWorkspaceRail,
   });
   const {
@@ -203,45 +116,6 @@ export function SpaceChatPane({
     retryHistory,
     hydrateHistoryStubs,
   } = useSpaceTurn(space.id, space.master_session_id, locale, space.space_state);
-
-  const handleJobCardClick = useCallback(
-    (card: ChatJobCard) => {
-      if (card.job_id) {
-        setSelectedJobId(card.job_id);
-        return;
-      }
-      // Teasers without an id still need a destination (list page).
-      router.push(`/${locale}/jobs`);
-    },
-    [locale, router]
-  );
-
-  const closeJobDetail = useCallback(() => {
-    setSelectedJobId(null);
-  }, []);
-
-  const cvRailTransition = useMemo(() => {
-    if (hasCvPanel) return undefined;
-    const { fromSurface } = resolveSpacePanelAgentConfig('cv_workspace');
-    return {
-      fromSurface,
-      returnHref: getSpacePanelReturnHref(locale, space.id),
-    };
-  }, [hasCvPanel, locale, space.id]);
-
-  useEffect(() => {
-    if (!active || hasCvPanel) return;
-    if (!searchParamsRequestCvRailOpen(searchParams)) return;
-
-    const jobId = searchParams.get('job_id')?.trim() || null;
-    openCvRailRef.current(jobId);
-
-    const q = stripCvRailOpenParams(searchParams).toString();
-    router.replace(
-      `/${locale}/spaces/${encodeURIComponent(space.id)}${q ? `?${q}` : ''}`,
-      { scroll: false }
-    );
-  }, [active, hasCvPanel, searchParams, locale, router, space.id]);
 
   // Defensive: BE should always bind master_session_id; empty means provision incomplete.
   const spaceSessionReady = Boolean(space.master_session_id?.trim());
@@ -313,13 +187,10 @@ export function SpaceChatPane({
     [isSending, sendAndPin]
   );
 
-  // KAZI-1041 / KAZI-1145: a `meta.form` answer (english_tutor or cv_builder) —
-  // same send path as next_action payloads; returning the promise keeps the
-  // form busy until the turn lands, and `false` (skipped while busy, or the
-  // send failed) keeps the form's draft. ⛔ No CV upload here: `/api/v1/inputs`
-  // only reaches the Clinic CV session and writes no message to this space,
-  // so space rows don't render `cv_upload` (`cvUploadEnabled={false}`) and an
-  // answered turn is refused.
+  // KAZI-1041: an english_tutor `meta.form` answer — same send path as next_action
+  // payloads; returning the promise keeps the form busy until the turn lands, and
+  // `false` (skipped while busy, or the send failed) keeps the form's draft. An
+  // already-answered turn is refused.
   const handleEtFormSubmit = useCallback(
     async (submit: ReplyFormSubmit): Promise<boolean> => {
       if (isAnsweredTurn(submit)) return false;
@@ -331,20 +202,6 @@ export function SpaceChatPane({
       return result.ok;
     },
     [isSending, sendAndPin]
-  );
-
-  const handlePracticeForJob = useCallback(
-    (ctx: JobPracticeContext) => {
-      if (isSending) return;
-      // Immediate send in the Space chat column (keep readiness rail open).
-      // Do not prefill composer — insert+send races leave duplicate draft text.
-      const prompt = buildReadinessPracticePrompt(tPractice, {
-        jobTitle: ctx.jobTitle,
-        weaknessLabels: ctx.weaknessLabels,
-      });
-      void sendAndPin(prompt);
-    },
-    [isSending, sendAndPin, tPractice]
   );
 
   const handleNextAction = useCallback(
@@ -363,25 +220,8 @@ export function SpaceChatPane({
         return;
       }
 
-      const rawHref = resolveNextActionHref(locale, action);
-      if (rawHref) {
-        const href = remapCvNavigationForSpace(locale, space, rawHref);
-        try {
-          const url = new URL(href, 'https://kazispace.local');
-          const spacePath = `/${locale}/spaces/${encodeURIComponent(space.id)}`;
-          if (
-            !hasCvPanel &&
-            url.pathname === spacePath &&
-            searchParamsRequestCvRailOpen(url.searchParams)
-          ) {
-            openCvRail(parseJobIdFromHref(href));
-            const q = stripCvRailOpenParams(url.searchParams).toString();
-            router.replace(`${spacePath}${q ? `?${q}` : ''}`, { scroll: false });
-            return;
-          }
-        } catch {
-          // fall through to router.push
-        }
+      const href = resolveNextActionHref(locale, action);
+      if (href) {
         router.push(href);
         return;
       }
@@ -390,7 +230,7 @@ export function SpaceChatPane({
         void sendAndPin(prompt);
       }
     },
-    [hasCvPanel, locale, openCvRail, requestComposerInsert, router, sendAndPin, space]
+    [locale, requestComposerInsert, router, sendAndPin]
   );
 
   // KAZI-1083: the ability panel's 「练这个」 hands its `et_next_practice` action to this
@@ -424,10 +264,7 @@ export function SpaceChatPane({
     (messageId) => retryMessage(messageId)
   );
 
-  const strategyContexts = useMemo(
-    () => mapStrategySelectTurnContexts(messages, locale),
-    [locale, messages]
-  );
+  const turnContexts = useMemo(() => mapTurnContexts(messages), [messages]);
 
   const jumpOverlay = showJumpToLatest ? (
     <button
@@ -447,19 +284,9 @@ export function SpaceChatPane({
 
   return (
     <ChatSideRailsHost
-      jobId={selectedJobId}
       locale={locale}
-      onCloseJob={closeJobDetail}
-      cvRail={{
-        open: !hasCvPanel && cvRailOpen,
-        jobId: cvRailJobId,
-        drillDown: cvRailDrillDown,
-        hubEnabled: cvRailHubEnabled,
-      }}
-      onCloseCv={closeCvRail}
-      cvRailTransition={cvRailTransition}
-      onPracticeForJob={handlePracticeForJob}
-      practiceDisabled={isSending}
+      railOpen={workspaceRailOpen}
+      onCloseRail={closeWorkspaceRail}
       className="h-full w-full"
     >
       <SpaceShell
@@ -492,7 +319,7 @@ export function SpaceChatPane({
           ) : (
             <SpaceMessageList
               messages={messages}
-              strategyContexts={strategyContexts}
+              turnContexts={turnContexts}
               scrollParentRef={scrollRef}
               locale={locale}
               actionsDisabled={isSending}
@@ -503,7 +330,6 @@ export function SpaceChatPane({
               onFocusComposer={handleFocusComposer}
               onExamSelect={handleExamSelect}
               onEtFormSubmit={handleEtFormSubmit}
-              onJobCardClick={handleJobCardClick}
             />
           )}
           {isSending ? (

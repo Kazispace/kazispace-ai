@@ -11,7 +11,7 @@ export type SessionNavOpenOptions = {
 
 export interface SessionNavControllerValue {
   openPanel: (options?: SessionNavOpenOptions) => void;
-  requestNewSession: (agentId: string, options?: { jobId?: string }) => void;
+  requestNewSession: (agentId: string) => void;
 }
 
 const SessionNavControllerContext = createContext<SessionNavControllerValue | null>(

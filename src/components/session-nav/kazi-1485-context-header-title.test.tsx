@@ -10,7 +10,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
+import { useAgentStore } from '@/lib/store';
 import type { SpaceDetail } from '@/types/spaces';
 
 const pathnameRef = vi.hoisted(() => ({ value: '/zh/chat' }));
@@ -113,8 +113,15 @@ describe('KAZI-1485 chat header title (D41)', () => {
     expect(renderTitle('/zh/chat')).toBe('Clinic');
   });
 
+  // ❌ Former: the mock interview's own page (`/zh/interview`) named the interview coach.
+  // ✅ KAZI-1564: that page is gone; a specialist current in the main chat is named instead.
   it("a specialist shows the specialist's name", () => {
-    const agent = AGENT_REGISTRY.find((a) => a.agentId === MOCK_INTERVIEW_AGENT_ID)!;
-    expect(renderTitle('/zh/interview')).toBe(getAgentLabel(agent, 'zh', 'name'));
+    const agent = AGENT_REGISTRY.find((a) => a.agentId === 'english_tutor')!;
+    act(() => useAgentStore.setState({ activeAgentId: 'english_tutor' }));
+    try {
+      expect(renderTitle('/zh/chat')).toBe(getAgentLabel(agent, 'zh', 'name'));
+    } finally {
+      act(() => useAgentStore.setState({ activeAgentId: null }));
+    }
   });
 });

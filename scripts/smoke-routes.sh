@@ -27,9 +27,6 @@ echo "FE route smoke — $HOST (locale=$LOCALE)"
 
 check_route "/$LOCALE/chat" "Clinic chat"
 check_route "/$LOCALE/login" "Login"
-check_route "/$LOCALE/cv" "CV Hub"
-check_route "/$LOCALE/interview" "Interview Hub"
-check_route "/$LOCALE/jobs" "Jobs"
 check_route "/$LOCALE/mine" "Mine"
 
 if [[ "$FAIL" -gt 0 ]]; then

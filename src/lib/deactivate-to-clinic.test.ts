@@ -24,7 +24,7 @@ vi.mock('@/lib/store', () => ({
 }));
 
 import { deactivateToClinic } from '@/lib/deactivate-to-clinic';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
+import { ENGLISH_TUTOR_AGENT_ID } from '@/lib/english-tutor-config';
 
 describe('deactivateToClinic', () => {
   beforeEach(() => {
@@ -52,21 +52,21 @@ describe('deactivateToClinic', () => {
     getActiveAgent.mockResolvedValue({
       success: true,
       data: {
-        active_agent: MOCK_INTERVIEW_AGENT_ID,
+        active_agent: ENGLISH_TUTOR_AGENT_ID,
         session_id: 'sess_1',
       },
     });
 
     const result = await deactivateToClinic('en', {
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
       bestEffort: true,
     });
 
-    expect(result).toEqual({ ok: true, agentId: MOCK_INTERVIEW_AGENT_ID });
+    expect(result).toEqual({ ok: true, agentId: ENGLISH_TUTOR_AGENT_ID });
     expect(setActiveAgent).toHaveBeenCalledWith(null, null);
     expect(publishActiveAgentSync).toHaveBeenCalledWith({
       type: 'deactivated',
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
     });
   });
 
@@ -78,13 +78,13 @@ describe('deactivateToClinic', () => {
     getActiveAgent.mockResolvedValue({
       success: true,
       data: {
-        active_agent: MOCK_INTERVIEW_AGENT_ID,
+        active_agent: ENGLISH_TUTOR_AGENT_ID,
         session_id: 'sess_1',
       },
     });
 
     const result = await deactivateToClinic('en', {
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
     });
 
     expect(result).toEqual({ ok: false, error: 'Internal Server Error' });
@@ -95,25 +95,25 @@ describe('deactivateToClinic', () => {
     deactivateAgent.mockResolvedValue({
       success: true,
       data: {
-        deactivated_agent: MOCK_INTERVIEW_AGENT_ID,
+        deactivated_agent: ENGLISH_TUTOR_AGENT_ID,
         return_message: 'Welcome back',
       },
     });
 
     const result = await deactivateToClinic('en', {
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
       bestEffort: true,
     });
 
     expect(result).toEqual({
       ok: true,
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
       returnMessage: 'Welcome back',
     });
     expect(setActiveAgent).toHaveBeenCalledWith(null, null);
     expect(publishActiveAgentSync).toHaveBeenCalledWith({
       type: 'deactivated',
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
     });
   });
 
@@ -128,10 +128,10 @@ describe('deactivateToClinic', () => {
     });
 
     const result = await deactivateToClinic('en', {
-      agentId: MOCK_INTERVIEW_AGENT_ID,
+      agentId: ENGLISH_TUTOR_AGENT_ID,
     });
 
-    expect(result).toEqual({ ok: true, agentId: MOCK_INTERVIEW_AGENT_ID });
+    expect(result).toEqual({ ok: true, agentId: ENGLISH_TUTOR_AGENT_ID });
     expect(setActiveAgent).toHaveBeenCalledWith(null, null);
   });
 });

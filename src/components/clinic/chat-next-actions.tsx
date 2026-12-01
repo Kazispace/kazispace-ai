@@ -15,18 +15,16 @@ interface ChatNextActionsProps {
   className?: string;
 }
 
+/**
+ * Action types with a fallback label (`chat.actions.*`) when the server sends none.
+ * ❌ Former: also the job / CV / interview types; KAZI-1560 stopped rendering them and
+ * KAZI-1564 removed their labels.
+ */
 const KNOWN_ACTION_TYPES = [
-  'open_list',
-  'view_job_recommendations',
   'upgrade_pro',
   'return_to_clinic',
-  'mock_interview',
-  'open_interview',
   'english_tutor',
   'complete_profile',
-  'job_search',
-  'edit_cv',
-  'cv_builder',
   'unlock_pro',
 ] as const;
 

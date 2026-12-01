@@ -27,7 +27,7 @@ export type ClinicMessageListProps = ClinicMessageListBodyProps & {
  */
 export function ClinicMessageList({
   messages,
-  strategyContexts,
+  turnContexts,
   isStreaming,
   scrollParentRef,
   locale,
@@ -43,7 +43,6 @@ export function ClinicMessageList({
   onFocusComposer,
   onExamSelect,
   onEtFormSubmit,
-  onJobCardClick,
   alignToLatest = false,
   activationKey,
 }: ClinicMessageListProps) {
@@ -57,7 +56,7 @@ export function ClinicMessageList({
 
   const rowProps = {
     messages,
-    strategyContexts,
+    turnContexts,
     isStreaming,
     locale,
     isAgentMode,
@@ -72,7 +71,6 @@ export function ClinicMessageList({
     onFocusComposer,
     onExamSelect,
     onEtFormSubmit,
-    onJobCardClick,
   };
 
   if (!showVirtuoso || !VirtuosoComp) {

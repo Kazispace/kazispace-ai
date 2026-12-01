@@ -53,7 +53,7 @@ import { ClinicMessageList } from '@/components/clinic/clinic-message-list';
 
 function TestVirtuoso({
   messages,
-  strategyContexts,
+  turnContexts,
   scrollParentRef,
   initialScrollTop = 0,
   ...row
@@ -66,7 +66,7 @@ function TestVirtuoso({
     <div data-testid="clinic-virtuoso">
       <StaticClinicMessageRows
         messages={messages}
-        strategyContexts={strategyContexts}
+        turnContexts={turnContexts}
         {...row}
       />
     </div>
@@ -92,7 +92,7 @@ function Harness({
   setCountRef.current = setCount;
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = useMemo(() => makeMessages(count), [count]);
-  const strategyContexts = useMemo(() => messages.map(() => ({})), [messages]);
+  const turnContexts = useMemo(() => messages.map(() => ({})), [messages]);
   const noop = useCallback(() => undefined, []);
   return (
     <div
@@ -102,7 +102,7 @@ function Harness({
     >
       <ClinicMessageList
         messages={messages}
-        strategyContexts={strategyContexts}
+        turnContexts={turnContexts}
         isStreaming={false}
         scrollParentRef={scrollRef}
         locale="en"
@@ -118,7 +118,6 @@ function Harness({
         onFocusComposer={noop}
         onExamSelect={noop}
         onEtFormSubmit={noop}
-        onJobCardClick={noop}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 /**
  * Personal radio API calls used only on the radio's own screens (KAZI-1209 parts 2–4): spoken turns,
  * questions in a program, background music and clearing radio memory. Kept apart from `api.ts` so
- * Studio's radio section, which loads with the CV rail chunk (KAZI-654 budget), does not carry them.
+ * Studio's radio section, which loads with the workspace rail chunk (KAZI-654 budget), does not carry them.
  */
 import { apiRequest } from '@/lib/api-client';
 import type { ApiResponse } from '@/types';

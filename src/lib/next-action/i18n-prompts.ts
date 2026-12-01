@@ -5,13 +5,11 @@ import ru from '@/lib/i18n/ru.json';
 import uz from '@/lib/i18n/uz.json';
 import zh from '@/lib/i18n/zh.json';
 
-/** next_action types that send an in-thread NL prompt (KAZI-321). */
-export type InSpaceChatPromptType =
-  | 'mock_interview'
-  | 'cv_builder'
-  | 'edit_cv'
-  | 'english_tutor'
-  | 'job_search';
+/**
+ * next_action types that send an in-thread NL prompt (KAZI-321).
+ * ❌ Former: also mock_interview, cv_builder, edit_cv and job_search (KAZI-1564: gone).
+ */
+export type InSpaceChatPromptType = 'english_tutor';
 
 type InSpacePromptsMap = Partial<Record<InSpaceChatPromptType, string>>;
 

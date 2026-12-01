@@ -63,24 +63,10 @@ export interface ChatNextAction {
   meta?: StrategySelectActionMeta & NextPracticeActionMeta;
 }
 
-export interface ChatJobCard {
-  type: string;
-  job_id?: string;
-  title?: string;
-  company?: string;
-  location?: string | null;
-  work_mode?: string | null;
-  salary?: string | null;
-  match_score?: number;
-  is_locked?: boolean;
-  logo_url?: string | null;
-}
-
 export interface ParsedAssistantEnvelope {
   reply: string;
   intent?: string;
   nextActions: ChatNextAction[];
-  cards: ChatJobCard[];
   /** Research citation_list custom_component items (KAZI-223). */
   citations?: import('@/lib/clinic/citation-list').CitationItem[];
   /** Search capability from meta / intent (KAZI-234). */

@@ -12,24 +12,18 @@ import {
 
 export function useAgentSessionActions(locale: string) {
   const [confirmAgentId, setConfirmAgentId] = useState<string | null>(null);
-  const [pendingJobId, setPendingJobId] = useState<string | undefined>();
   const [isBusy, setIsBusy] = useState(false);
 
   const runNewSession = useCallback(
-    async (
-      agentId: string,
-      options?: { confirmAbandon?: boolean; jobId?: string }
-    ) => {
+    async (agentId: string, options?: { confirmAbandon?: boolean }) => {
       setIsBusy(true);
       const res = await newAgentSession(agentId, locale, {
         confirm_abandon: options?.confirmAbandon,
-        job_id: options?.jobId,
       });
       setIsBusy(false);
 
       if (res.errorCode === 'SESSION_IN_PROGRESS') {
         setConfirmAgentId(agentId);
-        setPendingJobId(options?.jobId);
         return { ok: false as const, needsConfirm: true as const };
       }
 
@@ -44,23 +38,19 @@ export function useAgentSessionActions(locale: string) {
   );
 
   const requestNewSession = useCallback(
-    (agentId: string, options?: { jobId?: string }) =>
-      runNewSession(agentId, options),
+    (agentId: string) => runNewSession(agentId),
     [runNewSession]
   );
 
   const confirmAbandonAndNew = useCallback(async () => {
     if (!confirmAgentId) return { ok: false as const };
     const agentId = confirmAgentId;
-    const jobId = pendingJobId;
     setConfirmAgentId(null);
-    setPendingJobId(undefined);
-    return runNewSession(agentId, { confirmAbandon: true, jobId });
-  }, [confirmAgentId, pendingJobId, runNewSession]);
+    return runNewSession(agentId, { confirmAbandon: true });
+  }, [confirmAgentId, runNewSession]);
 
   const cancelConfirmAbandon = useCallback(() => {
     setConfirmAgentId(null);
-    setPendingJobId(undefined);
   }, []);
 
   const exitSession = useCallback(

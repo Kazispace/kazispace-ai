@@ -1,23 +1,13 @@
 import type { ChatNextAction } from '@/types/chat-envelope';
 import { getCompleteProfileHref } from '@/lib/profile-routing';
 import { subscriptionHref } from '@/lib/top-level-nav';
-import {
-  isLegacyCvHubHref,
-  migrateLegacyCvHubHref,
-} from '@/lib/cv-entry';
 
 import {
   resolveInSpaceChatPrompt,
   type InSpaceChatPromptType,
 } from '@/lib/next-action/i18n-prompts';
 
-const IN_SPACE_CHAT_PROMPT_TYPES = new Set<string>([
-  'mock_interview',
-  'cv_builder',
-  'edit_cv',
-  'english_tutor',
-  'job_search',
-]);
+const IN_SPACE_CHAT_PROMPT_TYPES = new Set<string>(['english_tutor']);
 
 function isInSpaceChatPromptType(type: string): type is InSpaceChatPromptType {
   return IN_SPACE_CHAT_PROMPT_TYPES.has(type);
@@ -44,7 +34,9 @@ function markOpenedFromChat(locale: string, href: string): string {
 
 /**
  * Optional deep-link for Clinic/Space next_actions (KAZI-321).
- * `mock_interview` never maps to `/interview` by type alone; `open_interview` or explicit `path` may.
+ * ❌ Former: `open_interview`, `open_list` and `view_job_recommendations` opened the interview and
+ * job pages, and a `/cv` path opened the CV rail. ✅ KAZI-1564: those pages are gone (their actions
+ * are never rendered, `english-only.ts`; an old `/cv`, `/jobs` or `/interview` path redirects to Exam).
  */
 export function resolveNextActionHref(
   locale: string,
@@ -52,19 +44,11 @@ export function resolveNextActionHref(
 ): string | null {
   const explicit = action.path?.trim();
   if (explicit) {
-    if (isLegacyCvHubHref(explicit)) {
-      return migrateLegacyCvHubHref(locale, explicit);
-    }
     const href = normalizeAppPath(locale, explicit);
     return href ? markOpenedFromChat(locale, href) : null;
   }
 
   switch (action.type) {
-    case 'open_interview':
-      return `/${locale}/interview`;
-    case 'open_list':
-    case 'view_job_recommendations':
-      return `/${locale}/jobs`;
     case 'complete_profile':
       return getCompleteProfileHref(locale, { returnToChat: true });
     case 'upgrade_pro':

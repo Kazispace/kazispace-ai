@@ -31,7 +31,7 @@ export type SpaceMessageVirtuosoProps = SpaceMessageListBodyProps & {
  */
 export function SpaceMessageVirtuoso({
   messages,
-  strategyContexts,
+  turnContexts,
   scrollParentRef,
   initialScrollTop = 0,
   locale,
@@ -41,7 +41,6 @@ export function SpaceMessageVirtuoso({
   onFocusComposer,
   onExamSelect,
   onEtFormSubmit,
-  onJobCardClick,
   alignToLatest = false,
   activationKey = 'default',
 }: SpaceMessageVirtuosoProps) {
@@ -56,7 +55,7 @@ export function SpaceMessageVirtuoso({
 
   const rowProps = {
     messages,
-    strategyContexts,
+    turnContexts,
     locale,
     actionsDisabled,
     onRetryById,
@@ -64,7 +63,6 @@ export function SpaceMessageVirtuoso({
     onFocusComposer,
     onExamSelect,
     onEtFormSubmit,
-    onJobCardClick,
   };
 
   if (!scrollParent) {
@@ -87,7 +85,7 @@ export function SpaceMessageVirtuoso({
         <div className={chatVirtuosoRowClass(index, messages.length - 1, 'pb-3')}>
           <SpaceMessageRow
             message={message}
-            strategy={strategyContexts[index] ?? {}}
+            turn={turnContexts[index] ?? {}}
             locale={locale}
             actionsDisabled={actionsDisabled}
             onRetryById={onRetryById}
@@ -95,7 +93,6 @@ export function SpaceMessageVirtuoso({
             onFocusComposer={onFocusComposer}
             onExamSelect={onExamSelect}
             onEtFormSubmit={onEtFormSubmit}
-            onJobCardClick={onJobCardClick}
           />
         </div>
       )}

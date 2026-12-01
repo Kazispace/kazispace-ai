@@ -150,7 +150,6 @@ export function useAgentChat(
         content: assistant.content,
         ...(assistant.intent ? { intent: assistant.intent } : {}),
         ...(assistant.nextActions ? { nextActions: assistant.nextActions } : {}),
-        ...(assistant.cards ? { cards: assistant.cards } : {}),
         ...(assistant.workflow ? { workflow: assistant.workflow } : {}),
         ...(assistant.assistantMeta
           ? { assistantMeta: assistant.assistantMeta }

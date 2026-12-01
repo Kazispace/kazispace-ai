@@ -16,7 +16,6 @@ import {
   parseBirthYearMonth,
 } from "@/lib/birth-year-month";
 import { setUserInfo } from "@/lib/auth";
-import { canEnterCvBuilder } from "@/lib/nba-display";
 import {
   formatMissingFieldFallback,
   isKnownMissingMinimumField,
@@ -29,7 +28,6 @@ import {
   syncProfileLanguageCookie,
 } from "@/lib/locale";
 import { isSupportedLocale, type SupportedLocale } from "@/lib/constants";
-import { buildClinicCvRailOpenHref } from "@/lib/cv-entry";
 import { useAuthStore, useUIStore } from "@/lib/store";
 import type { ProfileCompletion, User } from "@/types";
 
@@ -201,9 +199,9 @@ function ProfilePageContent({ locale }: { locale: string }) {
   const [loadedPreference, setLoadedPreference] = useState<SupportedLocale | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const returnToCv = searchParams.get("return") === "cv";
   // Opened from Chat: back goes to Chat (kazispace-ui page header spec, "Back target").
-  const backToChat = returnToCv || searchParams.get("return") === "chat";
+  // ❌ Former: `?return=cv` also came back from the CV builder's profile gate (KAZI-1564: gone).
+  const backToChat = searchParams.get("return") === "chat";
   const routeLocale = isSupportedLocale(locale) ? locale : null;
   const preferenceMismatch =
     loadedPreference && routeLocale && loadedPreference !== routeLocale;
@@ -295,10 +293,6 @@ function ProfilePageContent({ locale }: { locale: string }) {
       (isSupportedLocale(locale) ? locale : "en");
     const nextRoute = preference;
 
-    if (returnToCv && canEnterCvBuilder(res.data)) {
-      router.push(buildClinicCvRailOpenHref(nextRoute));
-      return;
-    }
     router.push(
       switchLocalePath(
         `/${isSupportedLocale(locale) ? locale : preference}/mine`,
@@ -336,9 +330,9 @@ function ProfilePageContent({ locale }: { locale: string }) {
     <ProfilePageShell locale={locale} backToChat={backToChat}>
       <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-2">{t("title")}</h1>
-        {(returnToCv || needsCompletion) && (
+        {needsCompletion && (
           <p className="text-sm text-gray-600 mb-4 leading-relaxed">
-            {returnToCv ? t("gateContextCv") : t("gateContextGeneral")}
+            {t("gateContextGeneral")}
           </p>
         )}
         {preferenceMismatch && loadedPreference && (

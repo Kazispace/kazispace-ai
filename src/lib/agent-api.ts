@@ -6,7 +6,6 @@ import type {
   AgentSessionsListResponse,
   ApiResponse,
   ChatMessage,
-  ChatJobCard,
   ChatNextAction,
   DeactivateAgentResponse,
   ExitAgentSessionResponse,
@@ -18,51 +17,13 @@ import {
   AGENT_REGISTRY,
   getAgentLabel,
 } from '@/lib/agents/registry';
-import { CV_BUILDER_AGENT_ID } from '@/lib/cv-agent-config';
 import { ENGLISH_TUTOR_AGENT_ID } from '@/lib/english-tutor-config';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
 import { apiRequest } from '@/lib/api-client';
 import { getAuthToken } from '@/lib/auth';
 import { ensureMasterSession } from '@/lib/master-session';
 import { publishSessionNavInvalidate } from '@/lib/session-nav-invalidate';
 
 const mockSessions = new Map<string, ActiveAgentState>();
-
-type MockCvBuilderState = {
-  jobId?: string;
-};
-
-const mockCvBuilderBySession = new Map<string, MockCvBuilderState>();
-
-function mockCvBuilderDiff(variant: 'job' | 'regen' = 'job') {
-  if (variant === 'regen') {
-    return {
-      added: ['Optimized keywords for ATS matching'],
-      removed: ['Outdated toolchain references'],
-      modified: [
-        {
-          path: 'Experience',
-          before: 'Built scalable web apps',
-          after: 'Delivered high-traffic React/Python services with measurable latency gains',
-        },
-      ],
-    };
-  }
-  return {
-    added: ['Tailored summary for target role'],
-    removed: [],
-    modified: [
-      {
-        path: 'Summary',
-        before: 'Full-stack engineer with 5+ years of experience',
-        after: 'Senior full-stack engineer aligned with the target job requirements',
-      },
-    ],
-  };
-}
-
-const MOCK_CV_PREVIEW_SAVED =
-  '# Alex Developer\n\n## Experience\n- Senior Engineer at Tech Co (2020–present)\n- Built scalable web apps with React & Python';
 
 function shouldUseMockFallback(error?: string): boolean {
   if (process.env.NEXT_PUBLIC_AGENT_API_MOCK === 'true') return true;
@@ -87,17 +48,14 @@ function getMockActive(): ActiveAgentState {
 function mockActivate(
   agentId: string,
   locale: string,
-  triggerMessage?: string,
-  options?: { job_id?: string }
+  triggerMessage?: string
 ): ActivateAgentResponse {
   const entry = AGENT_REGISTRY.find((a) => a.agentId === agentId);
   const name = entry ? getAgentLabel(entry, locale, 'name') : agentId;
   const hint = entry ? getAgentLabel(entry, locale, 'promptHint') : '';
   const greeting = triggerMessage
     ? `${name}: "${triggerMessage}" — ${hint}`
-    : options?.job_id
-      ? `${name} — tailoring your CV for this role. ${hint}`
-      : `${name} — ${hint}`;
+    : `${name} — ${hint}`;
 
   const sessionId = `mock_agent_${agentId}_${Date.now()}`;
   mockSessions.set(sessionId, {
@@ -107,31 +65,6 @@ function mockActivate(
     context_module: agentId,
   });
 
-  if (agentId === CV_BUILDER_AGENT_ID) {
-    mockCvBuilderBySession.set(sessionId, { jobId: options?.job_id });
-    return {
-      agent_id: agentId,
-      session_id: sessionId,
-      greeting,
-      response: {
-        next_actions: [
-          { type: 'developer', label: 'Software Engineer' },
-          { type: 'manager', label: 'Product Manager' },
-        ],
-        ...(options?.job_id
-          ? {
-              meta: {
-                pipeline_state: 'collecting',
-                cv_preview_markdown:
-                  '# Alex Developer\n\n## Summary\nJob-tailored CV draft for your target role.',
-                diff: mockCvBuilderDiff('job'),
-              },
-            }
-          : { meta: { pipeline_state: 'intake' } }),
-      },
-    };
-  }
-
   return { agent_id: agentId, session_id: sessionId, greeting };
 }
 
@@ -139,7 +72,6 @@ function mockDeactivate(agentId: string, locale: string): DeactivateAgentRespons
   mockSessions.forEach((state, key) => {
     if (state.active_agent === agentId) {
       mockSessions.delete(key);
-      mockCvBuilderBySession.delete(key);
     }
   });
   const entry = AGENT_REGISTRY.find((a) => a.agentId === agentId);
@@ -155,11 +87,9 @@ function mockDeactivate(agentId: string, locale: string): DeactivateAgentRespons
 
 export function clearMockAgentSessions(): void {
   mockSessions.clear();
-  mockCvBuilderBySession.clear();
 }
 
 export type ActivateAgentOptions = {
-  job_id?: string;
   master_session_id?: string;
   force_new_session?: boolean;
 };
@@ -185,7 +115,6 @@ export async function activateAgent(
 
   const body: Record<string, string | boolean> = {};
   if (handoffMessage) body.handoff_message = handoffMessage;
-  if (options?.job_id) body.job_id = options.job_id;
   if (masterSessionId) body.master_session_id = masterSessionId;
   if (options?.force_new_session) body.force_new_session = true;
 
@@ -218,7 +147,7 @@ export async function activateAgent(
     return {
       success: true,
       data: {
-        ...mockActivate(agentId, locale, handoffMessage, options),
+        ...mockActivate(agentId, locale, handoffMessage),
         master_session_id: masterSessionId,
         resumed: false,
       },
@@ -240,26 +169,6 @@ export async function deactivateAgent(
     return { success: true, data: mockDeactivate(agentId, locale) };
   }
   return res;
-}
-
-function mockAgentEscalationResponse(
-  agentId: string,
-  emoji: string,
-  targetAgentId: string,
-  text: string
-): ApiResponse<AgentChatResponse> {
-  return withSessionNavRefresh({
-    success: true,
-    data: {
-      agent_id: agentId,
-      exited: true,
-      exited_agent: agentId,
-      exit_reason: 'escalated',
-      suggested_next_steps: [targetAgentId],
-      message_id: `mock_${Date.now()}`,
-      response: { text: `${emoji} ${text}` },
-    },
-  });
 }
 
 export async function sendAgentChat(
@@ -284,176 +193,6 @@ export async function sendAgentChat(
     const entry = AGENT_REGISTRY.find((a) => a.agentId === agentId);
     const emoji = entry?.emoji ?? '🤖';
 
-    if (agentId === 'job_search') {
-      const trimmed = message.trim();
-      const lower = message.toLowerCase();
-
-      // Path C: fuzzy bare resume mention → pending_transition (not Path A auto-chain)
-      if (/^简历$|^(cv|resume)$/i.test(trimmed)) {
-        const responseId = `mock_resp_${Date.now()}`;
-        const triggerId = `mock_trig_${Date.now() + 1}`;
-        return withSessionNavRefresh({
-          success: true,
-          data: {
-            agent_id: agentId,
-            message_id: responseId,
-            pending_transition: {
-              kind: 'switch',
-              from_agent_id: agentId,
-              to_agent_id: CV_BUILDER_AGENT_ID,
-              prompt: 'Leave Job Search and open CV Builder?',
-              trigger_message_id: triggerId,
-              confirm_action: { activate_agent: CV_BUILDER_AGENT_ID },
-              cancel_action: { continue_agent: agentId },
-            },
-          },
-        });
-      }
-
-      const wantsCv =
-        /帮我.*简历|搞简历|写简历|optimiz.*resume|improve.*resume|modify.*resume|edit.*resume/.test(
-          lower
-        );
-      const wantsInterview =
-        /面试|interview|mock interview|practice interview/.test(lower);
-      if (wantsCv || wantsInterview) {
-        const target = wantsCv ? CV_BUILDER_AGENT_ID : MOCK_INTERVIEW_AGENT_ID;
-        const targetEntry = AGENT_REGISTRY.find((a) => a.agentId === target);
-        const targetName = targetEntry
-          ? getAgentLabel(targetEntry, 'en', 'name')
-          : target;
-        return withSessionNavRefresh({
-          success: true,
-          data: {
-            agent_id: agentId,
-            exited: true,
-            exited_agent: agentId,
-            exit_reason: 'escalated',
-            suggested_next_steps: [target],
-            message_id: `mock_${Date.now()}`,
-            response: {
-              text: `${emoji} Returning to clinic to open ${targetName}.`,
-            },
-          },
-        });
-      }
-    }
-
-    if (agentId === CV_BUILDER_AGENT_ID) {
-      const lower = message.toLowerCase();
-      const wantsJobSearch =
-        /推荐工作|找工作|job search|find (me )?(a )?job|recommend.*job/.test(
-          lower
-        );
-      const wantsInterview =
-        /面试|mock interview|practice interview|模拟面试/.test(lower);
-      const wantsEnglish =
-        /英语|english tutor|learn english|练英语|英语口语/.test(lower);
-
-      if (wantsJobSearch) {
-        return mockAgentEscalationResponse(
-          agentId,
-          emoji,
-          'job_search',
-          "Sure — let's return to clinic and open job search."
-        );
-      }
-      if (wantsInterview) {
-        return mockAgentEscalationResponse(
-          agentId,
-          emoji,
-          MOCK_INTERVIEW_AGENT_ID,
-          "Returning to clinic to open Mock Interview."
-        );
-      }
-      if (wantsEnglish) {
-        return mockAgentEscalationResponse(
-          agentId,
-          emoji,
-          ENGLISH_TUTOR_AGENT_ID,
-          "Returning to clinic to open English Tutor."
-        );
-      }
-
-      const isRegenerate =
-        message === '__action:regenerate' || message.toLowerCase() === 'regenerate';
-      const isIntakeConfirm =
-        message === '__action:confirm' || message === 'confirm';
-      const isAcceptCv = message === '__action:accept_cv';
-      const cvState = sessionId ? mockCvBuilderBySession.get(sessionId) : undefined;
-      const hasJobContext = Boolean(cvState?.jobId);
-
-      let meta: NonNullable<AgentChatResponse['response']>['meta'];
-      let nextActions: ChatNextAction[] | undefined;
-      if (isAcceptCv) {
-        meta = {
-          pipeline_state: 'generated',
-          cv_preview_markdown: MOCK_CV_PREVIEW_SAVED,
-          diff: null,
-        };
-      } else if (isIntakeConfirm) {
-        meta = {
-          pipeline_state: 'review_confirm',
-          cv_preview_markdown: MOCK_CV_PREVIEW_SAVED,
-          diff: hasJobContext ? mockCvBuilderDiff('job') : null,
-        };
-        if (hasJobContext) {
-          nextActions = [
-            { type: 'accept_cv', label: 'Accept CV' },
-            { type: 'regenerate', label: 'Regenerate' },
-          ];
-        }
-      } else if (isRegenerate) {
-        meta = {
-          pipeline_state: 'review_confirm',
-          cv_preview_markdown: MOCK_CV_PREVIEW_SAVED,
-          diff: mockCvBuilderDiff('regen'),
-        };
-        nextActions = [
-          { type: 'accept_cv', label: 'Accept CV' },
-          { type: 'regenerate', label: 'Regenerate' },
-        ];
-      } else if (hasJobContext) {
-        meta = {
-          pipeline_state: 'review_confirm',
-          cv_preview_markdown:
-            '# Alex Developer\n\n## Summary\nJob-tailored CV draft for your target role.\n\n## Skills\nReact, TypeScript, Python',
-          diff: mockCvBuilderDiff('job'),
-        };
-        nextActions = [
-          { type: 'accept_cv', label: 'Accept CV' },
-          { type: 'regenerate', label: 'Regenerate' },
-        ];
-      } else {
-        meta = {
-          pipeline_state: 'collecting',
-          cv_preview_markdown:
-            '# Alex Developer\n\n## Summary\nFull-stack engineer with 5+ years of experience.\n\n## Skills\nReact, TypeScript, Python',
-          buttons: ['Looks good', 'Add more detail'],
-        };
-      }
-
-      return withSessionNavRefresh({
-        success: true,
-        data: {
-          agent_id: agentId,
-          message_id: `mock_${Date.now()}`,
-          response: {
-            text: `${emoji} (Mock) ${
-              isAcceptCv
-                ? 'CV accepted.'
-                : isIntakeConfirm
-                  ? 'CV draft generated.'
-                  : isRegenerate
-                    ? 'Regenerated job-specific edits.'
-                    : 'Updated your CV preview.'
-            }`,
-            meta,
-            ...(nextActions ? { next_actions: nextActions } : {}),
-          },
-        },
-      });
-    }
     return withSessionNavRefresh({
       success: true,
       data: {
@@ -533,18 +272,13 @@ export async function fetchCurrentAgentSessions(): Promise<
         session_id: state.session_id ?? `mock_current_${agentId}`,
         agent_id: agentId,
         status: 'active',
-        pipeline_state:
-          agentId === CV_BUILDER_AGENT_ID ? 'collecting' : null,
+        pipeline_state: null,
         title:
-          agentId === CV_BUILDER_AGENT_ID
-            ? 'Software Engineer CV'
-            : agentId === MOCK_INTERVIEW_AGENT_ID
-              ? 'Product Manager mock'
-              : agentId === ENGLISH_TUTOR_AGENT_ID
-                ? 'English practice'
-                : entry
-                  ? getAgentLabel(entry, 'en', 'name')
-                  : agentId,
+          agentId === ENGLISH_TUTOR_AGENT_ID
+            ? 'English practice'
+            : entry
+              ? getAgentLabel(entry, 'en', 'name')
+              : agentId,
         updated_at: state.activated_at ?? new Date(now).toISOString(),
       });
     }
@@ -562,7 +296,6 @@ export async function openAgentSession(
   const body: Record<string, string> = {};
   if (options?.master_session_id) body.master_session_id = options.master_session_id;
   if (options?.handoff_message) body.handoff_message = options.handoff_message;
-  if (options?.job_id) body.job_id = options.job_id;
   if (options?.space_id) body.space_id = options.space_id;
 
   const masterSessionId =
@@ -581,9 +314,7 @@ export async function openAgentSession(
     return withSessionNavRefresh({
       success: true,
       data: {
-        ...mockActivate(agentId, locale, options?.handoff_message, {
-          job_id: options?.job_id,
-        }),
+        ...mockActivate(agentId, locale, options?.handoff_message),
         master_session_id: masterSessionId,
         resumed: true,
       },
@@ -601,7 +332,6 @@ export async function newAgentSession(
   if (options?.confirm_abandon) body.confirm_abandon = true;
   if (options?.master_session_id) body.master_session_id = options.master_session_id;
   if (options?.handoff_message) body.handoff_message = options.handoff_message;
-  if (options?.job_id) body.job_id = options.job_id;
 
   const masterSessionId =
     options?.master_session_id ??
@@ -628,9 +358,7 @@ export async function newAgentSession(
     return withSessionNavRefresh({
       success: true,
       data: {
-        ...mockActivate(agentId, locale, options?.handoff_message, {
-          job_id: options?.job_id,
-        }),
+        ...mockActivate(agentId, locale, options?.handoff_message),
         master_session_id: masterSessionId,
         resumed: false,
       },
@@ -689,15 +417,13 @@ export async function fetchAgentMessages(
 export function parseAgentReply(data: AgentChatResponse | undefined): {
   reply: string;
   nextActions: ChatNextAction[];
-  cards: ChatJobCard[];
   workflow?: import('@/types/chat-envelope').AssistantWorkflow;
 } {
-  if (!data) return { reply: '', nextActions: [], cards: [] };
+  if (!data) return { reply: '', nextActions: [] };
   const envelope = parseAssistantEnvelope(data);
   return {
     reply: envelope.reply,
     nextActions: envelope.nextActions,
-    cards: envelope.cards,
     workflow: envelope.workflow,
   };
 }

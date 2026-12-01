@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { AGENT_REGISTRY, getAgentLabel } from '@/lib/agents/registry';
+import { findAgentEntry, getAgentLabel } from '@/lib/agents/registry';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 
 interface AgentSwitchDialogProps {
@@ -27,8 +27,8 @@ export function AgentSwitchDialog({
   isConfirming,
 }: AgentSwitchDialogProps) {
   const t = useTranslations('clinic');
-  const fromEntry = AGENT_REGISTRY.find((a) => a.agentId === fromAgentId);
-  const toEntry = AGENT_REGISTRY.find((a) => a.agentId === toAgentId);
+  const fromEntry = findAgentEntry(fromAgentId);
+  const toEntry = findAgentEntry(toAgentId);
   const fromName = fromEntry
     ? getAgentLabel(fromEntry, locale, 'name')
     : fromAgentId;

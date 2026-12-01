@@ -1,7 +1,7 @@
 import { parseAssistantEnvelope } from '@/lib/chat-envelope';
-import { hydrateStrategyPayloadUserLabels } from '@/lib/strategy-select';
+import { hydrateTransportPayloadUserLabels } from '@/lib/chat/turn-context';
 import { isServerAssistantMessageId } from '@/lib/clinic/message-feedback';
-import type { ChatJobCard, ChatNextAction } from '@/types/chat-envelope';
+import type { ChatNextAction } from '@/types/chat-envelope';
 import type { ReferralPayload } from '@/types';
 import type { CitationItem } from '@/lib/clinic/citation-list';
 import type { SearchCapabilityId } from '@/lib/clinic/search-capability';
@@ -16,9 +16,7 @@ export function isPlaceholderReply(text: string): boolean {
 
 /**
  * Extract text components from ADR-006 SpaceTurnEnvelope.
- * Text still prefers `components[].type=text` for reply copy; job cards are read
- * from `assistant_response.cards` (see `resolveSpaceTurnCards`) — not from
- * envelope.components card entries yet.
+ * Reply copy comes from `components[].type=text`.
  */
 export function extractSpaceTurnEnvelopeText(envelope: unknown): string {
   if (!envelope || typeof envelope !== 'object') return '';
@@ -73,25 +71,7 @@ export function resolveSpaceTurnReply(data: unknown): string {
 }
 
 /**
- * Job cards from Space turn / history.
- * Prefers `assistant_response.cards` (BE passthrough). `parseAssistantEnvelope`
- * does not unwrap nested `envelope`, so we try root then `raw.envelope`.
- */
-export function resolveSpaceTurnCards(data: unknown): ChatJobCard[] {
-  if (!data || typeof data !== 'object') return [];
-  const raw = data as Record<string, unknown>;
-
-  for (const candidate of [data, raw.envelope]) {
-    if (!candidate) continue;
-    const cards = parseAssistantEnvelope(candidate).cards;
-    if (cards.length > 0) return cards;
-  }
-
-  return [];
-}
-
-/**
- * next_actions from Space turn / history (same unwrap as cards — KAZI-296).
+ * next_actions from Space turn / history (KAZI-296): root, then `raw.envelope`.
  * Clinic already stores these; Space previously dropped them → dead "click to continue" copy.
  */
 export function resolveSpaceTurnNextActions(data: unknown): ChatNextAction[] {
@@ -262,12 +242,6 @@ export type SpaceChatMessage = {
   content: string;
   /** KAZI-580 — older history row waiting for scroll hydrate. */
   contentPending?: boolean;
-  /**
-   * Rich cards from assistant_response (today: job teasers via ChatJobCard).
-   * MessageBubble already filters `type === 'job'`; keep ChatJobCard[] so other
-   * card types can land here without a Space-only union rewrite.
-   */
-  cards?: ChatJobCard[];
   /** CTA row from assistant_response.next_actions (KAZI-296). */
   nextActions?: ChatNextAction[];
   /** assistant_response.meta (e.g. recommended_strategy_id for KAZI-400). */
@@ -366,8 +340,6 @@ export function normalizeSpaceHistoryMessage(
 
   const id = rawId || stableMessageIdFallback(role, content, index);
 
-  const cards =
-    role === 'assistant' ? resolveSpaceTurnCards(raw) : [];
   const nextActions =
     role === 'assistant' ? resolveSpaceTurnNextActions(raw) : [];
   const assistantMeta =
@@ -389,7 +361,6 @@ export function normalizeSpaceHistoryMessage(
     id,
     role,
     content,
-    ...(cards.length > 0 ? { cards } : {}),
     ...(nextActions.length > 0 ? { nextActions } : {}),
     ...(assistantMeta ? { assistantMeta } : {}),
     ...(customComponents.length > 0 ? { customComponents } : {}),
@@ -415,7 +386,7 @@ export function mapSpaceHistoryMessages(
         : null
     )
     .filter((message): message is SpaceChatMessage => message != null);
-  return locale ? hydrateStrategyPayloadUserLabels(mapped, locale) : mapped;
+  return locale ? hydrateTransportPayloadUserLabels(mapped, locale) : mapped;
 }
 
 function assistantContentKey(content: string): string {
@@ -464,9 +435,8 @@ export function mergeSpaceMessagesAfterSend(
   if (fromServer.length === 0) return local;
 
   // Position-based: Nth local assistant → Nth server assistant (not content key —
-  // duplicate copy like「找到 10 个岗位」must not cross-attach cards / CTAs).
+  // duplicate copy must not cross-attach CTAs).
   const localAssistantExtras: {
-    cards?: ChatJobCard[];
     nextActions?: ChatNextAction[];
     assistantMeta?: Record<string, unknown>;
     customComponents?: import('@/types/english-tutor-envelope').EnglishTutorEnvelopeComponent[];
@@ -479,9 +449,6 @@ export function mergeSpaceMessagesAfterSend(
   for (const message of local) {
     if (message.role !== 'assistant') continue;
     localAssistantExtras.push({
-      ...(message.cards && message.cards.length > 0
-        ? { cards: message.cards }
-        : {}),
       ...(message.nextActions && message.nextActions.length > 0
         ? { nextActions: message.nextActions }
         : {}),
@@ -507,9 +474,6 @@ export function mergeSpaceMessagesAfterSend(
     const localExtras = localAssistantExtras[assistantOrdinal] ?? {};
     assistantOrdinal += 1;
     let next = message;
-    if (!(message.cards && message.cards.length > 0) && localExtras.cards) {
-      next = { ...next, cards: localExtras.cards };
-    }
     if (
       !(message.nextActions && message.nextActions.length > 0) &&
       localExtras.nextActions

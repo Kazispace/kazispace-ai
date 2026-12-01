@@ -8,7 +8,6 @@ import { clearBillingCache } from './billing-cache';
 import { clearMockAgentSessions } from './agent-api';
 import { clearLocaleCookies } from './locale';
 import { clearMasterSession } from './master-session';
-import { clearAllCvWizardDrafts } from './cv-wizard-drafts';
 import {
   getAgentSliceFromRecord,
   patchAgentSlice,
@@ -68,8 +67,6 @@ export const useAuthStore = create<AuthStore>()((set) => ({
     clearMasterSession();
     clearLocaleCookies();
     clearBillingCache();
-    // KAZI-1145: CV form drafts hold this user's resume — drop them all.
-    clearAllCvWizardDrafts();
     // KAZI-1155: an unsent chat draft is this user's text too.
     useUIStore.getState().clearComposerDrafts();
     useAgentStore.getState().reset();
@@ -333,7 +330,6 @@ interface SpaceStore {
   setSpaceStreaming: (spaceId: string, isStreaming: boolean) => void;
   setSpaceReplyNotice: (spaceId: string, notice: SpaceReplyNotice | null) => void;
   setSpaceActiveCapability: (spaceId: string, activeCapability: string | null) => void;
-  setSpaceActivePanelHint: (spaceId: string, activePanelHint: string | null) => void;
   /**
    * KAZI-1083 — a `next_action` raised outside the chat column (the ability panel's
    * 「练这个」) for that space's chat to send through its own `handleNextAction`.
@@ -453,11 +449,6 @@ export const useSpaceStore = create<SpaceStore>()((set, get) => ({
       // Do not recreate empty slices after LRU eviction (align with touchExistingSpaceLru).
       if (!state.spaces[spaceId]) return {};
       return applySpacePatch(state, spaceId, { activeCapability });
-    }),
-  setSpaceActivePanelHint: (spaceId, activePanelHint) =>
-    set((state) => {
-      if (!state.spaces[spaceId]) return {};
-      return applySpacePatch(state, spaceId, { activePanelHint });
     }),
   clearSpaceSlice: (spaceId) =>
     set((state) => {

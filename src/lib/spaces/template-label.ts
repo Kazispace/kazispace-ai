@@ -18,7 +18,7 @@ export function resolveTemplateLabel(
   t: TranslateFn
 ): { title: string; desc: string } {
   const keys = TEMPLATE_I18N_KEYS[template.template_id];
-  const localDesc = keys ? t(keys.desc) : '';
+  const localDesc = keys?.desc ? t(keys.desc) : '';
   const localTitle = keys ? t(keys.title) : template.template_id;
 
   const display = template.display_name;

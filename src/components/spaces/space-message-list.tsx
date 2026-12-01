@@ -28,7 +28,7 @@ export type SpaceMessageListProps = SpaceMessageListBodyProps & {
  */
 export function SpaceMessageList({
   messages,
-  strategyContexts,
+  turnContexts,
   scrollParentRef,
   locale,
   actionsDisabled,
@@ -37,7 +37,6 @@ export function SpaceMessageList({
   onFocusComposer,
   onExamSelect,
   onEtFormSubmit,
-  onJobCardClick,
   alignToLatest = false,
   activationKey,
 }: SpaceMessageListProps) {
@@ -51,7 +50,7 @@ export function SpaceMessageList({
 
   const rowProps = {
     messages,
-    strategyContexts,
+    turnContexts,
     locale,
     actionsDisabled,
     onRetryById,
@@ -59,7 +58,6 @@ export function SpaceMessageList({
     onFocusComposer,
     onExamSelect,
     onEtFormSubmit,
-    onJobCardClick,
   };
 
   if (!showVirtuoso || !VirtuosoComp) {

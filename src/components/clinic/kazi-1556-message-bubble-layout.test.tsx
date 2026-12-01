@@ -18,7 +18,6 @@ vi.mock('next-intl', () => ({
 
 import { MessageBubble } from '@/components/clinic/message-bubble';
 import { CHAT_ROW_WRAPPER, chatVirtuosoRowClass } from '@/lib/chat/virtuoso-row-class';
-import { hubMessageItemClass } from '@/components/chat/hub-message-virtuoso';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -76,11 +75,11 @@ describe('KAZI-1556: bubble width and alignment (D56, D57)', () => {
 // #343 R1: from 60 messages the lists are virtualized and each row gets a wrapper. It must stay a flex column, or
 // align-self is ignored and every bubble sits on the left at full width.
 // ❌ Former (#344 R1): a reply with job cards laid its cards out in their own wider 92% row.
-// ✅ KAZI-1560: job cards are no longer rendered; the reply is laid out like any other.
-describe('KAZI-1556: a reply that carries job cards (D57, #344 R1; KAZI-1560)', () => {
-  it('has the same sender line at the column edge and centred bubble, and renders no cards', () => {
-    const cards = [{ type: 'job', job_id: 'j1', title: 'Data analyst', company: 'Bank' }];
-    act(() => root.render(<MessageBubble role="assistant" content="三个岗位：" streamComplete cards={cards} />));
+// ✅ KAZI-1560: job cards were no longer rendered; KAZI-1564 removed them from the message model.
+// A reply that once carried them is laid out like any other.
+describe('KAZI-1556: a reply that once carried job cards (D57, #344 R1; KAZI-1560, KAZI-1564)', () => {
+  it('has the same sender line at the column edge and centred bubble', () => {
+    act(() => root.render(<MessageBubble role="assistant" content="三个岗位：" streamComplete />));
     expect(classes(row())).toEqual(expect.arrayContaining(['w-full', 'self-stretch']));
     expect(classes(row())).not.toContain('max-w-[92%]');
     const sender = container.querySelector('[data-testid="message-bubble-sender"]')!;
@@ -90,7 +89,6 @@ describe('KAZI-1556: a reply that carries job cards (D57, #344 R1; KAZI-1560)', 
     // Nothing between the row and the sender line narrows it.
     for (let el = sender.parentElement; el && el !== row(); el = el.parentElement) expect(classes(el)).not.toContain('max-w-[85%]');
     expect(container.querySelector('.max-w-\\[92\\%\\]')).toBeNull();
-    expect(container.textContent).not.toContain('Data analyst');
   });
 });
 
@@ -103,8 +101,5 @@ describe('KAZI-1556: the virtualized row wrapper is a flex column', () => {
       expect(chatVirtuosoRowClass(0, 5, gap)).toContain(gap);
       expect(isFlexColumn(chatVirtuosoRowClass(5, 5, gap))).toBe(true);
     }
-  });
-  it('Hub rows, inside and outside the column', () => {
-    for (const constrain of [true, false]) for (const i of [0, 3, 5]) expect(isFlexColumn(hubMessageItemClass(i, 5, constrain))).toBe(true);
   });
 });

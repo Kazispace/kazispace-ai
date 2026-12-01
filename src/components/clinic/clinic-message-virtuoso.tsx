@@ -31,7 +31,7 @@ export type ClinicMessageVirtuosoProps = ClinicMessageListBodyProps & {
  */
 export function ClinicMessageVirtuoso({
   messages,
-  strategyContexts,
+  turnContexts,
   isStreaming,
   scrollParentRef,
   initialScrollTop = 0,
@@ -48,7 +48,6 @@ export function ClinicMessageVirtuoso({
   onFocusComposer,
   onExamSelect,
   onEtFormSubmit,
-  onJobCardClick,
   alignToLatest = false,
   activationKey = 'default',
 }: ClinicMessageVirtuosoProps) {
@@ -63,7 +62,7 @@ export function ClinicMessageVirtuoso({
 
   const rowProps = {
     messages,
-    strategyContexts,
+    turnContexts,
     isStreaming,
     locale,
     isAgentMode,
@@ -78,7 +77,6 @@ export function ClinicMessageVirtuoso({
     onFocusComposer,
     onExamSelect,
     onEtFormSubmit,
-    onJobCardClick,
   };
 
   if (!scrollParent) {
@@ -101,7 +99,7 @@ export function ClinicMessageVirtuoso({
         <div className={chatVirtuosoRowClass(index, messages.length - 1, 'pb-4')}>
           <ClinicMessageRow
             message={message}
-            strategy={strategyContexts[index] ?? {}}
+            turn={turnContexts[index] ?? {}}
             locale={locale}
             isAgentMode={isAgentMode}
             isStreamingEmpty={isStreaming && message.content === ''}
@@ -116,7 +114,6 @@ export function ClinicMessageVirtuoso({
             onFocusComposer={onFocusComposer}
             onExamSelect={onExamSelect}
             onEtFormSubmit={onEtFormSubmit}
-            onJobCardClick={onJobCardClick}
           />
         </div>
       )}

@@ -25,23 +25,30 @@ describe('resolveTemplateLabel', () => {
 
   it('treats display_name === template_id as unset (client / BE seed)', () => {
     expect(
+      resolveTemplateLabel(item('blank_conversation', 'blank_conversation'), 'en', t)
+    ).toEqual({
+      title: 'i18n:templateBlank',
+      desc: 'i18n:templateBlankDesc',
+    });
+    // KAZI-1564: an archived job sprint keeps its title; it has no description any more.
+    expect(
       resolveTemplateLabel(item('job_sprint', 'job_sprint'), 'en', t)
     ).toEqual({
       title: 'i18n:templateJobSprint',
-      desc: 'i18n:templateJobSprintDesc',
+      desc: '',
     });
   });
 
   it('keeps local desc when API provides localized display_name', () => {
     expect(
       resolveTemplateLabel(
-        item('job_sprint', { zh: '求职冲刺', en: 'Job sprint' }),
+        item('blank_conversation', { zh: '空白对话', en: 'Blank chat' }),
         'zh',
         t
       )
     ).toEqual({
-      title: '求职冲刺',
-      desc: 'i18n:templateJobSprintDesc',
+      title: '空白对话',
+      desc: 'i18n:templateBlankDesc',
     });
   });
 

@@ -366,21 +366,8 @@ describe('KAZI-578 SessionNav first-paint mount timing', () => {
     expect(reservedColumns(host!).length).toBe(1);
   });
 
-  it.each(['/en/interview/growth', '/en/interview/readiness', '/en/interview/profile'])(
-    'a report page (%s) is a sub-screen: no switch (#314 review)',
-    async (path) => {
-      installViewport({ desktop: true, innerWidth: 1280 });
-      pathnameRef.value = path;
-      await act(async () => {
-        root!.render(
-          <SessionNavShell locale="en">
-            <main data-testid="main-col">report</main>
-          </SessionNavShell>
-        );
-      });
-      expect(host!.querySelector('[data-testid="exam-mode-switch"]')).toBeNull();
-    }
-  );
+  // ❌ Former (#314 review): the interview's report pages (/interview/growth …) were sub-screens
+  // with no switch. ✅ KAZI-1564: those pages are gone (the middleware sends them to Exam).
 
   it('there is no switch outside Exam', async () => {
     installViewport({ desktop: true, innerWidth: 1280 });

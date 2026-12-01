@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChatHeader } from "./chat-header";
 import { WelcomeView } from "./welcome-view";
@@ -27,9 +27,7 @@ import { ConfirmAbandonSessionDialog } from "@/components/session-nav/confirm-ab
 import { VoiceEnabledChatInput } from "@/components/chat/voice-enabled-chat-input";
 import { ChatHistoryLoadError } from "@/components/chat/chat-history-load-error";
 import { ChatSideRailsHost } from "@/components/chat/chat-side-rails-host";
-import type { JobPracticeContext } from "@/types/jobs";
 import { useClinicChat } from "@/hooks/use-clinic-chat";
-import { buildReadinessPracticePrompt } from "@/lib/jobs/readiness-practice-prompt";
 import { useChatScroll } from "@/hooks/use-chat-scroll";
 import { useHistoryStubHydrate } from "@/hooks/use-history-stub-hydrate";
 import { clinicChatScrollStorageKey } from "@/lib/spaces/chat-scroll";
@@ -65,6 +63,7 @@ import {
   AGENT_REGISTRY,
   AGENT_QUICK_REPLIES,
   getAgentLabel,
+  isListedAgent,
 } from "@/lib/agents/registry";
 import { getEnglishLevel } from "@/lib/auth";
 import { dismissReferral, isReferralDismissed, clearExpiredReferralDismissals } from "@/lib/referral-dismiss";
@@ -77,25 +76,10 @@ import { createSpace } from "@/lib/spaces-api";
 import { publishSpacesListInvalidate } from "@/lib/spaces-list-invalidate";
 import { consumePendingTmaAction, routeForTmaAction } from "@/lib/tma-routing";
 import {
-  CV_BUILDER_AGENT_ID,
-  isCvBuilderAgent,
-} from "@/lib/cv-agent-config";
-import {
   ENGLISH_TUTOR_AGENT_ID,
   isEnglishTutorAgent,
   shouldRouteToEnglishEpp,
 } from "@/lib/english-tutor-config";
-import {
-  isMockInterviewAgent,
-  MOCK_INTERVIEW_AGENT_ID,
-} from "@/lib/mock-interview-config";
-import { setCvAgentHandoff } from "@/lib/cv-agent-handoff";
-import {
-  isClinicCvRailOpenHref,
-  parseJobIdFromHref,
-  searchParamsRequestCvRailOpen,
-  stripCvRailOpenParams,
-} from "@/lib/cv-entry";
 import { AgentSessionPanel } from "@/components/agent/agent-session-panel";
 import { useAgentSessionList } from "@/hooks/use-agent-session-list";
 import { activateAgent, fetchAgentMessages } from "@/lib/agent-api";
@@ -111,17 +95,16 @@ import { followAgentEscalation } from "@/lib/agent-escalation";
 import { toPendingAgentSwitch } from "@/lib/agent-pending-transition";
 import { hasStickyActiveAgent, isDedicatedHubAgent } from "@/lib/agent-layer";
 import type { SupportedLocale } from "@/lib/constants";
-import type { ChatJobCard, ChatNextAction } from "@/types";
+import type { ChatNextAction } from "@/types";
 import { Button } from "@/components/ui/button";
 import { getCompleteProfileHref } from "@/lib/profile-routing";
 import { bootstrapBase } from "@/lib/region";
 import { clinicHistoryBootstrapOutcome } from "@/lib/clinic/history-bootstrap";
-import { shouldClinicReplyRouteToInterviewHub } from "@/lib/clinic-interview-routing";
 import {
   resolveNextActionChatPrompt,
   resolveNextActionHref,
 } from "@/lib/next-action/resolve";
-import { mapStrategySelectTurnContexts } from "@/lib/strategy-select";
+import { mapTurnContexts } from "@/lib/chat/turn-context";
 import { resolveActionSelectSubmit } from "@/lib/next-action-submit";
 import { englishSpaceHref } from "@/lib/spaces/routes";
 import { primeEnglishHandoff } from "@/lib/spaces/english-handoff";
@@ -138,10 +121,8 @@ interface ClinicShellProps {
 
 export function ClinicShell({ locale, active = true }: ClinicShellProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const t = useTranslations("chat");
   const tClinic = useTranslations("clinic");
-  const tPractice = useTranslations("interview.irp.practice");
   const tReferral = useTranslations("referral");
   const tSessions = useTranslations("agentSessions");
   const tSessionNav = useTranslations("sessionNav");
@@ -161,74 +142,32 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
   const tmaInitComplete = useUIStore((s) => s.tmaInitComplete);
   const embeddedInWorkspace = useEmbeddedInWorkspaceShell();
 
-  const [cvRailOpen, setCvRailOpen] = useState(false);
-  const [cvRailJobId, setCvRailJobId] = useState<string | null>(null);
-  const [cvRailDrillDown, setCvRailDrillDown] = useState(false);
+  const [workspaceRailOpen, setWorkspaceRailOpen] = useState(false);
 
-  const openCvRail = useCallback(
-    (
-      targetJobId?: string | null,
-      options?: { drillDown?: boolean }
-    ) => {
-      const jobId = targetJobId?.trim() || null;
-      setCvRailJobId(jobId);
-      setCvRailDrillDown(Boolean(options?.drillDown) || Boolean(jobId));
-      setCvRailOpen(true);
-      publishSessionNavChatSideRailOpen(true);
-    },
-    []
-  );
+  const openWorkspaceRail = useCallback(() => {
+    setWorkspaceRailOpen(true);
+    publishSessionNavChatSideRailOpen(true);
+  }, []);
 
-  const closeCvRail = useCallback(() => {
-    setCvRailOpen(false);
-    setCvRailJobId(null);
-    setCvRailDrillDown(false);
+  const closeWorkspaceRail = useCallback(() => {
+    setWorkspaceRailOpen(false);
     publishSessionNavChatSideRailOpen(false);
   }, []);
 
-  const openCvRailRef = useRef(openCvRail);
-  openCvRailRef.current = openCvRail;
-  const cvRailOpenRef = useRef(cvRailOpen);
-  cvRailOpenRef.current = cvRailOpen;
-  const closeCvRailRef = useRef(closeCvRail);
-  closeCvRailRef.current = closeCvRail;
+  const workspaceRailOpenRef = useRef(workspaceRailOpen);
+  workspaceRailOpenRef.current = workspaceRailOpen;
 
-  /** In-app / external `?open_cv=1` (or legacy `?cv=1`) — not tied to bootstrap layerReady. */
-  useEffect(() => {
-    if (!active) return;
-    if (!searchParamsRequestCvRailOpen(searchParams)) return;
-
-    const jobId = searchParams.get("job_id")?.trim() || null;
-    openCvRailRef.current(jobId);
-
-    const q = stripCvRailOpenParams(searchParams).toString();
-    router.replace(`/${locale}/chat${q ? `?${q}` : ""}`, { scroll: false });
-  }, [active, searchParams, locale, router]);
-
-  const onOpenWorkspaceRail = useCallback(() => {
-    openCvRailRef.current(undefined, { drillDown: false });
-  }, []);
   const onToggleWorkspaceRail = useCallback(() => {
-    if (cvRailOpenRef.current) {
-      closeCvRailRef.current();
+    if (workspaceRailOpenRef.current) {
+      closeWorkspaceRail();
       return;
     }
-    openCvRailRef.current(undefined, { drillDown: false });
-  }, []);
+    openWorkspaceRail();
+  }, [closeWorkspaceRail, openWorkspaceRail]);
   useActiveWorkspaceRailEvents(active, {
-    onOpen: onOpenWorkspaceRail,
+    onOpen: openWorkspaceRail,
     onToggle: onToggleWorkspaceRail,
   });
-
-  const routeInterviewPage = useCallback(
-    (targetJobId?: string | null) => {
-      const query = targetJobId
-        ? `?job_id=${encodeURIComponent(targetJobId)}`
-        : "";
-      router.push(`/${locale}/interview${query}`);
-    },
-    [locale, router]
-  );
 
   // KAZI-1171: no `/english` page any more — the English tutor lives in the user's English Space.
   const routeEnglishPage = useCallback(() => {
@@ -409,7 +348,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
   const [layerReady, setLayerReady] = useState(false);
   const [switchConfirming, setSwitchConfirming] = useState(false);
   const [sessionPanelOpen, setSessionPanelOpen] = useState(false);
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [historyReadOnly, setHistoryReadOnly] = useState(false);
   const [isSwitchingSession, setIsSwitchingSession] = useState(false);
   const [clinicHistoryLoadFailed, setClinicHistoryLoadFailed] = useState(false);
@@ -558,24 +496,13 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
     (key) => tSessionNav(key)
   );
   const messages = isAgentMode ? agentMessages : clinicMessages;
-  const strategyContexts = useMemo(
-    () => mapStrategySelectTurnContexts(messages, locale),
-    [locale, messages]
-  );
+  const turnContexts = useMemo(() => mapTurnContexts(messages), [messages]);
   const agentActiveWorkflow = useMemo(
     () => (isAgentMode ? resolveWorkflowFromMessages(messages) : undefined),
     [isAgentMode, messages]
   );
   const isSending = isAgentMode ? isAgentSending : isClinicSending;
   const isStreaming = isAgentMode ? isAgentStreaming : isClinicStreaming;
-
-  const shouldOpenCvBuilderPage = useCallback((agentId: string) => {
-    return isCvBuilderAgent(agentId);
-  }, []);
-
-  const shouldOpenInterviewPage = useCallback((agentId: string) => {
-    return isMockInterviewAgent(agentId);
-  }, []);
 
   const shouldOpenEnglishPage = useCallback((agentId: string) => {
     return isEnglishTutorAgent(agentId);
@@ -665,16 +592,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
 
       const pending = consumePendingTmaAction();
       if (pending?.type === 'activate_agent') {
-        if (pending.agentId === CV_BUILDER_AGENT_ID) {
-          openCvRailRef.current();
-          const ok = await loadHistoryRef.current();
-          applyHistoryBootstrap(ok !== false);
-          return;
-        }
-        if (pending.agentId === MOCK_INTERVIEW_AGENT_ID) {
-          routeInterviewPage();
-          return;
-        }
         if (pending.agentId === ENGLISH_TUTOR_AGENT_ID) {
           routeEnglishPage();
           return;
@@ -705,30 +622,17 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         router.push(subscriptionHref(locale, { fromChat: true }));
         return;
       }
-      if (
-        pending &&
-        (pending.type === 'jobs' ||
-          pending.type === 'profile' ||
-          pending.type === 'job' ||
-          pending.type === 'cv' ||
-          pending.type === 'cv_job' ||
-          pending.type === 'interview' ||
-          pending.type === 'interview_job')
-      ) {
+      if (pending && (pending.type === 'profile' || pending.type === 'exam')) {
         router.push(routeForTmaAction(locale, pending));
         return;
       }
 
       const deepLinkAgent = getDeepLinkAgentId(window.location.search);
-      if (deepLinkAgent && shouldOpenCvBuilderPage(deepLinkAgent)) {
-        openCvRailRef.current();
+      // KAZI-1564: a link to a retired job / CV / interview agent opens the main chat.
+      if (deepLinkAgent && !isListedAgent(deepLinkAgent)) {
         stripAgentParamsFromUrl();
         const ok = await loadHistoryRef.current();
         applyHistoryBootstrap(ok !== false);
-        return;
-      }
-      if (deepLinkAgent && shouldOpenInterviewPage(deepLinkAgent)) {
-        routeInterviewPage();
         return;
       }
       if (deepLinkAgent && shouldOpenEnglishPage(deepLinkAgent)) {
@@ -751,7 +655,8 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
           applyHistoryBootstrap(ok !== false);
           return;
         }
-        if (isCvBuilderAgent(stickyAgent.active_agent)) {
+        // KAZI-1564: a retired job / CV / interview agent is never resumed; stay in the main chat.
+        if (!isListedAgent(stickyAgent.active_agent)) {
           clinicHubColdOpenRef.current = null;
           useAgentStore.getState().setActiveAgent(null, null);
           const ok = await loadHistoryRef.current();
@@ -786,10 +691,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
     tmaInitComplete,
     locale,
     router,
-    routeInterviewPage,
     routeEnglishPage,
-    shouldOpenCvBuilderPage,
-    shouldOpenInterviewPage,
     shouldOpenEnglishPage,
     skipHistoryLoad,
     stayInClinicForDedicatedHub,
@@ -830,15 +732,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         agentFromUrl !== current &&
         AGENT_REGISTRY.some((a) => a.agentId === agentFromUrl)
       ) {
-        if (shouldOpenCvBuilderPage(agentFromUrl)) {
-          openCvRailRef.current();
-          stripAgentParamsFromUrl();
-          return;
-        }
-        if (shouldOpenInterviewPage(agentFromUrl)) {
-          routeInterviewPage();
-          return;
-        }
         if (shouldOpenEnglishPage(agentFromUrl)) {
           routeEnglishPage();
           return;
@@ -853,10 +746,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
     exitToClinic,
     isLoggedIn,
     loadHistory,
-    routeInterviewPage,
     routeEnglishPage,
-    shouldOpenCvBuilderPage,
-    shouldOpenInterviewPage,
     shouldOpenEnglishPage,
   ]);
 
@@ -941,17 +831,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
           .getSpaceSlice(CLINIC_SPACE_ID)
           .messages.find((m) => m.id === result.assistantId);
 
-        // Interim bridge (pre-KAZI-138): L2 still processes inline mock interview;
-        // remove this path once BE returns referral-only next_actions. See KAZI-138.
-        if (
-          msg &&
-          shouldClinicReplyRouteToInterviewHub(msg.nextActions)
-        ) {
-          markStreamComplete(result.assistantId);
-          routeInterviewPage();
-          return;
-        }
-
         if (
           shouldRouteToEnglishEpp({
             intent: msg?.intent,
@@ -967,15 +846,9 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         }
 
         if (result.routedToAgent) {
-          if (isCvBuilderAgent(result.routedToAgent.agentId)) {
-            setCvAgentHandoff({
-              sessionId: result.routedToAgent.sessionId,
-              greeting: msg?.content?.trim() || undefined,
-            });
-            markStreamComplete(result.assistantId);
-            openCvRail(undefined, { drillDown: true });
-            return;
-          }
+          // KAZI-1564: never hand off to a retired job / CV / interview agent; the reply
+          // stays in the main chat.
+          if (!isListedAgent(result.routedToAgent.agentId)) return;
           if (msg?.role === "assistant") {
             // KAZI-651 Phase C.1b: `msg` is now `SpaceChatMessage`-shaped (no
             // `timestamp`/`sessionId`) — this hand-off to agent-slice.ts
@@ -1017,9 +890,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
       markStreamComplete,
       refreshCurrentSessions,
       reloadClinicIfNeeded,
-      openCvRail,
       routeEnglishPage,
-      routeInterviewPage,
       showToast,
       syncActiveAgentFromGateway,
       tClinic,
@@ -1212,9 +1083,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         }
         setParkReplaceTargetId(null);
         router.push(hubPath);
-        if (isCvBuilderAgent(targetId)) {
-          openCvRail();
-        }
         return;
       }
 
@@ -1245,29 +1113,13 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
     async (agentId: string, messageId?: string) => {
       if (messageId) dismissMessageReferral(messageId);
       setPendingReferral(null);
-      if (isMockInterviewAgent(agentId)) {
-        const prompt = resolveNextActionChatPrompt(
-          { type: "mock_interview" },
-          locale
-        );
-        if (prompt) {
-          void handleSendFromNextAction(prompt);
-        }
-        return;
-      }
       if (isEnglishTutorAgent(agentId)) {
         routeEnglishPage();
         return;
       }
       await handleAgentSelect(agentId);
     },
-    [
-      dismissMessageReferral,
-      handleAgentSelect,
-      handleSendFromNextAction,
-      locale,
-      routeEnglishPage,
-    ]
+    [dismissMessageReferral, handleAgentSelect, routeEnglishPage]
   );
 
   const handleReferralDismiss = useCallback(
@@ -1344,12 +1196,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
 
       const href = resolveNextActionHref(locale, action);
       if (href) {
-        if (isClinicCvRailOpenHref(locale, href)) {
-          openCvRail(parseJobIdFromHref(href));
-          const q = stripCvRailOpenParams(searchParams).toString();
-          router.replace(`/${locale}/chat${q ? `?${q}` : ""}`, { scroll: false });
-          return;
-        }
         router.push(href);
         return;
       }
@@ -1370,28 +1216,8 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
           return;
       }
     },
-    [locale, router, searchParams, openCvRail, openPaywall, handleBackToClinic, handleSendFromNextAction, isAgentMode, sendAgentMessage, requestComposerInsert]
+    [locale, router, openPaywall, handleBackToClinic, handleSendFromNextAction, isAgentMode, sendAgentMessage, requestComposerInsert]
   );
-
-  const handleJobCardClick = useCallback(
-    (card: ChatJobCard) => {
-      if (card.job_id) {
-        setSelectedJobId(card.job_id);
-        return;
-      }
-      router.push(`/${locale}/jobs`);
-    },
-    [locale, router]
-  );
-
-  const handlePracticeForJob = (ctx: JobPracticeContext) => {
-    if (isSending || isSwitching) return;
-    const prompt = buildReadinessPracticePrompt(tPractice, {
-      jobTitle: ctx.jobTitle,
-      weaknessLabels: ctx.weaknessLabels,
-    });
-    void handleSend(prompt);
-  };
 
   const clinicShellReady =
     layerReady && !isSwitching && !isAgentMode && !isHistoryLoading;
@@ -1513,7 +1339,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         }
         onOpenWorkspaceHub={
           !isAgentMode && isLoggedIn
-            ? () => openCvRail(undefined, { drillDown: false })
+            ? openWorkspaceRail
             : undefined
         }
       />
@@ -1573,13 +1399,9 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
       ) : null}
 
       <ChatSideRailsHost
-        jobId={selectedJobId}
         locale={locale}
-        onCloseJob={() => setSelectedJobId(null)}
-        cvRail={{ open: cvRailOpen, jobId: cvRailJobId, drillDown: cvRailDrillDown }}
-        onCloseCv={closeCvRail}
-        onPracticeForJob={handlePracticeForJob}
-        practiceDisabled={isSending || isSwitching}
+        railOpen={workspaceRailOpen}
+        onCloseRail={closeWorkspaceRail}
       >
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div
@@ -1638,7 +1460,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         ) : (
           <ClinicMessageList
             messages={messages}
-            strategyContexts={strategyContexts}
+            turnContexts={turnContexts}
             isStreaming={isStreaming}
             scrollParentRef={scrollRef}
             locale={locale}
@@ -1654,7 +1476,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
             onFocusComposer={handleFocusComposer}
             onExamSelect={handleExamSelect}
             onEtFormSubmit={handleEtFormSubmit}
-            onJobCardClick={handleJobCardClick}
             alignToLatest
             activationKey={active ? "active" : "idle"}
           />
@@ -1725,7 +1546,8 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
       ) : (
         <div className="bg-gray-bg px-4 pb-3 pt-2">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
-            {!isAgentMode && parkedInteractive ? (
+            {/* KAZI-1564: a parked retired job / CV / interview agent cannot be continued. */}
+            {!isAgentMode && parkedInteractive && isListedAgent(parkedInteractive.agent_id) ? (
               <ClinicParkedCapabilityBanner
                 locale={locale}
                 session={parkedInteractive}

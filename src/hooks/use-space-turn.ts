@@ -10,23 +10,16 @@ import {
   extractAssistantMessageId,
   isServerAssistantMessageId,
 } from '@/lib/clinic/message-feedback';
-import { resolveActivePanelFromTurn } from '@/lib/spaces/active-panel';
 import {
   resolveActiveCapability,
   resolveActiveCapabilityFromTurn,
 } from '@/lib/spaces/capability';
 import { isSpacesEnabled } from '@/lib/spaces/constants';
-import {
-  applyCachedSpaceJobCards,
-  rehydrateSpaceMessagesWithCards,
-  rememberSpaceJobCards,
-} from '@/lib/spaces/space-job-cards-cache';
 import { applySpaceHistoryWindowRows, keepUnsyncedSpaceTail } from '@/lib/spaces/space-history-query';
-import { hydrateStrategyPayloadUserLabels } from '@/lib/strategy-select';
+import { hydrateTransportPayloadUserLabels } from '@/lib/chat/turn-context';
 import {
   isPlaceholderReply,
   mergeSpaceMessagesAfterSend,
-  resolveSpaceTurnCards,
   resolveSpaceTurnAssistantMeta,
   resolveSpaceTurnCapabilityId,
   resolveSpaceTurnCitations,
@@ -98,7 +91,6 @@ export function useSpaceTurn(
   const setSpaceSending = useSpaceStore((s) => s.setSpaceSending);
   const setSpaceReplyNotice = useSpaceStore((s) => s.setSpaceReplyNotice);
   const setSpaceActiveCapability = useSpaceStore((s) => s.setSpaceActiveCapability);
-  const setSpaceActivePanelHint = useSpaceStore((s) => s.setSpaceActivePanelHint);
 
   /** Generation counter — skip stale async store writes when the user navigates away. */
   const sendGenerationRef = useRef(0);
@@ -161,7 +153,7 @@ export function useSpaceTurn(
     spaceId,
   ]);
 
-  // Sync shared history query → Zustand slice (cards rehydrate; row identity preserved).
+  // Sync shared history query → Zustand slice (row identity preserved).
   useEffect(() => {
     if (!enabled || !spaceId) {
       setHistoryReadyState({ key: historyReadyKey, ready: false });
@@ -203,12 +195,7 @@ export function useSpaceTurn(
 
     const previous =
       useSpaceStore.getState().getSpaceSlice(spaceId)?.messages ?? [];
-    const hydrated = rehydrateSpaceMessagesWithCards(
-      spaceId,
-      resolvedMasterId,
-      historyQuery.data,
-      previous
-    );
+    const hydrated = historyQuery.data;
     // KAZI-1530: this effect re-runs on every fetch-state flip with the cached window;
     // a window from before the turn just sent must not drop that turn.
     const next = keepUnsyncedSpaceTail(
@@ -351,7 +338,6 @@ export function useSpaceTurn(
         }
 
         let reply = resolveSpaceTurnReply(res.data);
-        const turnCards = resolveSpaceTurnCards(res.data);
         const turnNextActions = resolveSpaceTurnNextActions(res.data);
         const turnAssistantMeta = resolveSpaceTurnAssistantMeta(res.data);
         const turnCustomComponents = resolveSpaceTurnCustomComponents(res.data);
@@ -365,11 +351,6 @@ export function useSpaceTurn(
         const nextCapability = resolveActiveCapabilityFromTurn(res.data);
         if (nextCapability) {
           setSpaceActiveCapability(spaceId, nextCapability);
-        }
-
-        const nextPanel = resolveActivePanelFromTurn(res.data);
-        if (nextPanel) {
-          setSpaceActivePanelHint(spaceId, nextPanel);
         }
 
         let historyOutcome;
@@ -423,7 +404,6 @@ export function useSpaceTurn(
             id: localAssistantId,
             role: 'assistant',
             content: reply,
-            ...(turnCards.length > 0 ? { cards: turnCards } : {}),
             ...(turnNextActions.length > 0
               ? { nextActions: turnNextActions }
               : {}),
@@ -444,7 +424,6 @@ export function useSpaceTurn(
           },
         ];
         setSpaceMessages(spaceId, nextMessages);
-        rememberSpaceJobCards(spaceId, resolvedMasterId, nextMessages);
 
         // KAZI-563: authoritative turn → skipHistoryRefresh (0 history reads).
         if (historyOutcome.skipHistoryRefresh) {
@@ -457,19 +436,14 @@ export function useSpaceTurn(
           }
           if (history.length > 0) {
             // KAZI-1530: a re-read that has not caught up with this turn keeps the learner's own row too.
-            const merged = applyCachedSpaceJobCards(
-              spaceId,
-              resolvedMasterId,
-              hydrateStrategyPayloadUserLabels(
-                keepUnsyncedSpaceTail(
-                  nextMessages,
-                  history,
-                  mergeSpaceMessagesAfterSend(nextMessages, history)
-                ),
-                locale
-              )
+            const merged = hydrateTransportPayloadUserLabels(
+              keepUnsyncedSpaceTail(
+                nextMessages,
+                history,
+                mergeSpaceMessagesAfterSend(nextMessages, history)
+              ),
+              locale
             );
-            rememberSpaceJobCards(spaceId, resolvedMasterId, merged);
             setSpaceMessages(spaceId, merged);
           }
         } catch (error) {
@@ -491,7 +465,6 @@ export function useSpaceTurn(
       patchSpaceMessages,
       resolvedMasterId,
       setSpaceActiveCapability,
-      setSpaceActivePanelHint,
       setSpaceMessages,
       setSpaceReplyNotice,
       setSpaceSending,

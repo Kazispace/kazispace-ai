@@ -11,85 +11,12 @@ export interface AgentRegistryEntry {
   promptHint: Record<SupportedLocale, string>;
 }
 
+/**
+ * The agents a user can open. KAZI-1564: KaziSpace is an English-learning partner; the job
+ * search, CV and mock interview agents are gone (❌ Former: job_search, cv_builder,
+ * mock_interview, career_sprint were listed here too).
+ */
 export const AGENT_REGISTRY: AgentRegistryEntry[] = [
-  {
-    agentId: 'job_search',
-    emoji: '🎯',
-    status: 'available',
-    name: {
-      en: 'Job Search Expert',
-      ru: 'Эксперт по поиску работы',
-      kk: 'Жұмыс іздеу сарапшысы',
-      uz: 'Ish qidirish mutaxassisi',
-      zh: '求职专家',
-    },
-    description: {
-      en: 'Find roles that match your profile',
-      ru: 'Найди идеальную позицию',
-      kk: 'Сәйкес лауазымдарды табу',
-      uz: 'Mos lavozimlarni topish',
-      zh: '匹配你背景的岗位',
-    },
-    promptHint: {
-      en: 'Tell me about your target role',
-      ru: 'Расскажи о желаемой позиции',
-      kk: 'Мақсатты лауазымыңыз туралы айтыңыз',
-      uz: 'Maqsad lavozimingiz haqida ayting',
-      zh: '说说你的目标岗位',
-    },
-  },
-  {
-    agentId: 'cv_builder',
-    emoji: '📄',
-    status: 'available',
-    name: {
-      en: 'CV Builder',
-      ru: 'Конструктор резюме',
-      kk: 'Түйіндеме құрастырушы',
-      uz: 'Rezyume yaratuvchi',
-      zh: '简历助手',
-    },
-    description: {
-      en: 'Build and polish your resume with AI',
-      ru: 'Создай и улучши резюме с ИИ',
-      kk: 'ЖИ көмегімен түйіндеме жасау',
-      uz: 'AI bilan rezyumeni yaratish',
-      zh: '用 AI 打造专业简历',
-    },
-    promptHint: {
-      en: 'Tell me about your experience or target role',
-      ru: 'Расскажи об опыте или желаемой роли',
-      kk: 'Тәжірибе немесе мақсатты рөл туралы айтыңыз',
-      uz: 'Tajriba yoki maqsad rol haqida ayting',
-      zh: '介绍你的经历或目标岗位',
-    },
-  },
-  {
-    agentId: 'mock_interview',
-    emoji: '🎤',
-    status: 'available',
-    name: {
-      en: 'Interview Coach',
-      ru: 'Тренер по собеседованиям',
-      kk: 'Сұхбат жаттықтырушысы',
-      uz: 'Suhbat murabbiyi',
-      zh: '面试教练',
-    },
-    description: {
-      en: 'Practice interviews with AI feedback',
-      ru: 'Пройди тренировочное собеседование',
-      kk: 'ЖИ кері байланысымен жаттығу',
-      uz: 'AI bilan mock suhbat',
-      zh: 'AI 模拟面试与反馈',
-    },
-    promptHint: {
-      en: 'Which role are you preparing for?',
-      ru: 'Расскажи, на какую позицию готовишься',
-      kk: 'Қай рөлге дайындалып жатырсыз?',
-      uz: "Qaysi rolga tayyorgarlik ko'ryapsiz?",
-      zh: '你在准备什么岗位的面试？',
-    },
-  },
   {
     agentId: 'english_tutor',
     emoji: '🗣️',
@@ -116,10 +43,62 @@ export const AGENT_REGISTRY: AgentRegistryEntry[] = [
       zh: '为你的考试练英语',
     },
   },
+];
+
+/** A retired agent: only its name, so old sessions and banners that name it still render. */
+export interface RetiredAgentEntry {
+  agentId: string;
+  emoji: string;
+  status: 'retired';
+  name: Record<SupportedLocale, string>;
+}
+
+/**
+ * KAZI-1560 / KAZI-1564: the job search, CV and mock interview agents. They cannot be opened,
+ * switched to or referred to any more; an old session, parked banner or history row that names
+ * one shows this name.
+ */
+const RETIRED_AGENTS: readonly RetiredAgentEntry[] = [
+  {
+    agentId: 'job_search',
+    emoji: '🎯',
+    status: 'retired',
+    name: {
+      en: 'Job Search Expert',
+      ru: 'Эксперт по поиску работы',
+      kk: 'Жұмыс іздеу сарапшысы',
+      uz: 'Ish qidirish mutaxassisi',
+      zh: '求职专家',
+    },
+  },
+  {
+    agentId: 'cv_builder',
+    emoji: '📄',
+    status: 'retired',
+    name: {
+      en: 'CV Builder',
+      ru: 'Конструктор резюме',
+      kk: 'Түйіндеме құрастырушы',
+      uz: 'Rezyume yaratuvchi',
+      zh: '简历助手',
+    },
+  },
+  {
+    agentId: 'mock_interview',
+    emoji: '🎤',
+    status: 'retired',
+    name: {
+      en: 'Interview Coach',
+      ru: 'Тренер по собеседованиям',
+      kk: 'Сұхбат жаттықтырушысы',
+      uz: 'Suhbat murabbiyi',
+      zh: '面试教练',
+    },
+  },
   {
     agentId: 'career_sprint',
     emoji: '🏃',
-    status: 'coming_soon',
+    status: 'retired',
     name: {
       en: 'Career Sprint',
       ru: 'Карьерный спринт',
@@ -127,33 +106,12 @@ export const AGENT_REGISTRY: AgentRegistryEntry[] = [
       uz: 'Karyera sprint',
       zh: '职业冲刺',
     },
-    description: {
-      en: '2-week structured career plan',
-      ru: 'Системный план за 2 недели',
-      kk: '2 аптадық жоспар',
-      uz: '2 haftalik reja',
-      zh: '两周结构化职业规划',
-    },
-    promptHint: {
-      en: 'Coming soon',
-      ru: 'Скоро',
-      kk: 'Жақында',
-      uz: 'Tez orada',
-      zh: '即将上线',
-    },
   },
 ];
 
-/**
- * KAZI-1560: KaziSpace is now an English-learning partner. These agents stay in the registry
- * (old sessions, deep links and referrals still resolve), but no list in the UI offers them.
- */
-export const RETIRED_CAREER_AGENT_IDS: ReadonlySet<string> = new Set([
-  'job_search',
-  'cv_builder',
-  'mock_interview',
-  'career_sprint',
-]);
+export const RETIRED_CAREER_AGENT_IDS: ReadonlySet<string> = new Set(
+  RETIRED_AGENTS.map((agent) => agent.agentId)
+);
 
 export function isListedAgent(agentId: string | null | undefined): boolean {
   return Boolean(agentId) && !RETIRED_CAREER_AGENT_IDS.has(agentId as string);
@@ -164,18 +122,43 @@ export const LISTED_AGENT_REGISTRY: AgentRegistryEntry[] = AGENT_REGISTRY.filter
   isListedAgent(agent.agentId)
 );
 
+/**
+ * For display only (a session row, a banner, a header): the agent's entry, or a retired agent's
+ * name. ⛔ Not for deciding whether an agent can be opened: use `AGENT_REGISTRY` for that.
+ */
+export function findAgentEntry(
+  agentId: string | null | undefined
+): AgentRegistryEntry | RetiredAgentEntry | undefined {
+  if (!agentId) return undefined;
+  return (
+    AGENT_REGISTRY.find((agent) => agent.agentId === agentId) ??
+    RETIRED_AGENTS.find((agent) => agent.agentId === agentId)
+  );
+}
+
 export function getAgentLabel(
   agent: AgentRegistryEntry,
   locale: string,
   field: 'name' | 'description' | 'promptHint'
+): string;
+export function getAgentLabel(
+  agent: AgentRegistryEntry | RetiredAgentEntry,
+  locale: string,
+  field: 'name'
+): string;
+export function getAgentLabel(
+  agent: AgentRegistryEntry | RetiredAgentEntry,
+  locale: string,
+  field: 'name' | 'description' | 'promptHint'
 ): string {
   const loc = locale as SupportedLocale;
-  return agent[field][loc] ?? agent[field].en;
+  const labels = field === 'name' ? agent.name : (agent as AgentRegistryEntry)[field];
+  return labels[loc] ?? labels.en;
 }
 
 /**
- * Quick-reply chips shown in expert mode (UX §3.3). KAZI-1560: the job/CV/interview agents'
- * chips are gone with their entry points.
+ * Quick-reply chips shown in expert mode (UX §3.3). KAZI-1560 / KAZI-1564: the job/CV/interview
+ * agents' chips are gone with the agents.
  */
 export const AGENT_QUICK_REPLIES: Record<
   string,

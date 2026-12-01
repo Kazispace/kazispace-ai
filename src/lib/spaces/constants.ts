@@ -72,9 +72,13 @@ export const TEMPLATE_EMOJI: Record<string, string> = {
   ielts_prep: '📘',
 };
 
-/** next-intl key pairs under `spaces.*` for MVP template picker labels. */
-export const TEMPLATE_I18N_KEYS: Record<string, { title: string; desc: string }> = {
+/**
+ * next-intl keys under `spaces.*` for template labels (picker, space list, header).
+ * `job_sprint` keeps its title only: an archived job sprint is still listed and opened by name
+ * (D39), but it is never offered in the picker (KAZI-1564 removed its description).
+ */
+export const TEMPLATE_I18N_KEYS: Record<string, { title: string; desc?: string }> = {
   blank_conversation: { title: 'templateBlank', desc: 'templateBlankDesc' },
-  job_sprint: { title: 'templateJobSprint', desc: 'templateJobSprintDesc' },
+  job_sprint: { title: 'templateJobSprint' },
   ielts_prep: { title: 'templateIelts', desc: 'templateIeltsDesc' },
 };

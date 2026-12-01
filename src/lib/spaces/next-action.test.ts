@@ -21,13 +21,14 @@ describe('resolveNextActionHref', () => {
     ).toBe('/ru/interview');
   });
 
-  it('deep-links open_interview only (not mock_interview type alone)', () => {
+  // ❌ Former: `open_interview` alone opened /interview. ✅ KAZI-1564: that page is gone.
+  it('deep-links neither mock_interview nor open_interview by type alone', () => {
     expect(
       resolveNextActionHref('en', { type: 'mock_interview' })
     ).toBeNull();
     expect(
       resolveNextActionHref('en', { type: 'open_interview' })
-    ).toBe('/en/interview');
+    ).toBeNull();
   });
 
   it('rejects external http(s) paths', () => {

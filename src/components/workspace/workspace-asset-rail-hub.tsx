@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 import type { WorkspaceAsset, WorkspaceAssetCategory } from '@/types/workspace-asset';
 
 // KAZI-1171: the passport section pulls in the English profile and ability code. Studio also
-// renders inside the CV rail (a budgeted chunk), so the section loads as its own chunk.
+// renders inside the workspace rail (a budgeted chunk), so the section loads as its own chunk.
 const StudioPassport = dynamic(
   () => import('@/components/workspace/studio-passport').then((m) => m.StudioPassport),
   { ssr: false, loading: () => null }

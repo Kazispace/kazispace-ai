@@ -1,9 +1,6 @@
 /** Starter Prompts — types (KAZI-238 / PRD + FE SDD). */
 
-export type SpaceTemplateId =
-  | 'blank_conversation'
-  | 'job_sprint'
-  | 'ielts_prep';
+export type SpaceTemplateId = 'blank_conversation' | 'ielts_prep';
 
 export interface StarterCapabilityDef {
   id: string;

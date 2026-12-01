@@ -11,7 +11,8 @@
  *
  * KAZI-664 extends the same coverage to the other callers of
  * useDialogFocusTrap that KAZI-652 left un-portaled: AgentSwitchDialog,
- * PaywallModal, CvNewSessionDialog, and SpaceTemplatePicker (a 6th caller
+ * PaywallModal, CvNewSessionDialog (deleted with the CV builder, KAZI-1564) and
+ * SpaceTemplatePicker (a 6th caller
  * missed in KAZI-664's own first pass, per review) — not because any were
  * observed clipping anywhere today, but because "not clipped yet" isn't a
  * structural guarantee, and all 6 dialogs should now behave consistently.
@@ -28,7 +29,6 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ConfirmAbandonSessionDialog } from '@/components/session-nav/confirm-abandon-session-dialog';
 import { AgentSwitchDialog } from '@/components/clinic/agent-switch-dialog';
 import { PaywallModal } from '@/components/billing/paywall-modal';
-import { CvNewSessionDialog } from '@/components/cv/cv-new-session-dialog';
 import { SpaceTemplatePicker } from '@/components/spaces/space-template-picker';
 import { useUIStore } from '@/lib/store';
 
@@ -148,20 +148,6 @@ describe('KAZI-652 dialogs portal to document.body', () => {
     act(() => {
       useUIStore.setState({ paywallModalOpen: false, paywallTrigger: null });
     });
-  });
-
-  it('CvNewSessionDialog renders as a direct child of document.body (KAZI-664)', async () => {
-    await act(async () => {
-      root!.render(
-        <ClippingAncestor>
-          <CvNewSessionDialog open={true} onConfirm={vi.fn()} onCancel={vi.fn()} />
-        </ClippingAncestor>
-      );
-    });
-
-    expect(host!.querySelector('[data-testid="clipping-ancestor"] [role="dialog"]')).toBeNull();
-    const dialog = document.body.querySelector(':scope > [role="dialog"]');
-    expect(dialog).not.toBeNull();
   });
 
   it('SpaceTemplatePicker renders as a direct child of document.body (KAZI-664 review: 6th caller missed in the first pass)', async () => {

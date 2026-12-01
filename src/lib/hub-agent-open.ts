@@ -1,7 +1,5 @@
 import { openAgentSession } from '@/lib/agent-api';
 import { publishActiveAgentSync } from '@/lib/active-agent-sync';
-import { isCvBuilderAgent } from '@/lib/cv-agent-config';
-import { setCvAgentHandoff } from '@/lib/cv-agent-handoff';
 import { useAgentStore } from '@/lib/store';
 import type { OpenAgentSessionOptions } from '@/types';
 
@@ -30,10 +28,6 @@ export async function openHubAgentSession(
 
   const { session_id, greeting, resumed } = res.data;
   useAgentStore.getState().setAgentSession(agentId, session_id);
-
-  if (isCvBuilderAgent(agentId)) {
-    setCvAgentHandoff({ sessionId: session_id, greeting });
-  }
 
   publishActiveAgentSync({
     type: 'activated',

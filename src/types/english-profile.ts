@@ -3,8 +3,7 @@ export type EnglishProfileStatus = 'empty' | 'ready' | 'active';
 export type EnglishCtaType =
   | 'start_training'
   | 'retake_assessment'
-  | 'view_history'
-  | 'view_sample_jobs';
+  | 'view_history';
 
 export type EnglishDimensionKey = 'speaking' | 'writing' | 'listening' | 'reading';
 
@@ -84,29 +83,6 @@ export interface EnglishProfileHistory {
   items: EnglishProfileHistoryItem[];
 }
 
-export type EnglishSampleJobMatch = 'eligible' | 'borderline' | 'gap';
-
-export interface EnglishSampleJobPreview {
-  title: string;
-  required_level: number;
-  user_level: number;
-  match: EnglishSampleJobMatch;
-}
-
-export interface EnglishSampleJobUnlock {
-  title: string;
-  required_level: number;
-  levels_needed: number;
-}
-
-export interface EnglishSampleJobs {
-  display_level: number;
-  eligible_count: number;
-  preview_items: EnglishSampleJobPreview[];
-  unlock_preview?: EnglishSampleJobUnlock[];
-  disclaimer?: string;
-}
-
 export interface EnglishOnboardingRequest {
   career_goal: EnglishCareerGoal | string;
   self_assessed_band: EnglishSelfAssessedBand | string;
@@ -131,7 +107,6 @@ export interface EnglishAssessmentSession {
 
 export interface EnglishAssessmentCompleteResult {
   profile: EnglishProfile;
-  sample_jobs?: EnglishSampleJobs;
 }
 
 export interface EnglishTrainingFeedback {

@@ -25,27 +25,15 @@ interface WorkspaceSideRailHubProps {
   className?: string;
   showCloseButton?: boolean;
   onClose?: () => void;
-  onOpenCv?: () => void;
-  onOpenCvSession?: (sessionId: string) => void;
   onOpenAgentSession?: (agentId: string, sessionId: string) => void;
   onNavigate?: (path: string) => void;
 }
 
-type AssetTone =
-  | 'resume'
-  | 'readiness'
-  | 'interview'
-  | 'english'
-  | 'work'
-  | 'spaces'
-  | 'muted';
+type AssetTone = 'english' | 'spaces' | 'muted';
 
+/** ❌ Former: also resume, readiness, interview and work tones (the career zones; KAZI-1560). */
 const TONE_ICON_CLASS: Record<AssetTone, string> = {
-  resume: 'bg-sky-50 text-sky-900 ring-sky-200/90',
-  readiness: 'bg-amber-50 text-amber-900 ring-amber-200/90',
-  interview: 'bg-violet-50 text-violet-900 ring-violet-200/90',
   english: 'bg-emerald-50 text-emerald-900 ring-emerald-200/90',
-  work: 'bg-workspace-active text-kazi-navy ring-primary/25',
   spaces: 'bg-workspace-hover text-kazi-navy ring-gray-200/90',
   muted: 'bg-gray-50 text-workspace-muted ring-gray-200/80',
 };
@@ -55,7 +43,7 @@ const TONE_ICON_CLASS: Record<AssetTone, string> = {
  *
  * ❌ Former: a Career zone (new resume, readiness, interview, CV and interview sessions) and a
  * Work zone (jobs). ✅ KAZI-1560: KaziSpace is an English-learning partner; the hub keeps the
- * English sessions and Spaces only. `onOpenCv` / `onOpenCvSession` are no longer used.
+ * English sessions and Spaces only.
  */
 export function WorkspaceSideRailHub({
   locale,

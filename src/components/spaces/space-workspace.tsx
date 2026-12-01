@@ -5,7 +5,6 @@ import { isSupportedSpaceTemplate } from '@/lib/spaces/constants';
 
 import { BlankConversationWorkspace } from '@/components/spaces/blank-conversation-workspace';
 import { IeltsPrepWorkspace } from '@/components/spaces/ielts-prep-workspace';
-import { JobSprintWorkspace } from '@/components/spaces/job-sprint-workspace';
 import {
   SpaceWorkspaceError,
   SpaceWorkspaceLoading,
@@ -26,9 +25,10 @@ function SpaceWorkspaceFrame({ children }: { children: React.ReactNode }) {
 function renderTemplateWorkspace(space: SpaceDetail, active: boolean) {
   switch (space.template_id) {
     case 'blank_conversation':
-      return <BlankConversationWorkspace space={space} active={active} />;
+    // D39: job sprints are archived but still open from a link. KAZI-1564: their CV and
+    // interview panels are gone, so the space shows its chat only.
     case 'job_sprint':
-      return <JobSprintWorkspace space={space} active={active} />;
+      return <BlankConversationWorkspace space={space} active={active} />;
     case 'ielts_prep':
       return <IeltsPrepWorkspace space={space} active={active} />;
     default:

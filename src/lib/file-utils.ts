@@ -39,8 +39,7 @@ export const FILE_CATEGORY_TABS: {
   labelKey: string;
 }[] = [
   { id: 'all', labelKey: 'allFiles' },
-  { id: 'cv/uploads', labelKey: 'categoryCvUploads' },
-  { id: 'cv/generated', labelKey: 'categoryCvGenerated' },
+  // ❌ Former: CV uploads / generated CVs tabs (KAZI-1564: CVs are gone; old files stay under All).
   { id: 'documents', labelKey: 'categoryDocument' },
   { id: 'interview/audio', labelKey: 'categoryRecording' },
 ];

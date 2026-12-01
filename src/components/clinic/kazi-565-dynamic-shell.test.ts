@@ -33,14 +33,16 @@ describe('KAZI-565 dynamic ClinicShell and rails', () => {
     expect(layout).not.toMatch(/clinic-shell/);
   });
 
-  it('ChatSideRailsHost dynamically imports CV and Job rails', () => {
+  // ❌ Former: the CV rail and the job detail rail (KAZI-1564 removed both; the rail is now the
+  // Studio assets rail).
+  it('ChatSideRailsHost dynamically imports the workspace rail', () => {
     const src = readFileSync(
       path.resolve(__dirname, '../chat/chat-side-rails-host.tsx'),
       'utf8'
     );
     expect(src).toMatch(/next\/dynamic/);
-    expect(src).not.toMatch(/import\s+\{\s*CvWorkspaceRail\s*\}\s+from/);
-    expect(src).not.toMatch(/import\s+\{\s*JobDetailRail\s*\}\s+from/);
+    expect(src).toMatch(/import\('@\/components\/workspace\/workspace-rail'\)/);
+    expect(src).not.toMatch(/import\s+\{\s*WorkspaceRail\s*\}\s+from/);
   });
 
   it('Providers does not statically import ensureDirectoryLoaded', () => {

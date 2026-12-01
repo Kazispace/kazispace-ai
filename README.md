@@ -62,7 +62,7 @@ npm run gen:api:full
 Automated checks live in this repo; **UAT docs and execution reports** live in [kazispace-test](https://github.com/Kazispace/kazispace-test).
 
 ```bash
-# Full FE smoke (vitest + health + routes + CV upload proxy)
+# Full FE smoke (vitest + health + routes)
 npm run smoke
 
 # Deploy preview
@@ -76,8 +76,7 @@ SMOKE_LINT=1 npm run smoke
 | --- | --- |
 | `npm test` | Unit tests (session-nav, hub-agent-open, leave-dedicated-hub, …) |
 | `npm run smoke:health` | Site reachable + `GET /health` on API |
-| `npm run smoke:routes` | `/chat`, `/cv`, `/interview`, `/jobs`, `/mine`, `/login` non-5xx |
-| `npm run smoke:cv-upload` | FE `/api/cv/upload` proxy forwards to backend |
+| `npm run smoke:routes` | `/chat`, `/mine`, `/login` non-5xx |
 | `npm run smoke` | All of the above |
 
 Manual post-deploy UAT: [kazispace-test/docs/frontend/DEPLOY-SMOKE-TEST.md](https://github.com/Kazispace/kazispace-test/blob/main/docs/frontend/DEPLOY-SMOKE-TEST.md)

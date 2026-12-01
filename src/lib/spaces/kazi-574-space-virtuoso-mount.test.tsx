@@ -53,7 +53,7 @@ import { SpaceMessageList } from '@/components/spaces/space-message-list';
 
 function TestVirtuoso({
   messages,
-  strategyContexts,
+  turnContexts,
   scrollParentRef,
   initialScrollTop = 0,
   ...row
@@ -66,7 +66,7 @@ function TestVirtuoso({
     <div data-testid="space-virtuoso">
       <StaticSpaceMessageRows
         messages={messages}
-        strategyContexts={strategyContexts}
+        turnContexts={turnContexts}
         {...row}
       />
     </div>
@@ -92,7 +92,7 @@ function Harness({
   setCountRef.current = setCount;
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = useMemo(() => makeMessages(count), [count]);
-  const strategyContexts = useMemo(() => messages.map(() => ({})), [messages]);
+  const turnContexts = useMemo(() => messages.map(() => ({})), [messages]);
   const noop = useCallback(() => undefined, []);
   return (
     <div
@@ -102,7 +102,7 @@ function Harness({
     >
       <SpaceMessageList
         messages={messages}
-        strategyContexts={strategyContexts}
+        turnContexts={turnContexts}
         scrollParentRef={scrollRef}
         locale="en"
         actionsDisabled={false}
@@ -111,7 +111,6 @@ function Harness({
         onFocusComposer={noop}
         onExamSelect={noop}
         onEtFormSubmit={noop}
-        onJobCardClick={noop}
       />
     </div>
   );

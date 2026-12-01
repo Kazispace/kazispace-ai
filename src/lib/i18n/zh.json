@@ -46,22 +46,10 @@
 		"proBadge": "Pro 会员",
 		"sprintBadge": "冲刺进行中",
 		"buyCreditsLabel": "购买积分",
-		"cvCreditsLabel": "简历积分",
-		"mockInterviewsLabel": "模拟面试",
 		"streakLabel": "连续天数",
 		"streakUnit": "天",
 		"upgradeButton": "升级套餐 / 购买积分",
-		"jobPrepGroupTitle": "求职与学习",
-		"cvRepoLabel": "我的简历库",
-		"cvRepoValue": "2 份草稿",
-		"interviewRecordsLabel": "模拟面试记录",
-		"interviewRecordsValue": "已完成 3 次",
-		"dailyTasksLabel": "每日职业任务",
-		"dailyTasksValue": "1 项待办",
 		"profilePreferencesGroupTitle": "个人资料",
-		"targetRoleLabel": "目标岗位与级别",
-		"sprintPlanLabel": "职业冲刺计划",
-		"sprintPlanValue": "每天 30 分钟",
 		"bindTelegramLabel": "绑定 Telegram",
 		"tgUnlinked": "未绑定",
 		"tgLinked": "已绑定",
@@ -72,11 +60,6 @@
 		"interfaceLanguageLabel": "界面语言",
 		"hapticFeedbackLabel": "触觉反馈",
 		"logoutLabel": "退出登录",
-		"cvLoading": "正在打开简历库…",
-		"interviewLoading": "正在打开面试记录…",
-		"sprintLoading": "正在打开每日任务…",
-		"profileRoleLoading": "正在加载目标岗位…",
-		"profileGoalsLoading": "正在加载求职目标…",
 		"billingLoading": "正在打开订阅…",
 		"ledgerLoading": "正在加载积分记录…",
 		"linkedAccountsGroupTitle": "关联账号",
@@ -98,15 +81,10 @@
 		"displayNameLabel": "显示名称",
 		"displayNamePlaceholder": "输入昵称",
 		"countryLabel": "国家 / 地区",
-		"careerGoalLabel": "职业目标",
-		"targetRoleLabel": "目标岗位",
-		"targetRolePlaceholder": "例如：高级软件工程师",
 		"englishLevelLabel": "英语水平",
 		"currentStatusLabel": "当前状态",
 		"educationLabel": "教育背景",
 		"educationPlaceholder": "学校、专业、学历…",
-		"experienceLabel": "工作经历",
-		"experiencePlaceholder": "公司、岗位、主要成就…",
 		"saveButton": "保存更改",
 		"cancelButton": "取消",
 		"saveSuccess": "资料已更新",
@@ -117,7 +95,6 @@
 		"signIn": "登录",
 		"displayNameReadOnly": "显示名称由账号渠道管理",
 		"countryUnset": "选择国家",
-		"careerGoalUnset": "选择目标（可选）",
 		"englishLevelUnset": "选择水平（可选）",
 		"weeklyHoursLabel": "每周学习时间",
 		"weeklyHoursUnset": "选择每周小时数",
@@ -131,7 +108,6 @@
 		},
 		"completionBannerTitle": "还有几项基础信息未填",
 		"completionBannerHint": "补全以下项目，我们好为你推荐合适的练习。",
-		"gateContextCv": "补全下方信息后即可继续编辑简历。",
 		"gateContextGeneral": "完善资料有助于我们推荐合适的练习和备考规划。",
 		"preferenceMismatchHint": "资料语言偏好为 {lang}，与当前界面不一致。",
 		"preferenceMismatchAction": "切换到 {lang}",
@@ -167,24 +143,15 @@
 			"cn": "中国 (CN)",
 			"other": "其他国家"
 		},
-		"goals": {
-			"better_job": "寻找更好的工作",
-			"interview_prep": "面试准备",
-			"cv_build": "制作专业简历"
-		},
 		"statuses": {
-			"student": "学生",
-			"employed": "在职",
-			"job_seeker": "求职中"
+			"student": "学生"
 		}
 	},
 	"billing": {
 		"subscriptionTitle": "升级 PRO",
 		"creditsTitle": "购买积分",
 		"proTab": "PRO 订阅",
-		"sprintTab": "职业冲刺",
 		"proTabDesc": "解锁无限 AI 练习，以及写作和口语的完整反馈。",
-		"sprintTabDesc": "结构化的短期目标路线图，帮助你快速完成求职准备。",
 		"proMonthlyName": "PRO 月度版",
 		"proAnnualName": "PRO 年度版",
 		"savePercentage": "节省 40%",
@@ -193,32 +160,6 @@
 		"proFeature2": "针对你的考试的适应性练习",
 		"proFeature3": "写作和口语即时反馈",
 		"proFeature4": "持续更新的英语护照",
-		"freeFeature1": "1 份简历草稿",
-		"freeFeature2": "1 次模拟面试练习",
-		"freeFeature3": "仅提供基础评分",
-		"freeFeature4": "不支持岗位定制优化",
-		"sprint7dName": "7 天冲刺",
-		"sprint14dName": "14 天冲刺",
-		"sprint28dName": "28 天冲刺",
-		"sprint7dDesc": "获得模拟反馈和 1 份优化简历草稿",
-		"sprint14dDesc": "高强度面试训练与深度简历重写",
-		"sprint28dDesc": "培养备考习惯，全面提升求职准备度",
-		"cvCreditsTab": "简历积分",
-		"interviewCreditsTab": "面试积分",
-		"cvTabDesc": "重新生成或优化简历将消耗 1 个简历积分。",
-		"interviewTabDesc": "提交一次模拟面试将消耗 1 个面试积分。",
-		"cvPack1Name": "简历体验包",
-		"cvPack2Name": "简历超值包",
-		"cvPack3Name": "简历冲刺包",
-		"cvPack1Desc": "1 个简历积分",
-		"cvPack2Desc": "5 个简历积分",
-		"cvPack3Desc": "10 个简历积分",
-		"interviewPack1Name": "面试体验包",
-		"interviewPack2Name": "面试超值包",
-		"interviewPack3Name": "面试冲刺包",
-		"interviewPack1Desc": "1 个面试积分",
-		"interviewPack2Desc": "3 个面试积分",
-		"interviewPack3Desc": "5 个面试积分",
 		"payNow": "立即购买",
 		"simulatePayment": "模拟 Stripe 支付",
 		"cardInputTitle": "输入银行卡信息",
@@ -235,17 +176,11 @@
 	"ledger": {
 		"title": "积分明细",
 		"balanceSummary": "积分概览",
-		"cvCredits": "简历积分",
-		"interviewCredits": "面试积分",
 		"allFilter": "全部",
 		"consumptionFilter": "消耗",
 		"rechargeFilter": "充值",
 		"emptyState": "暂无交易记录",
 		"comingSoon": "交易记录即将推出",
-		"typeCvConsume": "简历优化",
-		"typeInterviewConsume": "模拟面试准备",
-		"typeCvRecharge": "简历积分充值",
-		"typeInterviewRecharge": "面试积分充值",
 		"typeWelcomeGift": "新人礼包奖励",
 		"typeProRecharge": "PRO 订阅赠送",
 		"detailPrice": "支付 {price}",
@@ -317,8 +252,6 @@
 		"noFiles": "暂无文件",
 		"noFilesHint": "通过对话上传的文件将显示在这里",
 		"allFiles": "全部",
-		"categoryCvUploads": "简历上传",
-		"categoryCvGenerated": "生成的简历",
 		"categoryDocument": "文档",
 		"categoryRecording": "录音",
 		"downloadFile": "下载",
@@ -346,7 +279,6 @@
 		"templateBlank": "空白对话",
 		"templateBlankDesc": "自由对话，无预设工作流",
 		"templateJobSprint": "求职冲刺",
-		"templateJobSprintDesc": "简历优化 + 模拟面试 + 求职进度",
 		"templateIelts": "雅思备考",
 		"templateIeltsDesc": "口语/写作练习与成绩跟踪",
 		"browseMoreComingSoon": "浏览更多模板（即将推出）",
@@ -360,22 +292,9 @@
 		"apiNotReadyHint": "请确认后端已开启 SPACES_ENABLED",
 		"emptyState": "发送消息开始对话",
 		"blankWelcome": "自由对话，无预设工作流。发送消息开始。",
-		"jobSprintWelcome": "说说你的求职目标。可在侧栏查看简历与模拟面试工具。",
 		"ieltsWelcome": "说说你的备考目标。可在侧栏打开英语练习护照与成长记录。",
-		"panelChat": "对话",
-		"panelCv": "简历",
-		"panelInterview": "模拟面试",
-		"panelEnglish": "英语护照",
-		"workspacePanels": "工作区面板",
-		"cvPanelHint": "在对话中提及简历优化，或打开完整简历工作区。",
-		"interviewPanelHint": "查看本空间关联职位的面试准备度。",
-		"eppPanelHint": "查看本空间英语护照等级与维度。",
-		"eppPanelEmpty": "还没有英语护照等级。",
 		"unsupportedTemplate": "该空间模板暂不支持",
 		"unsupportedTemplateHint": "请从侧栏新建其他类型的空间。",
-		"panelUnavailable": "面板暂不可用",
-		"panelUnavailableDetail": "面板「{panelId}」尚未在此模板中实现。",
-		"templateWorkspaceComingSoon": "该模板的多面板工作区即将推出。",
 		"composerPlaceholder": "输入消息…",
 		"composerMuted": "此空间已归档或在回收站中——恢复后可继续对话。",
 		"scrollToLatest": "跳转到最新消息",
@@ -420,43 +339,6 @@
 					"emailShort": "写延期致歉邮件",
 					"translatePaste": "翻译下面这段英文为中文，保持专业术语准确：\n\n",
 					"translatePasteShort": "英译中（术语准确）"
-				}
-			},
-			"job": {
-				"caps": {
-					"cv": {
-						"label": "优化简历",
-						"insert": "帮我优化简历，目标岗位是",
-						"desc": "简历结构与措辞"
-					},
-					"cover": {
-						"label": "写求职信",
-						"insert": "帮我写一封求职信，应聘",
-						"desc": "Cover letter"
-					},
-					"interview": {
-						"label": "模拟面试",
-						"insert": "模拟一场面试，岗位是",
-						"desc": "面试练习"
-					},
-					"salary": {
-						"label": "谈薪准备",
-						"insert": "帮我准备谈薪话术，岗位是",
-						"desc": "面试场景下的谈薪演练"
-					},
-					"match": {
-						"label": "职位匹配",
-						"insert": "根据我的背景，帮我匹配岗位方向：",
-						"desc": "岗位匹配"
-					}
-				},
-				"examples": {
-					"optimizeCv": "帮我优化这份 IT specialist 简历，目标中级后端岗，突出项目量化结果：\n\n",
-					"optimizeCvShort": "优化后端简历",
-					"mockInterview": "模拟一场 senior backend 技术面试，你当面试官，先问系统设计。",
-					"mockInterviewShort": "模拟技术面试",
-					"matchRoles": "根据我的背景，帮我筛选 3 个更匹配的岗位方向并说明理由。",
-					"matchRolesShort": "匹配岗位方向"
 				}
 			},
 			"ielts": {
@@ -540,57 +422,7 @@
 		"nudgeDismiss": "暂不需要",
 		"nudgeCreateFailed": "无法创建空间",
 		"nudgeGenericTemplate": "此空间",
-		"statusLabel": "状态：{status}",
-		"panelsLayout": "多面板工作区"
-	},
-	"jobs": {
-		"title": "岗位推荐",
-		"loading": "正在加载岗位…",
-		"loadError": "无法加载岗位列表",
-		"empty": "暂无推荐岗位，请先在对话中完善你的资料。",
-		"loginBanner": "登录后查看个性化岗位推荐。",
-		"signIn": "登录",
-		"matchScore": "匹配度 {score}%",
-		"matchLevel": {
-			"excellent": "极佳匹配",
-			"good": "良好匹配",
-			"fair": "一般匹配"
-		},
-		"matchDimensions": {
-			"skills": "技能",
-			"experience": "经验",
-			"language": "语言",
-			"preference": "偏好"
-		},
-		"overallMatch": "匹配分析",
-		"requiredSkills": "所需技能",
-		"locked": "Pro",
-		"unlockPro": "升级 Pro 解锁",
-		"viewDetails": "查看详情",
-		"upgradeHint": "升级以查看更多定制岗位",
-		"engineTotal": "为你匹配到 {count} 个岗位",
-		"detailTitle": "岗位详情",
-		"detailLoading": "加载中…",
-		"detailError": "未找到该岗位",
-		"closeDetail": "关闭岗位详情",
-		"resizeDetail": "调整岗位详情大小",
-		"navBack": "后退",
-		"navForward": "前进",
-		"applyEmbedBlocked": "如果页面显示空白，请在新标签页中打开。",
-		"applyOpenExternal": "在新标签页中打开",
-		"apply": "申请",
-		"proLocked": "Pro 功能已锁定",
-		"whyMatched": "为什么适合你",
-		"gaps": "待提升的差距",
-		"backToList": "← 返回岗位列表",
-		"profileCtaHint": "在对话中完善资料，解锁完整的岗位推荐。",
-		"ctaCompleteProfile": "完善资料",
-		"cta": {
-			"edit_cv": "优化简历",
-			"start_interview": "练习面试",
-			"assess_readiness": "查看面试准备度",
-			"unlock_pro": "升级 Pro 解锁"
-		}
+		"statusLabel": "状态：{status}"
 	},
 	"chat": {
 		"title": "{name} · AI 英语学习伙伴",
@@ -644,16 +476,7 @@
 			"saveFailed": "保存文档失败"
 		},
 		"inSpacePrompts": {
-			"mock_interview": "我想练习面试",
-			"cv_builder": "帮我优化简历",
-			"edit_cv": "帮我优化简历",
-			"english_tutor": "我想练习英语",
-			"job_search": "帮我找工作"
-		},
-		"strategySelect": {
-			"groupLabel": "选择简历策略",
-			"recommendedBadge": "推荐",
-			"recommendedOption": "推荐：{label}"
+			"english_tutor": "我想练习英语"
 		}
 	},
 	"referral": {
@@ -810,138 +633,19 @@
 		"loadError": "无法加载余额"
 	},
 	"cv": {
-		"title": "简历助手",
-		"subtitle": "与 AI 对话，制作你的简历",
 		"closeRail": "关闭简历面板",
-		"subtitleWithJob": "为岗位 {jobId} 定制简历",
-		"backToMine": "← 返回我的",
-		"loginBanner": "登录后即可创建并保存简历。",
-		"signIn": "登录",
-		"onboardingBanner": "请先在对话中完善职业档案，再开始制作简历。",
-		"completeProfile": "前往对话",
-		"profileBanner": "使用简历助手前请先完善个人资料。",
-		"goToProfile": "前往资料页",
-		"sessionLoading": "正在启动简历会话…",
-		"inputPlaceholder": "描述你的经历，或提出修改要求…",
-		"previewTitle": "实时预览",
-		"previewDebugTitle": "预览与调试",
-		"previewSubtitle": "随对话更新",
-		"previewLoading": "正在生成预览…",
-		"previewEmpty": "简历预览将显示在这里",
-		"previewEmptyHint": "与助手对话生成简历，或上传已有简历。",
-		"previewPendingDownload": "简历已生成，点下方按钮下载 PDF。",
-		"tabResume": "我的简历",
-		"tabChat": "对话",
-		"workspacePanels": "工作区面板",
-		"agentWelcome": "告诉我你的工作经历，上传简历，或让我帮你针对岗位优化。",
-		"welcomePromptUpload": "上传简历",
-		"welcomePromptExperience": "描述经历",
-		"welcomePromptTailor": "针对岗位优化",
-		"welcomePromptExperienceText": "我想从零开始写简历，以下是我的背景：",
-		"welcomePromptTailorText": "帮我针对具体岗位优化简历。",
-		"composerHint": "Enter 发送 · Shift+Enter 换行",
-		"diffTitle": "建议修改",
-		"diffSubtitle": "确认前请审阅针对岗位的修改",
-		"diffAdded": "新增",
-		"diffRemoved": "删除",
-		"diffModified": "修改",
-		"confirmChanges": "接受修改",
-		"regenerate": "重新生成",
-		"newCv": "新建简历",
-		"newCvConfirmTitle": "新建一份简历？",
-		"newCvConfirmBody": "当前草稿会保留在左侧列表中。新建将开启新的会话——适用于需要另一份独立简历时。",
-		"newCvConfirmAction": "新建会话",
-		"newCvConfirmCancel": "继续当前",
-		"sessionsTitle": "我的简历",
-		"sessionResumedBanner": "已恢复你上次的简历会话。",
-		"readOnlyBanner": "此会话已结束。请新建简历以继续编辑。",
-		"escalationSwitching": "正在切换专家…",
-		"escalationFailed": "无法切换专家，请重试。",
-		"escalationRecoveryHint": "页面跳转未完成。",
-		"escalationRecoveryAction": "打开{agentName}",
-		"uploadResume": "上传简历",
-		"uploading": "正在上传简历…",
-		"parsedHintsTitle": "从简历解析",
-		"uploadErrorAgentNotActive": "请先进入简历助手再上传。",
-		"uploadErrorFormat": "请使用 PDF 或 DOCX 文件。",
-		"uploadErrorSize": "文件大小不能超过 10MB。",
-		"uploadErrorValidation": "文件无效，请上传 10MB 以内的 PDF 或 DOCX。",
-		"uploadErrorGeneric": "简历上传失败。",
-		"uploadErrorNetwork": "上传失败，请检查网络后重试。解析可能需要一分钟。",
-		"uploadErrorBackendNotReady": "服务器尚未支持简历上传，请等待后端更新后重试。",
-		"uploadErrorServer": "服务器处理简历时出错，请稍后再试。",
-		"downloadPdf": "下载 PDF",
-		"downloadPdfShort": "下载简历",
-		"currentVersion": "当前版本",
-		"noVersions": "暂无版本",
-		"versionTab": "版本",
-		"exportingPdf": "正在生成 PDF…",
-		"exportErrorGeneric": "PDF 下载失败。",
-		"exportErrorNotFound": "未找到简历文档，请先生成简历。",
-		"exportErrorUnavailable": "服务器暂不支持 PDF 导出。",
-		"exportErrorTimeout": "PDF 导出超时，请重试。",
-		"downloadDocx": "下载 DOCX",
-		"exportingDocx": "正在生成 DOCX…",
-		"exportErrorGenericDocx": "DOCX 下载失败。",
-		"exportErrorUnavailableDocx": "服务器暂不支持 DOCX 导出。",
-		"exportErrorTimeoutDocx": "DOCX 导出超时，请重试。",
-		"switchTemplate": "换一个",
-		"switchingTemplate": "正在切换…",
-		"switchTemplateError": "切换模板失败，请重试。",
-		"parsedSectionKeys": {
-			"target_role": "目标岗位",
-			"skills": "技能",
-			"experience": "工作经历",
-			"education": "教育背景",
-			"summary": "个人摘要",
-			"contact": "联系方式"
-		},
-		"pipelineAria": "简历制作进度",
-		"stepIntake": "信息收集",
-		"stepAnalyze": "分析",
-		"stepGenerate": "生成",
-		"stepReview": "审阅",
-		"stepDone": "完成",
-		"workflow": {
-			"intake": "信息收集",
-			"analyze": "分析",
-			"generate": "生成",
-			"review": "审阅",
-			"done": "完成"
-		},
 		"railHub": {
 			"title": "工作室",
 			"subtitle": "在对话里做出的内容，随时接着做",
-			"zonesLabel": "分区",
-			"zoneCareer": "职业区",
-			"zoneWork": "工作区",
-			"zoneFinance": "理财区",
 			"zoneBusiness": "商务区",
 			"zoneBusinessHint": "空间与后续业务工具。",
-			"tileCv": "简历",
-			"tileCvHint": "预览、导出、定制",
-			"tileInterview": "面试",
-			"tileInterviewHint": "模拟练习",
 			"tileEnglish": "英语",
-			"tileEnglishHint": "教练与工具",
-			"tileJobs": "岗位",
-			"tileJobsHint": "搜索与收藏",
 			"tileSpaces": "空间",
-			"assetNewResume": "新建简历",
-			"assetReadiness": "准备度",
-			"resumeIndex": "简历 {index}",
-			"sessionInterview": "面试",
 			"sessionEnglish": "英语",
-			"olderResumes": "更早的简历 ({count})",
-			"olderInterviews": "更早的面试 ({count})",
 			"olderEnglishSessions": "更早的英语 ({count})",
 			"openWorkspaceRail": "打开资产面板",
-			"workspaceRailUseCvPanel": "本空间已在右侧提供简历面板，请使用面板内的入口。",
-			"zoneComingSoon": "即将上线",
 			"backToHub": "返回工作室",
 			"assetV2": {
-				"categoryResume": "简历类",
-				"categoryInterview": "面试类",
 				"olderAssets": "更早的… · {count}",
 				"historyBadge": "历史",
 				"indexFailedNoRetry": "生成失败",
@@ -949,26 +653,8 @@
 				"previewUnavailable": "暂无法预览此文件。",
 				"deepLinkFailed": "无法打开该文件，请从资产列表重试。",
 				"loginRequired": "登录后查看职业区文件"
-			}
-		},
-		"form": {
-			"open": "打开表单",
-			"reopen": "继续填写",
-			"back": "上一步",
-			"next": "下一步",
-			"stepOf": "第 {current} 步，共 {total} 步",
-			"addItem": "再加一条",
-			"removeItem": "删除",
-			"required": "必填",
-			"loadingResume": "正在读取简历…",
-			"loadFailed": "读取简历失败。",
-			"wizardSent": "已提交简历信息",
-			"archiveSent": "{count, plural, other {归档 # 份简历}}",
-			"selectAtLeastOne": "请至少选一份简历。",
-			"chooseFile": "选择文件",
-			"uploaded": "已上传 {name}",
-			"pastePlaceholder": "在这里粘贴简历…",
-			"editElsewhere": "这份简历在表单之外改过。请在对话里告诉我要改什么。"
+			},
+			"resizeRail": "调整面板宽度"
 		}
 	},
 	"nba": {
@@ -982,26 +668,6 @@
 			"title": "完善你的资料",
 			"description": "回答几个问题，我们将为你推荐最合适的下一步。"
 		},
-		"start_interview": {
-			"title": "进行一次模拟面试",
-			"description": "针对目标岗位进行练习，获取 AI 对你回答的反馈。"
-		},
-		"view_job_recommendations": {
-			"title": "查看匹配岗位",
-			"description": "查看根据你的资料匹配的岗位，选择从哪里开始准备。"
-		},
-		"start_job_focused_preparation": {
-			"title": "为目标岗位做准备",
-			"description": "你已经看过匹配的岗位——现在为心仪岗位开始简历或面试准备吧。"
-		},
-		"continue_highest_leverage_preparation": {
-			"title": "更新你的简历",
-			"description": "趁热打铁，为目标岗位打磨你的简历。"
-		},
-		"return_via_new_job_opportunity": {
-			"title": "查看新的匹配岗位",
-			"description": "又有新岗位与你的资料匹配——从最推荐的一个开始吧。"
-		},
 		"upgrade_to_unlock_more": {
 			"title": "用 Pro 解锁更多",
 			"description": "升级后无限练习，写作和口语都有完整反馈。"
@@ -1009,10 +675,6 @@
 		"use_pro_to_accelerate_results": {
 			"title": "借助 Pro 持续提升",
 			"description": "用 Pro 多练习，拿到完整反馈。"
-		},
-		"edit_cv": {
-			"title": "制作你的简历",
-			"description": "使用简历助手创建或更新你的简历。"
 		},
 		"pay_upgrade": {
 			"title": "升级你的套餐",
@@ -1048,17 +710,6 @@
 		"trackAria": "会话进度",
 		"progressLabel": "进度"
 	},
-	"interview": {
-		"irp": {
-			"practice": {
-				"chatPromptWithGaps": "帮我练习面试，目标工作是{title}，主要针对我的 Readiness 的以下几个弱点：{weaknesses}。",
-				"chatPrompt": "帮我练习面试，目标工作是{title}。",
-				"chatPromptNoTitleWithGaps": "帮我练习面试，主要针对我的 Readiness 的以下几个弱点：{weaknesses}。",
-				"chatPromptNoTitle": "帮我练习面试，目标是我刚才在看的那个工作。",
-				"weaknessSeparator": "；"
-			}
-		}
-	},
 	"english": {
 		"passportPage": {
 			"back": "← 返回英语教练"
@@ -1071,7 +722,6 @@
 		"workspaceLinks": {
 			"onboarding": "设置英语护照",
 			"passportDetail": "护照仪表盘",
-			"sampleJobs": "示例匹配岗位",
 			"growth": "成长记录"
 		},
 		"ability": {
@@ -1212,7 +862,6 @@
 		"offline": "你已离线。恢复联网后，消息会自动发送。"
 	},
 	"studio": {
-		"resumes": "简历",
 		"archived": "已归档",
 		"views": "{count, plural, other {# 次浏览}}",
 		"archive": "归档",
@@ -1225,14 +874,9 @@
 		"sections": {
 			"passport": "英语护照",
 			"radio": "个人电台",
-			"classroom": "我的教室",
-			"jobHistory": "求职历史",
-			"resumes": "个人简历"
+			"classroom": "我的教室"
 		},
 		"comingSoon": "即将上线",
-		"jobHistoryEmpty": "还没有模拟面试记录。",
-		"viewJobs": "查看岗位推荐",
-		"resumesEmpty": "还没有简历。在空间里让 Kazi 帮你写一份。",
 		"passport": {
 			"empty": "还没有英语护照等级。去英语空间练习，你的英语能力会记录在这里。",
 			"openSpace": "去英语空间练习"

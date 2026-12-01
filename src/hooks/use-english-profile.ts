@@ -7,19 +7,16 @@ import { EPP_PROFILE_ENABLED } from '@/lib/constants';
 import {
   getEnglishProfile,
   getEnglishProfileHistory,
-  getEnglishSampleJobs,
   postEnglishOnboarding,
 } from '@/lib/english-api';
 import type {
   EnglishOnboardingRequest,
   EnglishProfile,
   EnglishProfileHistory,
-  EnglishSampleJobs,
 } from '@/types';
 
 const PROFILE_KEY = ['english-profile'] as const;
 const HISTORY_KEY = ['english-profile-history'] as const;
-const SAMPLE_JOBS_KEY = ['english-sample-jobs'] as const;
 
 async function fetchProfile(): Promise<EnglishProfile> {
   const res = await getEnglishProfile();
@@ -106,43 +103,12 @@ export function useEnglishProfileHistory(options?: { enabled?: boolean }) {
   };
 }
 
-export function useEnglishSampleJobs(
-  displayLevel?: number | null,
-  options?: { enabled?: boolean }
-) {
-  const enabled = EPP_PROFILE_ENABLED && (options?.enabled ?? true);
-
-  const query = useQuery({
-    queryKey: [...SAMPLE_JOBS_KEY, displayLevel ?? 'current'] as const,
-    queryFn: async (): Promise<EnglishSampleJobs> => {
-      const res = await getEnglishSampleJobs(
-        displayLevel != null ? { display_level: displayLevel } : undefined
-      );
-      if (!res.success || !res.data) {
-        throw new Error(res.error ?? 'Failed to load sample jobs');
-      }
-      return res.data;
-    },
-    enabled,
-    staleTime: 60_000,
-    retry: 1,
-  });
-
-  return {
-    sampleJobs: query.data ?? null,
-    isSampleJobsLoading: enabled && query.isLoading,
-    sampleJobsError: query.error instanceof Error ? query.error.message : null,
-    refetchSampleJobs: query.refetch,
-  };
-}
-
 export function invalidateEnglishEppCaches(
   queryClient: ReturnType<typeof useQueryClient>
 ) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: PROFILE_KEY }),
     queryClient.invalidateQueries({ queryKey: HISTORY_KEY }),
-    queryClient.invalidateQueries({ queryKey: SAMPLE_JOBS_KEY }),
   ]);
 }
 

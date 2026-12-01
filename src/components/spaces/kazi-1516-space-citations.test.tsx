@@ -42,7 +42,7 @@ function render(message: SpaceChatMessage) {
     root.render(
       <SpaceMessageRow
         message={message}
-        strategy={{ latestTurn: true }}
+        turn={{ latestTurn: true }}
         locale="zh"
         actionsDisabled={false}
         onRetryById={noop}
@@ -50,7 +50,6 @@ function render(message: SpaceChatMessage) {
         onFocusComposer={noop}
         onExamSelect={noop}
         onEtFormSubmit={noop}
-        onJobCardClick={noop}
       />
     )
   );

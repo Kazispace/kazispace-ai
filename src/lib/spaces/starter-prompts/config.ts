@@ -5,10 +5,12 @@
 
 import type { SpaceStarterConfig, SpaceTemplateId } from './types';
 
-/** Official template capability allowlists (space-config-schema.yaml). */
+/**
+ * Official template capability allowlists (space-config-schema.yaml).
+ * ❌ Former: also `job_sprint` (KAZI-1564: an old job sprint opens as a plain chat, no starters).
+ */
 export const TEMPLATE_ALLOWLIST: Record<SpaceTemplateId, readonly string[]> = {
   blank_conversation: ['generic_chat'],
-  job_sprint: ['cv_builder', 'mock_interview', 'job_search'],
   ielts_prep: ['english_tutor'],
 };
 
@@ -76,75 +78,6 @@ const BLANK: SpaceStarterConfig = {
       promptKey: 'starter.blank.examples.translatePaste',
       shortLabelKey: 'starter.blank.examples.translatePasteShort',
       capability_id: 'generic_chat',
-      priority: 30,
-    },
-  ],
-};
-
-const JOB: SpaceStarterConfig = {
-  enabled: true,
-  capabilities: [
-    {
-      id: 'cv',
-      labelKey: 'starter.job.caps.cv.label',
-      insertTextKey: 'starter.job.caps.cv.insert',
-      descriptionKey: 'starter.job.caps.cv.desc',
-      capability_id: 'cv_builder',
-      priority: 10,
-    },
-    {
-      id: 'cover',
-      labelKey: 'starter.job.caps.cover.label',
-      insertTextKey: 'starter.job.caps.cover.insert',
-      descriptionKey: 'starter.job.caps.cover.desc',
-      capability_id: 'cv_builder',
-      priority: 20,
-    },
-    {
-      id: 'interview',
-      labelKey: 'starter.job.caps.interview.label',
-      insertTextKey: 'starter.job.caps.interview.insert',
-      descriptionKey: 'starter.job.caps.interview.desc',
-      capability_id: 'mock_interview',
-      priority: 30,
-    },
-    {
-      id: 'salary',
-      labelKey: 'starter.job.caps.salary.label',
-      insertTextKey: 'starter.job.caps.salary.insert',
-      descriptionKey: 'starter.job.caps.salary.desc',
-      capability_id: 'mock_interview',
-      priority: 40,
-    },
-    {
-      id: 'match',
-      labelKey: 'starter.job.caps.match.label',
-      insertTextKey: 'starter.job.caps.match.insert',
-      descriptionKey: 'starter.job.caps.match.desc',
-      capability_id: 'job_search',
-      priority: 50,
-    },
-  ],
-  examples: [
-    {
-      id: 'optimizeCv',
-      promptKey: 'starter.job.examples.optimizeCv',
-      shortLabelKey: 'starter.job.examples.optimizeCvShort',
-      capability_id: 'cv_builder',
-      priority: 10,
-    },
-    {
-      id: 'mockInterview',
-      promptKey: 'starter.job.examples.mockInterview',
-      shortLabelKey: 'starter.job.examples.mockInterviewShort',
-      capability_id: 'mock_interview',
-      priority: 20,
-    },
-    {
-      id: 'matchRoles',
-      promptKey: 'starter.job.examples.matchRoles',
-      shortLabelKey: 'starter.job.examples.matchRolesShort',
-      capability_id: 'job_search',
       priority: 30,
     },
   ],
@@ -221,7 +154,6 @@ const IELTS: SpaceStarterConfig = {
 
 export const STARTER_BY_TEMPLATE: Record<SpaceTemplateId, SpaceStarterConfig> = {
   blank_conversation: sortStarterConfig(BLANK),
-  job_sprint: sortStarterConfig(JOB),
   ielts_prep: sortStarterConfig(IELTS),
 };
 

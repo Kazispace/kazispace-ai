@@ -25,7 +25,8 @@ describe('KAZI-1155 leaveToMainChat', () => {
     useAgentStore.getState().setActiveAgent(null, null);
   });
 
-  it.each(['mock_interview', 'english_tutor', 'cv_builder'])(
+  // ❌ Former: the mock interview and the CV builder stayed open too (KAZI-1564 retired them).
+  it.each(['english_tutor'])(
     '%s (current on the server) stays open: navigation only',
     async (agentId) => {
       api.getActiveAgent.mockResolvedValue({ success: true, data: { active_agent: agentId } });
@@ -36,7 +37,7 @@ describe('KAZI-1155 leaveToMainChat', () => {
   );
 
   it('a hub agent held locally is not ended either, and the server is not asked', async () => {
-    useAgentStore.getState().setActiveAgent('mock_interview', 's1');
+    useAgentStore.getState().setActiveAgent('english_tutor', 's1');
     await leaveToMainChat('en');
     expect(api.getActiveAgent).not.toHaveBeenCalled();
     expect(api.deactivate).not.toHaveBeenCalled();
@@ -47,6 +48,12 @@ describe('KAZI-1155 leaveToMainChat', () => {
     useAgentStore.getState().setActiveAgent('job_search', 's2');
     await leaveToMainChat('zh');
     expect(api.deactivate).toHaveBeenCalledWith('zh', { agentId: 'job_search', bestEffort: true });
+  });
+
+  it('a retired specialist (KAZI-1564) is left on the server, best effort', async () => {
+    api.getActiveAgent.mockResolvedValue({ success: true, data: { active_agent: 'cv_builder' } });
+    await leaveToMainChat('en');
+    expect(api.deactivate).toHaveBeenCalledWith('en', { agentId: 'cv_builder', bestEffort: true });
   });
 
   it('an inline specialist known only to the server is left too', async () => {

@@ -7,7 +7,6 @@ import {
 } from '@/lib/handle-agent-envelope';
 import { parseAssistantEnvelope } from '@/lib/chat-envelope';
 import { resolveWorkflowFromMessages } from '@/lib/agent-sessions';
-import { buildMockInterviewWorkflow } from '@/lib/workflow-catalog';
 
 describe('parseAssistantEnvelope workflow', () => {
   it('parses workflow from assistant_response', () => {
@@ -177,53 +176,41 @@ describe('parseAssistantEnvelope next_actions and exit', () => {
   });
 });
 
-describe('buildMockInterviewWorkflow', () => {
-  const labels = {
-    prep: 'Prep',
-    questions: 'Questions',
-    feedback: 'Feedback',
-    report: 'Report',
-    questionDetail: ({ current, total }: { current: number; total: number }) =>
-      `${current}/${total}`,
-  };
-
-  it('marks q_group current during interview with detail', () => {
-    const wf = buildMockInterviewWorkflow('interview', labels, 2, 3);
-    expect(wf?.steps.find((s) => s.id === 'q_group')?.status).toBe('current');
-    expect(wf?.steps.find((s) => s.id === 'q_group')?.detail).toBe('2/3');
-  });
-
-  it('returns undefined during role_select', () => {
-    expect(buildMockInterviewWorkflow('role_select', labels)).toBeUndefined();
-  });
-
-  it('marks prep done (not skipped) once interview starts', () => {
-    const wf = buildMockInterviewWorkflow('interview', labels, 1, 3);
-    expect(wf?.steps.find((s) => s.id === 'prep')?.status).toBe('done');
-  });
-});
-
 describe('handleAgentEnvelope', () => {
   it('builds assistant fields and escalation from a unified response', () => {
     const result = handleAgentEnvelope({
       exited: true,
       exit_reason: 'escalated',
-      suggested_next_steps: ['cv_builder'],
+      suggested_next_steps: ['english_tutor'],
       assistant_response: {
-        content: 'Let me open the CV builder.',
-        next_actions: [{ type: 'cv_builder', label: 'CV Builder' }],
+        content: 'Let me open the English coach.',
+        next_actions: [{ type: 'english_tutor', label: 'English Coach' }],
         workflow: {
-          agent_id: 'mock_interview',
+          agent_id: 'english_tutor',
           pipeline_state: 'escalated',
           steps: [{ id: 'prep', status: 'done' }],
         },
       },
     });
 
-    expect(result.assistant.content).toBe('Let me open the CV builder.');
+    expect(result.assistant.content).toBe('Let me open the English coach.');
     expect(result.assistant.nextActions).toHaveLength(1);
     expect(result.assistant.workflow?.pipeline_state).toBe('escalated');
-    expect(result.escalation?.targetAgentId).toBe('cv_builder');
+    expect(result.escalation?.targetAgentId).toBe('english_tutor');
+  });
+
+  // KAZI-1564: the job / CV / interview agents cannot be opened any more.
+  it('does not escalate to a retired agent', () => {
+    for (const agentId of ['cv_builder', 'job_search', 'mock_interview']) {
+      const result = handleAgentEnvelope({
+        exited: true,
+        exit_reason: 'escalated',
+        suggested_next_steps: [agentId],
+        assistant_response: { content: 'Let me open the CV builder.' },
+      });
+      expect(result.assistant.content).toBe('Let me open the CV builder.');
+      expect(result.escalation, agentId).toBeNull();
+    }
   });
 
   it('returns null escalation when exited without suggested steps', () => {
@@ -269,11 +256,9 @@ describe('buildAssistantMessageFields', () => {
     const fields = buildAssistantMessageFields({
       reply: 'Hello',
       nextActions: [],
-      cards: [],
     });
     expect(fields.content).toBe('Hello');
     expect(fields.nextActions).toBeUndefined();
-    expect(fields.cards).toBeUndefined();
   });
 
   it('passes assistant turn meta (workflow_phase etc.)', () => {
@@ -286,7 +271,6 @@ describe('buildAssistantMessageFields', () => {
           meta: { recommended: true, rationale: '改动最小' },
         },
       ],
-      cards: [],
       meta: {
         workflow_phase: 'intent_confirm',
         routing_mode: 'switch_in',

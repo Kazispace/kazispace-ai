@@ -17,25 +17,22 @@ import { SpaceNudgePrompt } from "./space-nudge-prompt";
 import { SearchCapabilityChip } from "./search-capability-chip";
 import { EnglishTutorEnvelopeBlocks } from "@/components/english/envelope/english-tutor-envelope-blocks";
 import { EtFormBlock } from "@/components/english/envelope/et-form-block";
-import { CvFormBlock } from "@/components/cv/cv-form-block";
 import {
   stripMarkdownSourcesSection,
   type CitationItem,
 } from "@/lib/clinic/citation-list";
 import { isLowConfidenceMeta } from "@/lib/english-tutor/custom-components";
 import { buildEtFormCancel, parseEtForm } from "@/lib/english-tutor/form";
-import { parseCvForm } from "@/lib/cv-form";
 import type { ReplyFormSubmitHandler } from "@/lib/reply-form";
 import {
   isSearchCapability,
   type SearchCapabilityId,
 } from "@/lib/clinic/search-capability";
 import type { ComposerInsertTarget } from "@/lib/store";
-import { hasStrategySelectActions } from "@/lib/strategy-select";
 import { isPlaceholderReply } from "@/lib/spaces/turn";
 import { secondsUntil } from "@/lib/chat/connectivity";
 import type { SpaceNudgePayload } from "@/lib/spaces/space-nudge";
-import type { ChatJobCard, ChatNextAction, ReferralPayload } from "@/types";
+import type { ChatNextAction, ReferralPayload } from "@/types";
 import type { EnglishTutorEnvelopeComponent, ExamPickerOption } from "@/types/english-tutor-envelope";
 
 interface MessageBubbleProps {
@@ -58,11 +55,7 @@ interface MessageBubbleProps {
   referral?: ReferralPayload;
   spaceNudge?: SpaceNudgePayload;
   nextActions?: ChatNextAction[];
-  /** Historical strategy_select — payload the user chose below this turn. */
-  selectedStrategyPayload?: string | null;
   assistantMeta?: Record<string, unknown>;
-  /** KAZI-1560: job cards are no longer rendered; kept so callers need not change. */
-  cards?: ChatJobCard[];
   citations?: CitationItem[];
   customComponents?: EnglishTutorEnvelopeComponent[];
   capabilityId?: SearchCapabilityId;
@@ -84,21 +77,15 @@ interface MessageBubbleProps {
   onFocusComposer?: () => void;
   onExamSelect?: (option: ExamPickerOption) => void;
   /**
-   * KAZI-1041 / KAZI-1145: a `meta.form` answer (english_tutor or cv_builder)
-   * → chat send with form meta, or an already-answered turn (CV upload) to append.
-   * The `Et` in the name is historical.
+   * KAZI-1041: an english_tutor `meta.form` answer → chat send with form meta.
+   * ❌ Former (KAZI-1145): the CV builder's forms used it too; KAZI-1564 removed them, so an
+   * old CV form (`cv:` form id) renders nothing and the reply shows its text only.
    */
   onEtFormSubmit?: ReplyFormSubmitHandler;
-  /**
-   * KAZI-1145: false on user-created spaces — `/api/v1/inputs` only reaches
-   * the Clinic CV session, so a `cv_upload` form renders nothing there.
-   */
-  cvUploadEnabled?: boolean;
-  /** KAZI-1041 freeze rule (ET and CV forms): true only on the latest message. */
+  /** KAZI-1041 freeze rule: true only on the latest message. */
   etFormActive?: boolean;
   /** KAZI-1044: local prefill for the revision editor (previous user message). */
   etFormPrefill?: string;
-  onJobCardClick?: (card: ChatJobCard) => void;
   referralDisabled?: boolean;
   actionsDisabled?: boolean;
 }
@@ -119,7 +106,6 @@ export function MessageBubble({
   referral,
   spaceNudge,
   nextActions,
-  selectedStrategyPayload,
   assistantMeta,
   citations,
   customComponents,
@@ -142,7 +128,6 @@ export function MessageBubble({
   onEtFormSubmit,
   etFormActive = false,
   etFormPrefill,
-  cvUploadEnabled = true,
   referralDisabled,
   actionsDisabled,
 }: MessageBubbleProps) {
@@ -171,9 +156,7 @@ export function MessageBubble({
   // KAZI-1560: job teasers and job / CV / interview next actions are no longer rendered.
   const visibleNextActions = englishOnlyNextActions(nextActions);
   const showNextActionRow =
-    showEnrichment &&
-    ((visibleNextActions.length > 0 && onNextAction) ||
-      hasStrategySelectActions(visibleNextActions));
+    showEnrichment && visibleNextActions.length > 0 && Boolean(onNextAction);
   const showCitations = showEnrichment && (citations?.length ?? 0) > 0;
   const lowConfidence = showEnrichment && isLowConfidenceMeta(assistantMeta);
   const showEnglishTutorBlocks =
@@ -184,12 +167,6 @@ export function MessageBubble({
     [isUser, assistantMeta]
   );
   const showEtForm = showEnrichment && etForm !== null;
-  // KAZI-1145: cv_builder forms share the key; `cv:` form ids never parse as ET.
-  const cvForm = useMemo(
-    () => (isUser || etForm ? null : parseCvForm(assistantMeta)),
-    [isUser, etForm, assistantMeta]
-  );
-  const showCvForm = showEnrichment && cvForm !== null;
   const showMessageActions =
     showEnrichment &&
     Boolean(content?.trim()) &&
@@ -347,21 +324,12 @@ export function MessageBubble({
                   }
                 />
               ) : null}
-              {showCvForm && cvForm ? (
-                <CvFormBlock
-                  form={cvForm}
-                  active={etFormActive}
-                  uploadEnabled={cvUploadEnabled}
-                  onSubmit={actionsDisabled ? undefined : onEtFormSubmit}
-                />
-              ) : null}
               {showNextActionRow ? (
                 <MessageEnrichmentActions
                   actions={visibleNextActions}
                   locale={locale}
                   onAction={onNextAction}
                   disabled={actionsDisabled}
-                  selectedStrategyPayload={selectedStrategyPayload}
                   placement="inline"
                 />
               ) : null}

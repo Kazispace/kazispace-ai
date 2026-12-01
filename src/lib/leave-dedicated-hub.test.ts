@@ -22,13 +22,15 @@ vi.mock('@/lib/store', () => ({
 }));
 
 import { leaveDedicatedHubForClinic } from '@/lib/leave-dedicated-hub';
-import { CV_BUILDER_AGENT_ID } from '@/lib/cv-agent-config';
-import { MOCK_INTERVIEW_AGENT_ID } from '@/lib/mock-interview-config';
+import { ENGLISH_TUTOR_AGENT_ID } from '@/lib/english-tutor-config';
+
+/** A retired agent id an old session can still carry (KAZI-1564). */
+const RETIRED_AGENT_ID = 'mock_interview';
 
 describe('leaveDedicatedHubForClinic', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    activeAgentId = CV_BUILDER_AGENT_ID;
+    activeAgentId = ENGLISH_TUTOR_AGENT_ID;
   });
 
   it('clears local UI focus without calling deactivate (MA-10)', () => {
@@ -49,7 +51,7 @@ describe('leaveDedicatedHubForClinic', () => {
   });
 
   it('clears an existing active agent in store', () => {
-    expect(activeAgentId).toBe(CV_BUILDER_AGENT_ID);
+    expect(activeAgentId).toBe(ENGLISH_TUTOR_AGENT_ID);
 
     leaveDedicatedHubForClinic();
 
@@ -61,7 +63,7 @@ describe('leaveDedicatedHubForClinic', () => {
     activeAgentId = null;
     expect(() => leaveDedicatedHubForClinic()).not.toThrow();
 
-    activeAgentId = MOCK_INTERVIEW_AGENT_ID;
+    activeAgentId = RETIRED_AGENT_ID;
     expect(() => leaveDedicatedHubForClinic()).not.toThrow();
     expect(setActiveAgent).toHaveBeenLastCalledWith(null, null);
   });

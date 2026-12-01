@@ -8,6 +8,8 @@ import {
   type SupportedLocale,
 } from "./lib/constants";
 import { siteForRequest } from "./lib/homepage-site";
+import { isRetiredAppPath } from "./lib/english-only";
+import { topLevelHref } from "./lib/top-level-nav";
 
 const intlMiddleware = createMiddleware({
   locales: [...SUPPORTED_LOCALES],
@@ -29,6 +31,19 @@ export function removedEnglishRedirectPath(locale: string, path: string): string
   return path === "/english" || path.startsWith("/english/")
     ? `/${locale}/clinic/hub`
     : null;
+}
+
+/**
+ * KAZI-1564 (Owen: "简历保留只读、其余去考试"): job search, CVs and mock interviews are gone.
+ * `/cv`, `/jobs`, `/interview` (and `/job-recommendations`, a path the server's next steps
+ * used) and everything under them open Exam, for everyone, before the login gate.
+ *
+ * The one résumé link that still works is a Studio asset preview, read-only:
+ * `/{locale}/workspace?asset={id}` (the server's `hub_preview_path`) →
+ * `/{locale}/clinic/hub?asset={id}`. It is not under these paths.
+ */
+export function retiredCareerRedirectPath(locale: string, path: string): string | null {
+  return isRetiredAppPath(path) ? topLevelHref(locale, "exam") : null;
 }
 
 /**
@@ -120,6 +135,11 @@ export default function middleware(request: NextRequest) {
   const englishRedirect = removedEnglishRedirectPath(locale, path);
   if (englishRedirect) {
     return NextResponse.redirect(new URL(englishRedirect, request.url), 307);
+  }
+
+  const careerRedirect = retiredCareerRedirectPath(locale, path);
+  if (careerRedirect) {
+    return NextResponse.redirect(new URL(careerRedirect, request.url), 307);
   }
 
   // On the China homepage, ignore kazi_profile_language so / → /zh is not undone on the

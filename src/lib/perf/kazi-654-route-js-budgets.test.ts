@@ -59,17 +59,16 @@ function measurePageKey(pageKey: string): number {
 
 describe('KAZI-654 per-route JS budget gate', () => {
   // ❌ Former: four routes (cv, english, interview, space). ✅ KAZI-1171: `/english` is gone,
-  // so its budget went with it — three remain.
+  // so its budget went with it. ✅ KAZI-1564: `/interview` is gone too, and the CV builder's
+  // rail chunk is now the Studio assets rail only (`workspace_rail`) — two remain.
   it('defines a budget for each target route', () => {
-    expect(Object.keys(routeJsBudgets.routes).sort()).toEqual(
-      ['cv', 'interview', 'space'].sort()
-    );
+    expect(Object.keys(routeJsBudgets.routes).sort()).toEqual(['space', 'workspace_rail']);
     for (const [name, budget] of Object.entries(routeJsBudgets.routes)) {
       // Each route measures either a page's first-load JS (page_key) or a
       // specific next/dynamic() chunk's own files (loadable_key) — never
       // both, and never neither (KAZI-654 PR #209 review: a redirect-only
       // page's page_key silently re-measures a shared layout import instead
-      // of the route's real content, so "cv" uses loadable_key).
+      // of the route's real content, so the rail uses loadable_key).
       const key = 'page_key' in budget ? budget.page_key : budget.loadable_key;
       expect(key, name).toBeTruthy();
       if ('page_key' in budget) {
@@ -126,33 +125,26 @@ describe('KAZI-654 per-route JS budget gate', () => {
     expect(sharedLibSrc).toMatch(/matchPageKey\(pageKey\)/);
   });
 
-  it('measures the cv route via its CvWorkspaceRail dynamic import, not the redirect-only page', () => {
-    const cv = routeJsBudgets.routes.cv as { loadable_key?: string; page_key?: string };
-    expect(cv.page_key).toBeUndefined();
-    expect(cv.loadable_key).toBe(
-      'components/chat/chat-side-rails-host.tsx -> @/components/cv/cv-workspace-rail'
+  it('measures the workspace rail via its next/dynamic() chunk (KAZI-1564: formerly "cv")', () => {
+    const rail = routeJsBudgets.routes.workspace_rail as { loadable_key?: string; page_key?: string };
+    expect(rail.page_key).toBeUndefined();
+    expect(rail.loadable_key).toBe(
+      'components/chat/chat-side-rails-host.tsx -> @/components/workspace/workspace-rail'
     );
   });
 
-  // KAZI-654 PR #209 review point 5: the tests above only check config shape
-  // (page_key/loadable_key present, wired into package.json) — none of them
-  // actually run a measurement, so a manifest-key typo or a silent revert to
-  // page_key for "cv" would still pass vitest. When a real production build
-  // is present locally (this test is a no-op in CI's `npm test` step, which
-  // runs before `npm run build` — see hasUsableNextBuild above), assert the
-  // real numbers still tell the two graphs apart. This is a guard, not the
-  // enforcement — the hard `npm run build` gate remains the actual authority
-  // on the budget.
-  it('when a build exists, confirms cv measures a materially smaller graph than the legacy redirect-page measurement', () => {
+  // KAZI-654 PR #209 review point 5: the tests above only check config shape — none of them
+  // actually run a measurement, so a manifest-key typo would still pass vitest. When a real
+  // production build is present locally (this test is a no-op in CI's `npm test` step, which
+  // runs before `npm run build`), assert the rail's own chunk is found and is a small fraction
+  // of the shared workspace graph. The hard `npm run build` gate remains the authority.
+  // ❌ Former: compared "cv" with the redirect-only `/cv` page (KAZI-1564 deleted that page).
+  it('when a build exists, the rail chunk is found and much smaller than the shared space graph', () => {
     if (!hasUsableNextBuild()) return;
-    const cv = routeJsBudgets.routes.cv as { loadable_key: string };
-    const cvChunkTotal = measureLoadableKey(cv.loadable_key);
-    if (cvChunkTotal === 0) return; // this build didn't enable the flag that mounts CvWorkspaceRail
-    const legacyRedirectPageTotal = measurePageKey('/[locale]/(workspace)/cv/page');
-    // Before the #209 fix, "cv" measured this legacy page_key and landed on
-    // the exact same ~416 KB total as "space" (both are ~100% shared
-    // workspace-layout tax). CvWorkspaceRail's own chunk should be a small
-    // fraction of that shared graph, not equal to or larger than it.
-    expect(cvChunkTotal).toBeLessThan(legacyRedirectPageTotal * 0.5);
+    const rail = routeJsBudgets.routes.workspace_rail as { loadable_key: string };
+    const railChunkTotal = measureLoadableKey(rail.loadable_key);
+    if (railChunkTotal === 0) return; // this build did not enable the flag that mounts the rail
+    const spaceTotal = measurePageKey('/[locale]/(workspace)/spaces/[spaceId]/page');
+    expect(railChunkTotal).toBeLessThan(spaceTotal * 0.5);
   });
 });

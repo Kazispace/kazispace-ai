@@ -7,7 +7,6 @@ import {
   mapSpaceHistoryMessages,
   mergeSpaceMessagesAfterSend,
   resolveSpaceTurnCapabilityId,
-  resolveSpaceTurnCards,
   resolveSpaceTurnCitations,
   resolveSpaceTurnIntent,
   resolveSpaceTurnNextActions,
@@ -81,56 +80,6 @@ describe('resolveSpaceTurnReply', () => {
         },
       })
     ).toBe('Only assistant_response');
-  });
-});
-
-describe('resolveSpaceTurnCards', () => {
-  const jobCards = [
-    {
-      type: 'job',
-      job_id: 'j1',
-      title: '贸易经理',
-      company: 'Acme',
-    },
-    {
-      type: 'job',
-      job_id: 'j2',
-      title: '销售经理',
-      company: 'Beta',
-    },
-  ];
-
-  it('reads assistant_response.cards on the turn root', () => {
-    expect(
-      resolveSpaceTurnCards({
-        reply_text: '为「贸易经理」找到 10 个岗位。',
-        assistant_response: { content: '为「贸易经理」找到 10 个岗位。', cards: jobCards },
-      })
-    ).toEqual(jobCards);
-  });
-
-  it('reads assistant_response.cards nested under envelope', () => {
-    expect(
-      resolveSpaceTurnCards({
-        envelope: {
-          components: [{ type: 'text', text: '为「贸易经理」找到 10 个岗位。' }],
-          assistant_response: {
-            content: '为「贸易经理」找到 10 个岗位。',
-            cards: jobCards,
-          },
-        },
-      })
-    ).toEqual(jobCards);
-  });
-
-  it('returns empty when only text components are present', () => {
-    expect(
-      resolveSpaceTurnCards({
-        envelope: {
-          components: [{ type: 'text', text: 'Hello' }],
-        },
-      })
-    ).toEqual([]);
   });
 });
 
@@ -398,38 +347,6 @@ describe('mergeSpaceMessagesAfterSend', () => {
     ]);
   });
 
-  it('preserves local cards when server history omits them', () => {
-    const cards = [
-      { type: 'job', job_id: 'j1', title: '贸易经理', company: 'Acme' },
-    ];
-    const local = [
-      { id: 'u1', role: 'user' as const, content: '帮我求职' },
-      {
-        id: 'local_a1',
-        role: 'assistant' as const,
-        content: '为「贸易经理」找到 10 个岗位。',
-        cards,
-      },
-    ];
-    const server = [
-      { id: 'u1', role: 'user' as const, content: '帮我求职' },
-      {
-        id: 'srv_a1',
-        role: 'assistant' as const,
-        content: '为「贸易经理」找到 10 个岗位。',
-      },
-    ];
-    expect(mergeSpaceMessagesAfterSend(local, server)).toEqual([
-      { id: 'u1', role: 'user', content: '帮我求职' },
-      {
-        id: 'srv_a1',
-        role: 'assistant',
-        content: '为「贸易经理」找到 10 个岗位。',
-        cards,
-      },
-    ]);
-  });
-
   it('preserves local next_actions when server history omits them', () => {
     const nextActions = [
       { type: 'open_interview', label: '继续', path: '/interview' },
@@ -457,31 +374,6 @@ describe('mergeSpaceMessagesAfterSend', () => {
         nextActions,
       },
     ]);
-  });
-
-  it('pairs cards by assistant ordinal, not duplicate content', () => {
-    const cardsA = [
-      { type: 'job', job_id: 'a1', title: 'A', company: 'Acme' },
-    ];
-    const cardsB = [
-      { type: 'job', job_id: 'b1', title: 'B', company: 'Beta' },
-    ];
-    const copy = '为你找到 10 个岗位。';
-    const local = [
-      { id: 'u1', role: 'user' as const, content: '1' },
-      { id: 'la1', role: 'assistant' as const, content: copy, cards: cardsA },
-      { id: 'u2', role: 'user' as const, content: '2' },
-      { id: 'la2', role: 'assistant' as const, content: copy, cards: cardsB },
-    ];
-    const server = [
-      { id: 'u1', role: 'user' as const, content: '1' },
-      { id: 'sa1', role: 'assistant' as const, content: copy },
-      { id: 'u2', role: 'user' as const, content: '2' },
-      { id: 'sa2', role: 'assistant' as const, content: copy },
-    ];
-    const merged = mergeSpaceMessagesAfterSend(local, server);
-    expect(merged[1]?.cards).toEqual(cardsA);
-    expect(merged[3]?.cards).toEqual(cardsB);
   });
 
   it('preserves local referral when server history omits it', () => {
@@ -576,31 +468,7 @@ describe('mapSpaceHistoryMessages', () => {
     ]);
   });
 
-  it('keeps assistant_response.cards from history rows', () => {
-    const rows = mapSpaceHistoryMessages([
-      {
-        id: 'a1',
-        role: 'assistant',
-        content: '为「贸易经理」找到 10 个岗位。',
-        assistant_response: {
-          content: '为「贸易经理」找到 10 个岗位。',
-          cards: [
-            { type: 'job', job_id: 'j1', title: '贸易经理', company: 'Acme' },
-          ],
-        },
-      },
-    ]);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.content).toBe('为「贸易经理」找到 10 个岗位。');
-    expect(rows[0]?.cards).toEqual([
-      expect.objectContaining({
-        type: 'job',
-        job_id: 'j1',
-        title: '贸易经理',
-        company: 'Acme',
-      }),
-    ]);
-  });
+
 
   it('carries referral from a history row (KAZI-651 Phase A)', () => {
     const rows = mapSpaceHistoryMessages([
