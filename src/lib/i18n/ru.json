@@ -129,9 +129,9 @@
 			"thirty": "20+ часов"
 		},
 		"completionBannerTitle": "Не хватает нескольких базовых полей",
-		"completionBannerHint": "Заполните пункты ниже, чтобы открыть конструктор резюме и персональные рекомендации.",
+		"completionBannerHint": "Заполните пункты ниже, чтобы мы подобрали вам подходящую практику.",
 		"gateContextCv": "Заполните поля ниже, чтобы продолжить работу над резюме.",
-		"gateContextGeneral": "Полный профиль помогает подбирать вакансии и план подготовки.",
+		"gateContextGeneral": "Полный профиль помогает подобрать практику и план подготовки к экзамену.",
 		"preferenceMismatchHint": "В профиле указан язык {lang}. Переключить интерфейс?",
 		"preferenceMismatchAction": "Переключить на {lang}",
 		"missingFields": {
@@ -178,7 +178,7 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "Обновить до PRO / Спринта",
+		"subscriptionTitle": "Перейти на PRO",
 		"creditsTitle": "Купить кредиты",
 		"proTab": "Подписка PRO",
 		"sprintTab": "Карьерный спринт",
@@ -315,7 +315,7 @@
 	},
 	"chat": {
 		"title": "{name} · AI-партнёр для изучения английского",
-		"backToClinic": "← Назад в клинику",
+		"backToClinic": "← Назад к Serík",
 		"status": {
 			"online": "В сети",
 			"offline": "Не в сети"
@@ -372,7 +372,7 @@
 			"open_list": "Смотреть рекомендации",
 			"view_job_recommendations": "Смотреть рекомендации",
 			"upgrade_pro": "Перейти на Pro",
-			"return_to_clinic": "Вернуться в клинику",
+			"return_to_clinic": "Вернуться к Serík",
 			"mock_interview": "Тренировка собеседования",
 			"open_interview": "Открыть Mock Interview",
 			"english_tutor": "Практика английского",
@@ -409,7 +409,7 @@
 		"llmBusy": "ИИ сейчас занят. Попробуйте ещё раз чуть позже.",
 		"llmBusyWithRetry": "ИИ сейчас занят. Попробуйте снова через {seconds} с.",
 		"comingSoon": "Скоро",
-		"failedReturnToClinic": "Не удалось вернуться в клинику",
+		"failedReturnToClinic": "Не удалось вернуться к Serík",
 		"failedActivateExpert": "Не удалось подключить эксперта"
 	},
 	"sessionNav": {
@@ -511,10 +511,10 @@
 		"closeSwitcher": "Закрыть",
 		"switchHint": "Выбор другого эксперта переключит сессию",
 		"activateFailed": "Не удалось открыть эксперта",
-		"deactivateFailed": "Не удалось вернуться в клинику",
-		"agentErrorFallback": "Эксперт недоступен — возврат в клинику",
+		"deactivateFailed": "Не удалось вернуться к Serík",
+		"agentErrorFallback": "Эксперт недоступен — возврат к Serík",
 		"layerAria": "Текущий слой рабочей области",
-		"layerClinic": "Клиника",
+		"layerClinic": "Serík",
 		"layerClinicActive": "Практика английского с Serík",
 		"layerAgentActive": "Сессия с экспертом активна",
 		"layerResolving": "Восстанавливаем вашу сессию…",
@@ -530,7 +530,7 @@
 		"parkResumeFailed": "Не удалось продолжить задачу"
 	},
 	"subscription": {
-		"title": "Перейти на PRO / Sprint",
+		"title": "Перейти на PRO",
 		"proTab": "PRO-подписка",
 		"sprintTab": "Карьерный Sprint",
 		"proMonthlyName": "PRO на месяц",
@@ -813,7 +813,7 @@
 		"cta": {
 			"weaknessDrill": "Потренировать один вопрос",
 			"viewJobs": "Смотреть вакансии",
-			"backToClinic": "В клинику",
+			"backToClinic": "К Serík",
 			"continue": "Продолжить"
 		},
 		"feedbackTitle": "Обратная связь — {role}",
@@ -920,7 +920,7 @@
 	"english": {
 		"loading": "Загрузка…",
 		"featureDisabled": "Паспорт английского пока недоступен.",
-		"backToClinic": "В клинику",
+		"backToClinic": "К Serík",
 		"onboarding": {
 			"title": "Паспорт английского для карьеры",
 			"subtitle": "Два вопроса и быстрый тест ~5 минут.",
@@ -948,7 +948,7 @@
 			"levelProgress": "Прогресс в текущем уровне",
 			"levelLocked": "Уровень зафиксирован на L{level}. Тренируйтесь, чтобы поднять реальный балл.",
 			"dimensionsTitle": "Четыре измерения",
-			"backToClinic": "В клинику",
+			"backToClinic": "К Serík",
 			"dimensions": {
 				"speaking": "Говорение",
 				"writing": "Письмо",
@@ -1110,8 +1110,8 @@
 	},
 	"errorBoundary": {
 		"title": "Что-то пошло не так",
-		"description": "Произошла непредвиденная ошибка. Попробуйте ещё раз или вернитесь в клинику.",
-		"backToClinic": "Вернуться в клинику"
+		"description": "Произошла непредвиденная ошибка. Попробуйте ещё раз или вернитесь к Serík.",
+		"backToClinic": "Вернуться к Serík"
 	},
 	"states": {
 		"retry": "Попробовать снова",

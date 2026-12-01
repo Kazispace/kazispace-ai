@@ -118,9 +118,9 @@
 			"thirty": "20+ soat"
 		},
 		"completionBannerTitle": "Bir nechta asosiy maydonlar to'ldirilmagan",
-		"completionBannerHint": "Quyidagi maydonlarni to'ldiring — rezyume konstruktori va shaxsiy tavsiyalar ochiladi.",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
 		"gateContextCv": "Rezyumeni davom ettirish uchun quyidagi maydonlarni to'ldiring.",
-		"gateContextGeneral": "To'liq profil ish va tayyorgarlik tavsiyalarini yaxshilaydi.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Profil til afzalligi: {lang}. Interfeysni moslashtirasizmi?",
 		"preferenceMismatchAction": "{lang} ga o'tish",
 		"missingFields": {
@@ -157,7 +157,7 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "PRO / Sprintga o'tish",
+		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Kreditlar sotib olish",
 		"proTab": "PRO obunasi",
 		"sprintTab": "Karyera sprinti",
@@ -294,7 +294,7 @@
 	},
 	"chat": {
 		"title": "{name} · AI partner for learning English",
-		"backToClinic": "← Klinikaga qaytish",
+		"backToClinic": "← Serík'ka qaytish",
 		"status": {
 			"online": "Onlayn",
 			"offline": "Oflayn"
@@ -312,7 +312,7 @@
 			"open_list": "Ish tavsiyalarini ko'rish",
 			"view_job_recommendations": "Ish tavsiyalarini ko'rish",
 			"upgrade_pro": "Pro ga o'tish",
-			"return_to_clinic": "Klinikaga qaytish",
+			"return_to_clinic": "Serík'ka qaytish",
 			"mock_interview": "Suhbat mashqi",
 			"open_interview": "Mock Interview ochish",
 			"english_tutor": "Ingliz amaliyoti",
@@ -347,7 +347,7 @@
 	"errors": {
 		"profileIncomplete": "Shaxsiylashtirish uchun profilni to'ldiring — bu yerda suhbatni davom ettira olasiz.",
 		"comingSoon": "Tez orada",
-		"failedReturnToClinic": "Klinikaga qaytib bo'lmadi",
+		"failedReturnToClinic": "Serík'ka qaytib bo'lmadi",
 		"failedActivateExpert": "Ekspertni faollashtirib bo'lmadi"
 	},
 	"sessionNav": {
@@ -447,10 +447,10 @@
 		"closeSwitcher": "Yopish",
 		"switchHint": "Boshqa mutaxassis tanlansa, sessiya almashtiriladi",
 		"activateFailed": "Mutaxassisni ochib bo'lmadi",
-		"deactivateFailed": "Klinikaga qaytib bo'lmadi",
-		"agentErrorFallback": "Mutaxassis mavjud emas — klinikaga qaytdi",
+		"deactivateFailed": "Serík'ka qaytib bo'lmadi",
+		"agentErrorFallback": "Mutaxassis mavjud emas — Serík'ka qaytdi",
 		"layerAria": "Joriy ish maydoni qatlami",
-		"layerClinic": "Klinika",
+		"layerClinic": "Serík",
 		"layerClinicActive": "Practising English with Serík",
 		"layerAgentActive": "Mutaxassis sessiyasi faol",
 		"layerResolving": "Sessiyangiz tiklanmoqda…",
@@ -466,7 +466,7 @@
 		"parkResumeFailed": "Vazifani davom ettirib bo'lmadi"
 	},
 	"subscription": {
-		"title": "PRO / Sprint yangilash",
+		"title": "Upgrade to PRO",
 		"proTab": "PRO obuna",
 		"sprintTab": "Karyera Sprint",
 		"proMonthlyName": "PRO oylik",
@@ -748,7 +748,7 @@
 		"cta": {
 			"weaknessDrill": "Bitta savolni mashq qilish",
 			"viewJobs": "Vakansiyalarni ko'rish",
-			"backToClinic": "Klinikaga qaytish",
+			"backToClinic": "Serík'ka qaytish",
 			"continue": "Davom etish"
 		},
 		"feedbackTitle": "Fikr-mulohaza — {role}",
@@ -855,7 +855,7 @@
 	"english": {
 		"loading": "Yuklanmoqda…",
 		"featureDisabled": "Ingliz pasporti hali yoqilmagan.",
-		"backToClinic": "Klinikaga",
+		"backToClinic": "Serík'ka",
 		"onboarding": {
 			"title": "Karyera ingliz pasporti",
 			"subtitle": "Ikki savol va ~5 daqiqalik test.",
@@ -883,7 +883,7 @@
 			"levelProgress": "Joriy darajadagi progress",
 			"levelLocked": "Daraja L{level} qulflangan. Haqiqiy ballni oshirish uchun mashq qiling.",
 			"dimensionsTitle": "To'rt o'lchov",
-			"backToClinic": "Klinikaga",
+			"backToClinic": "Serík'ka",
 			"dimensions": {
 				"speaking": "Gapirish",
 				"writing": "Yozish",
@@ -1012,8 +1012,8 @@
 	},
 	"errorBoundary": {
 		"title": "Nimadir noto'g'ri ketdi",
-		"description": "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring yoki klinikaga qayting.",
-		"backToClinic": "Klinikaga qaytish"
+		"description": "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring yoki Serík'ka qayting.",
+		"backToClinic": "Serík'ka qaytish"
 	},
 	"states": {
 		"retry": "Qayta urinish",

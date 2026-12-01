@@ -118,9 +118,9 @@
 			"thirty": "20+ сағат"
 		},
 		"completionBannerTitle": "Бірнеше негізгі өрістер толтырылмаған",
-		"completionBannerHint": "Төмендегі өрістерді толтырыңыз — резюме конструкторы мен жеке ұсыныстар ашылады.",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
 		"gateContextCv": "Резюмені жалғастыру үшін төмендегі өрістерді толтырыңыз.",
-		"gateContextGeneral": "Толық профиль жұмыс пен дайындық ұсыныстарын жақсартады.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Профильдегі тіл таңдауы: {lang}. Интерфейсті ауыстыру керек пе?",
 		"preferenceMismatchAction": "{lang} тіліне өту",
 		"missingFields": {
@@ -157,7 +157,7 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "PRO / Спринтке жаңарту",
+		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Кредиттер сатып алу",
 		"proTab": "PRO жазылымы",
 		"sprintTab": "Мансап спринті",
@@ -343,7 +343,7 @@
 			"open_list": "Жұмыс ұсыныстарын көру",
 			"view_job_recommendations": "Жұмыс ұсыныстарын көру",
 			"upgrade_pro": "Pro-ға көшу",
-			"return_to_clinic": "Клиникаға оралу",
+			"return_to_clinic": "Serík-ке оралу",
 			"mock_interview": "Сұхбат жаттығу",
 			"open_interview": "Mock Interview ашу",
 			"english_tutor": "Ағылшын практикасы",
@@ -378,7 +378,7 @@
 	"errors": {
 		"profileIncomplete": "Жеке мүмкіндіктер үшін мансап профилін толықтырыңыз — мұнда сөйлесуді жалғастыра аласыз.",
 		"comingSoon": "Жақында",
-		"failedReturnToClinic": "Клиникаға оралу сәтсіз аяқталды",
+		"failedReturnToClinic": "Serík-ке оралу сәтсіз аяқталды",
 		"failedActivateExpert": "Сарапшыны іске қосу сәтсіз аяқталды"
 	},
 	"sessionNav": {
@@ -497,7 +497,7 @@
 		"parkResumeFailed": "Тапсырманы жалғастыру сәтсіз"
 	},
 	"subscription": {
-		"title": "PRO / Sprint жаңарту",
+		"title": "Upgrade to PRO",
 		"proTab": "PRO жазылым",
 		"sprintTab": "Мансап Sprint",
 		"proMonthlyName": "PRO ай сайын",
@@ -779,7 +779,7 @@
 		"cta": {
 			"weaknessDrill": "Бір сұрақты жаттығу",
 			"viewJobs": "Вакансияларды көру",
-			"backToClinic": "Клиникаға",
+			"backToClinic": "Serík-ке",
 			"continue": "Жалғастыру"
 		},
 		"feedbackTitle": "Кері байланыс — {role}",
@@ -886,7 +886,7 @@
 	"english": {
 		"loading": "Жүктелуде…",
 		"featureDisabled": "Ағылшын паспорты әлі қосылмаған.",
-		"backToClinic": "Клиникаға",
+		"backToClinic": "Serík-ке",
 		"onboarding": {
 			"title": "Мансаптық ағылшын паспорты",
 			"subtitle": "Екі сұрақ және ~5 минуттық тест.",
@@ -914,7 +914,7 @@
 			"levelProgress": "Ағымдағы деңгейдегі прогресс",
 			"levelLocked": "Деңгей L{level} бекітілді. Нақты баллды көтеру үшін жаттығыңыз.",
 			"dimensionsTitle": "Төрт өлшем",
-			"backToClinic": "Клиникаға",
+			"backToClinic": "Serík-ке",
 			"dimensions": {
 				"speaking": "Сөйлеу",
 				"writing": "Жазу",
@@ -1043,8 +1043,8 @@
 	},
 	"errorBoundary": {
 		"title": "Бір қате орын алды",
-		"description": "Күтпеген қате орын алды. Қайта көріңіз немесе клиникаға оралыңыз.",
-		"backToClinic": "Клиникаға оралу"
+		"description": "Күтпеген қате орын алды. Қайта көріңіз немесе Serík-ке оралыңыз.",
+		"backToClinic": "Serík-ке оралу"
 	},
 	"states": {
 		"retry": "Қайта көру",

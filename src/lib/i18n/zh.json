@@ -129,9 +129,9 @@
 			"thirty": "20 小时以上"
 		},
 		"completionBannerTitle": "还有几项基础信息未填",
-		"completionBannerHint": "补全以下项目即可解锁简历与推荐。",
+		"completionBannerHint": "补全以下项目，我们好为你推荐合适的练习。",
 		"gateContextCv": "补全下方信息后即可继续编辑简历。",
-		"gateContextGeneral": "完善资料有助于岗位匹配与备考规划。",
+		"gateContextGeneral": "完善资料有助于我们推荐合适的练习和备考规划。",
 		"preferenceMismatchHint": "资料语言偏好为 {lang}，与当前界面不一致。",
 		"preferenceMismatchAction": "切换到 {lang}",
 		"missingFields": {
@@ -178,7 +178,7 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "升级 PRO / 冲刺计划",
+		"subscriptionTitle": "升级 PRO",
 		"creditsTitle": "购买积分",
 		"proTab": "PRO 订阅",
 		"sprintTab": "职业冲刺",
@@ -267,7 +267,7 @@
 	"sessionNav": {
 		"iconRail": "会话导航",
 		"clinic": "Serík",
-		"clinicTitle": "Serík · 门诊",
+		"clinicTitle": "Serík",
 		"agents": "专家",
 		"files": "文件",
 		"search": "搜索",
@@ -278,7 +278,7 @@
 		"collapsePanel": "收起列表",
 		"openPanel": "打开会话列表",
 		"comingSoon": "即将推出",
-		"clinicInlineHint": "请在门诊对话中启动",
+		"clinicInlineHint": "请在和 Serík 的对话中启动",
 		"workspace": "工作区",
 		"badgeInProgress": "进行中",
 		"badgeResumable": "可继续",
@@ -332,7 +332,7 @@
 		"filesLoginCta": "去登录",
 		"noSearchResults": "无匹配结果",
 		"searchInSession": "搜索本会话消息",
-		"backToClinic": "回到门诊",
+		"backToClinic": "回到 Serík",
 		"moreActions": "更多操作",
 		"closeDrawer": "关闭",
 		"filePreviewUnavailable": "暂无法预览该文件",
@@ -368,7 +368,7 @@
 		"workspacePanels": "工作区面板",
 		"cvPanelHint": "在对话中提及简历优化，或打开完整简历工作区。",
 		"interviewPanelHint": "查看本空间关联职位的面试准备度。",
-		"eppPanelHint": "查看本空间英语护照等级、维度与样例岗位。",
+		"eppPanelHint": "查看本空间英语护照等级与维度。",
 		"eppPanelEmpty": "还没有英语护照等级。",
 		"unsupportedTemplate": "该空间模板暂不支持",
 		"unsupportedTemplateHint": "请从侧栏新建其他类型的空间。",
@@ -593,7 +593,7 @@
 	},
 	"chat": {
 		"title": "{name} · AI 英语学习伙伴",
-		"backToClinic": "← 返回门诊",
+		"backToClinic": "← 返回 Serík",
 		"welcome": {
 			"greeting": "👋 你好！我是 {name}，你的 AI 英语学习伙伴。",
 			"prompt": "说说你在准备哪个考试，或者想练什么：",
@@ -676,7 +676,7 @@
 		"llmBusy": "AI 当前繁忙，请稍后重试。",
 		"llmBusyWithRetry": "AI 当前繁忙，请约 {seconds} 秒后重试。",
 		"comingSoon": "即将上线",
-		"failedReturnToClinic": "返回门诊失败",
+		"failedReturnToClinic": "返回 Serík 失败",
 		"failedActivateExpert": "专家激活失败"
 	},
 	"agentSessions": {
@@ -770,12 +770,12 @@
 		"closeSwitcher": "关闭",
 		"switchHint": "选择其他专家将切换当前会话",
 		"activateFailed": "无法打开专家",
-		"deactivateFailed": "无法返回门诊",
-		"agentErrorFallback": "专家不可用 — 已返回门诊",
-		"backToClinic": "返回门诊",
+		"deactivateFailed": "无法返回 Serík",
+		"agentErrorFallback": "专家不可用 — 已返回 Serík",
+		"backToClinic": "返回 Serík",
 		"switchAgent": "切换专家",
 		"layerAria": "当前工作区层级",
-		"layerClinic": "门诊",
+		"layerClinic": "Serík",
 		"layerClinicActive": "和 Serík 练英语",
 		"layerAgentActive": "专家会话进行中",
 		"layerResolving": "正在恢复你的会话…",
@@ -793,7 +793,7 @@
 		"parkResumeFailed": "无法继续任务"
 	},
 	"subscription": {
-		"title": "升级 PRO / 冲刺计划",
+		"title": "升级 PRO",
 		"proTab": "PRO 订阅",
 		"sprintTab": "职业冲刺",
 		"proMonthlyName": "PRO 月度版",
@@ -1183,8 +1183,8 @@
 	},
 	"errorBoundary": {
 		"title": "出现错误",
-		"description": "发生了意外错误。请重试，或返回门诊。",
-		"backToClinic": "返回门诊"
+		"description": "发生了意外错误。请重试，或返回 Serík。",
+		"backToClinic": "返回 Serík"
 	},
 	"states": {
 		"retry": "重试",

@@ -129,9 +129,9 @@
 			"thirty": "20+ hours"
 		},
 		"completionBannerTitle": "A few basics are still missing",
-		"completionBannerHint": "Fill in the items below to unlock CV Builder and personalized recommendations.",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
 		"gateContextCv": "Complete the fields below to continue building your CV.",
-		"gateContextGeneral": "A complete profile helps us recommend jobs and tailor your prep plan.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
 		"preferenceMismatchHint": "Your profile language preference is {lang}. Switch the interface to match?",
 		"preferenceMismatchAction": "Switch to {lang}",
 		"missingFields": {
@@ -178,7 +178,7 @@
 		}
 	},
 	"billing": {
-		"subscriptionTitle": "Upgrade to PRO / Sprint",
+		"subscriptionTitle": "Upgrade to PRO",
 		"creditsTitle": "Buy Credits",
 		"proTab": "PRO Subscription",
 		"sprintTab": "Career Sprint",
@@ -267,7 +267,7 @@
 	"sessionNav": {
 		"iconRail": "Session navigation",
 		"clinic": "Serík",
-		"clinicTitle": "Serík · Clinic",
+		"clinicTitle": "Serík",
 		"agents": "Agents",
 		"files": "Files",
 		"search": "Search",
@@ -278,7 +278,7 @@
 		"collapsePanel": "Collapse panel",
 		"openPanel": "Open session list",
 		"comingSoon": "Coming soon",
-		"clinicInlineHint": "Start from Clinic chat",
+		"clinicInlineHint": "Start from the chat with Serík",
 		"workspace": "Workspace",
 		"badgeInProgress": "In progress",
 		"badgeResumable": "Resume",
@@ -332,7 +332,7 @@
 		"filesLoginCta": "Sign in",
 		"noSearchResults": "No results",
 		"searchInSession": "Search messages in this session",
-		"backToClinic": "Back to clinic",
+		"backToClinic": "Back to Serík",
 		"moreActions": "More actions",
 		"closeDrawer": "Close",
 		"filePreviewUnavailable": "File preview is not available yet",
@@ -368,7 +368,7 @@
 		"workspacePanels": "Workspace panels",
 		"cvPanelHint": "Mention CV polish in chat, or open the full CV workspace.",
 		"interviewPanelHint": "Interview readiness for the job linked to this space.",
-		"eppPanelHint": "English passport level, dimensions, and sample jobs for this space.",
+		"eppPanelHint": "English passport level and dimensions for this space.",
 		"eppPanelEmpty": "No English passport level yet.",
 		"unsupportedTemplate": "This space template is not supported yet",
 		"unsupportedTemplateHint": "Create a different space type from the sidebar.",
@@ -593,7 +593,7 @@
 	},
 	"chat": {
 		"title": "{name} · AI partner for learning English",
-		"backToClinic": "← Back to clinic",
+		"backToClinic": "← Back to Serík",
 		"status": {
 			"online": "Online",
 			"offline": "Offline"
@@ -650,7 +650,7 @@
 			"open_list": "View job recommendations",
 			"view_job_recommendations": "View job recommendations",
 			"upgrade_pro": "Upgrade to Pro",
-			"return_to_clinic": "Back to clinic",
+			"return_to_clinic": "Back to Serík",
 			"mock_interview": "Practice interview",
 			"open_interview": "Open Mock Interview",
 			"english_tutor": "Practice English",
@@ -692,7 +692,7 @@
 		"llmBusy": "The AI is busy right now. Please try again in a moment.",
 		"llmBusyWithRetry": "The AI is busy right now. Please try again in {seconds}s.",
 		"comingSoon": "Coming soon",
-		"failedReturnToClinic": "Failed to return to clinic",
+		"failedReturnToClinic": "Failed to return to Serík",
 		"failedActivateExpert": "Failed to activate expert"
 	},
 	"agentSessions": {
@@ -786,10 +786,10 @@
 		"closeSwitcher": "Close",
 		"switchHint": "Selecting another expert will switch your session",
 		"activateFailed": "Could not open expert",
-		"deactivateFailed": "Could not return to clinic",
-		"agentErrorFallback": "Expert unavailable — returned to clinic",
+		"deactivateFailed": "Could not return to Serík",
+		"agentErrorFallback": "Expert unavailable — returned to Serík",
 		"layerAria": "Current workspace layer",
-		"layerClinic": "Clinic",
+		"layerClinic": "Serík",
 		"layerClinicActive": "Practising English with Serík",
 		"layerAgentActive": "Expert session in progress",
 		"layerResolving": "Restoring your session…",
@@ -807,7 +807,7 @@
 		"parkResumeFailed": "Could not resume the task"
 	},
 	"subscription": {
-		"title": "Upgrade to PRO / Sprint",
+		"title": "Upgrade to PRO",
 		"proTab": "PRO Subscription",
 		"sprintTab": "Career Sprint",
 		"proMonthlyName": "PRO Monthly",
@@ -1098,7 +1098,7 @@
 		"cta": {
 			"weaknessDrill": "Practice one focused question",
 			"viewJobs": "View job recommendations",
-			"backToClinic": "Back to clinic",
+			"backToClinic": "Back to Serík",
 			"continue": "Continue"
 		},
 		"feedbackTitle": "Interview Feedback — {role}",
@@ -1219,7 +1219,7 @@
 	"english": {
 		"loading": "Loading…",
 		"featureDisabled": "English passport is not enabled yet.",
-		"backToClinic": "Back to clinic",
+		"backToClinic": "Back to Serík",
 		"loginBanner": "Sign in to save your English practice and track your passport.",
 		"signIn": "Sign in",
 		"chatWelcome": "I'm your **English coach** for career growth — quick assessment, workplace speaking, and a proficiency passport.\n\n**What would you like to do?** Type below or tap a suggestion chip.",
@@ -1275,7 +1275,7 @@
 			"levelProgress": "Progress in current level",
 			"levelLocked": "Level locked at L{level}. Keep training to raise your real score.",
 			"dimensionsTitle": "Four dimensions",
-			"backToClinic": "Back to clinic",
+			"backToClinic": "Back to Serík",
 			"dimensions": {
 				"speaking": "Speaking",
 				"writing": "Writing",
@@ -1479,8 +1479,8 @@
 	},
 	"errorBoundary": {
 		"title": "Something went wrong",
-		"description": "An unexpected error occurred. You can try again or go back to the clinic.",
-		"backToClinic": "Back to clinic"
+		"description": "An unexpected error occurred. You can try again or go back to Serík.",
+		"backToClinic": "Back to Serík"
 	},
 	"states": {
 		"retry": "Try again",
