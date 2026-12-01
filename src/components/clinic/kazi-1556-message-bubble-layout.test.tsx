@@ -2,9 +2,10 @@
  * @vitest-environment jsdom
  *
  * KAZI-1556 (kazispace-ui Message bubble 0.4, D56). Owen, 2026-12-01: 「请扩大到80%。 且居中」; he chose
- * "AI 气泡居中，我的仍靠右" for every chat. A bubble is at most 80% of the screen width on a phone (80vw) and 80% of
- * the conversation column from 768px. The user's sits on the right with no avatar; the assistant's is centred, with
- * its avatar on the name line above and no tail corner.
+ * "AI 气泡居中，我的仍靠右" for every chat. Then (D57, 2026-12-01): 「整体宽度变成屏幕的85%」 and 「头像+serik 靠左。
+ * 气泡居中」. A bubble is at most 85% of the screen width on a phone (85vw) and 85% of the conversation column from
+ * 768px. The user's sits on the right with no avatar. An assistant row spans the column: the avatar and name sit at
+ * its left edge, and the bubble is centred on its own, with no tail corner.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -41,19 +42,25 @@ describe('KAZI-1556: bubble width and alignment (D56)', () => {
   it("the user's bubble: on the right, at most 80%, no avatar", () => {
     act(() => root.render(<MessageBubble role="user" content="练习雅思写作" streamComplete />));
     expect(row().getAttribute('data-align')).toBe('end');
-    expect(classes(row())).toEqual(expect.arrayContaining(['max-w-[80vw]', 'md:max-w-[80%]', 'self-end']));
-    expect(classes(row())).not.toContain('max-w-[78%]');
+    expect(classes(row())).toEqual(expect.arrayContaining(['max-w-[85vw]', 'md:max-w-[85%]', 'self-end']));
+    expect(classes(row())).not.toContain('max-w-[80vw]');
     expect(container.querySelector('[data-testid="message-bubble-sender"]')).toBeNull();
     // No avatar circle anywhere in a user row.
     expect(container.querySelector('.rounded-full svg')).toBeNull();
   });
 
-  it("the assistant's bubble: centred, at most 80%, avatar and name on one line above it", () => {
+  it("the assistant's row: sender line at the column's left, bubble centred at most 85% (D57)", () => {
     act(() => root.render(<MessageBubble role="assistant" content="本题为 AI 仿真题。" streamComplete />));
     expect(row().getAttribute('data-align')).toBe('center');
-    expect(classes(row())).toEqual(expect.arrayContaining(['max-w-[80vw]', 'md:max-w-[80%]', 'self-center']));
+    // The row spans the column, so the sender line can sit at its left edge…
+    expect(classes(row())).toEqual(expect.arrayContaining(['w-full', 'self-stretch']));
     expect(classes(row())).not.toContain('self-start');
     const sender = container.querySelector('[data-testid="message-bubble-sender"]')!;
+    expect(classes(sender)).not.toContain('self-center');
+    // …and the bubble is centred on its own, at most 85% of the screen.
+    const body = container.querySelector('[data-testid="message-bubble-body"]')!;
+    expect(classes(body)).toEqual(expect.arrayContaining(['self-center', 'max-w-[85vw]', 'md:max-w-[85%]']));
+    expect(body.contains(sender)).toBe(false);
     expect(sender).not.toBeNull();
     expect(sender.querySelector('svg')).not.toBeNull();
     expect(sender.textContent).toContain('Serík');

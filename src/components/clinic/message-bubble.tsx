@@ -248,19 +248,22 @@ export function MessageBubble({
     <div
       className={cn(
         "flex flex-col gap-2 animate-fade-up min-w-0",
-        // KAZI-1556 (kazispace-ui Message bubble 0.4, D56): on a phone a bubble is at most 80% of the screen width
-        // (80vw; 80% of the padded column would be only ~72% of the screen); from 768px, 80% of the conversation
-        // column. The user's sits on the right, the assistant's and a specialist's centred.
+        // KAZI-1556 (kazispace-ui Message bubble 0.5, D56/D57): on a phone a bubble is at most 85% of the screen width
+        // (85vw; a share of the padded column would be less of the screen); from 768px, 85% of the conversation
+        // column. The user's sits on the right. An assistant or specialist row spans the column: its sender line
+        // sits at the column's left edge and its bubble is centred on its own (D57).
         widenForJobCards
           ? "w-full max-w-[92%] self-center"
-          : cn("max-w-[80vw] md:max-w-[80%]", isUser ? "self-end" : "self-center")
+          : isUser
+            ? "max-w-[85vw] md:max-w-[85%] self-end"
+            : "w-full self-stretch"
       )}
       data-testid="message-bubble-row"
       data-align={widenForJobCards ? "wide" : isUser ? "end" : "center"}
     >
       {/* A reply with job cards keeps its 92% row; its bubble is centred in it, like every assistant bubble (D56). */}
-      <div className={cn("flex min-w-0", widenForJobCards && !isUser && "self-center max-w-[85%]")}>
-        <div className="flex flex-col gap-1 min-w-0">
+      <div className={cn("flex min-w-0", widenForJobCards && !isUser && "self-center max-w-[85%]", !isUser && !widenForJobCards && "w-full")}>
+        <div className={cn("flex flex-col gap-1 min-w-0", !isUser && "w-full")}>
           {/* D56: the sender's avatar sits on the name line above the bubble; the user's bubble has none. */}
           {!isUser && (
             <span className="flex items-center gap-2 px-1" data-testid="message-bubble-sender">
@@ -284,6 +287,14 @@ export function MessageBubble({
               ) : null}
             </span>
           )}
+          {/* D57: the bubble and what belongs to it (actions, markers) are centred on their own under the sender line. */}
+          <div
+            className={cn(
+              "flex flex-col gap-1 min-w-0",
+              !isUser && "self-center max-w-[85vw] md:max-w-[85%]"
+            )}
+            data-testid="message-bubble-body"
+          >
           <div
             className={cn(
               "px-4 py-3 rounded-[18px] text-[15px] leading-relaxed break-words",
@@ -407,6 +418,7 @@ export function MessageBubble({
               )}
             </span>
           )}
+          </div>
         </div>
       </div>
       {showJobCards ? (
