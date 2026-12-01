@@ -57,4 +57,13 @@ describe('KAZI-1563 next steps', () => {
       'weekly_hours_budget',
     ]);
   });
+
+  it('the banner names weekly study time the way the field does, in every locale', async () => {
+    for (const l of ['en', 'zh', 'ru', 'kk', 'uz']) {
+      const m = (await import(`@/lib/i18n/${l}.json`)).default as {
+        profile: { weeklyHoursLabel: string; missingFields: Record<string, string> };
+      };
+      expect(m.profile.missingFields.weekly_hours_budget).toBe(m.profile.weeklyHoursLabel);
+    }
+  });
 });

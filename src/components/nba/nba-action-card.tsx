@@ -98,6 +98,8 @@ export function NbaActionCard({ locale, action, className }: NbaActionCardProps)
               onClick={
                 action.action_type === 'start_assessment'
                   ? (e) => {
+                      // A modified or middle click keeps the browser's own behaviour (#348 R1).
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                       e.preventDefault();
                       void openAssessment(href, router.push);
                     }
@@ -116,7 +118,8 @@ export function NbaActionCard({ locale, action, className }: NbaActionCardProps)
 /**
  * KAZI-1563 (kazispace-ui User journey 0.4): "See your level" opens Exam in Form mode, where a set
  * is scored, when the user has an exam Form mode can serve; otherwise in Chat mode, where Serík can
- * give a short check.
+ * give a short check. The choice is remembered as Exam's last-used mode (`kazi.exam.mode`, Exam
+ * 0.1.1), so later visits to Exam open in that mode too, as if the user had picked it (#348 R1).
  */
 export async function openAssessment(href: string, go: (href: string) => void): Promise<void> {
   const catalog = await getExamCatalog().catch(() => null);
