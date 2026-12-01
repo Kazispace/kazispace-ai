@@ -39,6 +39,7 @@ vi.mock('@/lib/master-session', () => ({
 }));
 
 import LoginPage from '@/app/[locale]/login/page';
+import { LoginIntro } from '@/components/home/login-intro';
 
 // React tracks the last value it set on a controlled input via a wrapped
 // property setter; assigning `.value` directly and dispatching 'input' is a
@@ -140,6 +141,38 @@ describe('KAZI-659 /login page', () => {
     expect(renderToStaticMarkup(<LoginPage params={{ locale: 'zh' }} searchParams={{ mode: ['signup', 'x'] }} />)).toMatch(
       /data-testid="login-title"[^>]*>signUpTitle</
     );
+  });
+
+  it('KAZI-1562: says what KaziSpace is: the tagline under the logo, and the desktop intro', () => {
+    const html = renderToStaticMarkup(<LoginPage params={{ locale: 'en' }} />);
+    expect(html).toContain('data-testid="login-tagline"');
+    expect(html).toContain('>tagline<');
+    // The left half: the hero line, the three features and the technology names. Hidden below 1024px.
+    expect(html).toMatch(/class="hidden [^"]*lg:flex[^"]*" data-testid="login-intro"/);
+    for (const k of ['hero.title', 'features.micro.title', 'features.adaptive.title', 'features.feedback.title'])
+      expect(html).toContain(k);
+    expect(html).toContain('tech.native.title · tech.memory.title · tech.react.title');
+    // The server does not know the site, so it draws no chips rather than the wrong ones.
+    expect(html).not.toContain('data-exam=');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*data-testid="login-title"/);
+  });
+
+  it('KAZI-1562: the intro draws the site\'s exams once mounted: two on kazispace.ai, five on .cn', async () => {
+    // jsdom runs on a preview host, where `?site=cn` previews the kazispace.cn version.
+    for (const [search, want] of [
+      ['', ['cambridge', 'ielts']],
+      ['?site=cn', ['cambridge', 'ielts', 'gaokao', 'cet', 'kaoyan']],
+    ] as const) {
+      window.history.replaceState(null, '', `/en/login${search}`);
+      await act(async () => {
+        root!.unmount();
+        root = createRoot(host!);
+        root.render(<LoginIntro />);
+      });
+      expect(Array.from(host!.querySelectorAll('[data-exam]'), (e) => e.getAttribute('data-exam'))).toEqual(want);
+    }
+    window.history.replaceState(null, '', '/');
   });
 
   it('opened any other way: titled title, with a switch to sign up', async () => {

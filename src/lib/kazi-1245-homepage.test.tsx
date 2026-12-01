@@ -270,12 +270,33 @@ describe('KAZI-1245 the page', () => {
     expect(await html('intl')).toContain('home.signUp');
   });
 
-  it('one h1, the two features (English practice, Personal radio) and three steps, no chat on the page', async () => {
+  it('one h1; the three features, the technology and the four ways to practise (Homepage 0.5); no chat on the page', async () => {
     const out = await html('intl');
     expect(out.match(/<h1/g)).toHaveLength(1);
-    expect(out.match(/home\.features\.[a-z]+\.title/g)).toEqual(['home.features.english.title', 'home.features.radio.title']);
-    for (const id of ['ask', 'specialist', 'keep']) expect(out).toContain(`home.steps.${id}.title`);
+    expect(out.match(/home\.features\.[a-z]+\.title/g)).toEqual([
+      'home.features.micro.title',
+      'home.features.adaptive.title',
+      'home.features.feedback.title',
+    ]);
+    expect(out.match(/home\.tech\.[a-z]+\.title/g)).toEqual([
+      'home.tech.native.title',
+      'home.tech.memory.title',
+      'home.tech.react.title',
+    ]);
+    expect(out.match(/home\.modes\.[a-z]+\.title/g)).toEqual([
+      'home.modes.exam.title',
+      'home.modes.live.title',
+      'home.modes.stories.title',
+      'home.modes.scenes.title',
+    ]);
+    expect(out).not.toContain('home.steps.');
     expect(out).not.toMatch(/<textarea|composer/i);
+  });
+
+  it('the exam chips follow the site (Homepage 0.5, Per site)', async () => {
+    const exams = (out: string) => Array.from(out.matchAll(/data-exam="([a-z]+)"/g), (m) => m[1]);
+    expect(exams(await html('intl'))).toEqual(['cambridge', 'ielts']);
+    expect(exams(await html('cn'))).toEqual(['cambridge', 'ielts', 'gaokao', 'cet', 'kaoyan']);
   });
 
   it('kazispace.ai: Telegram, no filing lines', async () => {
@@ -329,7 +350,7 @@ describe('KAZI-1245 the page', () => {
       expect(out).not.toContain('home.platforms.scan');
       expect(out).toContain('home.footer.copyright(2026|KaziSpace)'.replace('2026', String(new Date().getFullYear())));
       // The page itself is all there.
-      expect(out).toContain('home.features.radio.title');
+      expect(out).toContain('home.features.feedback.title');
       expect(out).toContain('home.signUp');
     }
   });

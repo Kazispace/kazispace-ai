@@ -162,6 +162,19 @@ export function miniProgramFor(site: HomepageSite): 'telegram' | 'wechat' {
   return site === 'cn' ? 'wechat' : 'telegram';
 }
 
+/** The exam ids, in the order kazispace-ui D58 lists them (`home.exams.<id>`). */
+export const HOME_EXAMS = ['cambridge', 'ielts', 'gaokao', 'cet', 'kaoyan'] as const;
+export type HomeExam = (typeof HOME_EXAMS)[number];
+
+/**
+ * KAZI-1562 (kazispace-ui Homepage 0.5, "Per site"): which exams the pages before sign-in name.
+ * `www.kazispace.cn` names all five; `kazispace.ai`, which also serves Russian, Kazakh and Uzbek
+ * visitors, names Cambridge English and IELTS (Owen: 按站点).
+ */
+export function examsFor(site: HomepageSite): readonly HomeExam[] {
+  return site === 'cn' ? HOME_EXAMS : (['cambridge', 'ielts'] as const);
+}
+
 /**
  * KAZI-1250 (kazispace-ui Homepage 0.3, "Cover images"): the hero shows one of these at
  * random on each visit. Each shows KaziSpace as a virtual personal consultant.
