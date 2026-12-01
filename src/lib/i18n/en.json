@@ -633,7 +633,6 @@
 	},
 	"credits": {
 		"title": "Buy Credits",
-		"currentBalance": "Current balance",
 		"buyCredits": "Buy Credits",
 		"totalCredits": "Total credits",
 		"loading": "Loading...",

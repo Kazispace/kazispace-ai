@@ -415,7 +415,6 @@
 	},
 	"credits": {
 		"title": "Купить кредиты",
-		"currentBalance": "Текущий баланс",
 		"buyCredits": "Купить кредиты",
 		"totalCredits": "Всего кредитов",
 		"loading": "Загрузка...",

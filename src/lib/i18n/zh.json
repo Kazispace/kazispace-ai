@@ -626,7 +626,6 @@
 	},
 	"credits": {
 		"title": "购买积分",
-		"currentBalance": "当前余额",
 		"buyCredits": "购买积分",
 		"totalCredits": "积分总数",
 		"loading": "加载中…",
