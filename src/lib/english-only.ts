@@ -64,10 +64,9 @@ export function englishOnlyNextActions(
   return (actions ?? []).filter((action) => !isRetiredNextAction(action));
 }
 
-/** A raw chat intent badge that names a retired job / CV / interview mode (e.g. `RESUME_OPTIMIZE`). */
 /**
  * Intent badges for the retired job / CV / interview flows (for example the CV builder's
- * "Resume Mode", job search, mock interview). The match is by substring, so a future English
+ * "Resume Mode", e.g. `RESUME_OPTIMIZE`; job search; mock interview). The match is by substring, so a future English
  * intent whose name contains one of these words (say an IELTS speaking "interview") would lose
  * its badge too: give such an intent a name without them, or list the retired intents here
  * explicitly instead (ai #345 R1).
