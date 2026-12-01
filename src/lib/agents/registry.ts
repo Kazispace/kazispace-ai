@@ -104,15 +104,15 @@ export const AGENT_REGISTRY: AgentRegistryEntry[] = [
     description: {
       en: 'Your English level and passport',
       ru: 'Ваш уровень английского и паспорт',
-      kk: 'Your English level and passport',
-      uz: 'Your English level and passport',
+      kk: 'Ағылшын деңгейіңіз бен паспортыңыз',
+      uz: 'Ingliz tili darajangiz va pasportingiz',
       zh: '你的英语水平和护照',
     },
     promptHint: {
       en: 'Practise English for your exam',
       ru: 'Потренируйте английский для экзамена',
-      kk: 'Practise English for your exam',
-      uz: 'Practise English for your exam',
+      kk: 'Емтиханыңызға ағылшын тілін жаттықтырыңыз',
+      uz: 'Imtihoningiz uchun ingliz tilini mashq qiling',
       zh: '为你的考试练英语',
     },
   },
@@ -184,8 +184,8 @@ export const AGENT_QUICK_REPLIES: Record<
   english_tutor: {
     en: ['Quick 5-min test', 'Speaking practice', 'View my passport'],
     ru: ['Быстрый тест 5 мин', 'Устная практика', 'Мой паспорт'],
-    kk: ['5 минуттық тест', 'Speaking practice', 'Паспортым'],
-    uz: ['5 daqiqalik test', 'Speaking practice', 'Pasportim'],
+    kk: ['5 минуттық тест', 'Ауызша жаттығу', 'Паспортым'],
+    uz: ['5 daqiqalik test', 'Og\'zaki mashq', 'Pasportim'],
     zh: ['5分钟快测', '口语练习', '查看护照'],
   },
 };
