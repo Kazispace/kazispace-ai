@@ -30,7 +30,8 @@ export function canEnterCvBuilder(user: User | null | undefined): boolean {
 
 /**
  * KAZI-1560: KaziSpace no longer offers job search, CVs or mock interviews, so a next-step card
- * never sends the user there. These action types render no card at all.
+ * never sends the user there. These action types render no card at all. `upgrade_to_unlock_more`
+ * is an upgrade card (it opens the plan page) and stays, with new copy (kazispace-ui #133 R1).
  */
 export const HIDDEN_NBA_ACTION_TYPES: ReadonlySet<string> = new Set([
   'edit_cv',
@@ -39,7 +40,6 @@ export const HIDDEN_NBA_ACTION_TYPES: ReadonlySet<string> = new Set([
   'start_job_focused_preparation',
   'continue_highest_leverage_preparation',
   'return_via_new_job_opportunity',
-  'upgrade_to_unlock_more',
 ]);
 
 /**

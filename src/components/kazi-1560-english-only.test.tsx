@@ -137,7 +137,6 @@ describe('Next-step card (NbaActionCard)', () => {
     ['start_job_focused_preparation', ''],
     ['continue_highest_leverage_preparation', ''],
     ['return_via_new_job_opportunity', ''],
-    ['upgrade_to_unlock_more', ''],
     ['some_new_type', '/jobs/42'],
     ['some_new_type', '/interview/sessions/new'],
     ['some_new_type', '/cv'],
@@ -157,6 +156,11 @@ describe('Next-step card (NbaActionCard)', () => {
 
   it('keeps the plan actions, which no longer point at the CV page', async () => {
     await render(<NbaActionCard locale="en" action={nbaItem('use_pro_to_accelerate_results')} />);
+    expect(host.querySelector('a')?.getAttribute('href')).toBe('/en/subscription');
+  });
+
+  it('keeps upgrade_to_unlock_more as an upgrade card to the plan page', async () => {
+    await render(<NbaActionCard locale="en" action={nbaItem('upgrade_to_unlock_more')} />);
     expect(host.querySelector('a')?.getAttribute('href')).toBe('/en/subscription');
   });
 });
