@@ -119,9 +119,9 @@
 		"countryUnset": "选择国家",
 		"careerGoalUnset": "选择目标（可选）",
 		"englishLevelUnset": "选择水平（可选）",
-		"weeklyHoursLabel": "每周求职/学习投入时间",
+		"weeklyHoursLabel": "每周学习时间",
 		"weeklyHoursUnset": "选择每周小时数",
-		"weeklyHoursHint": "保存为所选区间的上限值。",
+		"weeklyHoursHint": "你每周能练多久，练习就按这个来安排。",
 		"weeklyHoursOptions": {
 			"five": "5 小时以内",
 			"ten": "5–10 小时",
@@ -1017,6 +1017,22 @@
 		"pay_upgrade": {
 			"title": "升级你的套餐",
 			"description": "解锁 Pro，练得更多、反馈更全。"
+		},
+		"start_assessment": {
+			"title": "看看你的水平",
+			"description": "先做一组题，看看你的水平。"
+		},
+		"practice_weak_area": {
+			"title": "练你的薄弱项",
+			"description": "挑你觉得最难的一项，做一组短练习。"
+		},
+		"continue_practice": {
+			"title": "继续今天的微练习",
+			"description": "花几分钟，保持练习节奏。"
+		},
+		"return_to_practice": {
+			"title": "回来练 5 分钟",
+			"description": "做一组短练习，重新进入状态。"
 		}
 	},
 	"hub": {

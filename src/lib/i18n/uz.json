@@ -108,15 +108,15 @@
 		"countryUnset": "Mamlakatni tanlang",
 		"careerGoalUnset": "Maqsadni tanlang (ixtiyoriy)",
 		"englishLevelUnset": "Darajani tanlang (ixtiyoriy)",
-		"weeklyHoursLabel": "Haftalik tayyorgarlik soatlari",
-		"weeklyHoursUnset": "Soatlar sonini tanlang",
-		"weeklyHoursHint": "Tanlangan diapazonning yuqori chegarasi saqlanadi.",
+		"weeklyHoursLabel": "Haftalik o'qish vaqti",
+		"weeklyHoursUnset": "Haftasiga soatni tanlang",
+		"weeklyHoursHint": "Haftasiga qancha vaqt mashq qila olishingiz — mashq shunga moslashadi.",
 		"weeklyHoursOptions": {
 			"five": "5 soatgacha",
 			"ten": "5–10 soat",
 			"fifteen": "10–15 soat",
 			"twenty": "15–20 soat",
-			"thirty": "20+ soat"
+			"thirty": "20 soatdan ko'p"
 		},
 		"completionBannerTitle": "Bir nechta asosiy maydonlar to'ldirilmagan",
 		"completionBannerHint": "Sizga mos mashqni taklif qilishimiz uchun quyidagi maydonlarni to'ldiring.",
@@ -685,6 +685,22 @@
 		"pay_upgrade": {
 			"title": "Tarifni yangilang",
 			"description": "Ko'proq mashq va to'liq fikr-mulohaza uchun Pro'ni oching."
+		},
+		"start_assessment": {
+			"title": "Darajangizni biling",
+			"description": "Bitta qisqa to'plamni bajaring va darajangizni biling."
+		},
+		"practice_weak_area": {
+			"title": "Zaif tomoningizni mashq qiling",
+			"description": "O'zingizga eng qiyin ko'nikmani tanlang va qisqa to'plamni bajaring."
+		},
+		"continue_practice": {
+			"title": "Bugungi mikromashqni davom ettiring",
+			"description": "Bir necha daqiqa — va mashq ritmi saqlanadi."
+		},
+		"return_to_practice": {
+			"title": "5 daqiqaga qayting",
+			"description": "Ritmga qaytish uchun bitta qisqa to'plam."
 		}
 	},
 	"hub": {

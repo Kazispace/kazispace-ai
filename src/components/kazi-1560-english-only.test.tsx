@@ -48,6 +48,7 @@ import { CLINIC_STARTER_CONFIG, resolveClinicStarterConfig } from '@/lib/clinic/
 import { LISTED_AGENT_REGISTRY } from '@/lib/agents/registry';
 import { englishOnlyNextActions } from '@/lib/english-only';
 import { resolveMineNbaAction } from '@/lib/nba-display';
+import { topLevelHref } from '@/lib/top-level-nav';
 
 let root: Root;
 let host: HTMLDivElement;
@@ -155,8 +156,9 @@ describe('Next-step card (NbaActionCard)', () => {
   });
 
   it('keeps the plan actions, which no longer point at the CV page', async () => {
-    await render(<NbaActionCard locale="en" action={nbaItem('use_pro_to_accelerate_results')} />);
-    expect(host.querySelector('a')?.getAttribute('href')).toBe('/en/subscription');
+    // KAZI-1563: a subscriber's Pro card opens Exam, not the plan page they already have.
+    await render(<NbaActionCard locale="en" action={nbaItem('use_pro_to_accelerate_results', '/billing')} />);
+    expect(host.querySelector('a')?.getAttribute('href')).toBe(topLevelHref('en', 'exam'));
   });
 
   it('hides complete_profile when only career fields are missing, keeps it otherwise', async () => {

@@ -119,9 +119,9 @@
 		"countryUnset": "Select country",
 		"careerGoalUnset": "Select a goal (optional)",
 		"englishLevelUnset": "Select level (optional)",
-		"weeklyHoursLabel": "Weekly study / job-prep hours",
-		"weeklyHoursUnset": "Select hours per week",
-		"weeklyHoursHint": "Saved as the top of your selected weekly range.",
+		"weeklyHoursLabel": "Weekly study time",
+		"weeklyHoursUnset": "Choose hours per week",
+		"weeklyHoursHint": "How much time you can practise each week, so your practice fits it.",
 		"weeklyHoursOptions": {
 			"five": "Up to 5 hours",
 			"ten": "5–10 hours",
@@ -1031,6 +1031,22 @@
 		"pay_upgrade": {
 			"title": "Upgrade your plan",
 			"description": "Unlock Pro for more practice and full feedback."
+		},
+		"start_assessment": {
+			"title": "See your level",
+			"description": "Do one short set and see where you stand."
+		},
+		"practice_weak_area": {
+			"title": "Practise your weak spot",
+			"description": "Choose the skill you find hardest and do a short set."
+		},
+		"continue_practice": {
+			"title": "Continue today's micro practice",
+			"description": "A few minutes keeps your rhythm going."
+		},
+		"return_to_practice": {
+			"title": "Back for 5 minutes",
+			"description": "One short set to get back into it."
 		}
 	},
 	"hub": {
