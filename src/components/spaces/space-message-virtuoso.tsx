@@ -1,5 +1,6 @@
 'use client';
 
+import { chatVirtuosoRowClass } from '@/lib/chat/virtuoso-row-class';
 import { Virtuoso } from 'react-virtuoso';
 
 import { SpaceMessageRow } from '@/components/spaces/space-message-row';
@@ -83,7 +84,7 @@ export function SpaceMessageVirtuoso({
       initialTopMostItemIndex={initialTopMostItemIndex}
       totalListHeightChanged={tryRestore}
       itemContent={(index, message) => (
-        <div className={index < messages.length - 1 ? 'pb-3' : undefined}>
+        <div className={chatVirtuosoRowClass(index, messages.length - 1, 'pb-3')}>
           <SpaceMessageRow
             message={message}
             strategy={strategyContexts[index] ?? {}}

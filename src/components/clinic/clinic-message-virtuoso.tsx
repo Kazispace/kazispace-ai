@@ -1,5 +1,6 @@
 'use client';
 
+import { chatVirtuosoRowClass } from '@/lib/chat/virtuoso-row-class';
 import { Virtuoso } from 'react-virtuoso';
 
 import { ClinicMessageRow } from '@/components/clinic/clinic-message-row';
@@ -97,7 +98,7 @@ export function ClinicMessageVirtuoso({
       initialTopMostItemIndex={initialTopMostItemIndex}
       totalListHeightChanged={tryRestore}
       itemContent={(index, message) => (
-        <div className={index < messages.length - 1 ? 'pb-4' : undefined}>
+        <div className={chatVirtuosoRowClass(index, messages.length - 1, 'pb-4')}>
           <ClinicMessageRow
             message={message}
             strategy={strategyContexts[index] ?? {}}
