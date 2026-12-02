@@ -367,14 +367,10 @@
 			"sessionEnglish": "Ingliz",
 			"olderEnglishSessions": "Eski ingliz sessiyalari ({count})",
 			"openWorkspaceRail": "Aktiv paneli",
-			"backToHub": "Studiyaga qaytish",
 			"assetV2": {
 				"olderAssets": "Avvalgilar ({count})",
 				"historyBadge": "Tarix",
-				"indexFailedNoRetry": "Yaratish muvaffaqiyatsiz",
-				"previewLoading": "Yuklanmoqda…",
-				"previewUnavailable": "Ko‘rib bo‘lmaydi.",
-				"deepLinkFailed": "Faylni ochib bo‘lmadi. Ro‘yxatdan qayta urinib ko‘ring."
+				"indexFailedNoRetry": "Yaratish muvaffaqiyatsiz"
 			},
 			"resizeRail": "Panel kengligini o'zgartirish"
 		}
@@ -589,7 +585,13 @@
 		"offline": "Internetga ulanish yo'q. Xabarlar aloqa tiklanganda yuboriladi."
 	},
 	"studio": {
-		"archived": "Arxiv"
+		"archived": "Arxiv",
+		"preview": {
+			"loading": "Yuklanmoqda…",
+			"unavailable": "Ko‘rib bo‘lmaydi.",
+			"openFailed": "Faylni ochib bo‘lmadi. Ro‘yxatdan qayta urinib ko‘ring.",
+			"close": "Panelni yopish"
+		}
 	},
 	"home": {
 		"meta": {

@@ -33,7 +33,8 @@ function detailToAsset(detail: WorkspaceAssetDetail): WorkspaceAsset {
 function ClinicWorkspaceHubContent({ locale }: ClinicWorkspaceHubShellProps) {
   const t = useTranslations('cv.railHub');
   const tNav = useTranslations('nav');
-  const tV2 = useTranslations('cv.railHub.assetV2');
+  // KAZI-1577: the preview's copy is kazispace-ui `studio.preview.*`; back is `nav.backTo` (Studio 0.6.2).
+  const tPreview = useTranslations('studio.preview');
   const router = useRouter();
   const searchParams = useSearchParams();
   const deepLinkAssetId = parseClinicHubAssetId(searchParams);
@@ -108,7 +109,7 @@ function ClinicWorkspaceHubContent({ locale }: ClinicWorkspaceHubShellProps) {
             type="button"
             onClick={backToGrid}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-workspace-secondary hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            aria-label={t('backToHub')}
+            aria-label={tNav('backTo', { destination: tNav('studio') })}
           >
             <ArrowLeft className="h-5 w-5" aria-hidden />
           </button>
@@ -162,14 +163,14 @@ function ClinicWorkspaceHubContent({ locale }: ClinicWorkspaceHubShellProps) {
             <p className="text-sm text-red-600">
               {deepLinkQuery.error instanceof Error
                 ? deepLinkQuery.error.message
-                : tV2('deepLinkFailed')}
+                : tPreview('openFailed')}
             </p>
             <button
               type="button"
               onClick={() => router.replace(buildClinicHubHref(locale))}
               className="text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-              {t('backToHub')}
+              {tNav('backTo', { destination: tNav('studio') })}
             </button>
           </div>
         ) : (

@@ -196,12 +196,15 @@ describe('KAZI-1564 — an old chat reply’s résumé link opens a read-only pr
 
     // The only control is the header's back button; nothing to type into.
     const buttons = Array.from(container.querySelectorAll('button'));
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['cv.railHub.backToHub']);
+    // KAZI-1577: back is kazispace-ui `nav.backTo` ("Back to Studio"). ❌ Former: `cv.railHub.backToHub`.
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['nav.backTo']);
     expect(container.querySelectorAll('input, textarea, select, form')).toHaveLength(0);
     const text = `${container.textContent} ${Array.from(container.querySelectorAll('[aria-label]'))
       .map((el) => el.getAttribute('aria-label'))
       .join(' ')}`;
     expect(text).not.toMatch(/edit|export|download|template|upload|regenerate|new ?cv/i);
+    // KAZI-1577: the preview reads no `cv.*` key (its copy is kazispace-ui `studio.preview.*` / `nav.*`).
+    expect(text).not.toMatch(/\bcv\./);
   });
 
   it('the preview component has no CV builder controls in its source either', () => {

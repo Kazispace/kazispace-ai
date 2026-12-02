@@ -650,14 +650,10 @@
 			"sessionEnglish": "English",
 			"olderEnglishSessions": "Older English sessions ({count})",
 			"openWorkspaceRail": "Open workspace panel",
-			"backToHub": "Back to Studio",
 			"assetV2": {
 				"olderAssets": "Older ({count})",
 				"historyBadge": "Past",
 				"indexFailedNoRetry": "Generation failed",
-				"previewLoading": "Loading preview…",
-				"previewUnavailable": "Preview is not available for this file.",
-				"deepLinkFailed": "Could not open this file. Try again from the asset list.",
 				"loginRequired": "Sign in to view your career files."
 			},
 			"resizeRail": "Resize panel"
@@ -996,6 +992,12 @@
 		"passport": {
 			"empty": "No English passport level yet. Practise in your English space and your ability is recorded here.",
 			"openSpace": "Practise in my English space"
+		},
+		"preview": {
+			"loading": "Loading preview…",
+			"unavailable": "Preview is not available for this file.",
+			"openFailed": "Could not open this file. Try again from the asset list.",
+			"close": "Close panel"
 		}
 	},
 	"home": {
