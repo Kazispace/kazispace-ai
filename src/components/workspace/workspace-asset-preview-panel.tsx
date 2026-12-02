@@ -23,7 +23,8 @@ export function WorkspaceAssetPreviewPanel({
   error,
   className,
 }: WorkspaceAssetPreviewPanelProps) {
-  const t = useTranslations('cv.railHub.assetV2');
+  // KAZI-1577: copy from kazispace-ui `studio.preview.*` (Studio 0.6.2). ❌ Former: `cv.railHub.assetV2.*`.
+  const t = useTranslations('studio.preview');
 
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
@@ -40,7 +41,7 @@ export function WorkspaceAssetPreviewPanel({
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-16">
             <Loader2 className="mb-3 h-7 w-7 animate-spin text-primary" />
-            <p className="text-sm text-gray-500">{t('previewLoading')}</p>
+            <p className="text-sm text-gray-500">{t('loading')}</p>
           </div>
         ) : error ? (
           <p className="text-sm text-red-600">{error}</p>
@@ -63,7 +64,7 @@ export function WorkspaceAssetPreviewPanel({
             <MarkdownContent content={content} />
           </div>
         ) : (
-          <p className="text-sm text-gray-500">{t('previewUnavailable')}</p>
+          <p className="text-sm text-gray-500">{t('unavailable')}</p>
         )}
       </div>
     </div>

@@ -643,14 +643,10 @@
 			"sessionEnglish": "英语",
 			"olderEnglishSessions": "更早的英语 ({count})",
 			"openWorkspaceRail": "打开资产面板",
-			"backToHub": "返回工作室",
 			"assetV2": {
 				"olderAssets": "更早的… · {count}",
 				"historyBadge": "历史",
 				"indexFailedNoRetry": "生成失败",
-				"previewLoading": "加载预览…",
-				"previewUnavailable": "暂无法预览此文件。",
-				"deepLinkFailed": "无法打开该文件，请从资产列表重试。",
 				"loginRequired": "登录后查看职业区文件"
 			},
 			"resizeRail": "调整面板宽度"
@@ -879,6 +875,12 @@
 		"passport": {
 			"empty": "还没有英语护照等级。去英语空间练习，你的英语能力会记录在这里。",
 			"openSpace": "去英语空间练习"
+		},
+		"preview": {
+			"loading": "加载预览…",
+			"unavailable": "暂无法预览此文件。",
+			"openFailed": "无法打开该文件，请从资产列表重试。",
+			"close": "关闭面板"
 		}
 	},
 	"home": {

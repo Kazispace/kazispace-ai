@@ -398,14 +398,10 @@
 			"sessionEnglish": "Ағылшын",
 			"olderEnglishSessions": "Ескі ағылшын сессиялары ({count})",
 			"openWorkspaceRail": "Актив панелін ашу",
-			"backToHub": "Студияға оралу",
 			"assetV2": {
 				"olderAssets": "Ертерек ({count})",
 				"historyBadge": "Тарих",
-				"indexFailedNoRetry": "Генерация сәтсіз",
-				"previewLoading": "Жүктелуде…",
-				"previewUnavailable": "Алдын ала қарау жоқ.",
-				"deepLinkFailed": "Файлды ашу мүмкін болмады. Тізімнен қайта көріңіз."
+				"indexFailedNoRetry": "Генерация сәтсіз"
 			},
 			"resizeRail": "Панель енін өзгерту"
 		}
@@ -620,7 +616,13 @@
 		"offline": "Интернетке қосылым жоқ. Хабарламалар байланыс қалпына келгенде жіберіледі."
 	},
 	"studio": {
-		"archived": "Мұрағат"
+		"archived": "Мұрағат",
+		"preview": {
+			"loading": "Жүктелуде…",
+			"unavailable": "Алдын ала қарау жоқ.",
+			"openFailed": "Файлды ашу мүмкін болмады. Тізімнен қайта көріңіз.",
+			"close": "Панельді жабу"
+		}
 	},
 	"home": {
 		"meta": {

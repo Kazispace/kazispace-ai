@@ -29,8 +29,10 @@ interface WorkspaceRailProps {
  * read-only asset preview only.
  */
 export function WorkspaceRail({ locale, onClose, className }: WorkspaceRailProps) {
-  const tCv = useTranslations('cv');
-  const tHub = useTranslations('cv.railHub');
+  // KAZI-1577: the preview header's copy is kazispace-ui `nav.backTo` and `studio.preview.close` (Studio 0.6.2).
+  // ❌ Former: `cv.railHub.backToHub` and `cv.closeRail` ("Close CV workspace").
+  const tNav = useTranslations('nav');
+  const tPreview = useTranslations('studio.preview');
   const router = useRouter();
   const pathname = usePathname();
 
@@ -66,7 +68,7 @@ export function WorkspaceRail({ locale, onClose, className }: WorkspaceRailProps
               type="button"
               onClick={backToHub}
               className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-workspace-secondary hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              aria-label={tHub('backToHub')}
+              aria-label={tNav('backTo', { destination: tNav('studio') })}
             >
               <ArrowLeft className="h-5 w-5" aria-hidden />
             </button>
@@ -83,7 +85,7 @@ export function WorkspaceRail({ locale, onClose, className }: WorkspaceRailProps
             type="button"
             onClick={onClose}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-workspace-secondary hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            aria-label={tCv('closeRail')}
+            aria-label={tPreview('close')}
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
