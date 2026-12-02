@@ -27,7 +27,7 @@ export function SceneList({ locale }: { locale: string }) {
   const tStates = useTranslations('states');
   const { ready, authenticated } = useAuthReady();
   const offered = isScenarioLocale(locale);
-  const { home, access, reload } = useScenesHome(offered && ready && authenticated);
+  const { home, access, message, reload } = useScenesHome(offered && ready && authenticated);
 
   // Not a Chinese interface: the app does not ask; the placeholder (Who sees it).
   const placeholder = !offered || access === 'placeholder';
@@ -50,6 +50,18 @@ export function SceneList({ locale }: { locale: string }) {
             <div className="h-20 animate-pulse rounded-xl bg-radio-surface" />
             <div className="h-20 animate-pulse rounded-xl bg-radio-surface" />
           </div>
+        ) : access === 'age_required' ? (
+          // Age rules (0.10): the server's text in place of the list, and one outlined way to Me. Not an error: no red.
+          <div data-testid="scenes-age-required" className="space-y-3">
+            <p className="text-sm text-radio-secondary">{message ?? t('unavailable')}</p>
+            <Link
+              href={`/${locale}/mine`}
+              data-testid="scenes-open-me"
+              className="inline-flex min-h-11 items-center rounded-lg border border-radio-muted px-3 text-sm text-radio-text hover:bg-radio-surface-raised"
+            >
+              {t('openMe')}
+            </Link>
+          </div>
         ) : access === 'error' || !home ? (
           <div data-testid="scenes-error" className="flex items-center gap-3 text-sm text-radio-secondary">
             <span>{t('unavailable')}</span>
@@ -71,6 +83,13 @@ export function SceneList({ locale }: { locale: string }) {
           </p>
         ) : (
           <>
+            {/* Age rules: a user aged 14 to 17 in rest hours or out of time today. The list stays; Start is disabled
+                on every task card. Not an error: no red. */}
+            {home.age_gate ? (
+              <p role="status" data-testid="scenes-age-gate" className="rounded-xl bg-radio-surface px-4 py-3 text-sm text-radio-text">
+                {home.age_gate_message}
+              </p>
+            ) : null}
             {/* 0 left is not an error: no red (The scene list). The cards still open; Start is disabled there. */}
             {/* KAZI-1539 (0.3): a pill — radio.surface fill, secondary text, the same at 0. */}
             <p className="inline-flex rounded-full bg-radio-surface px-3 py-1 text-xs text-radio-secondary" data-testid="scenes-left">

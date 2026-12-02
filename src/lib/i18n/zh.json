@@ -1309,6 +1309,7 @@
 		"noneLeft": "今天的场景次数用完了，明天再来。",
 		"empty": "还没有场景。",
 		"unavailable": "场景现在用不了，请稍后再试。",
+		"openMe": "去「我的」",
 		"sessionEnded": "这一场已经结束了。",
 		"turns": "{n, plural, other {最多 # 个回合}}",
 		"goalsMet": "办成 {met} / {total} 件事",

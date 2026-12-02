@@ -718,6 +718,7 @@
 		"noneLeft": "You've used today's scenes. Come back tomorrow.",
 		"empty": "No scenes yet.",
 		"unavailable": "Scenes aren't available right now. Please try again later.",
+		"openMe": "Go to Me",
 		"sessionEnded": "This scene has ended.",
 		"turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
 		"goalsMet": "{met} of {total} goals done",

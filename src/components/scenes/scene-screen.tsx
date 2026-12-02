@@ -25,6 +25,7 @@ import {
   postScenarioChunk,
   postScenarioEnd,
   postScenarioEvents,
+  scenarioPauseOf,
   sendScenarioEnd,
 } from '@/lib/scenario/api';
 import { labelSep } from '@/lib/scenario/label';
@@ -135,6 +136,8 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   const [ending, setEnding] = useState(false);
   const [line, setLine] = useState<string | null>(null);
   const [notice, setNotice] = useState<ScenarioNotice | null>(null);
+  // Age rules: the server's message when a recording was refused for rest hours or the day's time.
+  const [pausedMessage, setPausedMessage] = useState<string | null>(null);
   const [closingWait, setClosingWait] = useState(false);
   const [slow, setSlow] = useState(false);
   const [micBlock, setMicBlock] = useState<MicBlock>(null);
@@ -395,6 +398,13 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       }
       if (res.status === 503 || res.errorCode === 'NETWORK_ERROR') {
         // The role cannot answer right now: the scene has not ended; Retry sends the last piece again.
+        setPhase('unavailable');
+        return;
+      }
+      if (scenarioPauseOf(res)) {
+        // Age rules (0.10): rest hours began, or today's time ran out, in the middle of a scene. The server's
+        // message, no more recording; the scene can still be ended (End in the header) and its review opens.
+        setPausedMessage(res.error ?? t('unavailable'));
         setPhase('unavailable');
         return;
       }
@@ -712,12 +722,21 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
         ) : phase === 'unavailable' ? (
           // In the page, not over it: the scene has not ended, and End in the header must stay in reach.
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-3" data-testid="scene-unavailable">
-            <p role="alert" className="text-sm text-radio-text">
-              {t('unavailable')}
-            </p>
-            <button type="button" onClick={retryAnswer} data-testid="scene-unavailable-retry" className={primary}>
-              {tStates('retry')}
-            </button>
+            {pausedMessage ? (
+              // Not an error, and nothing to retry: the pause lifts on the server's side.
+              <p role="status" className="text-sm text-radio-text" data-testid="scene-age-gate">
+                {pausedMessage}
+              </p>
+            ) : (
+              <>
+                <p role="alert" className="text-sm text-radio-text">
+                  {t('unavailable')}
+                </p>
+                <button type="button" onClick={retryAnswer} data-testid="scene-unavailable-retry" className={primary}>
+                  {tStates('retry')}
+                </button>
+              </>
+            )}
           </div>
         ) : phase === 'closing' ? null : (
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-2">

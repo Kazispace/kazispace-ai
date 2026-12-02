@@ -8,6 +8,7 @@ import { apiRequest } from '@/lib/api-client';
 import type { ApiResponse } from '@/types';
 import { recordingFileName } from '@/lib/radio/voice';
 import type {
+  ScenarioAgeGate,
   ScenarioClientEvent,
   ScenarioClosing,
   ScenarioEndReason,
@@ -24,6 +25,12 @@ const BASE = '/api/v1/scenario';
 
 /** `403`: the app language is not Chinese, or the user is not on the paid plan. */
 export const SCENARIO_CODE_REFUSED = 'scenario_refused';
+/** `403`: the account has no birth year and month, or the user is under 14 (Age rules, KAZI-1583). */
+export const SCENARIO_CODE_AGE_REQUIRED = 'scenario_age_required';
+/** `403` on starting a scene or sending a recording: a user aged 14 to 17, in rest hours. */
+export const SCENARIO_CODE_REST_TIME = 'scenario_rest_time';
+/** `403`, the same two endpoints: today's practice time is used up. */
+export const SCENARIO_CODE_DAILY_TIME_USED = 'scenario_daily_time_used';
 export const SCENARIO_CODE_DISCLAIMER = 'disclaimer_required';
 export const SCENARIO_CODE_LIMIT = 'scenario_limit';
 export const SCENARIO_CODE_CARD_UNKNOWN = 'scenario_card_unknown';
@@ -34,9 +41,19 @@ export const SCENARIO_CODE_CARD_UNKNOWN = 'scenario_card_unknown';
  * - `placeholder`: switched off (`404`) or not open to this user (`403 scenario_refused`): the destination
  *   keeps `studio.comingSoon`, nothing to tap;
  * - `unavailable`: on and open, but not available in this region: `scenes.unavailable` in place of the list;
- * - `error`: the list cannot be read (network or server error): an inline error with retry.
+ * - `error`: the list cannot be read (network or server error): an inline error with retry;
+ * - `age_required`: `403 scenario_age_required`: the server's message in place of the list, with one action
+ *   that opens Me (Age rules).
  */
-export type ScenesAccess = 'shown' | 'placeholder' | 'unavailable' | 'error';
+export type ScenesAccess = 'shown' | 'placeholder' | 'unavailable' | 'error' | 'age_required';
+
+/** The 14-to-17 pause a `403` on starting a scene or sending a recording names, or `null` for any other answer. */
+export function scenarioPauseOf(res: ApiResponse<unknown>): ScenarioAgeGate | null {
+  if (res.status !== 403) return null;
+  if (res.errorCode === SCENARIO_CODE_REST_TIME) return 'night';
+  if (res.errorCode === SCENARIO_CODE_DAILY_TIME_USED) return 'daily_cap';
+  return null;
+}
 
 export function scenesAccessOf(res: ApiResponse<ScenarioHome>): ScenesAccess {
   if (res.success && res.data) {
@@ -46,6 +63,7 @@ export function scenesAccessOf(res: ApiResponse<ScenarioHome>): ScenesAccess {
   // "Off" is `404 {"detail": "Not Found"}`; Scenario English never answers 404 with a code of its own.
   if (res.status === 404) return 'placeholder';
   if (res.status === 403 && res.errorCode === SCENARIO_CODE_REFUSED) return 'placeholder';
+  if (res.status === 403 && res.errorCode === SCENARIO_CODE_AGE_REQUIRED) return 'age_required';
   return 'error';
 }
 
