@@ -36,7 +36,7 @@ export function SceneList({ locale }: { locale: string }) {
 
   return (
     <div className={cn('h-full overflow-y-auto', RADIO_PAGE)} data-testid="scenes-page">
-      <div className="mx-auto max-w-lg space-y-4 px-4 py-6">
+      <div className="mx-auto max-w-content space-y-4 px-4 py-6">
         <div>
           <h1 className="text-xl font-semibold text-radio-text">{title}</h1>
           {placeholder ? null : <p className="mt-1 text-sm text-radio-secondary">{t('subtitle')}</p>}

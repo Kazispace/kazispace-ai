@@ -607,7 +607,9 @@ describe('Ending', () => {
 
   it('the header lines up with the talk column (KAZI-1537)', async () => {
     await mount();
-    expect(q('scene-header-row')?.className).toContain('max-w-2xl');
+    // KAZI-1588 (kazispace-ui D60): both the header and the talk column use the one page width. ❌ Former: max-w-2xl.
+    expect(q('scene-header-row')?.className).toContain('max-w-content');
+    expect(q('scene-talk')?.className).toContain('max-w-content');
     expect(q('scene-header-row')?.contains(q('scene-end'))).toBe(true);
     expect(q('scene-header-row')?.contains(q('scene-turn'))).toBe(true);
   });

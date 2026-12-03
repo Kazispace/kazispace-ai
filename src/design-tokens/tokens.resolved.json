@@ -646,5 +646,9 @@
   "size.tab-bar": {
     "type": "dimension",
     "value": "56px"
+  },
+  "size.content": {
+    "type": "dimension",
+    "value": "960px"
   }
 }

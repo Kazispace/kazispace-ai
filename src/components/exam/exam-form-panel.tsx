@@ -209,7 +209,7 @@ function FormHome({
   const exams = catalog ? shownExams(catalog.exams, catalog.types) : null;
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6" data-testid="exam-form-home">
+    <div className="mx-auto w-full max-w-content space-y-6" data-testid="exam-form-home">
       {error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -440,7 +440,7 @@ function PracticeView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4" data-testid="exam-form-practice">
+    <div className="mx-auto w-full max-w-content space-y-4" data-testid="exam-form-practice">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -482,7 +482,7 @@ function HistoryView({ locale, set, onBack }: { locale: string; set: SpaceSummar
   }, [set.id, locale]);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4" data-testid="exam-form-history-view">
+    <div className="mx-auto w-full max-w-content space-y-4" data-testid="exam-form-history-view">
       <div className="flex items-center gap-2">
         <button
           type="button"

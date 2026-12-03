@@ -1415,7 +1415,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
           <HubWorkflowStrip workflow={agentActiveWorkflow} locale={locale} />
         ) : null}
         <div
-          className={`mx-auto flex w-full max-w-3xl flex-col gap-4 min-h-0 ${
+          className={`mx-auto flex w-full max-w-content flex-col gap-4 min-h-0 ${
             isAgentMode ? "px-5 py-5" : ""
           }`}
         >
@@ -1545,7 +1545,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         />
       ) : (
         <div className="bg-gray-bg px-4 pb-3 pt-2">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
+          <div className="mx-auto flex w-full max-w-content flex-col gap-2">
             {/* KAZI-1564: a parked retired job / CV / interview agent cannot be continued. */}
             {!isAgentMode && parkedInteractive && isListedAgent(parkedInteractive.agent_id) ? (
               <ClinicParkedCapabilityBanner

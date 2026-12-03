@@ -24,6 +24,11 @@ interface SessionIconRailProps {
   panelMode: SessionNavPanelMode;
   /** When true (Spaces MVP), hide list search entry on the rail. */
   spacesMode?: boolean;
+  /**
+   * KAZI-1588 (kazispace-ui Navigation 3.2.3): false where the space list is not shown (anywhere but Exam's Chat
+   * mode). The list button is then left out, since pressing it could not show anything.
+   */
+  spaceListAvailable?: boolean;
   onToggleAgentsPanel: () => void;
   onOpenFilesPanel: () => void;
   onOpenSearchPanel: () => void;
@@ -35,6 +40,7 @@ export function SessionIconRail({
   panelOpen,
   panelMode,
   spacesMode = false,
+  spaceListAvailable = true,
   onToggleAgentsPanel,
   onOpenFilesPanel,
   onOpenSearchPanel,
@@ -134,7 +140,9 @@ export function SessionIconRail({
 
       <div className="my-2 h-px w-8 bg-workspace-border" aria-hidden />
 
-      {iconBtn(agentsActive, handleAgentsClick, t('agents'), <Bot className="h-5 w-5" />)}
+      {spaceListAvailable
+        ? iconBtn(agentsActive, handleAgentsClick, t('agents'), <Bot className="h-5 w-5" />)
+        : null}
       {iconBtn(filesActive, onOpenFilesPanel, t('files'), <Files className="h-5 w-5" />)}
       {!spacesMode
         ? iconBtn(searchActive, onOpenSearchPanel, t('search'), <Search className="h-5 w-5" />)

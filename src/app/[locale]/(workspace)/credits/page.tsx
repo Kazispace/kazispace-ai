@@ -28,10 +28,10 @@ export default function CreditsPage({ params }: CreditsPageProps) {
 
   return (
     <div className="h-full overflow-y-auto bg-gray-50">
-      <div className="px-4 pt-2 max-w-lg mx-auto">
+      <div className="px-4 pt-2 max-w-content mx-auto">
         <BackLink href={`/${locale}/mine`} label={tNav("me")} />
       </div>
-      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-content mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-6">{t("title")}</h1>
 
         {!mounted || isLoading ? (
