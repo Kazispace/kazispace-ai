@@ -19,6 +19,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      /**
+       * KAZI-1588 (kazispace-ui D60): one content column on every page on desktop web, at most
+       * `size.content` (960px). `max-w-content` replaces the former 512 / 672 / 768px page widths.
+       */
+      maxWidth: {
+        content: t('size.content'),
+      },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

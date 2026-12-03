@@ -297,7 +297,7 @@ export function SpaceChatPane({
         onScroll={handleScroll}
         scrollOverlay={jumpOverlay}
       >
-        <div className="mx-auto flex w-full max-w-3xl min-h-0 flex-col gap-3">
+        <div className="mx-auto flex w-full max-w-content min-h-0 flex-col gap-3">
           {!spaceSessionReady ? (
             <p className="py-8 text-center text-sm text-red-600">{t('spaceNotReady')}</p>
           ) : firstPaintKind === 'loading' ? (

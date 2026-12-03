@@ -173,7 +173,7 @@ function ProfilePageShell({
   const tNav = useTranslations("nav");
   return (
     <div className="h-full overflow-y-auto bg-gray-50">
-      <div className="px-4 pt-2 max-w-lg mx-auto">
+      <div className="px-4 pt-2 max-w-content mx-auto">
         {backToChat ? (
           <BackLink href={`/${locale}/chat`} label={tNav("chat")} />
         ) : (
@@ -308,7 +308,7 @@ function ProfilePageContent({ locale }: { locale: string }) {
   if (!isLoggedIn) {
     return (
       <ProfilePageShell locale={locale} backToChat={backToChat}>
-        <div className="pt-2 pb-6 px-4 max-w-lg mx-auto text-center space-y-4">
+        <div className="pt-2 pb-6 px-4 max-w-content mx-auto text-center space-y-4">
           <p className="text-sm text-gray-600">{t("loginRequired")}</p>
           <Button onClick={() => router.push(`/${locale}/login`)}>{t("signIn")}</Button>
         </div>
@@ -319,7 +319,7 @@ function ProfilePageContent({ locale }: { locale: string }) {
   if (isLoading) {
     return (
       <ProfilePageShell locale={locale} backToChat={backToChat}>
-        <div className="pt-2 pb-6 px-4 max-w-lg mx-auto flex justify-center">
+        <div className="pt-2 pb-6 px-4 max-w-content mx-auto flex justify-center">
           <div className="w-8 h-8 border-2 border-gray-200 border-t-primary rounded-full animate-spin" />
         </div>
       </ProfilePageShell>
@@ -328,7 +328,7 @@ function ProfilePageContent({ locale }: { locale: string }) {
 
   return (
     <ProfilePageShell locale={locale} backToChat={backToChat}>
-      <div className="pt-2 pb-6 px-4 max-w-lg mx-auto">
+      <div className="pt-2 pb-6 px-4 max-w-content mx-auto">
         <h1 className="text-2xl font-bold text-kazi-navy mb-2">{t("title")}</h1>
         {needsCompletion && (
           <p className="text-sm text-gray-600 mb-4 leading-relaxed">
@@ -503,7 +503,7 @@ export default function ProfilePage({ params }: ProfilePageProps) {
     <Suspense
       fallback={
         <ProfilePageShell locale={locale}>
-          <div className="pt-2 pb-6 px-4 max-w-lg mx-auto flex justify-center">
+          <div className="pt-2 pb-6 px-4 max-w-content mx-auto flex justify-center">
             <div className="w-8 h-8 border-2 border-gray-200 border-t-primary rounded-full animate-spin" />
           </div>
         </ProfilePageShell>

@@ -595,7 +595,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="scene-screen" data-phase={phase}>
       <header className="bg-radio-bar px-4 py-2">
         {/* KAZI-1537: the header's ends line up with the talk's column, not the window's edges, on desktop. */}
-        <div className="mx-auto flex max-w-2xl items-center gap-3" data-testid="scene-header-row">
+        <div className="mx-auto flex max-w-content items-center gap-3" data-testid="scene-header-row">
         <button type="button" onClick={end} data-testid="scene-end" className="min-h-11 rounded-lg px-3 text-sm font-medium text-radio-text hover:bg-radio-surface-raised">
           {t('end')}
         </button>
@@ -624,7 +624,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {/* KAZI-1541 (0.5): the goal strip — a mark per goal and the count; one tap target for the goals sheet. */}
-        <div className="mx-auto mb-4 max-w-2xl">
+        <div className="mx-auto mb-4 max-w-content">
           <button
             type="button"
             onClick={() => {
@@ -647,7 +647,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
             <ChevronRight className="h-4 w-4 shrink-0 text-radio-muted" aria-hidden />
           </button>
         </div>
-        <ol className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="scene-talk" aria-live="polite">
+        <ol className="mx-auto flex max-w-content flex-col gap-3" data-testid="scene-talk" aria-live="polite">
           {talk.map((item, i) =>
             item.who === 'you' ? (
               <li key={item.key} data-testid="scene-you" className="flex flex-col items-end gap-2">
@@ -703,7 +703,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
         {consentOpen && phase === 'talk' ? (
           <SceneConsentCard onAllow={allowMic} onLater={() => setConsentOpen(false)} />
         ) : phase === 'ended' ? (
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-3" data-testid="scene-ended">
+          <div className="mx-auto flex max-w-content flex-col items-center gap-3" data-testid="scene-ended">
             {/* Written by the server; shown exactly as sent. */}
             <p role="status" className="text-sm text-radio-text" data-testid="scene-notice">
               {notice?.text}
@@ -721,7 +721,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
           </div>
         ) : phase === 'unavailable' ? (
           // In the page, not over it: the scene has not ended, and End in the header must stay in reach.
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-3" data-testid="scene-unavailable">
+          <div className="mx-auto flex max-w-content flex-col items-center gap-3" data-testid="scene-unavailable">
             {pausedMessage ? (
               // Not an error, and nothing to retry: the pause lifts on the server's side.
               <p role="status" className="text-sm text-radio-text" data-testid="scene-age-gate">
@@ -739,7 +739,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
             )}
           </div>
         ) : phase === 'closing' ? null : (
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-2">
+          <div className="mx-auto flex max-w-content flex-col items-center gap-2">
             {line ? (
               <p role="status" data-testid="scene-retry-line" className="text-sm text-radio-secondary">
                 {line}
@@ -901,7 +901,7 @@ function SceneConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: 
   }, []);
   const btn = 'min-h-11 flex-1 rounded-lg border border-radio-muted bg-radio-surface px-3 py-2 text-sm font-medium text-radio-text hover:bg-radio-surface-raised';
   return (
-    <section ref={ref} tabIndex={-1} aria-labelledby="scene-consent-title" data-testid="scene-consent" className="mx-auto max-w-2xl rounded-xl border border-radio-surface-raised p-4 outline-none">
+    <section ref={ref} tabIndex={-1} aria-labelledby="scene-consent-title" data-testid="scene-consent" className="mx-auto max-w-content rounded-xl border border-radio-surface-raised p-4 outline-none">
       <h2 id="scene-consent-title" className="text-sm font-semibold text-radio-text">
         {t('title')}
       </h2>

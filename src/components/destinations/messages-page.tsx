@@ -19,7 +19,7 @@ export function MessagesPage() {
   ] as const;
   return (
     <div className="h-full overflow-y-auto bg-gray-bg" data-testid="messages-page">
-      <div className="mx-auto max-w-lg space-y-6 px-4 py-6">
+      <div className="mx-auto max-w-content space-y-6 px-4 py-6">
         <h1 className="text-xl font-semibold text-workspace-text">{tNav('messages')}</h1>
         {sections.map((section) => (
           <section key={section.id} aria-labelledby={`messages-${section.id}`} data-testid={`messages-${section.id}`}>

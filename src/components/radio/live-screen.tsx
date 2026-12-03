@@ -809,7 +809,7 @@ function LiveSessionView({
         {`${host.name}, ${t('aiLabel')}`}
       </p>
       <div className="flex-1 overflow-y-auto px-4 py-4">
-        <ol className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="radio-live-captions" aria-live="polite">
+        <ol className="mx-auto flex max-w-content flex-col gap-3" data-testid="radio-live-captions" aria-live="polite">
           {captions.map((c) => (
             <li
               key={c.key}
@@ -832,7 +832,7 @@ function LiveSessionView({
         </ol>
 
         {showSentence ? (
-          <section className="mx-auto mt-4 max-w-2xl rounded-xl border border-radio-ring bg-radio-surface p-4" data-testid="radio-live-your-sentence">
+          <section className="mx-auto mt-4 max-w-content rounded-xl border border-radio-ring bg-radio-surface p-4" data-testid="radio-live-your-sentence">
             <h2 className="text-xs font-semibold text-radio-muted">{t('yourSentence')}</h2>
             {englishLines.map((l) => (
               <p key={l.seq} lang="en" className="mt-2 text-lg leading-relaxed text-radio-text">
@@ -889,7 +889,7 @@ function LiveSessionView({
             </button>
           </div>
         ) : (
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-2">
+          <div className="mx-auto flex max-w-content flex-col items-center gap-2">
             {line ? (
               <p role="status" data-testid="radio-live-line" className="text-sm text-radio-secondary">
                 {line}
@@ -1073,7 +1073,7 @@ function LiveConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: (
       tabIndex={-1}
       aria-labelledby="radio-live-consent-title"
       data-testid="radio-live-consent"
-      className="mx-auto max-w-2xl rounded-xl border border-radio-surface-raised p-4 outline-none"
+      className="mx-auto max-w-content rounded-xl border border-radio-surface-raised p-4 outline-none"
     >
       <h2 id="radio-live-consent-title" className="text-sm font-semibold text-radio-text">
         {t('title')}
@@ -1095,7 +1095,7 @@ function LiveConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: (
 function EndCard({ card, onDone }: { card: LiveCard | null; onDone: () => void }) {
   const t = useTranslations('radio.live');
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="radio-live-card">
+    <div className="mx-auto flex max-w-content flex-col gap-3" data-testid="radio-live-card">
       {card ? (
         <>
           <h2 className="text-sm font-semibold text-radio-muted">{t('card.title')}</h2>

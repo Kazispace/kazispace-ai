@@ -25,7 +25,7 @@ export interface SpaceComposerWithStarterProps {
 
 /**
  * Doubao-style Space footer:
- * - Column width matches chat messages (`max-w-3xl`)
+ * - Column width matches chat messages (`max-w-content`, kazispace-ui D60)
  * - Compact examples above composer
  * - Capability chips inside the composer card
  */
@@ -48,7 +48,7 @@ export function SpaceComposerWithStarter({
 
   return (
     <div className="bg-gray-bg px-4 pb-3 pt-2">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
+      <div className="mx-auto flex w-full max-w-content flex-col gap-2">
         {starter?.hydrated ? (
           <StarterExampleStrip
             cfg={starter.cfg}

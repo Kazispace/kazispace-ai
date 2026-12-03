@@ -47,7 +47,7 @@ export function WelcomeView({
   const tClinic = useTranslations("clinic");
 
   return (
-    <div className="flex flex-col items-center w-full max-w-3xl mx-auto py-6 px-2">
+    <div className="flex flex-col items-center w-full max-w-content mx-auto py-6 px-2">
       <div className="w-full rounded-2xl bg-clinic-bubble border border-gray-200/80 px-5 py-4 mb-6 text-left">
         <p className="text-[15px] leading-relaxed text-gray-800">
           {t("welcome.greeting", { name: AGENT_NAME })}

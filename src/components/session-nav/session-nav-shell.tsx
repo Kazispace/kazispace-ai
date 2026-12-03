@@ -400,7 +400,11 @@ function SessionNavShellLayout({
   // Form replaces the conversation and the space list while it shows; both stay mounted.
   const [examMode, setExamMode] = useExamMode();
   const examForm = onChatTopLevel && examMode === 'form';
-  const showAgentsPanel = mountSideSurface && panelMode === 'agents' && !examForm;
+  // KAZI-1588 (kazispace-ui Navigation 3.2.3, D38): the space list is shown only beside Exam's Chat mode. Form mode,
+  // Radio, Scenes, Messages and Me (Studio included) show none. `panelOpen` is kept as it was, so coming back to
+  // Chat shows the list again. ❌ Former: once opened it stayed beside every destination.
+  const spaceListHere = spaceListShown(onChatTopLevel, examMode);
+  const showAgentsPanel = mountSideSurface && panelMode === 'agents' && spaceListHere;
   const showFilesPanel = mountSideSurface && panelMode === 'files';
   const showSearchPanel = mountSideSurface && panelMode === 'search';
 
@@ -412,7 +416,8 @@ function SessionNavShellLayout({
       <div className="flex h-[100dvh] w-full overflow-hidden bg-workspace-bg">
         <SessionIconRail
           locale={locale}
-          panelOpen={panelVisible}
+          panelOpen={panelVisible && (panelMode !== 'agents' || spaceListHere)}
+          spaceListAvailable={spaceListHere}
           panelMode={panelMode}
           spacesMode={spacesEnabled}
           onToggleAgentsPanel={handleToggleAgentsPanel}
@@ -505,6 +510,15 @@ function SessionNavShellLayout({
 }
 
 const examPanelId = (mode: ExamMode) => `exam-mode-panel-${mode}`;
+
+/**
+ * KAZI-1588 (kazispace-ui Navigation 3.2.3, D38): whether the space list may show here — only on Exam's top-level
+ * screen in Chat mode. Everywhere else (Form mode, Radio, Scenes, Messages, Me and its sub-screens) it stays hidden,
+ * whatever was left open.
+ */
+export function spaceListShown(onExamTopLevel: boolean, examMode: ExamMode | null): boolean {
+  return onExamTopLevel && examMode !== 'form';
+}
 
 /**
  * Whether the chat's workspace rail column shows beside the main column.

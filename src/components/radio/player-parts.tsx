@@ -404,8 +404,8 @@ export function PlayerShell({
   const head = nowPlaying ?? cover ?? null;
   return (
     <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="radio-player">
-      <div className="mx-auto w-full max-w-2xl px-4 pt-2">{back}</div>
-      <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 pb-2">
+      <div className="mx-auto w-full max-w-content px-4 pt-2">{back}</div>
+      <div className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pb-2">
         <div className="flex min-w-0 items-center gap-3" data-testid={nowPlaying ? 'radio-now-playing' : undefined}>
           <div className="min-w-0">
             <h1 className="text-lg font-semibold text-radio-text" data-testid="radio-title">
@@ -432,14 +432,14 @@ export function PlayerShell({
         {action}
       </div>
       {aigcLabel ? (
-        <p className="mx-auto w-full max-w-2xl px-4 pb-2 text-xs text-radio-muted" data-testid="radio-aigc-label">
+        <p className="mx-auto w-full max-w-content px-4 pb-2 text-xs text-radio-muted" data-testid="radio-aigc-label">
           {aigcLabel}
         </p>
       ) : null}
-      <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 pb-4">{children}</div>
+      <div className="mx-auto w-full max-w-content flex-1 overflow-y-auto px-4 pb-4">{children}</div>
       {/* The microphone's reserved space (Look · Space for the microphone): above the bottom safe area, never in it. */}
       {footer ? (
-        <div className="mx-auto w-full max-w-2xl px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3" data-testid="radio-player-footer">
+        <div className="mx-auto w-full max-w-content px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3" data-testid="radio-player-footer">
           {footer}
         </div>
       ) : null}

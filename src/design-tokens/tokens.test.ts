@@ -80,7 +80,7 @@ describe('mobile tab bar colours (D54)', () => {
 
 // The JSON is a verbatim copy from kazispace-ui. If it is edited by hand (or
 // re-copied without updating README.md), this hash no longer matches.
-const SOURCE_SHA256 = '328324877250f3cca50285160309809d92753e93ef8a1e249d22ae5f1d58b742';
+const SOURCE_SHA256 = 'eafc3e31af1be3b6fa2e6c56483bd762d3cc6999e6f3dfc148b40b4230b16b10';
 
 describe('design tokens copy', () => {
   it('is the verbatim kazispace-ui file recorded in README.md', () => {
