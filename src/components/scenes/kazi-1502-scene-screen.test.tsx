@@ -342,6 +342,22 @@ describe('Recording', () => {
     expect(m.sendEnd).toHaveBeenCalledTimes(1);
   });
 
+  // KAZI-1583 (scenario-english.md 0.10, Age rules): a recording refused in the middle of a scene.
+  it.each([
+    ['scenario_rest_time', '现在是休息时间，明早再来练。'],
+    ['scenario_daily_time_used', '今天的练习时间用完了，明天再来。'],
+  ])('403 %s on a recording: the server\'s message, no more recording, End still in reach', async (code, text) => {
+    await mount();
+    await say({ success: false, status: 403, errorCode: code, error: text });
+    expect(q('scene-age-gate')?.textContent).toBe(text);
+    // Nothing to retry (the pause lifts on the server's side), no microphone, and the scene has not ended.
+    expect(q('scene-unavailable-retry')).toBeNull();
+    expect(q('scene-mic')).toBeNull();
+    expect(m.replace).not.toHaveBeenCalled();
+    await click(q('scene-end'));
+    expect(m.sendEnd).toHaveBeenCalledTimes(1);
+  });
+
   it('tapping while the role speaks stops the role', async () => {
     await mount();
     await click(q('scene-mic'));

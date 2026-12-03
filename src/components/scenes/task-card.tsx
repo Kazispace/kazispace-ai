@@ -17,6 +17,8 @@ import {
   SCENARIO_CODE_DISCLAIMER,
   SCENARIO_CODE_LIMIT,
   SCENARIO_CODE_REFUSED,
+  SCENARIO_CODE_AGE_REQUIRED,
+  scenarioPauseOf,
   ackScenarioDisclaimer,
   startScenario,
 } from '@/lib/scenario/api';
@@ -49,6 +51,9 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
   const { ready, authenticated } = useAuthReady();
   const offered = isScenarioLocale(locale);
   const { home, access, reload, setHome } = useScenesHome(offered && ready && authenticated);
+  // Age rules (0.10): a user aged 14 to 17 in rest hours or out of time today. Start is disabled until
+  // `GET scenario/home` no longer has `age_gate` (it is read again when this screen or the app comes back).
+  const paused = Boolean(home?.age_gate);
 
   const [starting, setStarting] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -62,7 +67,13 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
   const goListRef = useRef(goList);
   goListRef.current = goList;
   // Off, not open to this user, not available here, or a card that is no longer offered: back to the list.
-  const leave = !offered || access === 'placeholder' || access === 'unavailable' || (access === 'shown' && !card);
+  // `age_required` too: the list shows the server's message and the way to Me.
+  const leave =
+    !offered ||
+    access === 'placeholder' ||
+    access === 'unavailable' ||
+    access === 'age_required' ||
+    (access === 'shown' && !card);
   useEffect(() => {
     if (leave) goListRef.current();
   }, [leave]);
@@ -115,7 +126,16 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
       setUnavailable(true);
       return;
     }
-    if ((res.status === 403 && res.errorCode === SCENARIO_CODE_REFUSED) || res.status === 404) {
+    const pause = scenarioPauseOf(res);
+    if (pause) {
+      // Found when starting: back on the task card with the server's message; Start disabled.
+      setHome({ ...home, age_gate: pause, age_gate_message: res.error ?? null });
+      return;
+    }
+    if (
+      (res.status === 403 && (res.errorCode === SCENARIO_CODE_REFUSED || res.errorCode === SCENARIO_CODE_AGE_REQUIRED)) ||
+      res.status === 404
+    ) {
       // The Scenes destination reads its status again and shows its placeholder.
       reload();
       goList();
@@ -232,6 +252,12 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
               {t('noneLeft')}
             </p>
           ) : null}
+          {paused ? (
+            // Not an error: no red.
+            <p role="status" className="text-xs text-radio-secondary" data-testid="scene-age-gate">
+              {home?.age_gate_message}
+            </p>
+          ) : null}
           {unavailable ? (
             <p role="alert" className="text-xs text-radio-secondary" data-testid="scene-start-unavailable">
               {t('unavailable')}
@@ -239,7 +265,7 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
           ) : null}
           <button
             type="button"
-            disabled={left <= 0 || starting}
+            disabled={left <= 0 || starting || paused}
             onClick={() => {
               // Inside the tap: the opening may then play at once on the scene screen.
               unlockLiveAudio();

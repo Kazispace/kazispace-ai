@@ -70,7 +70,16 @@ export interface ScenarioHome {
   disclaimer_acked: boolean;
   open_session_id?: string | null;
   limits: ScenarioLimits;
+  /**
+   * Age rules (scenario-english.md 0.10, KAZI-1583): set for a user aged 14 to 17 who cannot practise right now
+   * (`night` = rest hours, `daily_cap` = today's practice time is used up). `null` for everyone else.
+   */
+  age_gate?: ScenarioAgeGate | null;
+  /** What to show while `age_gate` is set: the server's text, in the app's language. */
+  age_gate_message?: string | null;
 }
+
+export type ScenarioAgeGate = 'night' | 'daily_cap';
 
 export interface ScenarioStartRequest {
   request_id: string;
