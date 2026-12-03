@@ -1377,7 +1377,7 @@
 		"modes": "Exam mode",
 		"mode": {
 			"chat": "Chat",
-			"form": "Form"
+			"form": "Micro practice"
 		},
 		"form": {
 			"examsHeading": "Exams",

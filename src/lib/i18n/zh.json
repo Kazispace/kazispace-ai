@@ -1260,7 +1260,7 @@
 		"modes": "考试模式",
 		"mode": {
 			"chat": "对话",
-			"form": "表单"
+			"form": "微练习"
 		},
 		"form": {
 			"examsHeading": "考试",

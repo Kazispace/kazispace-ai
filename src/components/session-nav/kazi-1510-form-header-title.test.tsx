@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * KAZI-1510 — Exam's Form mode has a fixed header title. Owen, 2026-11-28, quoted as written: "标题可以固定".
- * With `fixedTitle` the header shows that title (the Form tab's name, 「表单」), not the open chat's name, and
+ * With `fixedTitle` the header shows that title (the Form tab's name, 「微练习」 since KAZI-1589), not the open chat's name, and
  * none of the chat's own controls (status, subtitle, workspace rail, files / search / more); the locale switcher
  * stays. Without it, the header is the chat header of KAZI-1485 (pinned in kazi-1485-context-header-title.test).
  */
@@ -90,8 +90,8 @@ const SPACE = {
 describe('Form mode header title (KAZI-1510)', () => {
   it('shows the fixed title instead of the open space\'s name, with none of the chat\'s controls', () => {
     spaceRef.value = SPACE;
-    const el = render('/zh/spaces/sp_1', 'sp_1', '表单');
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('表单');
+    const el = render('/zh/spaces/sp_1', 'sp_1', '微练习'); // KAZI-1589: the Form tab's label. ❌ Former: 表单
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('微练习');
     expect(el.textContent).not.toContain('雅思备考');
     expect(el.querySelector('[data-testid="context-header-subtitle"]')).toBeNull();
     expect(el.querySelectorAll('header button').length).toBe(0); // no rail / files / search / more
@@ -99,8 +99,8 @@ describe('Form mode header title (KAZI-1510)', () => {
   });
 
   it('the clinic header too: fixed title, no subtitle', () => {
-    const el = render('/zh/chat', null, '表单');
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('表单');
+    const el = render('/zh/chat', null, '微练习');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('微练习');
     expect(el.querySelector('[data-testid="context-header-subtitle"]')).toBeNull();
   });
 
