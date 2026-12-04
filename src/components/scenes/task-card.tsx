@@ -9,6 +9,7 @@ import { BackLink } from '@/components/navigation/back-link';
 import { RadioCover } from '@/components/radio/radio-cover';
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import { newRadioRequestId } from '@/lib/radio/api';
 import { unlockLiveAudio } from '@/lib/radio/live-session';
@@ -20,6 +21,8 @@ import {
   SCENARIO_CODE_AGE_REQUIRED,
   scenarioPauseOf,
   ackScenarioDisclaimer,
+  deleteScenarioCustomCard,
+  isCustomSceneKey,
   startScenario,
 } from '@/lib/scenario/api';
 import { labelSep } from '@/lib/scenario/label';
@@ -61,8 +64,13 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
   // The request a resend after a network error (or after Agree, for `409 disclaimer_required`) reuses, so a
   // resend never starts a second scene.
   const requestId = useRef<string | null>(null);
+  // Custom scenes (0.11): deleting this scene, after a confirmation.
+  const [deleting, setDeleting] = useState<'closed' | 'confirm' | 'sending'>('closed');
 
-  const card: ScenarioHomeCard | null = home?.cards.find((c) => c.key === cardKey) ?? null;
+  // A custom scene (0.11) is one of the user's own cards; it is started like any other.
+  const card: ScenarioHomeCard | null =
+    home?.cards.find((c) => c.key === cardKey) ?? home?.custom?.cards.find((c) => c.key === cardKey) ?? null;
+  const custom = Boolean(card) && isCustomSceneKey(cardKey);
   const goList = () => routerRef.current.replace(scenesHref(locale));
   const goListRef = useRef(goList);
   goListRef.current = goList;
@@ -163,6 +171,19 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
     void start(true);
   }
 
+  async function removeCustom() {
+    if (deleting === 'sending') return;
+    setDeleting('sending');
+    const res = await deleteScenarioCustomCard(cardKey);
+    setDeleting('closed');
+    if (!res.success) {
+      showToast(t('unavailable'), 'error');
+      return;
+    }
+    // The list reads `GET scenario/home` again when it opens; the scene is gone from "My scenes".
+    goList();
+  }
+
   const shown = !leave && access === 'shown' && card;
 
   return (
@@ -233,6 +254,16 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
               {labelSep(locale)}
               <span lang="en">{card.can_do}</span>
             </p>
+            {custom ? (
+              <button
+                type="button"
+                onClick={() => setDeleting('confirm')}
+                data-testid="scene-custom-delete"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-radio-text underline"
+              >
+                {t('custom.delete')}
+              </button>
+            ) : null}
           </>
         )}
       </div>
@@ -279,6 +310,16 @@ export function TaskCard({ locale, cardKey }: { locale: string; cardKey: string 
           </button>
         </footer>
       ) : null}
+      <ConfirmDialog
+        open={deleting !== 'closed'}
+        title={t('custom.deleteTitle')}
+        description={t('custom.deleteBody')}
+        confirmLabel={t('custom.deleteYes')}
+        cancelLabel={t('records.clearNo')}
+        tone="radio"
+        onConfirm={() => void removeCustom()}
+        onCancel={() => deleting !== 'sending' && setDeleting('closed')}
+      />
       {sheet !== 'closed' ? (
         <SceneDisclaimerSheet
           state={sheet}

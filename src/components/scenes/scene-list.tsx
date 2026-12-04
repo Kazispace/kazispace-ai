@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
-import { isScenarioLocale, sceneCardHref, sceneRecordsHref } from '@/lib/scenario/routes';
+import { isScenarioLocale, sceneCardHref, sceneCustomHref, sceneRecordsHref } from '@/lib/scenario/routes';
 import { RadioCover } from '@/components/radio/radio-cover';
-import { RESULT_KEY, ResultBadge } from '@/components/scenes/result-badge';
+import { ResultBadge, badgeKey } from '@/components/scenes/result-badge';
 import type { ScenarioHomeCard, ScenarioLastResult } from '@/types/scenario';
 import { RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
@@ -77,7 +77,7 @@ export function SceneList({ locale }: { locale: string }) {
           <p data-testid="scenes-unavailable" className="text-sm text-radio-secondary">
             {t('unavailable')}
           </p>
-        ) : home.cards.length === 0 ? (
+        ) : home.cards.length === 0 && !home.custom?.enabled ? (
           <p data-testid="scenes-empty" className="text-sm text-radio-secondary">
             {t('empty')}
           </p>
@@ -95,6 +95,18 @@ export function SceneList({ locale }: { locale: string }) {
             <p className="inline-flex rounded-full bg-radio-surface px-3 py-1 text-xs text-radio-secondary" data-testid="scenes-left">
               {home.sessions_left_today > 0 ? t('left', { n: home.sessions_left_today }) : t('noneLeft')}
             </p>
+            {/* Custom scenes (0.11): the way in, above the scene cards; only when the server says it is open. */}
+            {home.custom?.enabled ? (
+              <Link
+                href={sceneCustomHref(locale)}
+                data-testid="scenes-custom-open"
+                className="flex min-h-11 items-center gap-3 rounded-xl bg-radio-surface px-4 py-3 text-sm font-medium text-radio-text hover:ring-1 hover:ring-radio-muted"
+              >
+                <Plus className="h-4 w-4 shrink-0 text-radio-secondary" aria-hidden />
+                <span className="flex-1">{t('custom.open')}</span>
+                <ChevronRight className="h-4 w-4 text-radio-muted" aria-hidden />
+              </Link>
+            ) : null}
             <ul className="space-y-3">
               {home.cards.map((card) => (
                 <li key={card.key}>
@@ -107,6 +119,19 @@ export function SceneList({ locale }: { locale: string }) {
                 </li>
               ))}
             </ul>
+            {/* Custom scenes (0.11): "My scenes", the user's own, newest first, drawn like any scene card. */}
+            {home.custom?.enabled && home.custom.cards.length > 0 ? (
+              <section className="space-y-3" data-testid="scenes-custom-mine">
+                <h2 className="text-sm font-semibold text-radio-text">{t('custom.mine')}</h2>
+                <ul className="space-y-3">
+                  {home.custom.cards.map((card) => (
+                    <li key={card.key}>
+                      <SceneCardRow locale={locale} card={card} last={home.last_results?.[card.key] ?? null} aiBadge={false} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {/* KAZI-1539 (0.3): a full-width row with a chevron. */}
             <Link
               href={sceneRecordsHref(locale)}
@@ -162,7 +187,7 @@ function SceneCardRow({
         {/* A card with no entry shows nothing here: no "not tried yet" (The scene list, Last time). Never red. */}
         {last ? (
           <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs" data-testid="scene-card-last">
-            <ResultBadge result={last.result} label={t(RESULT_KEY[last.result])} testId="scene-card-result" />
+            <ResultBadge result={last.result} grade={last.grade} label={t(badgeKey(last.result, last.grade))} testId="scene-card-result" />
             <span className="text-radio-muted">{t('goalsMet', { met: last.goals_met, total: last.goals_total })}</span>
           </span>
         ) : null}

@@ -40,3 +40,8 @@ export function sceneReviewHref(locale: string, sessionId: string, cardKey?: str
 export function sceneRecordsHref(locale: string): string {
   return `${scenesHref(locale)}/records`;
 }
+
+/** Making a scene (scenario-english.md 0.11, Custom scenes). */
+export function sceneCustomHref(locale: string): string {
+  return `${scenesHref(locale)}/custom`;
+}

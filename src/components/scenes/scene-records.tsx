@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 
 import { BackLink } from '@/components/navigation/back-link';
-import { RESULT_KEY, ResultBadge } from '@/components/scenes/result-badge';
+import { ResultBadge, badgeKey } from '@/components/scenes/result-badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -127,7 +127,7 @@ function RecordRow({ locale, record, date }: { locale: string; record: ScenarioR
       {record.result || goals ? (
         <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs" data-testid="scene-record-last">
           {record.result ? (
-            <ResultBadge result={record.result} label={t(RESULT_KEY[record.result])} testId="scene-record-result" />
+            <ResultBadge result={record.result} grade={record.grade} label={t(badgeKey(record.result, record.grade))} testId="scene-record-result" />
           ) : null}
           {goals ? <span className="text-radio-muted">{t('goalsMet', goals)}</span> : null}
         </span>
