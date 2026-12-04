@@ -78,6 +78,14 @@ describe('useDismissSpaceListOnOutside', () => {
     act(() => {
       el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     });
+  const clickOn = (el: Element) =>
+    act(() => {
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+  const press = (el: Element) => {
+    pointerDown(el);
+    clickOn(el);
+  };
   const tab = (from: HTMLElement, to: HTMLElement) =>
     act(() => {
       from.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
@@ -97,14 +105,38 @@ describe('useDismissSpaceListOnOutside', () => {
 
   it('a click in the conversation collapses the list', () => {
     render();
-    pointerDown(q('chat'));
+    press(q('chat'));
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('it collapses on the click, not on the press, so the layout does not move under the pointer (#357 R1)', () => {
+    render();
+    pointerDown(q('composer'));
+    expect(onDismiss).not.toHaveBeenCalled();
+    clickOn(q('composer'));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('the click still reaches what it was for', () => {
+    render();
+    const onSend = vi.fn();
+    q('composer').addEventListener('click', onSend);
+    press(q('composer'));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('a press that starts in the list and ends outside it (a dragged selection) does not collapse it', () => {
+    render();
+    pointerDown(q('row'));
+    clickOn(q('chat'));
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it('a click in the list or on the rail does not', () => {
     render();
-    pointerDown(q('row'));
-    pointerDown(q('rail'));
+    press(q('row'));
+    press(q('rail'));
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
@@ -124,9 +156,21 @@ describe('useDismissSpaceListOnOutside', () => {
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
+  it('a Tab that moved nothing does not make a later page-driven focus move collapse it', () => {
+    render();
+    act(() => {
+      q('row2').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      q('row2').dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+    });
+    act(() => {
+      q('row2').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: q('composer') }));
+    });
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
   it('nothing happens while it is not enabled (phones, or the list is not shown)', () => {
     render(false);
-    pointerDown(q('chat'));
+    press(q('chat'));
     tab(q('row'), q('composer'));
     expect(onDismiss).not.toHaveBeenCalled();
   });

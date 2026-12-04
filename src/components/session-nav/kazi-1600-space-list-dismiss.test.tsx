@@ -202,6 +202,13 @@ describe('KAZI-1600 the space list collapses when the user clicks outside it', (
     act(() => {
       el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     });
+  // A whole click: the list collapses on the click, not on the press (#357 review R1).
+  const clickAt = (el: Element) => {
+    pointerDown(el);
+    act(() => {
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+  };
 
   async function renderChat(path = '/en/chat') {
     installViewport(true);
@@ -228,6 +235,10 @@ describe('KAZI-1600 the space list collapses when the user clicks outside it', (
   it('a click in the conversation collapses it, and it stays collapsed', async () => {
     await renderChat();
     pointerDown(q('composer')!);
+    expect(shown()).toBe(true); // not on the press: the layout must not move under the pointer before the click
+    act(() => {
+      q('composer')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(shown()).toBe(false);
     expect(localStorage.getItem(SESSION_NAV_STORAGE_KEY)).toBe('false');
   });
@@ -235,14 +246,14 @@ describe('KAZI-1600 the space list collapses when the user clicks outside it', (
   it('also on a space\'s own page (/spaces/<id>), which was pinned too', async () => {
     await renderChat('/en/spaces/sp_abc123');
     expect(shown()).toBe(true);
-    pointerDown(q('main-col')!);
+    clickAt(q('main-col')!);
     expect(shown()).toBe(false);
   });
 
   it('a click inside the list or on the rail does not collapse it', async () => {
     await renderChat();
-    pointerDown(q('session-nav-panel')!);
-    pointerDown(q('icon-rail')!);
+    clickAt(q('session-nav-panel')!);
+    clickAt(q('icon-rail')!);
     expect(shown()).toBe(true);
   });
 
@@ -257,7 +268,7 @@ describe('KAZI-1600 the space list collapses when the user clicks outside it', (
 
   it('the rail button opens it again after it collapsed', async () => {
     await renderChat();
-    pointerDown(q('composer')!);
+    clickAt(q('composer')!);
     expect(shown()).toBe(false);
     await act(async () => {
       q('toggle-agents')!.click();

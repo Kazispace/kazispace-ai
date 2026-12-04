@@ -25,9 +25,16 @@ export function isOutsideSpaceList(target: EventTarget | null, list: Element | n
 }
 
 /**
- * While `enabled`, calls `onDismiss` when a pointer goes down outside `listRef`, or when Tab moves focus from inside
- * it to outside it. Focus moved by the page itself (for example a composer focusing after navigation) does not
- * collapse the list: only the user's Tab does.
+ * While `enabled`, calls `onDismiss` when the user clicks outside `listRef`, or when Tab moves focus from inside it
+ * to outside it. Focus moved by the page itself (for example a composer focusing after navigation) does not collapse
+ * the list: only the user's Tab does.
+ *
+ * The click itself still does what it was for. On desktop the list is a column in the page flow, so collapsing it
+ * moves the content beside it. Collapsing on `pointerdown` moved the button under the pointer before `pointerup`,
+ * and the browser then sent the `click` to their common ancestor, not to the button (kazispace-ai #357 review R1).
+ * ❌ Former: collapse on `pointerdown`. ✅ Now: collapse on the `click` that follows a `pointerdown` outside the
+ * list, after the click has been dispatched to its target. A press that starts in the list and ends outside it
+ * (a text selection dragged out) does not collapse it.
  */
 export function useDismissSpaceListOnOutside(
   listRef: RefObject<HTMLElement | null>,
@@ -38,12 +45,23 @@ export function useDismissSpaceListOnOutside(
     const list = listRef.current;
     if (!enabled || !list) return;
     let tabbing = false;
+    let downOutside = false;
 
     const onPointerDown = (e: PointerEvent) => {
-      if (isOutsideSpaceList(e.target, listRef.current)) onDismiss();
+      downOutside = isOutsideSpaceList(e.target, listRef.current);
+    };
+    const onClick = (e: MouseEvent) => {
+      const armed = downOutside;
+      downOutside = false;
+      if (armed && isOutsideSpaceList(e.target, listRef.current)) onDismiss();
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') tabbing = true;
+    };
+    // Focus moves on keydown, so by keyup a Tab that moved focus out has been seen. A Tab that moved nothing (the
+    // last focusable element, or a handler that prevented it) must not leave the flag set for a later focus move.
+    const onKeyUp = () => {
+      tabbing = false;
     };
     const onFocusOut = (e: FocusEvent) => {
       const byTab = tabbing;
@@ -51,13 +69,18 @@ export function useDismissSpaceListOnOutside(
       if (byTab && isOutsideSpaceList(e.relatedTarget, listRef.current)) onDismiss();
     };
 
-    // Capture: a handler that stops propagation further down must not keep the list open.
+    // Capture: a handler that stops propagation further down must not keep the list open. On `click` the event has
+    // already been dispatched to its target's path, so collapsing here cannot redirect it.
     document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('click', onClick, true);
     list.addEventListener('keydown', onKeyDown);
+    list.addEventListener('keyup', onKeyUp);
     list.addEventListener('focusout', onFocusOut);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('click', onClick, true);
       list.removeEventListener('keydown', onKeyDown);
+      list.removeEventListener('keyup', onKeyUp);
       list.removeEventListener('focusout', onFocusOut);
     };
   }, [enabled, listRef, onDismiss]);
