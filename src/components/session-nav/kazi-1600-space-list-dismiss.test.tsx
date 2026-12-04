@@ -36,16 +36,21 @@ const panelLoad = vi.hoisted(() => {
         SessionNavPanel: ({
           open,
           mobileDrawer,
+          onClose,
         }: {
           open: boolean;
           mobileDrawer: boolean;
+          onClose: () => void;
         }) => (
           <aside
             data-testid="session-nav-panel"
             data-open={open ? '1' : '0'}
             data-mobile={mobileDrawer ? '1' : '0'}
             className={open || mobileDrawer ? 'w-[260px]' : 'w-0'}
-          />
+          >
+            {/* The list's own collapse button (SessionNavPanel's header), wired to onClose as in the real panel. */}
+            <button type="button" data-testid="list-collapse" onClick={onClose} />
+          </aside>
         ),
       });
       return promise;
@@ -239,6 +244,15 @@ describe('KAZI-1600 the space list collapses when the user clicks outside it', (
     pointerDown(q('session-nav-panel')!);
     pointerDown(q('icon-rail')!);
     expect(shown()).toBe(true);
+  });
+
+  it('the list\'s own collapse button collapses it (it did nothing in Chat mode before)', async () => {
+    await renderChat();
+    await act(async () => {
+      q('list-collapse')!.click();
+    });
+    expect(shown()).toBe(false);
+    expect(localStorage.getItem(SESSION_NAV_STORAGE_KEY)).toBe('false');
   });
 
   it('the rail button opens it again after it collapsed', async () => {
