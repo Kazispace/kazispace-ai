@@ -10,7 +10,7 @@ import { newRadioRequestId } from '@/lib/radio/api';
 import { SCENARIO_CODE_NO_REVIEW, getScenarioReview, postScenarioEvents } from '@/lib/scenario/api';
 import { isScenarioLocale, sceneCardHref, scenesHref } from '@/lib/scenario/routes';
 import { finishedSceneFor } from '@/lib/scenario/session';
-import { RESULT_KEY, ResultBadge } from '@/components/scenes/result-badge';
+import { RESULT_KEY, ResultBadge, badgeKey } from '@/components/scenes/result-badge';
 import type { ScenarioGoalLevel, ScenarioReview, ScenarioReviewGoal } from '@/types/scenario';
 import { RADIO_ACCENT, RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
@@ -239,7 +239,7 @@ function ReviewSummary({ review, lastResult }: { review: ScenarioReview; lastRes
           // `cannot_judge` is not a failure and is not drawn as one: no red (Result labels).
           // Not a heading (0.7): the page heading is `scenes.review.title`.
           <div data-testid="scene-review-result">
-            <ResultBadge result={review.result} label={t(RESULT_KEY[review.result])} testId="scene-review-result-badge" className="px-2.5 py-1 text-sm font-medium" />
+            <ResultBadge result={review.result} grade={review.grade} label={t(badgeKey(review.result, review.grade))} testId="scene-review-result-badge" className="px-2.5 py-1 text-sm font-medium" />
           </div>
         ) : null}
         {goals ? (

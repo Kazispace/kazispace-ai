@@ -34,9 +34,14 @@ export interface ScenarioCard {
 
 export type ScenarioResult = 'passed' | 'not_done' | 'cannot_judge';
 
+/** The result in three steps, from the goals alone (scenario-english.md 0.11, Grade; KAZI-1582). */
+export type ScenarioGrade = 'excellent' | 'good' | 'needs_work';
+
 /** How the learner's last scene on a card came out (`GET scenario/home`, `last_results[card key]`). */
 export interface ScenarioLastResult {
   result: ScenarioResult;
+  /** Where it is not null the result badge shows the grade label. */
+  grade?: ScenarioGrade | null;
   goals_met: number;
   goals_total: number;
   at: string;
@@ -77,6 +82,61 @@ export interface ScenarioHome {
   age_gate?: ScenarioAgeGate | null;
   /** What to show while `age_gate` is set: the server's text, in the app's language. */
   age_gate_message?: string | null;
+  /** Custom scenes (0.11): absent or `enabled` false ⇒ nothing of them is drawn. */
+  custom?: ScenarioCustomHome | null;
+}
+
+/** The user's own scenes on `GET scenario/home` (scenario-english.md 0.11, Custom scenes; KAZI-1582). */
+export interface ScenarioCustomHome {
+  enabled: boolean;
+  /** Newest first. */
+  cards: ScenarioHomeCard[];
+  drafts_left_today: number;
+}
+
+/** A setting to make a scene in (`GET scenario/custom/scenes`). */
+export interface ScenarioCustomScene {
+  key: string;
+  title_zh: string;
+  title_en: string;
+  role_name: string;
+  /** What the user might want to do there, to pick from. */
+  situations: string[];
+}
+
+export interface ScenarioCustomScenes {
+  scenes: ScenarioCustomScene[];
+  levels: ScenarioLevel[];
+  /** The longest `situation` the server takes, in characters. */
+  situation_max?: number;
+}
+
+export interface ScenarioCustomDraftRequest {
+  scene: string;
+  situation: string;
+  level: ScenarioLevel;
+}
+
+export interface ScenarioCustomTask {
+  n: number;
+  text: string;
+}
+
+export interface ScenarioCustomDraft {
+  draft_id: string;
+  scene: string;
+  level: ScenarioLevel;
+  title_zh?: string | null;
+  title_en?: string | null;
+  role_name?: string | null;
+  learner_role?: string | null;
+  tasks: ScenarioCustomTask[];
+  pick_min: number;
+  pick_max: number;
+}
+
+export interface ScenarioCustomCardResponse {
+  card: ScenarioCard;
 }
 
 export type ScenarioAgeGate = 'night' | 'daily_cap';
@@ -187,6 +247,7 @@ export interface ScenarioReview {
   end_reason?: string | null;
   /** Null while pending, and for a scene whose result is not shown. */
   result?: ScenarioResult | null;
+  grade?: ScenarioGrade | null;
   /** Null when the levels are not shown. */
   goals?: ScenarioReviewGoal[] | null;
   fixes: ScenarioFix[];
@@ -218,6 +279,7 @@ export interface ScenarioRecord {
   turns: number;
   /** Null for a scene whose result is not shown. */
   result?: ScenarioResult | null;
+  grade?: ScenarioGrade | null;
   goals_met?: number | null;
   goals_total?: number | null;
   /** True ⇒ `GET …/review` still has the review. */

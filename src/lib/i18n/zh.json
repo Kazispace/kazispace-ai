@@ -1390,6 +1390,31 @@
 			"notDone": "没办完",
 			"cannotJudge": "这次判断不了"
 		},
+		"grade": {
+			"excellent": "优秀",
+			"good": "良好",
+			"needsWork": "需要提高"
+		},
+		"custom": {
+			"open": "自定义场景",
+			"mine": "我的场景",
+			"where": "你在哪儿？",
+			"what": "你想在那儿做什么？",
+			"own": "或者自己写",
+			"level": "难度",
+			"draft": "生成任务",
+			"drafting": "正在生成…",
+			"pick": "勾选你想练的任务",
+			"make": "生成场景",
+			"again": "重新生成",
+			"aiNote": "这个场景由 AI 根据你的选择生成。",
+			"limit": "今天的自定义场景已用完，明天再来。",
+			"failed": "这个场景没写出来。再试一次，或者换个说法。",
+			"delete": "删除这个场景",
+			"deleteTitle": "删除这个场景？",
+			"deleteBody": "它会从你的场景里移除。之前的练习仍保留在练习记录里。",
+			"deleteYes": "删除"
+		},
 		"records": {
 			"open": "练习记录",
 			"empty": "还没有练习。",

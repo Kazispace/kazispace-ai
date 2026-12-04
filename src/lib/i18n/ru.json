@@ -901,6 +901,31 @@
 			"notDone": "Not finished",
 			"cannotJudge": "Couldn't be judged"
 		},
+		"grade": {
+			"excellent": "Excellent",
+			"good": "Good",
+			"needsWork": "Needs work"
+		},
+		"custom": {
+			"open": "Make your own scene",
+			"mine": "My scenes",
+			"where": "Where are you?",
+			"what": "What do you want to do there?",
+			"own": "Or write your own",
+			"level": "Level",
+			"draft": "Write the tasks",
+			"drafting": "Writing…",
+			"pick": "Tick the tasks you want to practise",
+			"make": "Make this scene",
+			"again": "Write them again",
+			"aiNote": "This scene is written by AI from what you chose.",
+			"limit": "You've made today's scenes. Come back tomorrow.",
+			"failed": "We couldn't write this scene. Try again, or say it another way.",
+			"delete": "Delete this scene",
+			"deleteTitle": "Delete this scene?",
+			"deleteBody": "It leaves your scenes. Your past practice stays in the practice records.",
+			"deleteYes": "Delete"
+		},
 		"records": {
 			"open": "Practice records",
 			"empty": "No practice yet.",

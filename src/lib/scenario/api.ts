@@ -11,6 +11,10 @@ import type {
   ScenarioAgeGate,
   ScenarioClientEvent,
   ScenarioClosing,
+  ScenarioCustomCardResponse,
+  ScenarioCustomDraft,
+  ScenarioCustomDraftRequest,
+  ScenarioCustomScenes,
   ScenarioEndReason,
   ScenarioHome,
   ScenarioProgress,
@@ -188,4 +192,37 @@ export function getScenarioRecords(before?: string | null): Promise<ApiResponse<
  */
 export function deleteScenarioRecords(): Promise<ApiResponse<unknown>> {
   return apiRequest<unknown>(`${BASE}/records`, { method: 'DELETE' });
+}
+
+/** Custom scenes (scenario-english.md 0.11, Custom scenes; KAZI-1582). */
+export const SCENARIO_CODE_CUSTOM_OFF = 'scenario_custom_off';
+export const SCENARIO_CODE_CUSTOM_LIMIT = 'scenario_custom_limit';
+export const SCENARIO_CODE_CUSTOM_FAILED = 'scenario_custom_failed';
+
+/** A custom scene's key starts with this; only such a card can be deleted. */
+export function isCustomSceneKey(key: string): boolean {
+  return key.startsWith('cu_');
+}
+
+/** The settings to make a scene in, each with what to pick from, and the levels. */
+export function getScenarioCustomScenes(): Promise<ApiResponse<ScenarioCustomScenes>> {
+  return apiRequest<ScenarioCustomScenes>(`${BASE}/custom/scenes`);
+}
+
+/** A draft: the scene's titles, who is who and four tasks to tick. One request, usually a few seconds. */
+export function postScenarioCustomDraft(body: ScenarioCustomDraftRequest): Promise<ApiResponse<ScenarioCustomDraft>> {
+  return apiRequest<ScenarioCustomDraft>(`${BASE}/custom/drafts`, { method: 'POST', body: JSON.stringify(body) });
+}
+
+/** The card from a draft and the ticked tasks. The same ticks again return the same card. */
+export function postScenarioCustomCard(draftId: string, tasks: number[]): Promise<ApiResponse<ScenarioCustomCardResponse>> {
+  return apiRequest<ScenarioCustomCardResponse>(`${BASE}/custom/cards`, {
+    method: 'POST',
+    body: JSON.stringify({ draft_id: draftId, tasks }),
+  });
+}
+
+/** Delete a custom scene: `204` whether or not it was there. Past practice stays in the records. */
+export function deleteScenarioCustomCard(cardKey: string): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/custom/cards/${encodeURIComponent(cardKey)}`, { method: 'DELETE' });
 }
