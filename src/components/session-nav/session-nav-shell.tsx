@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { Menu } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -52,6 +52,7 @@ import { createSpace } from '@/lib/spaces-api';
 import { useSpaceLifecycle } from '@/hooks/use-space-lifecycle';
 import { publishSessionNavSessionExited } from '@/lib/session-nav-events';
 import { isTelegramWebApp } from '@/lib/telegram';
+import { useDismissSpaceListOnOutside } from '@/lib/space-list-dismiss';
 import { WorkspaceShellProvider } from '@/lib/workspace-shell-context';
 import {
   WorkspaceRailPortalProvider,
@@ -173,8 +174,10 @@ function SessionNavShellLayout({
   const panelVisible = panelOpen || mobileDrawerOpen;
   // First paint: icon rail + center only. Mount the heavy list after
   // hydration, and only when desktop open/pinned or the mobile drawer is open.
-  const mountDesktopPanel =
-    hydrated && isDesktop && (panelOpen || pinNavPanel);
+  // KAZI-1600: Exam's Chat mode opens the list on the way in (the effect below), but no longer forces it to stay:
+  // a click or Tab outside it, or the rail's collapse button, hides it. ❌ Former: `(panelOpen || pinNavPanel)`, which
+  // kept it on screen in Chat mode whatever `panelOpen` said.
+  const mountDesktopPanel = hydrated && isDesktop && panelOpen;
   const mountMobilePanel = hydrated && mobileDrawerOpen;
   const mountSideSurface = mountDesktopPanel || mountMobilePanel;
   const desktopPanelOpen = mountDesktopPanel;
@@ -408,6 +411,16 @@ function SessionNavShellLayout({
   const showFilesPanel = mountSideSurface && panelMode === 'files';
   const showSearchPanel = mountSideSurface && panelMode === 'search';
 
+  // KAZI-1600 (kazispace-ui Navigation 3.2.4, D61): on desktop the space list collapses when the user clicks or tabs
+  // outside it. Phones show it as a sheet over a backdrop, which already closes it.
+  const spaceListRef = useRef<HTMLDivElement>(null);
+  const collapseSpaceList = useCallback(() => setPanelOpen(false), [setPanelOpen]);
+  useDismissSpaceListOnOutside(
+    spaceListRef,
+    showAgentsPanel && desktopPanelOpen && !mobileDrawerOpen,
+    collapseSpaceList
+  );
+
   return (
     <SessionNavControllerProvider value={controllerValue}>
       {/* Provider wraps floating sheets too — Clinic/Space shells must see embedded=true. */}
@@ -427,6 +440,7 @@ function SessionNavShellLayout({
         />
 
         {showAgentsPanel ? (
+          <div ref={spaceListRef} className="contents" data-testid="space-list-region">
           <SessionNavPanel
             locale={locale}
             open={desktopPanelOpen}
@@ -452,6 +466,7 @@ function SessionNavShellLayout({
             spaceFilter={spaceFilter}
             onSpaceFilterChange={setSpaceFilter}
           />
+          </div>
         ) : null}
 
         {showFilesPanel ? (

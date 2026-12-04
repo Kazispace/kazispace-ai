@@ -118,6 +118,7 @@ export function SessionIconRail({
   return (
     <nav
       aria-label={tNav('primary')}
+      data-space-list-keep="" /* KAZI-1600: the rail's own buttons open and collapse the panel; not "outside" */
       className="hidden md:flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-workspace-border bg-workspace-bg py-3"
     >
       <Link
