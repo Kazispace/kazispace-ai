@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import type { ScenarioCustomDraft, ScenarioCustomScenes, ScenarioLevel } from '@/types/scenario';
 
 /** The user's own words for what to do there: at most this many characters (Custom scenes, step 2). */
+/** The fallback when the catalog does not send `situation_max` (kazispace-ui 0.11, step 2). */
 export const CUSTOM_SITUATION_MAX = 120;
 
 type Note = 'limit' | 'failed' | 'unavailable' | null;
@@ -63,6 +64,8 @@ export function SceneCustom({ locale }: { locale: string }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState<'draft' | 'card' | null>(null);
   const [note, setNote] = useState<Note>(null);
+  /** What `states.retry` asks for again after `unavailable`. */
+  const [failedAt, setFailedAt] = useState<'draft' | 'card' | null>(null);
 
   const open = access === 'shown' && Boolean(home?.custom?.enabled);
   // Off, not open to this user, or custom scenes are not open: back to the list (it reads `home` again).
@@ -109,6 +112,7 @@ export function SceneCustom({ locale }: { locale: string }) {
     setNote(null);
     const res = await postScenarioCustomDraft({ scene, situation: text, level });
     setBusy(null);
+    setFailedAt('draft');
     if (res.success && res.data) {
       setDraft(res.data);
       setPicked([]);
@@ -124,6 +128,7 @@ export function SceneCustom({ locale }: { locale: string }) {
     setNote(null);
     const res = await postScenarioCustomCard(draft.draft_id, [...picked].sort((a, b) => a - b));
     setBusy(null);
+    setFailedAt('card');
     if (res.success && res.data) {
       reload();
       routerRef.current.replace(sceneCardHref(locale, res.data.card.key));
@@ -221,7 +226,7 @@ export function SceneCustom({ locale }: { locale: string }) {
                   <input
                     type="text"
                     value={situation}
-                    maxLength={CUSTOM_SITUATION_MAX}
+                    maxLength={catalog.situation_max ?? CUSTOM_SITUATION_MAX}
                     disabled={busy !== null}
                     onChange={(e) => change(() => setSituation(e.target.value))}
                     data-testid="scene-custom-own"
@@ -274,6 +279,7 @@ export function SceneCustom({ locale }: { locale: string }) {
                   </p>
                 </div>
                 <dl className="space-y-2 rounded-xl bg-radio-surface p-4 text-sm">
+                  {draft.learner_role ? (
                   <div>
                     <dt className="inline text-radio-muted">
                       {t('card.you')}
@@ -283,6 +289,8 @@ export function SceneCustom({ locale }: { locale: string }) {
                       {draft.learner_role}
                     </dd>
                   </div>
+                  ) : null}
+                  {draft.role_name ? (
                   <div>
                     <dt className="inline text-radio-muted">
                       {t('card.them')}
@@ -292,6 +300,7 @@ export function SceneCustom({ locale }: { locale: string }) {
                       {draft.role_name}
                     </dd>
                   </div>
+                  ) : null}
                 </dl>
                 <h2 id="scene-custom-pick" className="text-sm font-semibold text-radio-text">
                   {t('custom.pick')}
@@ -329,6 +338,17 @@ export function SceneCustom({ locale }: { locale: string }) {
             {noteText ? (
               <p role="alert" className="text-sm text-radio-secondary" data-testid="scene-custom-note" data-note={note ?? undefined}>
                 {noteText}
+                {note === 'unavailable' && failedAt ? (
+                  <button
+                    type="button"
+                    data-testid="scene-custom-retry"
+                    disabled={busy !== null}
+                    onClick={() => void (failedAt === 'card' ? make() : askDraft())}
+                    className="ml-3 min-h-11 rounded-lg border border-radio-muted px-3 text-sm text-radio-text hover:bg-radio-surface-raised"
+                  >
+                    {tStates('retry')}
+                  </button>
+                ) : null}
               </p>
             ) : null}
           </>

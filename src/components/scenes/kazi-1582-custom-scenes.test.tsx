@@ -269,7 +269,15 @@ describe('Making a scene', () => {
     await toDraft();
     await click(q('scene-custom-draft'));
     expect(q('scene-custom-note')?.getAttribute('data-note')).toBe(note);
-    expect(q('scene-custom-note')?.textContent).toBe(text);
+    // 503 comes with `states.retry`, which asks for the draft again; the other answers have no button.
+    const retry = q('scene-custom-retry');
+    expect(q('scene-custom-note')?.textContent).toBe(note === 'unavailable' ? `${text}states.retry` : text);
+    expect(Boolean(retry)).toBe(note === 'unavailable');
+    if (retry) {
+      const before = m.draft.mock.calls.length;
+      await click(retry);
+      expect(m.draft.mock.calls.length).toBe(before + 1);
+    }
     expect(q('scene-custom-step3')).toBeNull();
     expect(m.replace).not.toHaveBeenCalled();
   });
@@ -332,5 +340,16 @@ describe("A custom scene's task card", () => {
     await render(<TaskCard locale="zh" cardKey={CAFE.key} />);
     expect(q('scene-custom-delete')).toBeNull();
     expect([isCustomSceneKey(MINE.key), isCustomSceneKey(CAFE.key)]).toEqual([true, false]);
+  });
+});
+
+describe('KAZI-1582 review R1: the grade badge has no mark', () => {
+  it('draws no icon with a grade, and the result mark without one', async () => {
+    const { ResultBadge } = await import('./result-badge');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const graded = renderToStaticMarkup(<ResultBadge result="cannot_judge" grade="needs_work" label="x" testId="b" />);
+    expect(graded).not.toContain('<svg');
+    const plain = renderToStaticMarkup(<ResultBadge result="passed" grade={null} label="x" testId="b" />);
+    expect(plain).toContain('<svg');
   });
 });

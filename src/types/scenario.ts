@@ -107,6 +107,8 @@ export interface ScenarioCustomScene {
 export interface ScenarioCustomScenes {
   scenes: ScenarioCustomScene[];
   levels: ScenarioLevel[];
+  /** The longest `situation` the server takes, in characters. */
+  situation_max?: number;
 }
 
 export interface ScenarioCustomDraftRequest {

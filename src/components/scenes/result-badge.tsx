@@ -1,4 +1,4 @@
-import { Check, CircleHelp, Contrast, Star, TrendingUp, type LucideIcon } from 'lucide-react';
+import { Check, CircleHelp, Contrast, type LucideIcon } from 'lucide-react';
 
 import type { ScenarioGrade, ScenarioResult } from '@/types/scenario';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,6 @@ export const GRADE_KEY: Record<ScenarioGrade, string> = {
   good: 'grade.good',
   needs_work: 'grade.needsWork',
 };
-export const GRADE_MARK: Record<ScenarioGrade, LucideIcon> = { excellent: Star, good: Check, needs_work: TrendingUp };
 
 /** The key of the badge's label: the grade's when there is one, else the result's. */
 export function badgeKey(result: ScenarioResult, grade?: ScenarioGrade | null): string {
@@ -37,13 +36,13 @@ export function ResultBadge({
   className,
 }: {
   result: ScenarioResult;
-  /** One look for every grade: only the mark and the words differ (Grade). */
+  /** One look for every grade, and no mark: the result marks belong to result labels only (Grade). */
   grade?: ScenarioGrade | null;
   label: string;
   testId: string;
   className?: string;
 }) {
-  const Mark = grade && GRADE_MARK[grade] ? GRADE_MARK[grade] : RESULT_MARK[result];
+  const Mark = grade && GRADE_KEY[grade] ? null : RESULT_MARK[result];
   return (
     <span
       data-testid={testId}
@@ -51,7 +50,7 @@ export function ResultBadge({
       data-grade={grade ?? undefined}
       className={cn('inline-flex items-center gap-1 rounded-full bg-radio-surface-raised px-2 py-0.5 text-xs text-radio-text', className)}
     >
-      <Mark className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      {Mark ? <Mark className="h-3.5 w-3.5 shrink-0" aria-hidden /> : null}
       {label}
     </span>
   );
