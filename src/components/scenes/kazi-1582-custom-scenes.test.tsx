@@ -271,7 +271,7 @@ describe('Making a scene', () => {
     expect(q('scene-custom-note')?.getAttribute('data-note')).toBe(note);
     // 503 comes with `states.retry`, which asks for the draft again; the other answers have no button.
     const retry = q('scene-custom-retry');
-    expect(q('scene-custom-note')?.textContent).toBe(note === 'unavailable' ? `${text}states.retry` : text);
+    expect(q('scene-custom-note')?.textContent).toBe(text); // the button sits after the alert, not in it
     expect(Boolean(retry)).toBe(note === 'unavailable');
     if (retry) {
       const before = m.draft.mock.calls.length;

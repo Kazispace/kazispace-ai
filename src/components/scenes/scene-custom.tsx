@@ -21,8 +21,7 @@ import { RADIO_PAGE } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
 import type { ScenarioCustomDraft, ScenarioCustomScenes, ScenarioLevel } from '@/types/scenario';
 
-/** The user's own words for what to do there: at most this many characters (Custom scenes, step 2). */
-/** The fallback when the catalog does not send `situation_max` (kazispace-ui 0.11, step 2). */
+/** The longest the user's own words may be when the catalog does not send `situation_max` (Custom scenes, step 2). */
 export const CUSTOM_SITUATION_MAX = 120;
 
 type Note = 'limit' | 'failed' | 'unavailable' | null;
@@ -336,20 +335,22 @@ export function SceneCustom({ locale }: { locale: string }) {
             ) : null}
 
             {noteText ? (
-              <p role="alert" className="text-sm text-radio-secondary" data-testid="scene-custom-note" data-note={note ?? undefined}>
-                {noteText}
+              <>
+                <p role="alert" className="text-sm text-radio-secondary" data-testid="scene-custom-note" data-note={note ?? undefined}>
+                  {noteText}
+                </p>
                 {note === 'unavailable' && failedAt ? (
                   <button
                     type="button"
                     data-testid="scene-custom-retry"
                     disabled={busy !== null}
                     onClick={() => void (failedAt === 'card' ? make() : askDraft())}
-                    className="ml-3 min-h-11 rounded-lg border border-radio-muted px-3 text-sm text-radio-text hover:bg-radio-surface-raised"
+                    className="min-h-11 rounded-lg border border-radio-muted px-3 text-sm text-radio-text hover:bg-radio-surface-raised"
                   >
                     {tStates('retry')}
                   </button>
                 ) : null}
-              </p>
+              </>
             ) : null}
           </>
         )}
