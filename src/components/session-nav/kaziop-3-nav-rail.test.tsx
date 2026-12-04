@@ -51,6 +51,11 @@ describe('KAZIOP-3 navigation rail', () => {
     );
   };
 
+  it('is not "outside the space list": its own buttons open and collapse the panel (KAZI-1600)', () => {
+    render('/zh/chat');
+    expect(host.querySelector('nav')?.hasAttribute('data-space-list-keep')).toBe(true);
+  });
+
   it('is the main navigation landmark, named like the tab bar', () => {
     render('/zh/clinic/hub');
     expect(host.querySelector('nav')?.getAttribute('aria-label')).toBe('nav.primary');
