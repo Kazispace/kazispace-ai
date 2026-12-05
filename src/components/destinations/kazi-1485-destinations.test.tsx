@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * KAZI-1485 (Owen 2026-11-26, kazispace-ui D36): the two new destinations.
- * Messages: two sections, My messages then Forum, each with its empty line (no endpoint yet).
+ * Messages: its own destination. ❌ Former: two sections, My messages then Forum (now three tabs, KAZI-1603).
  * Scenes: a placeholder, `studio.comingSoon`, nothing to tap.
  *
  * KAZI-1502: Scenes is Scenario English's scene list once that is switched on and open to the user
@@ -43,21 +43,16 @@ afterEach(() => {
 });
 
 describe('Messages', () => {
-  it('shows My messages then Forum, each with a heading and its empty line', () => {
-    act(() => root.render(<MessagesPage />));
+  // ❌ Former (KAZI-1485, Messages 0.1): two sections, My messages then Forum. Since kazispace-ui D62 the
+  // destination has three tabs; what they show is in `components/messages/kazi-1603-messages.test.tsx`.
+  it('is the destination, with a row of three tabs', () => {
+    act(() => root.render(<MessagesPage locale="en" />));
     expect(container.querySelector('h1')?.textContent).toBe('nav.messages');
-    const sections = Array.from(container.querySelectorAll('section'));
-    expect(sections.map((el) => el.querySelector('h2')?.textContent)).toEqual([
-      'messages.personal',
-      'messages.forum',
+    expect(Array.from(container.querySelectorAll('[role="tab"]')).map((el) => el.textContent)).toEqual([
+      'messages.tab.system',
+      'messages.tab.feedback',
+      'messages.tab.community',
     ]);
-    expect(sections[0].textContent).toContain('messages.personalEmpty');
-    expect(sections[1].textContent).toContain('messages.forumEmpty');
-    // Each section is named by its heading.
-    for (const el of sections) {
-      const id = el.getAttribute('aria-labelledby');
-      expect(id && container.querySelector(`#${id}`)?.tagName).toBe('H2');
-    }
   });
 });
 
@@ -84,7 +79,8 @@ describe('copy', () => {
         string,
         Record<string, unknown>
       >;
-      for (const key of ['personal', 'forum', 'personalEmpty', 'forumEmpty', 'unread']) {
+      // ❌ Former (0.1): also `personal`, `forum`, `personalEmpty`, `forumEmpty`, removed in Messages 0.2.
+      for (const key of ['unread', 'tabs', 'markAllRead']) {
         expect(messages.messages[key], `${locale} messages.${key}`).toBeTruthy();
       }
       expect((messages.exam.mode as Record<string, string>).chat).toBeTruthy();

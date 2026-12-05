@@ -1413,10 +1413,100 @@
 		}
 	},
 	"messages": {
-		"personal": "My messages",
-		"forum": "Forum",
-		"personalEmpty": "No messages yet.",
-		"forumEmpty": "No forum messages yet.",
+		"tabs": "Message types",
+		"tab": {
+			"system": "System",
+			"feedback": "Feedback",
+			"community": "Community"
+		},
+		"tabUnread": "{tab}, unread",
+		"markAllRead": "Mark all as read",
+		"system": {
+			"empty": "No system messages yet.",
+			"kind": {
+				"learning": "Learning",
+				"reward": "Benefits",
+				"activity": "Activities",
+				"announcement": "Announcements",
+				"security": "Account security",
+				"account": "Subscription"
+			},
+			"more": "More actions",
+			"delete": "Delete",
+			"clear": "Clear all",
+			"clearTitle": "Clear all system messages?",
+			"clearBody": "Account security messages are kept. This cannot be undone.",
+			"clearYes": "Clear",
+			"clearNo": "Cancel"
+		},
+		"feedback": {
+			"faq": "Frequently asked questions",
+			"faqEmpty": "No questions here yet.",
+			"mine": "My feedback",
+			"mineEmpty": "You have not sent any feedback yet.",
+			"new": "Send feedback",
+			"stillNeedHelp": "Still need help?",
+			"category": {
+				"bug": "Bug",
+				"suggestion": "Feature suggestion",
+				"question": "Question about using the app",
+				"experience": "Opinion on the experience",
+				"courseAi": "Courses and AI features",
+				"other": "Other"
+			},
+			"status": {
+				"open": "Waiting",
+				"inProgress": "In progress",
+				"replied": "Replied",
+				"closed": "Closed"
+			},
+			"form": {
+				"title": "Send feedback",
+				"category": "What is it about?",
+				"related": "These answers may help",
+				"text": "Describe it",
+				"textPlaceholder": "What happened, and what did you expect?",
+				"counter": "{count}/{max}",
+				"screenshots": "Screenshots (optional)",
+				"addScreenshot": "Add a screenshot",
+				"removeScreenshot": "Remove screenshot",
+				"screenshotHint": "Up to {max} images, JPEG or PNG, {size} MB each",
+				"send": "Send",
+				"discardTitle": "Discard this feedback?",
+				"discardBody": "What you wrote will not be saved.",
+				"discardYes": "Discard",
+				"discardNo": "Keep writing"
+			},
+			"thread": {
+				"me": "You",
+				"staff": "KaziSpace",
+				"replyPlaceholder": "Add a message",
+				"close": "Close feedback",
+				"closeTitle": "Close this feedback?",
+				"closeBody": "You will not be able to add to it. You can always send new feedback.",
+				"closeYes": "Close",
+				"closeNo": "Cancel",
+				"closed": "This feedback is closed. If you still need help, send new feedback.",
+				"autoClose": "If you do not reply within {days} days, this feedback is closed.",
+				"openImage": "Open screenshot",
+				"imageGone": "Image no longer available"
+			},
+			"error": {
+				"tooManyOpen": "You have {max} feedback items still open. Please wait for a reply, or close one.",
+				"dailyLimit": "You have sent a lot of feedback. Please try again later.",
+				"attachment": "A screenshot could not be used. Use JPEG or PNG images of up to {size} MB.",
+				"closed": "This feedback was closed. Send new feedback to continue."
+			}
+		},
+		"community": {
+			"reminders": "Replies and notices",
+			"remindersEmpty": "No replies or notices yet.",
+			"boards": "Public boards",
+			"boardsEmpty": "No public boards yet.",
+			"groups": "Groups",
+			"groupsEmpty": "You have not joined a group yet.",
+			"popularNew": "New popular posts in your groups"
+		},
 		"unread": "Unread"
 	},
 	"scenes": {

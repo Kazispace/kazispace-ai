@@ -17,6 +17,8 @@ import {
 } from '@/lib/top-level-nav';
 import { SessionIconRailCredits } from '@/components/session-nav/session-nav-primary-chrome';
 import { TOP_LEVEL_ICONS } from '@/components/navigation/top-level-icons';
+import { UnreadDot } from '@/components/messages/unread-dot';
+import { useMessagesNavUnread } from '@/components/messages/use-messages-nav-unread';
 
 interface SessionIconRailProps {
   locale: string;
@@ -50,6 +52,8 @@ export function SessionIconRail({
   const t = useTranslations('sessionNav');
   const tNav = useTranslations('nav');
   const activeDestination = resolveTopLevelDestination(pathname ?? '', locale);
+  // Messages' unread dot (nav rail spec, States; KAZI-1603): while the three counts add up to more than zero.
+  const messagesUnread = useMessagesNavUnread();
 
   const handleAgentsClick = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
@@ -85,12 +89,14 @@ export function SessionIconRail({
   const destinationLink = (destination: TopLevelDestination) => {
     const active = activeDestination === destination;
     const Icon = TOP_LEVEL_ICONS[destination];
+    const unread = destination === 'messages' && messagesUnread;
     return (
       <Link
         href={topLevelHref(locale, destination)}
         prefetch={destination === 'exam' ? undefined : false}
         onClick={() => markNavIntent()}
         aria-current={active ? 'page' : undefined}
+        aria-label={unread ? tNav('messagesUnread') : undefined}
         data-testid={`rail-${destination}`}
         className={cn(
           'group flex w-16 flex-col items-center gap-1 rounded-lg py-1.5 text-xs leading-4 transition-colors',
@@ -100,11 +106,12 @@ export function SessionIconRail({
         <span
           data-testid={active ? 'rail-pill' : undefined}
           className={cn(
-            'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+            'relative flex h-7 w-12 items-center justify-center rounded-full transition-colors',
             active ? 'bg-primary text-tab-bar-icon-active' : 'group-hover:bg-workspace-hover'
           )}
         >
           <Icon className="h-5 w-5" aria-hidden />
+          {unread ? <UnreadDot testId="rail-messages-dot" className="absolute right-2 top-0" /> : null}
         </span>
         {tNav(destination)}
       </Link>

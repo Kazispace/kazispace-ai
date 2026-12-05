@@ -66,6 +66,8 @@ const config: Config = {
           'item-active': t('color.tab-bar.item-active'),
           'icon-active': t('color.action.on-primary'),
         },
+        /** The unread dot (KAZI-1603; kazispace-ui Messages, Unread; tab bar, States). */
+        'feedback-error': t('color.feedback.error'),
         'clinic-bubble': t('color.chat.assistant-bg'),
         'agent-bubble': t('color.chat.specialist-bg'),
         /** User-sent message (Clinic) — cool tint, aligns with UX blue user bubble guidance */

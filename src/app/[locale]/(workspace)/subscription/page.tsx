@@ -20,7 +20,8 @@ interface SubscriptionPageProps {
 /**
  * Back returns to the screen that opened this one (kazispace-ui page header spec,
  * "Back target"): Chat when an upgrade prompt there added `?return=chat`, Radio for
- * `?return=radio` (D37), else Me.
+ * `?return=radio` (D37), Messages for `?return=messages` (a system message about the subscription,
+ * KAZI-1603), else Me.
  */
 function SubscriptionBackLinkFromParams({ locale }: { locale: string }) {
   const tNav = useTranslations("nav");
@@ -34,6 +35,9 @@ function SubscriptionBackLinkFromParams({ locale }: { locale: string }) {
   // Opened from the Radio destination's plan line (D37): back returns to Radio.
   if (from === "radio") {
     return <BackLink href={topLevelHref(locale, "radio")} label={tNav("radio")} />;
+  }
+  if (from === "messages") {
+    return <BackLink href={topLevelHref(locale, "messages")} label={tNav("messages")} />;
   }
   return <BackLink href={topLevelHref(locale, "me")} label={tNav("me")} />;
 }

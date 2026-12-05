@@ -1,35 +1,124 @@
 'use client';
 
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { CommunityTab } from '@/components/messages/community-tab';
+import { FeedbackTab } from '@/components/messages/feedback-tab';
+import { SystemTab } from '@/components/messages/system-tab';
+import { UnreadDot } from '@/components/messages/unread-dot';
+import { useAuthReady } from '@/hooks/use-auth-ready';
+import { MESSAGES_TABS, readMessagesTab, writeMessagesTab, type MessagesTab } from '@/lib/messages/routes';
+import { unreadOf, useMessagesStore } from '@/lib/messages/store';
+import { cn } from '@/lib/utils';
+
 /**
- * Messages (KAZI-1485, kazispace-ui D36, Messages 0.1): what the user receives, in two sections,
- * My messages then Forum. A section with nothing in it says so in one line and is never left out.
+ * Messages (KAZI-1603; kazispace-ui D62, `docs/patterns/messages.md`): three tabs at the top, System ·
+ * Feedback · Community, each with its own list and its own unread dot.
+ * ❌ Former (KAZI-1485, Messages 0.1): one list with two sections, My messages and Forum, and no tabs.
  *
- * There is no message or forum endpoint yet, so both sections show their empty line and the
- * navigation item never shows the unread dot. When an endpoint ships, the rows, the unread dot
- * (`nav.messagesUnread`) and the loading / error states of the spec come with it.
+ * System the first time, then the tab used last. The row stays while the content scrolls, and each tab
+ * keeps its place while the user is in another: the three panels stay mounted and scroll on their own.
+ *
+ * While Messages is switched off on the server (`404` from the summary) every tab shows its empty lines,
+ * with no dot and no error (Data).
  */
-export function MessagesPage() {
+export function MessagesPage({ locale }: { locale: string }) {
   const tNav = useTranslations('nav');
   const t = useTranslations('messages');
-  const sections = [
-    { id: 'personal', title: t('personal'), empty: t('personalEmpty') },
-    { id: 'forum', title: t('forum'), empty: t('forumEmpty') },
-  ] as const;
+  const { ready, authenticated } = useAuthReady();
+  const summary = useMessagesStore((s) => s.summary);
+  const refreshSummary = useMessagesStore((s) => s.refreshSummary);
+  const [tab, setTab] = useState<MessagesTab>('system');
+  const tabRefs = useRef<Partial<Record<MessagesTab, HTMLButtonElement | null>>>({});
+
+  // Read after mount, so server and client agree on the first paint.
+  useEffect(() => setTab(readMessagesTab()), []);
+  // The summary is asked for when Messages is opened (Data).
+  useEffect(() => {
+    if (ready && authenticated) void refreshSummary();
+  }, [ready, authenticated, refreshSummary]);
+
+  const choose = (next: MessagesTab) => {
+    setTab(next);
+    writeMessagesTab(next);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const at = MESSAGES_TABS.indexOf(tab);
+    const to =
+      event.key === 'ArrowRight'
+        ? MESSAGES_TABS[(at + 1) % MESSAGES_TABS.length]
+        : event.key === 'ArrowLeft'
+          ? MESSAGES_TABS[(at + MESSAGES_TABS.length - 1) % MESSAGES_TABS.length]
+          : event.key === 'Home'
+            ? MESSAGES_TABS[0]
+            : event.key === 'End'
+              ? MESSAGES_TABS[MESSAGES_TABS.length - 1]
+              : null;
+    if (!to) return;
+    event.preventDefault();
+    choose(to);
+    tabRefs.current[to]?.focus();
+  };
+
   return (
-    <div className="h-full overflow-y-auto bg-gray-bg" data-testid="messages-page">
-      <div className="mx-auto max-w-content space-y-6 px-4 py-6">
-        <h1 className="text-xl font-semibold text-workspace-text">{tNav('messages')}</h1>
-        {sections.map((section) => (
-          <section key={section.id} aria-labelledby={`messages-${section.id}`} data-testid={`messages-${section.id}`}>
-            <h2 id={`messages-${section.id}`} className="mb-2 text-sm font-semibold text-workspace-text">
-              {section.title}
-            </h2>
-            <p className="text-sm text-workspace-secondary">{section.empty}</p>
-          </section>
-        ))}
-      </div>
+    <div className="flex h-full flex-col bg-workspace-bg" data-testid="messages-page">
+      <header className="shrink-0 border-b border-workspace-border">
+        <div className="mx-auto w-full max-w-content px-4 pt-6">
+          <h1 className="text-xl font-semibold text-workspace-text">{tNav('messages')}</h1>
+        </div>
+        <div role="tablist" aria-label={t('tabs')} className="mx-auto mt-2 flex w-full max-w-content">
+          {MESSAGES_TABS.map((id) => {
+            const selected = id === tab;
+            const unread = unreadOf(summary, id);
+            const label = t(`tab.${id}`);
+            return (
+              <button
+                key={id}
+                ref={(el) => {
+                  tabRefs.current[id] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`messages-tab-${id}`}
+                aria-selected={selected}
+                aria-controls={`messages-panel-${id}`}
+                aria-label={unread ? t('tabUnread', { tab: label }) : undefined}
+                tabIndex={selected ? 0 : -1}
+                data-testid={`messages-tab-${id}`}
+                onClick={() => choose(id)}
+                onKeyDown={onKeyDown}
+                className={cn(
+                  // One line; the selected tab differs by weight and by its line, not by colour alone.
+                  '-mb-px flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-sm',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
+                  selected
+                    ? 'border-primary font-semibold text-workspace-text'
+                    : 'border-transparent font-medium text-workspace-secondary hover:text-workspace-text'
+                )}
+              >
+                {label}
+                {unread ? <UnreadDot testId={`messages-tab-dot-${id}`} /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+      {MESSAGES_TABS.map((id) => (
+        <div
+          key={id}
+          role="tabpanel"
+          id={`messages-panel-${id}`}
+          aria-labelledby={`messages-tab-${id}`}
+          hidden={id !== tab}
+          data-testid={`messages-panel-${id}`}
+          className={cn('min-h-0 flex-1 overflow-y-auto', id !== tab && 'hidden')}
+        >
+          <div className="mx-auto w-full max-w-content px-4 py-4">
+            {id === 'system' ? <SystemTab locale={locale} /> : id === 'feedback' ? <FeedbackTab /> : <CommunityTab />}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
