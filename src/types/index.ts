@@ -159,6 +159,11 @@ export interface ApiResponse<T = unknown> {
   /** HTTP status when success is false (KAZI-186 / LLM_BUSY). */
   status?: number;
   /**
+   * The server's `detail` object of a refusal, when it sent one: a refusal can carry more than its code
+   * (KAZI-1603: `mc_group_limit` names the group in the way).
+   */
+  errorDetail?: Record<string, unknown>;
+  /**
    * Parsed `Retry-After` seconds when present on error responses only.
    * Prefer `parseRetryAfterSeconds` — delay-seconds or HTTP-date.
    */

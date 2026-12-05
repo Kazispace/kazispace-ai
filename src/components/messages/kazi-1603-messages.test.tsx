@@ -16,6 +16,10 @@ const api = vi.hoisted(() => ({
   clearSystemMessages: vi.fn(),
   getFaq: vi.fn(),
   getFeedbackList: vi.fn(),
+  getCommunityReminders: vi.fn(),
+  getMyGroups: vi.fn(),
+  getGroupRequests: vi.fn(),
+  getCommunityProfile: vi.fn(),
 }));
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const auth = vi.hoisted(() => ({ ready: true, authenticated: true }));
@@ -48,6 +52,7 @@ import { SystemMessageScreen } from '@/components/messages/system-message-screen
 import { BottomTabBar } from '@/components/navigation/bottom-tab-bar';
 import SystemMessagePage from '@/app/[locale]/(workspace)/messages/system/[id]/page';
 import { MESSAGES_TAB_STORAGE_KEY, messageIdOf } from '@/lib/messages/routes';
+import { useCommunityStore } from '@/lib/messages/community-store';
 import { useFeedbackStore } from '@/lib/messages/feedback-store';
 import { useMessagesStore } from '@/lib/messages/store';
 import { useAuthStore, useUIStore } from '@/lib/store';
@@ -105,9 +110,14 @@ beforeEach(() => {
   api.getFaq.mockResolvedValue(ok({ items: [] }));
   api.getFeedbackList.mockResolvedValue(ok({ items: [], next_before: null }));
   api.markSystemMessagesRead.mockResolvedValue({ success: true, status: 204 });
+  api.getCommunityReminders.mockResolvedValue(page([]));
+  api.getMyGroups.mockResolvedValue(ok({ items: [] }));
+  api.getGroupRequests.mockResolvedValue(ok({ items: [] }));
+  api.getCommunityProfile.mockResolvedValue({ success: false, status: 500 });
   window.localStorage.clear();
   useMessagesStore.getState().reset();
   useFeedbackStore.getState().reset();
+  useCommunityStore.getState().reset();
   useUIStore.setState({ toast: null, isTelegramMiniApp: false });
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -186,13 +196,19 @@ describe('the three tabs', () => {
       ['messages.feedback.faq', 'messages.feedback.faqEmpty', true],
       ['messages.feedback.mine', 'messages.feedback.mineEmpty', true],
     ]);
+    // Community asks for its lists when its tab is shown, too.
+    expect(api.getMyGroups).not.toHaveBeenCalled();
+    await click(q('messages-tab-community'));
+    expect(api.getCommunityReminders).toHaveBeenCalledTimes(1);
+    expect(api.getMyGroups).toHaveBeenCalledTimes(1);
     expect(sections('messages-panel-community')).toEqual([
       ['messages.community.reminders', 'messages.community.remindersEmpty', true],
       ['messages.community.boards', 'messages.community.boardsEmpty', true],
       ['messages.community.groups', 'messages.community.groupsEmpty', true],
     ]);
-    // Nothing to tap in Community until its screens exist. Feedback's are in kazi-1603-feedback.test.tsx.
-    expect(q('messages-panel-community')?.querySelector('a, button')).toBeNull();
+    // Public boards do not exist yet: nothing to tap there. The other sections' rows are in
+    // kazi-1603-community.test.tsx, Feedback's in kazi-1603-feedback.test.tsx.
+    expect(q('messages-community-boards')?.querySelector('a, button')).toBeNull();
   });
 });
 

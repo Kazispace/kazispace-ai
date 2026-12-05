@@ -195,6 +195,9 @@ export async function apiRequest<T>(
           ? 'REGION_ACCOUNT_NOT_FOUND'
           : errorCode,
         status: response.status,
+        ...(typeof detail === 'object' && detail !== null && !Array.isArray(detail)
+          ? { errorDetail: detail as Record<string, unknown> }
+          : {}),
         ...(retryAfter != null ? { retryAfter } : {}),
       };
     }

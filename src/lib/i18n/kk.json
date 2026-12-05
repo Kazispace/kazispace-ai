@@ -834,7 +834,127 @@
 			"boardsEmpty": "Әзірге жалпы бөлімдер жоқ.",
 			"groups": "Топтар",
 			"groupsEmpty": "Сіз әлі ешбір топқа қосылмадыңыз.",
-			"popularNew": "Топтарыңызда жаңа танымал жазбалар бар"
+			"popularNew": "Топтарыңызда жаңа танымал жазбалар бар",
+			"name": {
+				"title": "Community name",
+				"hint": "2 to 24 characters. Others see this name on your posts and comments.",
+				"save": "Save",
+				"invalid": "Use 2 to 24 characters.",
+				"taken": "This name is taken."
+			},
+			"deletedAccount": "Deleted account",
+			"group": {
+				"find": "Find a group",
+				"search": "Search groups",
+				"kind": {
+					"university": "University",
+					"city": "City or region"
+				},
+				"noneFound": "No groups found.",
+				"members": "{count} members",
+				"rules": "Group rules",
+				"join": "Join",
+				"ask": "Ask to join",
+				"waiting": "Waiting for approval",
+				"leave": "Leave group",
+				"leaveTitle": "Leave this group?",
+				"leaveBody": "Your posts and comments stay in the group.",
+				"leaveYes": "Leave",
+				"leaveNo": "Cancel",
+				"limit": "You are already in {group}. Leave it to join another group of this type.",
+				"limitUnnamed": "You are already in a group of this type. Leave it to join another.",
+				"removed": "You were removed from this group.",
+				"joinToTakePart": "Join this group to post, comment or like.",
+				"openOther": "Open that group"
+			},
+			"request": {
+				"new": "Ask for a new group",
+				"title": "Ask for a new group",
+				"send": "Send request",
+				"waiting": "Waiting for review",
+				"rejected": "Not approved",
+				"oneAtATime": "You already have a request waiting for review.",
+				"exists": "A group with this name exists or has already been asked for.",
+				"adultOnly": "Only adults can ask for a new group.",
+				"kind": "Type of group",
+				"name": "Group name",
+				"nameEn": "Name in English (optional)",
+				"region": "Region or city (optional)",
+				"intro": "About the group (optional)"
+			},
+			"post": {
+				"write": "Write a post",
+				"search": "Search this group",
+				"filter": {
+					"all": "All",
+					"popular": "Popular"
+				},
+				"kind": {
+					"question": "Question",
+					"share": "Share",
+					"checkin": "Check-in",
+					"buddy": "Study partner"
+				},
+				"popular": "Popular",
+				"none": "No posts yet.",
+				"gone": "This post is no longer available.",
+				"form": {
+					"title": "New post",
+					"send": "Post",
+					"purpose": "This group is for learning English.",
+					"kind": "Type of post",
+					"text": "Your post",
+					"pictures": "Add pictures",
+					"removePicture": "Remove picture",
+					"record": "Record",
+					"stopRecording": "Stop",
+					"removeRecording": "Remove recording",
+					"recordHint": "One recording, up to {seconds} seconds",
+					"discardTitle": "Discard this post?"
+				},
+				"like": "Like",
+				"comments": "Comments",
+				"save": "Save",
+				"openImage": "Open picture"
+			},
+			"comment": {
+				"placeholder": "Add a comment",
+				"replyTo": "Reply to {name}",
+				"reply": "Reply",
+				"cancelReply": "Cancel reply",
+				"none": "No comments yet."
+			},
+			"saved": "Saved posts",
+			"savedNone": "No saved posts yet.",
+			"deleteTitle": "Delete this?",
+			"deleteBody": "This cannot be undone.",
+			"deleteYes": "Delete",
+			"deleteNo": "Cancel",
+			"report": {
+				"title": "Report",
+				"reason": {
+					"offTopic": "Not about learning English",
+					"politics": "Politics or social disputes",
+					"ads": "Advertising",
+					"dating": "Dating or flirting",
+					"harassment": "Harassment",
+					"other": "Other"
+				},
+				"note": "Add a note (optional)",
+				"send": "Send report",
+				"done": "Thanks. We will take a look."
+			},
+			"review": {
+				"pending": "Waiting for review. Only you can see this.",
+				"rejected": "Not approved. Only you can see this.",
+				"hidden": "Hidden by KaziSpace. Only you can see this."
+			},
+			"error": {
+				"ageRequired": "Add your birth year and month to post or comment.",
+				"muted": "You cannot post or comment until {time}.",
+				"rate": "You have written a lot. Please try again later.",
+				"audio": "The recording could not be used. Record up to 60 seconds."
+			}
 		},
 		"unread": "Оқылмаған"
 	},
@@ -971,6 +1091,8 @@
 		}
 	},
 	"common": {
-		"seeAll": "See all"
+		"seeAll": "See all",
+		"cancel": "Cancel",
+		"close": "Close"
 	}
 }

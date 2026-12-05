@@ -96,3 +96,101 @@ export interface FeedbackPage {
   items: FeedbackTicket[];
   next_before: number | null;
 }
+
+// ── Community (messages.md, Community in full) ──────────────────────────────
+
+/** A reminder of Replies and notices: the same fields as a system message. */
+export type CommunityReminder = SystemMessage;
+export type CommunityReminderPage = SystemMessagePage;
+
+export type GroupKind = 'university' | 'city';
+
+/** Who the user is in Community. An app shows what these say and works nothing out from the user's age. */
+export interface CommunityProfile {
+  /** The community name, or null before the user has chosen one. */
+  nickname: string | null;
+  /** Read in one place only: whether to offer Ask for a new group (`adult`). */
+  age_band: 'adult' | '14_17' | 'under_14' | null;
+  /** The kinds of post the user may write. */
+  post_kinds: string[];
+  can_post: boolean;
+  muted_until: string | null;
+}
+
+export interface CommunityGroup {
+  id: number;
+  kind: GroupKind | (string & {});
+  name: string;
+  name_en: string | null;
+  country: string | null;
+  region: string | null;
+  intro: string | null;
+  /** The group's rules. Left out of the screen when empty. */
+  announcement: string | null;
+  join_mode: 'open' | 'review' | (string & {});
+  member_count: number;
+  /** `active`: a member. `pending`: asked to join and waiting. Null: neither (a removed user included). */
+  membership: 'active' | 'pending' | null;
+}
+
+export interface CommunityGroupPage {
+  items: CommunityGroup[];
+  next_before: number | null;
+}
+
+/** A request for a new group that waits or was not approved. An approved one is simply one of the user's groups. */
+export interface CommunityGroupRequest {
+  id: number;
+  kind: GroupKind | (string & {});
+  name: string;
+  status: 'pending' | 'rejected' | (string & {});
+  created_at: string;
+}
+
+export interface CommunityAuthor {
+  nickname: string;
+  is_me: boolean;
+  /** The account that wrote this is gone; what it wrote stays. */
+  deleted: boolean;
+}
+
+export type PostKind = 'question' | 'share' | 'checkin' | 'buddy';
+
+export interface CommunityPost {
+  id: number;
+  group_id: number;
+  kind: PostKind | (string & {});
+  text: string;
+  /** Other than `visible`: shown to its author only, with a line under it. */
+  status: 'visible' | 'pending' | 'rejected' | 'hidden' | (string & {});
+  author: CommunityAuthor;
+  images: FeedbackAttachment[];
+  audio: FeedbackAttachment | null;
+  like_count: number;
+  comment_count: number;
+  /** Popular: the server decides it; an app does not count. */
+  hot: boolean;
+  liked: boolean;
+  favorited: boolean;
+  created_at: string;
+}
+
+export interface CommunityPostPage {
+  items: CommunityPost[];
+  next_before: number | null;
+}
+
+export interface CommunityComment {
+  id: number;
+  text: string;
+  status: CommunityPost['status'];
+  author: CommunityAuthor;
+  /** The comment answered, or null: also null when it is one this user cannot see. */
+  reply_to: { id: number; nickname: string } | null;
+  created_at: string;
+}
+
+/** A post in full: its fields and its comments, oldest first. */
+export interface CommunityPostThread extends CommunityPost {
+  comments: CommunityComment[];
+}

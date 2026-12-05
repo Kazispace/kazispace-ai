@@ -1400,7 +1400,127 @@
 			"boardsEmpty": "暂无公共版块。",
 			"groups": "群组",
 			"groupsEmpty": "你还没有加入群组。",
-			"popularNew": "你的群组里有新的热门帖"
+			"popularNew": "你的群组里有新的热门帖",
+			"name": {
+				"title": "社区昵称",
+				"hint": "2 到 24 个字符。别人会在你的帖子和评论上看到这个名字。",
+				"save": "保存",
+				"invalid": "请使用 2 到 24 个字符。",
+				"taken": "这个昵称已被使用。"
+			},
+			"deletedAccount": "已注销的账号",
+			"group": {
+				"find": "查找群组",
+				"search": "搜索群组",
+				"kind": {
+					"university": "大学",
+					"city": "城市或地区"
+				},
+				"noneFound": "没有找到群组。",
+				"members": "{count} 位成员",
+				"rules": "群规",
+				"join": "加入",
+				"ask": "申请加入",
+				"waiting": "等待通过",
+				"leave": "退出群组",
+				"leaveTitle": "退出这个群组？",
+				"leaveBody": "你的帖子和评论会保留在群里。",
+				"leaveYes": "退出",
+				"leaveNo": "取消",
+				"limit": "你已经在「{group}」里。要加入同类的另一个群，请先退出它。",
+				"limitUnnamed": "你已经在一个同类的群组里。要加入另一个，请先退出它。",
+				"removed": "你已被移出这个群组。",
+				"joinToTakePart": "加入这个群组后才能发帖、评论或点赞。",
+				"openOther": "打开那个群组"
+			},
+			"request": {
+				"new": "申请新建群组",
+				"title": "申请新建群组",
+				"send": "提交申请",
+				"waiting": "等待审核",
+				"rejected": "未通过",
+				"oneAtATime": "你已有一个申请在等待审核。",
+				"exists": "同名的群组已存在，或已有人申请。",
+				"adultOnly": "只有成年用户可以申请新建群组。",
+				"kind": "群组类型",
+				"name": "群组名称",
+				"nameEn": "英文名称（选填）",
+				"region": "地区或城市（选填）",
+				"intro": "群组介绍（选填）"
+			},
+			"post": {
+				"write": "发帖",
+				"search": "在本群内搜索",
+				"filter": {
+					"all": "全部",
+					"popular": "热门"
+				},
+				"kind": {
+					"question": "提问",
+					"share": "分享",
+					"checkin": "打卡",
+					"buddy": "找学习搭子"
+				},
+				"popular": "热门",
+				"none": "还没有帖子。",
+				"gone": "这条帖子已不可用。",
+				"form": {
+					"title": "发帖",
+					"send": "发布",
+					"purpose": "这个群组用于学习英语。",
+					"kind": "帖子类型",
+					"text": "帖子内容",
+					"pictures": "添加图片",
+					"removePicture": "移除图片",
+					"record": "录音",
+					"stopRecording": "停止",
+					"removeRecording": "移除录音",
+					"recordHint": "一段录音，最长 {seconds} 秒",
+					"discardTitle": "放弃这篇帖子？"
+				},
+				"like": "赞",
+				"comments": "评论",
+				"save": "收藏",
+				"openImage": "查看图片"
+			},
+			"comment": {
+				"placeholder": "写评论",
+				"replyTo": "回复 {name}",
+				"reply": "回复",
+				"cancelReply": "取消回复",
+				"none": "还没有评论。"
+			},
+			"saved": "我的收藏",
+			"savedNone": "还没有收藏的帖子。",
+			"deleteTitle": "确定删除？",
+			"deleteBody": "删除后无法恢复。",
+			"deleteYes": "删除",
+			"deleteNo": "取消",
+			"report": {
+				"title": "举报",
+				"reason": {
+					"offTopic": "与英语学习无关",
+					"politics": "时政或社会争议",
+					"ads": "广告",
+					"dating": "交友或搭讪",
+					"harassment": "骚扰",
+					"other": "其他"
+				},
+				"note": "补充说明（可选）",
+				"send": "提交举报",
+				"done": "谢谢，我们会查看。"
+			},
+			"review": {
+				"pending": "等待审核。只有你能看到。",
+				"rejected": "未通过审核。只有你能看到。",
+				"hidden": "已被 KaziSpace 隐藏。只有你能看到。"
+			},
+			"error": {
+				"ageRequired": "补填出生年月后才能发帖或评论。",
+				"muted": "{time} 之前你不能发帖或评论。",
+				"rate": "你发布的内容较多，请稍后再试。",
+				"audio": "这段录音无法使用。请录制不超过 60 秒的录音。"
+			}
 		},
 		"unread": "未读"
 	},
@@ -1531,6 +1651,8 @@
 		}
 	},
 	"common": {
-		"seeAll": "See all"
+		"seeAll": "See all",
+		"cancel": "取消",
+		"close": "关闭"
 	}
 }

@@ -7,6 +7,13 @@
 import { apiRequest } from '@/lib/api-client';
 import type { ApiResponse } from '@/types';
 import type {
+  CommunityGroup,
+  CommunityGroupPage,
+  CommunityGroupRequest,
+  CommunityPostPage,
+  CommunityPostThread,
+  CommunityProfile,
+  CommunityReminderPage,
   FaqItem,
   FeedbackPage,
   FeedbackThread,
@@ -129,4 +136,106 @@ export function uploadScreenshot(file: File): Promise<ApiResponse<{ file_id: str
 /** Removes a screenshot that was uploaded and never sent. Never one that was sent. */
 export function deleteScreenshot(fileId: string): Promise<ApiResponse<unknown>> {
   return apiRequest<unknown>(`/api/v1/files/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
+}
+
+// ── Community (messages.md, Community in full) ──────────────────────────────
+
+export const COMMUNITY_NAME_MIN = 2;
+export const COMMUNITY_NAME_MAX = 24;
+export const GROUP_SEARCH_MAX = 60;
+export const GROUP_NAME_MAX = 100;
+export const GROUP_NAME_EN_MAX = 120;
+export const GROUP_REGION_MAX = 64;
+export const GROUP_INTRO_MAX = 2000;
+
+export const COMMUNITY_CODE_NAME_TAKEN = 'mc_nickname_taken';
+export const COMMUNITY_CODE_NAME_REQUIRED = 'mc_nickname_required';
+export const COMMUNITY_CODE_GROUP_LIMIT = 'mc_group_limit';
+export const COMMUNITY_CODE_REMOVED = 'mc_removed';
+export const COMMUNITY_CODE_REQUEST_OPEN = 'mc_group_request_open';
+export const COMMUNITY_CODE_ADULT_ONLY = 'mc_adult_only';
+export const COMMUNITY_CODE_MUTED = 'mc_muted';
+/** With `409` on a request for a new group: a group of this kind and name exists or was asked for. */
+export const COMMUNITY_CODE_BAD_REQUEST = 'mc_bad_request';
+
+function paged(path: string, params: Record<string, string | number | boolean | null | undefined>): string {
+  const query = new URLSearchParams({ limit: String(SYSTEM_PAGE_SIZE) });
+  for (const [key, value] of Object.entries(params)) {
+    if (value != null && value !== '' && value !== false) query.set(key, String(value));
+  }
+  return `${BASE}${path}?${query.toString()}`;
+}
+
+/** Replies and notices: the same paging and the same item fields as System. */
+export function getCommunityReminders(before: number | null): Promise<ApiResponse<CommunityReminderPage>> {
+  return apiRequest<CommunityReminderPage>(paged('/community/notifications', { before }));
+}
+
+/** Marks every reminder read. The server has no way to mark one. */
+export function markCommunityRead(): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/community/read`, { method: 'POST' });
+}
+
+export function getCommunityProfile(): Promise<ApiResponse<CommunityProfile>> {
+  return apiRequest<CommunityProfile>(`${BASE}/profile`);
+}
+
+/** `409 mc_nickname_taken` when another user has the name. */
+export function putCommunityName(nickname: string): Promise<ApiResponse<CommunityProfile>> {
+  return apiRequest<CommunityProfile>(`${BASE}/profile`, { method: 'PUT', body: JSON.stringify({ nickname }) });
+}
+
+/** The groups the user is in or waits for. Asking for this list is what turns the popular-post signal off. */
+export function getMyGroups(): Promise<ApiResponse<{ items: CommunityGroup[] }>> {
+  return apiRequest<{ items: CommunityGroup[] }>(`${BASE}/groups/mine`);
+}
+
+export function getGroupRequests(): Promise<ApiResponse<{ items: CommunityGroupRequest[] }>> {
+  return apiRequest<{ items: CommunityGroupRequest[] }>(`${BASE}/groups/requests`);
+}
+
+export function searchGroups(opts: { kind: string | null; q: string; before: number | null }): Promise<ApiResponse<CommunityGroupPage>> {
+  return apiRequest<CommunityGroupPage>(paged('/groups', { kind: opts.kind, q: opts.q.trim(), before: opts.before }));
+}
+
+export function getGroup(id: number): Promise<ApiResponse<CommunityGroup>> {
+  return apiRequest<CommunityGroup>(`${BASE}/groups/${id}`);
+}
+
+/**
+ * Answers with the group, `membership` among its fields. `409 mc_group_limit` (with `group_id` and
+ * `group_name` of the group in the way, except when two joins land together); `403 mc_removed`.
+ */
+export function joinGroup(id: number): Promise<ApiResponse<CommunityGroup>> {
+  return apiRequest<CommunityGroup>(`${BASE}/groups/${id}/join`, { method: 'POST' });
+}
+
+export function leaveGroup(id: number): Promise<ApiResponse<CommunityGroup>> {
+  return apiRequest<CommunityGroup>(`${BASE}/groups/${id}/leave`, { method: 'POST' });
+}
+
+export interface GroupRequestWrite {
+  kind: string;
+  name: string;
+  name_en?: string;
+  region?: string;
+  intro?: string;
+}
+
+export function requestGroup(body: GroupRequestWrite): Promise<ApiResponse<CommunityGroupRequest>> {
+  return apiRequest<CommunityGroupRequest>(`${BASE}/groups/requests`, { method: 'POST', body: JSON.stringify(body) });
+}
+
+export function getGroupPosts(
+  groupId: number,
+  opts: { kind: string | null; hot: boolean; q: string; before: number | null }
+): Promise<ApiResponse<CommunityPostPage>> {
+  return apiRequest<CommunityPostPage>(
+    paged(`/groups/${groupId}/posts`, { kind: opts.kind, hot: opts.hot, q: opts.q.trim(), before: opts.before })
+  );
+}
+
+/** `404` for a post that is gone, or that this user may not see. */
+export function getPost(id: number): Promise<ApiResponse<CommunityPostThread>> {
+  return apiRequest<CommunityPostThread>(`${BASE}/posts/${id}`);
 }
