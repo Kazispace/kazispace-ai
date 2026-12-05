@@ -21,6 +21,7 @@ import {
   FEEDBACK_TEXT_MAX,
   addFeedbackMessage,
   closeFeedback,
+  deleteScreenshot,
   getFeedback,
 } from '@/lib/messages/api';
 import { useFeedbackStore } from '@/lib/messages/feedback-store';
@@ -41,12 +42,15 @@ import type { FeedbackAttachment, FeedbackThread as Thread } from '@/types/messa
 /** Image addresses stop working 15 minutes after the conversation was loaded; a minute is kept in hand. */
 const IMAGE_FRESH_MS = 14 * 60 * 1000;
 
-/** A message the user sent that the server has not answered for yet, or refused. */
+/**
+ * A message the user sent that is not in the conversation as last read: the server has not answered for it
+ * yet, refused it, or took it (`sent`) and the read that would show it has not succeeded yet.
+ */
 interface Pending {
   key: string;
   text: string;
   attachments: string[];
-  state: 'sending' | 'failed';
+  state: 'sending' | 'failed' | 'sent';
 }
 
 const ACTION = 'inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline disabled:opacity-60';
@@ -108,6 +112,8 @@ export function FeedbackThread({ locale, id }: { locale: string; id: number | nu
         if (!opts.fromImage) imageRetried.current = false;
         setThread(res.data);
         setLoad('ready');
+        // What the server took is in this read: it no longer needs its stand-in.
+        setPending((cur) => cur.filter((p) => p.state !== 'sent'));
         // Asking for it marked it read: the row and the counts follow.
         useFeedbackStore.getState().putTicket({ ...ticketOf(res.data), unread: false });
         void useMessagesStore.getState().refreshSummary();
@@ -150,13 +156,16 @@ export function FeedbackThread({ locale, id }: { locale: string; id: number | nu
     const res = await addFeedbackMessage(id, { text: message.text, attachments: message.attachments });
     if (res.success) {
       if (res.data) useFeedbackStore.getState().putTicket(res.data);
-      // The conversation is read again for the message as the server holds it, and its new status.
-      await read();
-      setPending((cur) => cur.filter((p) => p.key !== message.key));
+      // The conversation is read again for the message as the server holds it, and its new status. Until a
+      // read succeeds the message stays on screen as sent, so that it is never in neither list.
+      setPending((cur) => cur.map((p) => (p.key === message.key ? { ...p, state: 'sent' } : p)));
+      void read();
       return;
     }
     if (res.errorCode === FEEDBACK_CODE_CLOSED) {
       setPending((cur) => cur.filter((p) => p.key !== message.key));
+      // The server refused the message, so its screenshots were certainly not sent: they are deleted.
+      for (const fileId of message.attachments) void deleteScreenshot(fileId);
       setUnsent(message.text);
       setRefused('closed');
       void read();
@@ -222,8 +231,13 @@ export function FeedbackThread({ locale, id }: { locale: string; id: number | nu
   const newFeedbackHref = feedbackFormHref(locale, thread?.category ?? null);
   const startNew = () => {
     markNavIntent();
-    // The text the server refused goes with the user to the new-feedback form.
-    if (unsent) useFeedbackStore.getState().setForm({ text: unsent });
+    // The text the server refused goes with the user to the new-feedback form, after anything already being
+    // written there. Where the two do not fit in one feedback, the form keeps what it had.
+    if (!unsent) return;
+    const held = useFeedbackStore.getState().form.text;
+    const carried = held.trim() ? `${held.trimEnd()}\n\n${unsent}` : unsent;
+    if (carried.length <= FEEDBACK_TEXT_MAX) useFeedbackStore.getState().setForm({ text: carried });
+    setUnsent('');
   };
 
   return (
@@ -288,7 +302,7 @@ export function FeedbackThread({ locale, id }: { locale: string; id: number | nu
                   <div className="max-w-[85%] rounded-2xl border border-user-bubble-border bg-user-bubble px-4 py-2 opacity-70">
                     <p className="whitespace-pre-wrap break-words text-base text-workspace-text">{message.text}</p>
                   </div>
-                  {message.state === 'sending' ? (
+                  {message.state === 'sent' ? null : message.state === 'sending' ? (
                     <Loader2 className="mt-1 h-4 w-4 animate-spin text-workspace-muted" aria-hidden />
                   ) : (
                     <span className="mt-1 flex items-center gap-3 text-xs text-feedback-error">

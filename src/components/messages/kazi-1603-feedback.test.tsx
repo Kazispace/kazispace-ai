@@ -492,6 +492,24 @@ describe('a conversation', () => {
     expect(q('feedback-message-pending')).toBeNull();
   });
 
+  it('a reply the server took stays on screen when the read after it fails, until a read succeeds', async () => {
+    await open(thread(12));
+    api.addFeedbackMessage.mockResolvedValue(ok(ticket(12), 201));
+    api.getFeedback.mockResolvedValue(fail(500));
+    await type(reply(), 'hello');
+    await click(sendReply());
+    const kept = q('feedback-message-pending')!;
+    expect(kept.dataset.state).toBe('sent');
+    expect(kept.textContent).toContain('hello');
+    expect(q('feedback-message-retry')).toBeNull();
+
+    api.getFeedback.mockResolvedValue(ok(thread(12, { messages: [message(1), message(2, { sender: 'staff' }), message(3, { text: 'hello' })] })));
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await settle();
+    expect(q('feedback-message-pending')).toBeNull();
+    expect(all('feedback-message')).toHaveLength(3);
+  });
+
   it('closed meanwhile: the app says so, shows it closed, and carries the unsent text to new feedback', async () => {
     await open(thread(12));
     api.addFeedbackMessage.mockResolvedValue(fail(409, 'mc_ticket_closed'));
@@ -505,6 +523,36 @@ describe('a conversation', () => {
     expect(again.getAttribute('href')).toBe('/en/messages/feedback/new?category=bug');
     await click(again);
     expect(useFeedbackStore.getState().form.text).toBe('still broken');
+    expect(api.deleteScreenshot).not.toHaveBeenCalled();
+  });
+
+  it('closed meanwhile: the refused reply\'s screenshots are deleted, and its text goes after what the form held', async () => {
+    useFeedbackStore.getState().setForm({ text: 'half written' });
+    await open(thread(12));
+    api.addFeedbackMessage.mockResolvedValue(fail(409, 'mc_ticket_closed'));
+    api.getFeedback.mockResolvedValue(ok(thread(12, { status: 'closed' })));
+    await pick([png()]);
+    await type(reply(), 'still broken');
+    await click(sendReply());
+    expect(api.deleteScreenshot).toHaveBeenCalledTimes(1);
+    expect(api.deleteScreenshot).toHaveBeenCalledWith('file-1');
+    await click(q('feedback-closed-new'));
+    expect(useFeedbackStore.getState().form.text).toBe('half written\n\nstill broken');
+    // A second tap does not add it again.
+    await click(q('feedback-closed-new'));
+    expect(useFeedbackStore.getState().form.text).toBe('half written\n\nstill broken');
+  });
+
+  it('closed meanwhile: where the form\'s text and the reply do not fit together, the form keeps its own', async () => {
+    const held = 'x'.repeat(1995);
+    useFeedbackStore.getState().setForm({ text: held });
+    await open(thread(12));
+    api.addFeedbackMessage.mockResolvedValue(fail(409, 'mc_ticket_closed'));
+    api.getFeedback.mockResolvedValue(ok(thread(12, { status: 'closed' })));
+    await type(reply(), 'still broken');
+    await click(sendReply());
+    await click(q('feedback-closed-new'));
+    expect(useFeedbackStore.getState().form.text).toBe(held);
   });
 
   it('Close feedback asks first; closed, there is no reply area and no Close', async () => {
