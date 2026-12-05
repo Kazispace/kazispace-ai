@@ -296,7 +296,7 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
       {post && visible ? (
         <footer className="shrink-0 border-t border-workspace-border" data-testid="post-footer">
           <div className="mx-auto w-full max-w-content px-4 py-3">
-            {group == null && !groupFailed ? null : !member ? (
+            {group == null && !groupFailed ? null : group && !member ? (
               <JoinToTakePart group={group} busy={joining.busy} removed={joining.removed} onJoin={() => void joining.join(group)} />
             ) : block === 'muted' ? (
               <MutedLine locale={locale} until={profile?.muted_until ?? null} />
