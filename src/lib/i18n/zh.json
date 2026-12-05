@@ -1529,5 +1529,8 @@
 			"clearYes": "清除",
 			"clearNo": "取消"
 		}
+	},
+	"common": {
+		"seeAll": "See all"
 	}
 }

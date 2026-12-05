@@ -938,5 +938,8 @@
 			"clearYes": "Clear",
 			"clearNo": "Cancel"
 		}
+	},
+	"common": {
+		"seeAll": "See all"
 	}
 }

@@ -43,3 +43,56 @@ export interface SystemMessagePage {
   /** Sent back as `before` for the next page; null on the last one. */
   next_before: number | null;
 }
+
+/** Feedback (messages.md, Feedback in full). The server's field for the kind is `category`. */
+export type FeedbackCategory = 'bug' | 'suggestion' | 'question' | 'experience' | 'course_ai' | 'other';
+export type FeedbackStatus = 'open' | 'in_progress' | 'replied' | 'closed';
+
+export interface FaqItem {
+  id: number;
+  category: FeedbackCategory | (string & {});
+  question: string;
+  answer: string;
+}
+
+/** One feedback, as a row of My feedback. `closed_by` is not used by an app. */
+export interface FeedbackTicket {
+  id: number;
+  category: FeedbackCategory | (string & {});
+  /** A value this app does not know is shown raw, with the look of Waiting, and the conversation is read-only. */
+  status: FeedbackStatus | (string & {});
+  /** The first 80 characters of what the user wrote. */
+  subject: string;
+  /** Staff replied and the user has not opened it. */
+  unread: boolean;
+  created_at: string;
+  last_message_at: string;
+  closed_at: string | null;
+}
+
+export interface FeedbackAttachment {
+  /** A file id: text, unlike the ids of messages and feedback. */
+  id: string;
+  mime_type: string | null;
+  /** Null when the image is gone. Stops working 15 minutes after the conversation was loaded. */
+  url: string | null;
+}
+
+/** `staff_name` is not used by an app. */
+export interface FeedbackMessage {
+  id: number;
+  sender: 'user' | 'staff' | (string & {});
+  text: string;
+  attachments: FeedbackAttachment[];
+  created_at: string;
+}
+
+/** A conversation: the row's fields and its messages, oldest first. */
+export interface FeedbackThread extends FeedbackTicket {
+  messages: FeedbackMessage[];
+}
+
+export interface FeedbackPage {
+  items: FeedbackTicket[];
+  next_before: number | null;
+}

@@ -17,11 +17,32 @@ export function systemMessageHref(locale: string, id: number): string {
 }
 
 /**
- * The id in a message's address. The server's ids are whole numbers and the rows the app holds carry them as
- * numbers, so the address is read back as one; anything else names no message.
+ * The id in the address of a message, a question or a feedback. The server's ids are whole numbers and the rows the app holds carry them as
+ * numbers, so the address is read back as one; anything else names no message. The same holds for a
+ * question and for a feedback.
  */
-export function systemMessageIdOf(param: string): number | null {
+export function messageIdOf(param: string): number | null {
   return /^[1-9]\d{0,15}$/.test(param) ? Number(param) : null;
+}
+
+/** The whole list of frequently asked questions (the tab shows the first five). */
+export function faqListHref(locale: string): string {
+  return `/${locale}/messages/feedback/faq`;
+}
+
+/** An answer. `from=form` when opened from Writing feedback: back returns there with everything kept. */
+export function faqAnswerHref(locale: string, id: number, opts: { fromForm?: boolean } = {}): string {
+  return `/${locale}/messages/feedback/faq/${id}${opts.fromForm ? '?from=form' : ''}`;
+}
+
+/** Writing feedback, with a kind already chosen when opened from an answer. */
+export function feedbackFormHref(locale: string, category?: string | null): string {
+  return `/${locale}/messages/feedback/new${category ? `?category=${encodeURIComponent(category)}` : ''}`;
+}
+
+/** A conversation: one feedback. */
+export function feedbackThreadHref(locale: string, id: number): string {
+  return `/${locale}/messages/feedback/${id}`;
 }
 
 /** Notification settings: a sub-screen of Me (messages.md, Notification settings in Me). */

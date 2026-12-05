@@ -25,6 +25,12 @@ vi.mock('@/lib/scenario/api', async (orig) => ({
   getScenarioHome: scenarioHome,
 }));
 
+// Messages asks its server for nothing here: every answer is "switched off".
+vi.mock('@/lib/api-client', async (orig) => ({
+  ...(await orig<typeof import('@/lib/api-client')>()),
+  apiRequest: vi.fn(async () => ({ success: false, status: 404 })),
+}));
+
 import { MessagesPage } from '@/components/destinations/messages-page';
 import { ScenesPage } from '@/components/destinations/scenes-page';
 
