@@ -10,6 +10,7 @@ import type {
   CommunityGroup,
   CommunityGroupPage,
   CommunityGroupRequest,
+  CommunityPost,
   CommunityPostPage,
   CommunityPostThread,
   CommunityProfile,
@@ -238,4 +239,74 @@ export function getGroupPosts(
 /** `404` for a post that is gone, or that this user may not see. */
 export function getPost(id: number): Promise<ApiResponse<CommunityPostThread>> {
   return apiRequest<CommunityPostThread>(`${BASE}/posts/${id}`);
+}
+
+// ── Community: writing (messages.md, Writing a post, A post, Reporting) ─────
+
+export const POST_TEXT_MAX = 2000;
+export const POST_PICTURES_MAX = 4;
+export const POST_RECORDING_MAX_SECONDS = 60;
+/** What the server takes for a recording. An app offers only its own recorder, which produces one of these. */
+export const POST_RECORDING_TYPES: readonly string[] = ['audio/webm', 'audio/ogg', 'audio/mpeg'];
+export const REPORT_NOTE_MAX = 300;
+export const REPORT_REASONS = ['off_topic', 'politics', 'ads', 'dating', 'harassment', 'other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export const COMMUNITY_CODE_AGE_REQUIRED = 'mc_age_required';
+export const COMMUNITY_CODE_RATE = 'mc_rate_limited';
+export const COMMUNITY_CODE_NOT_MEMBER = 'mc_not_member';
+export const COMMUNITY_CODE_MINOR_KIND = 'mc_minor_post_kind';
+
+export interface PostWrite {
+  kind: string;
+  text: string;
+  /** Ids of uploaded pictures, or one uploaded recording: never both. */
+  images?: string[];
+  audio?: string;
+}
+
+/** Answers with the post; its `status` says whether others see it yet. */
+export function createPost(groupId: number, body: PostWrite): Promise<ApiResponse<CommunityPost>> {
+  return apiRequest<CommunityPost>(`${BASE}/groups/${groupId}/posts`, { method: 'POST', body: JSON.stringify(body) });
+}
+
+/** The user's own post only. */
+export function deletePost(id: number): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/posts/${id}`, { method: 'DELETE' });
+}
+
+export type PostMark = 'like' | 'favorite';
+/** Like or save, on or off. Doing it twice changes nothing. The answer has `like_count` and the new state. */
+export function setPostMark(
+  id: number,
+  mark: PostMark,
+  on: boolean
+): Promise<ApiResponse<{ like_count: number; like?: boolean; favorite?: boolean }>> {
+  return apiRequest(`${BASE}/posts/${id}/${mark}`, { method: on ? 'POST' : 'DELETE' });
+}
+
+/** The posts the user saved and can still read. */
+export function getFavorites(before: number | null): Promise<ApiResponse<CommunityPostPage>> {
+  return apiRequest<CommunityPostPage>(paged('/favorites', { before }));
+}
+
+/** The answer's `status` says whether others see the comment yet. It does not carry `reply_to`. */
+export function createComment(
+  postId: number,
+  body: { text: string; reply_to?: number }
+): Promise<ApiResponse<{ id: number; status: string }>> {
+  return apiRequest(`${BASE}/posts/${postId}/comments`, { method: 'POST', body: JSON.stringify(body) });
+}
+
+export function deleteComment(id: number): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/comments/${id}`, { method: 'DELETE' });
+}
+
+/** Once per item. Reporting again changes nothing and answers the same. */
+export function reportItem(
+  target: 'post' | 'comment',
+  id: number,
+  body: { reason: ReportReason; note?: string }
+): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/${target === 'post' ? 'posts' : 'comments'}/${id}/report`, { method: 'POST', body: JSON.stringify(body) });
 }

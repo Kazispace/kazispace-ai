@@ -663,7 +663,7 @@ describe('a group\'s posts', () => {
     expect(q('community-avatar')?.textContent).toBe('');
   });
 
-  it('the user\'s own post that others cannot see: its line under it, and no counts', async () => {
+  it('the user\'s own post that others cannot see: its line under it, and no actions', async () => {
     api.getGroupPosts.mockResolvedValue(
       page([post(1, { status: 'pending' }), post(2, { status: 'rejected' }), post(3, { status: 'hidden' }), post(4)])
     );
@@ -675,7 +675,7 @@ describe('a group\'s posts', () => {
       'messages.community.review.hidden',
       null,
     ]);
-    expect(cards.map((c) => q('post-counts', c) != null)).toEqual([false, false, false, true]);
+    expect(cards.map((c) => q('post-actions', c) != null)).toEqual([false, false, false, true]);
   });
 
   it('pictures as thumbnails, or one audio player', async () => {
@@ -719,7 +719,7 @@ describe('a group\'s posts', () => {
     act(() => root.unmount());
     root = createRoot(container);
 
-    useCommunityStore.getState().setProfile(profile({ age_band: '14_17', post_kinds: ['question'] }));
+    api.getCommunityProfile.mockResolvedValue(ok(profile({ age_band: '14_17', post_kinds: ['question'] })));
     await open();
     expect(q('post-filter-buddy')).toBeNull();
     expect(q('post-filter-share')).toBeTruthy();

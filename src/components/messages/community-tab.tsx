@@ -11,7 +11,7 @@ import { MarkAllReminders, ReminderRows } from '@/components/messages/community-
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { useCommunityStore } from '@/lib/messages/community-store';
-import { communityRemindersHref, groupFindHref, groupHref } from '@/lib/messages/routes';
+import { communityRemindersHref, groupFindHref, groupHref, savedPostsHref } from '@/lib/messages/routes';
 import { useMessagesStore } from '@/lib/messages/store';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import type { CommunityGroup } from '@/types/messages';
@@ -164,6 +164,12 @@ function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean;
         <li>
           <Link href={groupFindHref(locale)} onClick={() => markNavIntent()} data-testid="community-group-find" className={ROW}>
             <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.group.find')}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
+          </Link>
+        </li>
+        <li>
+          <Link href={savedPostsHref(locale)} onClick={() => markNavIntent()} data-testid="community-saved-row" className={ROW}>
+            <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.saved')}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
           </Link>
         </li>

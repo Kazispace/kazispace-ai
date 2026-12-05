@@ -17,12 +17,15 @@ export function ScreenshotStrip({
   list,
   disabled = false,
   onRefused,
+  labels,
 }: {
   shots: readonly Screenshot[];
   list: ScreenshotList;
   disabled?: boolean;
   /** A file was of another type, over the size, or over the count: the app refused it before uploading. */
   onRefused: () => void;
+  /** The words for adding and removing, where these are not screenshots (a post's pictures). */
+  labels?: { add: string; remove: string };
 }) {
   const t = useTranslations('messages');
   const tStates = useTranslations('states');
@@ -58,7 +61,7 @@ export function ScreenshotStrip({
           ) : null}
           <button
             type="button"
-            aria-label={t('feedback.form.removeScreenshot')}
+            aria-label={labels?.remove ?? t('feedback.form.removeScreenshot')}
             onClick={() => list.remove(shot.key)}
             disabled={disabled}
             data-testid="screenshot-remove"
@@ -72,8 +75,8 @@ export function ScreenshotStrip({
         <>
           <button
             type="button"
-            aria-label={t('feedback.form.addScreenshot')}
-            title={t('feedback.form.addScreenshot')}
+            aria-label={labels?.add ?? t('feedback.form.addScreenshot')}
+            title={labels?.add ?? t('feedback.form.addScreenshot')}
             onClick={() => input.current?.click()}
             disabled={disabled}
             data-testid="screenshot-add"

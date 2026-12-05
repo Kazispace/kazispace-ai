@@ -1,14 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Heart, ImageOff, MessageCircle } from 'lucide-react';
+import { ImageOff } from 'lucide-react';
 
 import { CommunityAvatar, ReviewLine, authorName, postKindName } from '@/components/messages/community-parts';
+import { PostActions } from '@/components/messages/post-actions';
+import type { PostMark } from '@/lib/messages/api';
 import { formatRowTime } from '@/lib/messages/format';
 import { postHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
-import { cn } from '@/lib/utils';
 import type { CommunityAuthor, CommunityPost, FeedbackAttachment } from '@/types/messages';
 
 /** Who wrote it and when: avatar, community name, time. No phone number, real name or age, anywhere. */
@@ -101,36 +103,27 @@ export function PostAudio({ audio, onError }: { audio: FeedbackAttachment | null
 }
 
 /**
- * The counts under a post. This part of KAZI-1603 shows them and does not act on them: liking, commenting
- * and saving come with the writing screens. A post that others cannot see has none.
- */
-export function PostCounts({ post }: { post: CommunityPost }) {
-  const t = useTranslations('messages');
-  if (post.status !== 'visible') return null;
-  return (
-    <span className="mt-2 flex items-center gap-5 text-sm text-workspace-secondary" data-testid="post-counts">
-      <span className="inline-flex min-h-11 items-center gap-1.5">
-        <Heart className={cn('h-4 w-4', post.liked && 'fill-current text-feedback-error')} aria-hidden />
-        <span className="sr-only">{t('community.post.like')}</span>
-        <span data-testid="post-like-count">{post.like_count}</span>
-      </span>
-      <span className="inline-flex min-h-11 items-center gap-1.5">
-        <MessageCircle className="h-4 w-4" aria-hidden />
-        <span className="sr-only">{t('community.post.comments')}</span>
-        <span data-testid="post-comment-count">{post.comment_count}</span>
-      </span>
-    </span>
-  );
-}
-
-/**
- * A post in a group's list (messages.md, Posts): author, kind, up to six lines of text, its pictures or its
- * recording, its counts, and the review line on the user's own post that others cannot see. A tap opens it.
+ * A post in a list (messages.md, Posts): author, kind, up to six lines of text, its pictures or its
+ * recording, its actions (Like, comments, Save), and the review line on the user's own post that others cannot see. A tap opens it.
  *
  * A recording's address is first used when the user presses play, which can be after it has expired:
  * `onMediaError` lets the list read itself again for new addresses.
  */
-export function PostCard({ locale, post, onMediaError }: { locale: string; post: CommunityPost; onMediaError?: () => void }) {
+export function PostCard({
+  locale,
+  post,
+  onMark,
+  onMediaError,
+  notice,
+}: {
+  locale: string;
+  post: CommunityPost;
+  /** Like or Save, acting in place. */
+  onMark: (mark: PostMark) => void;
+  onMediaError?: () => void;
+  /** Shown under the actions: "Join this group to post, comment or like", after a like that needs membership. */
+  notice?: ReactNode;
+}) {
   return (
     <article data-testid="post-card" data-status={post.status} className="py-4">
       <Link
@@ -145,7 +138,8 @@ export function PostCard({ locale, post, onMediaError }: { locale: string; post:
         <PostPictures images={post.images} />
       </Link>
       <PostAudio audio={post.audio} onError={onMediaError} />
-      <PostCounts post={post} />
+      <PostActions locale={locale} post={post} onMark={onMark} />
+      {notice}
       <ReviewLine status={post.status} />
     </article>
   );
