@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ImageOff, Loader2, Send, X } from 'lucide-react';
+import { ImageOff, Loader2, Send } from 'lucide-react';
 
 import { feedbackCategoryName, isFeedbackWritable } from '@/components/messages/feedback-kind';
 import { FeedbackStatusLabel } from '@/components/messages/feedback-status-label';
+import { ImageViewer } from '@/components/messages/image-viewer';
 import { ScreenshotStrip } from '@/components/messages/screenshot-strip';
 import { BackLink } from '@/components/navigation/back-link';
 import { buttonVariants } from '@/components/ui/button';
@@ -443,43 +444,5 @@ function Thumbnail({
       {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived signed address, not an asset */}
       <img src={attachment.url} alt="" onError={onError} className="h-full w-full object-cover" />
     </button>
-  );
-}
-
-/** A screenshot, full screen. Escape, the close button, or a tap outside the image closes it. */
-function ImageViewer({ url, label, onClose }: { url: string; label: string; onClose: () => void }) {
-  // The app's existing word for closing an overlay.
-  const tPaywall = useTranslations('paywall');
-  const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    button.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      data-testid="feedback-image-viewer"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-    >
-      <button
-        ref={button}
-        type="button"
-        onClick={onClose}
-        aria-label={tPaywall('close')}
-        data-testid="feedback-image-close"
-        className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white"
-      >
-        <X className="h-5 w-5" aria-hidden />
-      </button>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived signed address, not an asset */}
-      <img src={url} alt="" onClick={(event) => event.stopPropagation()} className="max-h-full max-w-full object-contain" />
-    </div>
   );
 }

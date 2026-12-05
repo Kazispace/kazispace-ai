@@ -1,29 +1,181 @@
 'use client';
 
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronRight } from 'lucide-react';
 
-import { MessagesSection } from '@/components/messages/messages-section';
+import { CommunityNameSheet } from '@/components/messages/community-name-sheet';
+import { ACTION, EMPTY_LINE, ROW, Skeleton, groupKindName } from '@/components/messages/community-parts';
+import { MarkAllReminders, ReminderRows } from '@/components/messages/community-reminders';
+import { UnreadDot } from '@/components/messages/unread-dot';
+import { useAuthReady } from '@/hooks/use-auth-ready';
+import { useCommunityStore } from '@/lib/messages/community-store';
+import { communityRemindersHref, groupFindHref, groupHref } from '@/lib/messages/routes';
+import { useMessagesStore } from '@/lib/messages/store';
+import { markNavIntent } from '@/lib/perf/nav-intent';
+import type { CommunityGroup } from '@/types/messages';
+
+/** The tab shows the newest five reminders; See all opens the rest. */
+export const REMINDERS_IN_TAB = 5;
 
 /**
- * The Community tab (messages.md, Tabs: Community): Replies and notices, Public boards, Groups, in this
- * order. Public boards do not exist on the server yet: that section shows its empty line and nothing to tap.
+ * The Community tab (KAZI-1603; messages.md, Tabs: Community and Community in full): Replies and notices,
+ * Public boards, Groups, in this order. A section with nothing in it says so in one line; it is never left
+ * out. Public boards do not exist on the server yet: that section shows its empty line and nothing to tap.
  *
- * KAZI-1603, first part: the sections and their empty lines only. Reminders and groups come with the
- * Community screens; until then nothing here asks the server.
+ * The sections load on their own, when the tab is shown and again each time it is shown anew. While
+ * Messages is switched off on the server they show their empty lines and ask for nothing.
  */
-export function CommunityTab() {
+export function CommunityTab({ locale, active = true }: { locale: string; active?: boolean }) {
   const t = useTranslations('messages');
+  const { ready, authenticated } = useAuthReady();
+  const off = useMessagesStore((s) => s.off);
+  const popularNew = useCommunityStore((s) => s.groups.popularNew);
+  const enabled = ready && authenticated && !off && active;
+  useEffect(() => {
+    if (!enabled) return;
+    const { loadReminders, loadGroups, loadProfile } = useCommunityStore.getState();
+    void loadReminders();
+    void loadGroups();
+    void loadProfile();
+  }, [enabled]);
+  const waiting = !ready || !authenticated;
+
   return (
     <div className="space-y-6">
-      <MessagesSection id="community-reminders" title={t('community.reminders')}>
-        <p className="text-sm text-workspace-secondary">{t('community.remindersEmpty')}</p>
-      </MessagesSection>
-      <MessagesSection id="community-boards" title={t('community.boards')}>
-        <p className="text-sm text-workspace-secondary">{t('community.boardsEmpty')}</p>
-      </MessagesSection>
-      <MessagesSection id="community-groups" title={t('community.groups')}>
-        <p className="text-sm text-workspace-secondary">{t('community.groupsEmpty')}</p>
-      </MessagesSection>
+      <section aria-labelledby="messages-community-reminders" data-testid="messages-community-reminders">
+        <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+          <h2 id="messages-community-reminders" className="text-sm font-semibold text-workspace-text">
+            {t('community.reminders')}
+          </h2>
+          {off ? null : <MarkAllReminders />}
+        </div>
+        <RemindersSection locale={locale} off={off} waiting={waiting} />
+      </section>
+      <section aria-labelledby="messages-community-boards" data-testid="messages-community-boards">
+        <h2 id="messages-community-boards" className="mb-2 text-sm font-semibold text-workspace-text">
+          {t('community.boards')}
+        </h2>
+        <p className={EMPTY_LINE}>{t('community.boardsEmpty')}</p>
+      </section>
+      <section aria-labelledby="messages-community-groups" data-testid="messages-community-groups">
+        <h2 id="messages-community-groups" className="mb-2 flex items-center gap-2 text-sm font-semibold text-workspace-text">
+          {t('community.groups')}
+          {popularNew && !off ? <UnreadDot testId="community-groups-dot" /> : null}
+        </h2>
+        {popularNew && !off ? (
+          <p className="mb-2 text-xs text-workspace-secondary" data-testid="community-popular-new">
+            {t('community.popularNew')}
+          </p>
+        ) : null}
+        <GroupsSection locale={locale} off={off} waiting={waiting} />
+      </section>
     </div>
+  );
+}
+
+function RemindersSection({ locale, off, waiting }: { locale: string; off: boolean; waiting: boolean }) {
+  const t = useTranslations('messages');
+  const tCommon = useTranslations('common');
+  const tStates = useTranslations('states');
+  const reminders = useCommunityStore((s) => s.reminders);
+  if (off) return <p className={EMPTY_LINE}>{t('community.remindersEmpty')}</p>;
+  if (waiting || reminders.load === 'idle' || reminders.load === 'loading') return <Skeleton testId="community-reminders-loading" />;
+  if (reminders.load === 'error') {
+    return (
+      <button type="button" onClick={() => void useCommunityStore.getState().loadReminders()} className={ACTION} data-testid="community-reminders-error">
+        {tStates('retry')}
+      </button>
+    );
+  }
+  if (reminders.items.length === 0) return <p className={EMPTY_LINE}>{t('community.remindersEmpty')}</p>;
+  return (
+    <>
+      <ReminderRows locale={locale} items={reminders.items.slice(0, REMINDERS_IN_TAB)} />
+      {reminders.items.length > REMINDERS_IN_TAB || reminders.next != null ? (
+        <Link href={communityRemindersHref(locale)} onClick={() => markNavIntent()} className={ACTION} data-testid="community-reminders-all">
+          {tCommon('seeAll')}
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
+/** A group's row: its name, its kind and member count, and a chevron; "Waiting for approval" while the user waits. */
+export function GroupRow({ locale, group }: { locale: string; group: CommunityGroup }) {
+  const t = useTranslations('messages');
+  return (
+    <Link href={groupHref(locale, group.id)} onClick={() => markNavIntent()} data-testid="community-group-row" className={ROW}>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-base text-workspace-text">{group.name}</span>
+        <span className="mt-0.5 block truncate text-xs text-workspace-secondary">
+          {groupKindName(t, group.kind)}
+          {' · '}
+          {t('community.group.members', { count: group.member_count })}
+        </span>
+      </span>
+      {group.membership === 'pending' ? (
+        <span className="shrink-0 text-xs text-workspace-secondary" data-testid="community-group-row-waiting">
+          {t('community.group.waiting')}
+        </span>
+      ) : null}
+      <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
+    </Link>
+  );
+}
+
+function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean; waiting: boolean }) {
+  const t = useTranslations('messages');
+  const tStates = useTranslations('states');
+  const groups = useCommunityStore((s) => s.groups);
+  const nickname = useCommunityStore((s) => s.profile?.nickname ?? null);
+  const [naming, setNaming] = useState(false);
+  if (off) return <p className={EMPTY_LINE}>{t('community.groupsEmpty')}</p>;
+  if (waiting || groups.load === 'idle' || groups.load === 'loading') return <Skeleton testId="community-groups-loading" />;
+  if (groups.load === 'error') {
+    return (
+      <button type="button" onClick={() => void useCommunityStore.getState().loadGroups()} className={ACTION} data-testid="community-groups-error">
+        {tStates('retry')}
+      </button>
+    );
+  }
+  return (
+    <>
+      {groups.items.length === 0 && groups.requests.length === 0 ? <p className={EMPTY_LINE}>{t('community.groupsEmpty')}</p> : null}
+      <ul className="divide-y divide-workspace-border">
+        {groups.items.map((group) => (
+          <li key={`group-${group.id}`}>
+            <GroupRow locale={locale} group={group} />
+          </li>
+        ))}
+        {/* A request for a new group that waits or was not approved: listed with its status, and opens nothing. */}
+        {groups.requests.map((request) => (
+          <li key={`request-${request.id}`} data-testid="community-request-row" data-status={request.status} className="flex min-h-11 items-center gap-3 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-base text-workspace-text">{request.name}</span>
+              <span className="mt-0.5 block truncate text-xs text-workspace-secondary">{groupKindName(t, request.kind)}</span>
+            </span>
+            <span className="shrink-0 text-xs text-workspace-secondary">
+              {request.status === 'rejected' ? t('community.request.rejected') : t('community.request.waiting')}
+            </span>
+          </li>
+        ))}
+        <li>
+          <Link href={groupFindHref(locale)} onClick={() => markNavIntent()} data-testid="community-group-find" className={ROW}>
+            <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.group.find')}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
+          </Link>
+        </li>
+        <li>
+          <button type="button" onClick={() => setNaming(true)} data-testid="community-name-row" className={ROW}>
+            <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.name.title')}</span>
+            {nickname ? <span className="max-w-[50%] shrink-0 truncate text-sm text-workspace-secondary">{nickname}</span> : null}
+            <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
+          </button>
+        </li>
+      </ul>
+      <CommunityNameSheet open={naming} onClose={() => setNaming(false)} />
+    </>
   );
 }

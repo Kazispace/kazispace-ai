@@ -45,6 +45,40 @@ export function feedbackThreadHref(locale: string, id: number): string {
   return `/${locale}/messages/feedback/${id}`;
 }
 
+// ── Community (messages.md, Community in full) ──────────────────────────────
+
+/** Every reminder of Replies and notices (the tab shows the newest five). */
+export function communityRemindersHref(locale: string): string {
+  return `/${locale}/messages/community/notifications`;
+}
+
+export function groupFindHref(locale: string): string {
+  return `/${locale}/messages/community/groups`;
+}
+
+/** Asking for a new group. */
+export function groupRequestHref(locale: string): string {
+  return `/${locale}/messages/community/groups/new`;
+}
+
+export function groupHref(locale: string, id: number): string {
+  return `/${locale}/messages/community/groups/${id}`;
+}
+
+export function postHref(locale: string, id: number): string {
+  return `/${locale}/messages/community/posts/${id}`;
+}
+
+/**
+ * What a reminder opens (Replies and notices): the app path sent with it, a post or a group. Any other value
+ * is no destination, and the row does not look tappable.
+ */
+export function communityReminderDestination(locale: string, link: string | null): string | null {
+  const match = link ? /^\/messages\/community\/(posts|groups)\/([1-9]\d{0,15})$/.exec(link) : null;
+  if (!match) return null;
+  return match[1] === 'posts' ? postHref(locale, Number(match[2])) : groupHref(locale, Number(match[2]));
+}
+
 /** Notification settings: a sub-screen of Me (messages.md, Notification settings in Me). */
 export const NOTIFICATIONS_SEGMENT = 'notifications';
 export function notificationSettingsHref(locale: string): string {
