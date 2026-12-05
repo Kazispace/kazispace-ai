@@ -28,16 +28,16 @@ interface MessagesState {
   system: {
     load: Load;
     items: SystemMessage[];
-    next: string | null;
+    next: number | null;
     /** The next page: `error` shows Try again under the rows already shown. */
     more: 'idle' | 'loading' | 'error';
   };
   refreshSummary: () => Promise<void>;
   loadSystem: () => Promise<void>;
   loadMoreSystem: () => Promise<void>;
-  markSystemRead: (id: string) => void;
+  markSystemRead: (id: number) => void;
   markAllSystemRead: () => Promise<boolean>;
-  deleteSystem: (id: string) => Promise<boolean>;
+  deleteSystem: (id: number) => Promise<boolean>;
   clearSystem: () => Promise<boolean>;
   reset: () => void;
 }
@@ -87,7 +87,7 @@ export const useMessagesStore = create<MessagesState>((set, get) => ({
 
   loadMoreSystem: async () => {
     const { next, more, load } = get().system;
-    if (load !== 'ready' || !next || more === 'loading') return;
+    if (load !== 'ready' || next == null || more === 'loading') return;
     const at = epoch;
     const seq = systemSeq;
     set((s) => ({ system: { ...s.system, more: 'loading' } }));

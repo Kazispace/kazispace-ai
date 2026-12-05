@@ -14,7 +14,8 @@ export interface MessagesSummary {
 export type SystemMessageCategory = 'learning' | 'reward' | 'activity' | 'announcement' | 'security' | 'account';
 
 export interface SystemMessage {
-  id: string;
+  /** A whole number: the server's ids are integers, in its answers, in `ids` and in the path. */
+  id: number;
   /** A value this app does not know is drawn as an announcement. */
   category: SystemMessageCategory | (string & {});
   title: string;
@@ -29,5 +30,5 @@ export interface SystemMessage {
 export interface SystemMessagePage {
   items: SystemMessage[];
   /** Sent back as `before` for the next page; null on the last one. */
-  next_before: string | null;
+  next_before: number | null;
 }

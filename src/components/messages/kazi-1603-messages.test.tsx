@@ -44,7 +44,8 @@ import { MessagesPage } from '@/components/destinations/messages-page';
 import { MessagesSummarySync } from '@/components/messages/messages-summary-sync';
 import { SystemMessageScreen } from '@/components/messages/system-message-screen';
 import { BottomTabBar } from '@/components/navigation/bottom-tab-bar';
-import { MESSAGES_TAB_STORAGE_KEY } from '@/lib/messages/routes';
+import SystemMessagePage from '@/app/[locale]/(workspace)/messages/system/[id]/page';
+import { MESSAGES_TAB_STORAGE_KEY, systemMessageIdOf } from '@/lib/messages/routes';
 import { useMessagesStore } from '@/lib/messages/store';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import type { MessagesSummary, SystemMessage } from '@/types/messages';
@@ -57,7 +58,7 @@ const summary = (system = 0, feedback = 0, community = 0, hot = false): Messages
   community: { unread: community, hot_new: hot },
   total_unread: system + feedback + community,
 });
-const msg = (id: string, over: Partial<SystemMessage> = {}): SystemMessage => ({
+const msg = (id: number, over: Partial<SystemMessage> = {}): SystemMessage => ({
   id,
   category: 'learning',
   title: `title ${id}`,
@@ -68,7 +69,7 @@ const msg = (id: string, over: Partial<SystemMessage> = {}): SystemMessage => ({
   created_at: '2026-12-01T08:00:00Z',
   ...over,
 });
-const page = (items: SystemMessage[], next: string | null = null) => ok({ items, next_before: next });
+const page = (items: SystemMessage[], next: number | null = null) => ok({ items, next_before: next });
 
 let container: HTMLDivElement;
 let root: Root;
@@ -209,7 +210,7 @@ describe('Messages switched off on the server', () => {
 
   it('the summary failing any other way: no dots, and the list still loads', async () => {
     api.getMessagesSummary.mockResolvedValue(fail(500));
-    api.getSystemMessages.mockResolvedValue(page([msg('a')]));
+    api.getSystemMessages.mockResolvedValue(page([msg(1)]));
     await render(<MessagesPage locale="en" />);
     expect(container.querySelector('[data-testid^="messages-tab-dot-"]')).toBeNull();
     expect(all('messages-system-row')).toHaveLength(1);
@@ -230,7 +231,7 @@ describe('the System tab', () => {
   });
 
   it('a list that cannot be read: Try again, there', async () => {
-    api.getSystemMessages.mockResolvedValueOnce(fail(500)).mockResolvedValueOnce(page([msg('a')]));
+    api.getSystemMessages.mockResolvedValueOnce(fail(500)).mockResolvedValueOnce(page([msg(1)]));
     await render(<MessagesPage locale="en" />);
     await click(q('messages-system-error')?.querySelector('button'));
     expect(all('messages-system-row')).toHaveLength(1);
@@ -238,13 +239,13 @@ describe('the System tab', () => {
 
   it('a row: the kind as the icon\'s name, the title, the text, a dot and "Unread" while unread', async () => {
     api.getSystemMessages.mockResolvedValue(
-      page([msg('a', { category: 'reward' }), msg('b', { read: true, body: null, category: 'something-new' })])
+      page([msg(1, { category: 'reward' }), msg(2, { read: true, body: null, category: 'something-new' })])
     );
     await render(<MessagesPage locale="en" />);
     const [a, b] = all('messages-system-row');
     expect(a.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('messages.system.kind.reward');
-    expect(a.textContent).toContain('title a');
-    expect(a.textContent).toContain('body a');
+    expect(a.textContent).toContain('title 1');
+    expect(a.textContent).toContain('body 1');
     expect(a.querySelector('[data-testid="messages-system-row-dot"]')).toBeTruthy();
     expect(a.querySelector('.sr-only')?.textContent).toBe('messages.unread');
     expect(a.querySelector('a')?.textContent?.startsWith('messages.unread')).toBe(true);
@@ -255,23 +256,23 @@ describe('the System tab', () => {
 
   it('a tap marks the row read at once and opens the message; `/billing` opens the plan page instead', async () => {
     api.getSystemMessages.mockResolvedValue(
-      page([msg('a'), msg('b', { category: 'account', link: '/billing' }), msg('c', { link: '/somewhere/new' })])
+      page([msg(1), msg(2, { category: 'account', link: '/billing' }), msg(3, { link: '/somewhere/new' })])
     );
     await render(<MessagesPage locale="en" />);
     const links = all('messages-system-row').map((row) => row.querySelector('a')!);
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '/en/messages/system/a',
+      '/en/messages/system/1',
       '/en/subscription?return=messages',
       // A destination this app does not know: the message itself.
-      '/en/messages/system/c',
+      '/en/messages/system/3',
     ]);
     await click(links[1]);
-    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: ['b'] });
+    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: [2] });
     expect(all('messages-system-row')[1].getAttribute('data-read')).toBe('true');
   });
 
   it('Mark all as read shows while a row is unread, and goes once none is', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('a'), msg('b')]));
+    api.getSystemMessages.mockResolvedValue(page([msg(1), msg(2)]));
     await render(<MessagesPage locale="en" />);
     await click(q('messages-system-mark-all'));
     expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ all: true });
@@ -280,7 +281,7 @@ describe('the System tab', () => {
   });
 
   it('a message that cannot be deleted has no More button; Delete removes the row with no dialog', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('s', { category: 'security', deletable: false }), msg('a')]));
+    api.getSystemMessages.mockResolvedValue(page([msg(9, { category: 'security', deletable: false }), msg(1)]));
     api.deleteSystemMessage.mockResolvedValue({ success: true, status: 204 });
     await render(<MessagesPage locale="en" />);
     const [security, plain] = all('messages-system-row');
@@ -290,24 +291,24 @@ describe('the System tab', () => {
     await click(more);
     expect(more.getAttribute('aria-expanded')).toBe('true');
     await click(q('messages-system-row-delete'));
-    expect(api.deleteSystemMessage).toHaveBeenCalledWith('a');
+    expect(api.deleteSystemMessage).toHaveBeenCalledWith(1);
     expect(document.querySelector('[role="dialog"], [role="alertdialog"]')).toBeNull();
     expect(all('messages-system-row')).toHaveLength(1);
   });
 
   it('a delete the server refuses: the row comes back, with a toast', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('a'), msg('b')]));
+    api.getSystemMessages.mockResolvedValue(page([msg(1), msg(2)]));
     api.deleteSystemMessage.mockResolvedValue(fail(409, 'mc_security_not_deletable'));
     await render(<MessagesPage locale="en" />);
     await click(all('messages-system-row-more')[0]);
     await click(q('messages-system-row-delete'));
-    expect(all('messages-system-row').map((row) => row.textContent?.includes('title a'))).toEqual([true, false]);
+    expect(all('messages-system-row').map((row) => row.textContent?.includes('title 1'))).toEqual([true, false]);
     expect(useUIStore.getState().toast).toEqual({ message: 'states.retry', type: 'error' });
   });
 
   it('Clear all asks first; on yes the list shows what the server kept', async () => {
-    const security = msg('s', { category: 'security', deletable: false });
-    api.getSystemMessages.mockResolvedValueOnce(page([msg('a'), security])).mockResolvedValue(page([security]));
+    const security = msg(9, { category: 'security', deletable: false });
+    api.getSystemMessages.mockResolvedValueOnce(page([msg(1), security])).mockResolvedValue(page([security]));
     api.clearSystemMessages.mockResolvedValue(ok({}));
     await render(<MessagesPage locale="en" />);
     await click(q('messages-system-clear'));
@@ -323,7 +324,7 @@ describe('the System tab', () => {
   });
 
   it('with only a read Account security message, neither action is offered', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('s', { category: 'security', deletable: false, read: true })]));
+    api.getSystemMessages.mockResolvedValue(page([msg(9, { category: 'security', deletable: false, read: true })]));
     await render(<MessagesPage locale="en" />);
     expect(q('messages-system-clear')).toBeNull();
     expect(q('messages-system-mark-all')).toBeNull();
@@ -331,16 +332,16 @@ describe('the System tab', () => {
 
   it('a later page that fails shows Try again under the rows already shown', async () => {
     api.getSystemMessages
-      .mockResolvedValueOnce(page([msg('a')], 'cur'))
+      .mockResolvedValueOnce(page([msg(1)], 77))
       .mockResolvedValueOnce(fail(500))
-      .mockResolvedValueOnce(page([msg('b')]));
+      .mockResolvedValueOnce(page([msg(2)]));
     await render(<MessagesPage locale="en" />);
     await act(async () => {
       await useMessagesStore.getState().loadMoreSystem();
     });
     expect(all('messages-system-row')).toHaveLength(1);
     await click(q('messages-system-more-retry'));
-    expect(api.getSystemMessages).toHaveBeenLastCalledWith('cur');
+    expect(api.getSystemMessages).toHaveBeenLastCalledWith(77);
     expect(all('messages-system-row')).toHaveLength(2);
     expect(q('messages-system-more')).toBeNull();
   });
@@ -348,15 +349,15 @@ describe('the System tab', () => {
 
 describe('a system message', () => {
   it('is drawn from the row the list holds: kind, title, text with its line breaks, back to Messages', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('a', { body: 'one\ntwo <b>x</b> https://example.com' })]));
+    api.getSystemMessages.mockResolvedValue(page([msg(1, { body: 'one\ntwo <b>x</b> https://example.com' })]));
     await act(async () => {
       await useMessagesStore.getState().loadSystem();
     });
     api.getSystemMessages.mockClear();
-    await render(<SystemMessageScreen locale="en" id="a" />);
+    await render(<SystemMessageScreen locale="en" id={1} />);
     expect(api.getSystemMessages).not.toHaveBeenCalled();
     expect(container.querySelector('h1')?.textContent).toBe('messages.system.kind.learning');
-    expect(container.querySelector('h2')?.textContent).toBe('title a');
+    expect(container.querySelector('h2')?.textContent).toBe('title 1');
     const body = container.querySelector('article p')!;
     expect(body.textContent).toBe('one\ntwo <b>x</b> https://example.com');
     expect(body.className).toContain('whitespace-pre-wrap');
@@ -366,26 +367,48 @@ describe('a system message', () => {
     expect(back.getAttribute('href')).toBe('/en/messages');
     expect(back.getAttribute('aria-label')).toBe('nav.backTo(nav.messages)');
     // Opened at its own address, it is read here.
-    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: ['a'] });
+    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: [1] });
   });
 
   it('opened with no list held, the list is read first; a message not in it sends the app back to Messages', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('a')]));
-    await render(<SystemMessageScreen locale="en" id="gone" />);
+    api.getSystemMessages.mockResolvedValue(page([msg(1)]));
+    await render(<SystemMessageScreen locale="en" id={404} />);
     expect(api.getSystemMessages).toHaveBeenCalledTimes(1);
     expect(router.replace).toHaveBeenCalledWith('/en/messages');
   });
 
-  it('Delete goes back to the list at once; a message that cannot be deleted has no Delete', async () => {
-    api.getSystemMessages.mockResolvedValue(page([msg('a'), msg('s', { category: 'security', deletable: false })]));
+  // #358 R1 (P1): the server's ids are integers and the address carries text. Compared as they came,
+  // `42 === "42"` is false, and the message opened at its own address was never found.
+  it('opened at its own address: the id in the address finds the row, whose id is a number', async () => {
+    api.getSystemMessages.mockResolvedValue(page([msg(42)]));
+    await render(<SystemMessagePage params={{ locale: 'en', id: '42' }} />);
+    expect(container.querySelector('h2')?.textContent).toBe('title 42');
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: [42] });
     api.deleteSystemMessage.mockResolvedValue({ success: true, status: 204 });
-    await render(<SystemMessageScreen locale="en" id="s" />);
-    expect(q('system-message-delete')).toBeNull();
-    await render(<SystemMessageScreen locale="en" id="a" />);
     await click(q('system-message-delete'));
-    expect(api.deleteSystemMessage).toHaveBeenCalledWith('a');
+    expect(api.deleteSystemMessage).toHaveBeenCalledWith(42);
+  });
+
+  it('an address whose id is not a whole number names no message: back to Messages, and nothing is asked for', async () => {
+    expect(['42', '7', 'abc', '4x', '-1', '0', '1.5', '', '1e3'].map(systemMessageIdOf)).toEqual([
+      42, 7, null, null, null, null, null, null, null,
+    ]);
+    await render(<SystemMessagePage params={{ locale: 'en', id: 'abc' }} />);
+    expect(router.replace).toHaveBeenCalledWith('/en/messages');
+    expect(api.getSystemMessages).not.toHaveBeenCalled();
+  });
+
+  it('Delete goes back to the list at once; a message that cannot be deleted has no Delete', async () => {
+    api.getSystemMessages.mockResolvedValue(page([msg(1), msg(9, { category: 'security', deletable: false })]));
+    api.deleteSystemMessage.mockResolvedValue({ success: true, status: 204 });
+    await render(<SystemMessageScreen locale="en" id={9} />);
+    expect(q('system-message-delete')).toBeNull();
+    await render(<SystemMessageScreen locale="en" id={1} />);
+    await click(q('system-message-delete'));
+    expect(api.deleteSystemMessage).toHaveBeenCalledWith(1);
     expect(router.push).toHaveBeenCalledWith('/en/messages');
-    expect(useMessagesStore.getState().system.items.map((m) => m.id)).toEqual(['s']);
+    expect(useMessagesStore.getState().system.items.map((m) => m.id)).toEqual([9]);
   });
 });
 

@@ -12,8 +12,16 @@ export function messagesHref(locale: string): string {
 }
 
 /** A system message as a sub-screen: back to Messages, no tab row. */
-export function systemMessageHref(locale: string, id: string): string {
-  return `/${locale}/messages/system/${encodeURIComponent(id)}`;
+export function systemMessageHref(locale: string, id: number): string {
+  return `/${locale}/messages/system/${id}`;
+}
+
+/**
+ * The id in a message's address. The server's ids are whole numbers and the rows the app holds carry them as
+ * numbers, so the address is read back as one; anything else names no message.
+ */
+export function systemMessageIdOf(param: string): number | null {
+  return /^[1-9]\d{0,15}$/.test(param) ? Number(param) : null;
 }
 
 /**

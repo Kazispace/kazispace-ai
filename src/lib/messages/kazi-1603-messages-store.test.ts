@@ -26,7 +26,7 @@ const summary = (system = 0, feedback = 0, community = 0, hot = false): Messages
   community: { unread: community, hot_new: hot },
   total_unread: system + feedback + community,
 });
-const msg = (id: string, over: Partial<SystemMessage> = {}): SystemMessage => ({
+const msg = (id: number, over: Partial<SystemMessage> = {}): SystemMessage => ({
   id,
   category: 'learning',
   title: `title ${id}`,
@@ -62,22 +62,22 @@ describe('the summary', () => {
 
   it('any other failure: no dots, and the lists still load', async () => {
     api.getMessagesSummary.mockResolvedValue(fail(500));
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a')], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1)], next_before: null }));
     await store().refreshSummary();
     expect(store().off).toBe(false);
     expect(unreadOf(store().summary, 'system')).toBe(false);
     await store().loadSystem();
-    expect(ids()).toEqual(['a']);
+    expect(ids()).toEqual([1]);
   });
 
   it('switched on again, the lists are asked for again', async () => {
     api.getMessagesSummary.mockResolvedValueOnce(fail(404)).mockResolvedValue(ok(summary(1)));
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a')], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1)], next_before: null }));
     await store().refreshSummary();
     await store().refreshSummary();
     expect(store().off).toBe(false);
     await store().loadSystem();
-    expect(ids()).toEqual(['a']);
+    expect(ids()).toEqual([1]);
   });
 
   it("a tab's dot follows its own count; Community's also follows the popular-post signal", () => {
@@ -101,13 +101,13 @@ describe('the summary', () => {
 describe('the System list', () => {
   it('loads 20 at a time and adds the next page once', async () => {
     api.getSystemMessages
-      .mockResolvedValueOnce(ok({ items: [msg('a'), msg('b')], next_before: 'cur' }))
-      .mockResolvedValueOnce(ok({ items: [msg('b'), msg('c')], next_before: null }));
+      .mockResolvedValueOnce(ok({ items: [msg(1), msg(2)], next_before: 77 }))
+      .mockResolvedValueOnce(ok({ items: [msg(2), msg(3)], next_before: null }));
     await store().loadSystem();
     expect(api.getSystemMessages).toHaveBeenLastCalledWith(null);
     await store().loadMoreSystem();
-    expect(api.getSystemMessages).toHaveBeenLastCalledWith('cur');
-    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(api.getSystemMessages).toHaveBeenLastCalledWith(77);
+    expect(ids()).toEqual([1, 2, 3]);
     expect(store().system.next).toBeNull();
     await store().loadMoreSystem();
     expect(api.getSystemMessages).toHaveBeenCalledTimes(2);
@@ -115,53 +115,53 @@ describe('the System list', () => {
 
   it('a page that fails keeps the rows already shown, to try again', async () => {
     api.getSystemMessages
-      .mockResolvedValueOnce(ok({ items: [msg('a')], next_before: 'cur' }))
+      .mockResolvedValueOnce(ok({ items: [msg(1)], next_before: 77 }))
       .mockResolvedValueOnce(fail(500))
-      .mockResolvedValueOnce(ok({ items: [msg('b')], next_before: null }));
+      .mockResolvedValueOnce(ok({ items: [msg(2)], next_before: null }));
     await store().loadSystem();
     await store().loadMoreSystem();
-    expect(store().system).toMatchObject({ load: 'ready', more: 'error', next: 'cur' });
-    expect(ids()).toEqual(['a']);
+    expect(store().system).toMatchObject({ load: 'ready', more: 'error', next: 77 });
+    expect(ids()).toEqual([1]);
     await store().loadMoreSystem();
-    expect(ids()).toEqual(['a', 'b']);
+    expect(ids()).toEqual([1, 2]);
   });
 
   it('a first load that fails is an error; a later reload that fails keeps the rows', async () => {
     api.getSystemMessages.mockResolvedValueOnce(fail(500));
     await store().loadSystem();
     expect(store().system.load).toBe('error');
-    api.getSystemMessages.mockResolvedValueOnce(ok({ items: [msg('a')], next_before: null })).mockResolvedValueOnce(fail(500));
+    api.getSystemMessages.mockResolvedValueOnce(ok({ items: [msg(1)], next_before: null })).mockResolvedValueOnce(fail(500));
     await store().loadSystem();
     await store().loadSystem();
     expect(store().system.load).toBe('ready');
-    expect(ids()).toEqual(['a']);
+    expect(ids()).toEqual([1]);
   });
 
   it('opening a row marks it read at once, sends its id, and asks for the counts again', async () => {
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a'), msg('b', { read: true })], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1), msg(2, { read: true })], next_before: null }));
     await store().loadSystem();
     api.getMessagesSummary.mockClear();
-    store().markSystemRead('a');
+    store().markSystemRead(1);
     expect(store().system.items[0].read).toBe(true);
-    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: ['a'] });
+    expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ ids: [1] });
     await flush();
     expect(api.getMessagesSummary).toHaveBeenCalledTimes(1);
     // Already read: nothing is sent.
-    store().markSystemRead('b');
+    store().markSystemRead(2);
     expect(api.markSystemMessagesRead).toHaveBeenCalledTimes(1);
   });
 
   it('a row stays read on screen when marking it fails', async () => {
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a')], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1)], next_before: null }));
     api.markSystemMessagesRead.mockResolvedValue(fail(500));
     await store().loadSystem();
-    store().markSystemRead('a');
+    store().markSystemRead(1);
     await flush();
     expect(store().system.items[0].read).toBe(true);
   });
 
   it('Mark all as read sends `all`, and puts the rows back if the server refuses', async () => {
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a'), msg('b', { read: true }), msg('c')], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1), msg(2, { read: true }), msg(3)], next_before: null }));
     await store().loadSystem();
     expect(await store().markAllSystemRead()).toBe(true);
     expect(api.markSystemMessagesRead).toHaveBeenCalledWith({ all: true });
@@ -174,38 +174,38 @@ describe('the System list', () => {
   });
 
   it('deleting removes the row at once; a refusal puts it back where it was', async () => {
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a'), msg('b'), msg('c')], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1), msg(2), msg(3)], next_before: null }));
     await store().loadSystem();
     let answer: (v: unknown) => void = () => {};
     api.deleteSystemMessage.mockReturnValue(new Promise((r) => (answer = r)));
-    const pending = store().deleteSystem('b');
-    expect(ids()).toEqual(['a', 'c']);
+    const pending = store().deleteSystem(2);
+    expect(ids()).toEqual([1, 3]);
     answer(fail(409, 'mc_security_not_deletable'));
     expect(await pending).toBe(false);
-    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(ids()).toEqual([1, 2, 3]);
   });
 
   it('deleting a message that is already gone removes the row without an error', async () => {
-    api.getSystemMessages.mockResolvedValue(ok({ items: [msg('a'), msg('b')], next_before: null }));
+    api.getSystemMessages.mockResolvedValue(ok({ items: [msg(1), msg(2)], next_before: null }));
     await store().loadSystem();
     api.deleteSystemMessage.mockResolvedValue(fail(404));
-    expect(await store().deleteSystem('a')).toBe(true);
-    expect(ids()).toEqual(['b']);
+    expect(await store().deleteSystem(1)).toBe(true);
+    expect(ids()).toEqual([2]);
   });
 
   it('Clear all shows what the server kept', async () => {
-    const security = msg('s', { category: 'security', deletable: false });
+    const security = msg(9, { category: 'security', deletable: false });
     api.getSystemMessages
-      .mockResolvedValueOnce(ok({ items: [msg('a'), security], next_before: null }))
+      .mockResolvedValueOnce(ok({ items: [msg(1), security], next_before: null }))
       .mockResolvedValueOnce(ok({ items: [security], next_before: null }));
     await store().loadSystem();
     api.clearSystemMessages.mockResolvedValue(ok({}));
     expect(await store().clearSystem()).toBe(true);
-    expect(ids()).toEqual(['s']);
+    expect(ids()).toEqual([9]);
 
     api.clearSystemMessages.mockResolvedValue(fail(500));
     expect(await store().clearSystem()).toBe(false);
-    expect(ids()).toEqual(['s']);
+    expect(ids()).toEqual([9]);
   });
 });
 

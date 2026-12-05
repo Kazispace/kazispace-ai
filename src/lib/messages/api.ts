@@ -24,20 +24,20 @@ export function getMessagesSummary(): Promise<ApiResponse<MessagesSummary>> {
   return apiRequest<MessagesSummary>(`${BASE}/summary`);
 }
 
-export function getSystemMessages(before: string | null): Promise<ApiResponse<SystemMessagePage>> {
+export function getSystemMessages(before: number | null): Promise<ApiResponse<SystemMessagePage>> {
   const query = new URLSearchParams({ limit: String(SYSTEM_PAGE_SIZE) });
-  if (before) query.set('before', before);
+  if (before != null) query.set('before', String(before));
   return apiRequest<SystemMessagePage>(`${BASE}/notifications?${query.toString()}`);
 }
 
 /** `ids` for the rows opened, or `all: true` for Mark all as read. */
-export function markSystemMessagesRead(what: { ids: string[] } | { all: true }): Promise<ApiResponse<unknown>> {
+export function markSystemMessagesRead(what: { ids: number[] } | { all: true }): Promise<ApiResponse<unknown>> {
   return apiRequest<unknown>(`${BASE}/notifications/read`, { method: 'POST', body: JSON.stringify(what) });
 }
 
 /** Refused with `409 mc_security_not_deletable` for a message that cannot be deleted. */
-export function deleteSystemMessage(id: string): Promise<ApiResponse<unknown>> {
-  return apiRequest<unknown>(`${BASE}/notifications/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export function deleteSystemMessage(id: number): Promise<ApiResponse<unknown>> {
+  return apiRequest<unknown>(`${BASE}/notifications/${id}`, { method: 'DELETE' });
 }
 
 /** Every message that can be deleted goes, read or not; Account security messages stay. */

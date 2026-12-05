@@ -16,11 +16,11 @@ import { useUIStore } from '@/lib/store';
  * A system message (KAZI-1603; messages.md, A message): a sub-screen with back to Messages and no tab row.
  * Drawn from the row the list already holds; there is no request for one message. Opened at its own address
  * with no list held (a reload), the list is read first; a message that is not in it is gone, and the app
- * returns to Messages.
+ * returns to Messages. So does an address whose id is not a whole number (`id` null): it names no message.
  *
  * Plain text: line breaks are kept, nothing in it is a link, no markup is rendered. No reply, like or comment.
  */
-export function SystemMessageScreen({ locale, id }: { locale: string; id: string }) {
+export function SystemMessageScreen({ locale, id }: { locale: string; id: number | null }) {
   const t = useTranslations('messages');
   const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
@@ -35,19 +35,20 @@ export function SystemMessageScreen({ locale, id }: { locale: string; id: string
 
   const enabled = ready && authenticated;
   useEffect(() => {
-    if (enabled && load === 'idle') void loadSystem();
-  }, [enabled, load, loadSystem]);
-  const gone = enabled && load === 'ready' && !message;
+    if (enabled && id != null && load === 'idle') void loadSystem();
+  }, [enabled, id, load, loadSystem]);
+  const gone = id == null || (enabled && load === 'ready' && !message);
   useEffect(() => {
     if (gone) router.replace(messagesHref(locale));
   }, [gone, locale, router]);
   // Opened at its own address, the row was never tapped: it is read here.
   const unread = message != null && !message.read;
   useEffect(() => {
-    if (unread) markSystemRead(id);
+    if (unread && id != null) markSystemRead(id);
   }, [unread, id, markSystemRead]);
 
   const remove = () => {
+    if (id == null) return;
     // The app goes back to the list at once; if the server refuses, the row comes back there.
     void deleteSystem(id).then((ok) => {
       if (!ok) showToast(tStates('retry'), 'error');

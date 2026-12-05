@@ -201,7 +201,7 @@ function SystemRow({ locale, message }: { locale: string; message: SystemMessage
 }
 
 /** The row's More menu. Its one action is Delete: the row goes at once, with no dialog. */
-function RowMore({ id }: { id: string }) {
+function RowMore({ id }: { id: number }) {
   const t = useTranslations('messages');
   const tStates = useTranslations('states');
   const deleteSystem = useMessagesStore((s) => s.deleteSystem);
