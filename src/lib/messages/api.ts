@@ -6,7 +6,7 @@
  */
 import { apiRequest } from '@/lib/api-client';
 import type { ApiResponse } from '@/types';
-import type { MessagesSummary, SystemMessagePage } from '@/types/messages';
+import type { MessagesSummary, NotificationSettings, NotificationSwitch, SystemMessagePage } from '@/types/messages';
 
 const BASE = '/api/v1/messages';
 
@@ -43,4 +43,13 @@ export function deleteSystemMessage(id: number): Promise<ApiResponse<unknown>> {
 /** Every message that can be deleted goes, read or not; Account security messages stay. */
 export function clearSystemMessages(): Promise<ApiResponse<unknown>> {
   return apiRequest<unknown>(`${BASE}/notifications/clear`, { method: 'POST' });
+}
+
+export function getNotificationSettings(): Promise<ApiResponse<NotificationSettings>> {
+  return apiRequest<NotificationSettings>(`${BASE}/settings`);
+}
+
+/** Sends only the switch that changed. Account security is not in the type: an app never sends it. */
+export function putNotificationSetting(name: NotificationSwitch, on: boolean): Promise<ApiResponse<NotificationSettings>> {
+  return apiRequest<NotificationSettings>(`${BASE}/settings`, { method: 'PUT', body: JSON.stringify({ [name]: on }) });
 }

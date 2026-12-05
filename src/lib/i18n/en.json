@@ -63,7 +63,19 @@
 		"billingLoading": "Opening subscription checkout...",
 		"ledgerLoading": "Retrieving credit audit logs...",
 		"linkedAccountsGroupTitle": "Linked accounts",
-		"clearRadioData": "Clear personal radio data"
+		"clearRadioData": "Clear personal radio data",
+		"notifications": "Notifications",
+		"notificationSettings": {
+			"learning": "Learning",
+			"learningHint": "Reports that are ready and practice reminders.",
+			"reward": "Benefits",
+			"rewardHint": "Credits and free uses added to your account.",
+			"activity": "Activities",
+			"activityHint": "Events run by KaziSpace.",
+			"security": "Account security",
+			"securityHint": "Always on, so you know about changes to your account.",
+			"note": "A type you turn off is no longer sent. Announcements and messages about your subscription are always sent."
+		}
 	},
 	"profile": {
 		"birthLabel": "Birth year and month",

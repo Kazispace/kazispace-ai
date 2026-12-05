@@ -63,7 +63,19 @@
 		"billingLoading": "Переход к выбору тарифа...",
 		"ledgerLoading": "Загрузка аудита кредитов...",
 		"linkedAccountsGroupTitle": "Связанные аккаунты",
-		"clearRadioData": "Clear personal radio data"
+		"clearRadioData": "Clear personal radio data",
+		"notifications": "Notifications",
+		"notificationSettings": {
+			"learning": "Обучение",
+			"learningHint": "Готовые отчёты и напоминания о занятиях.",
+			"reward": "Бонусы",
+			"rewardHint": "Кредиты и бесплатные попытки, добавленные на ваш аккаунт.",
+			"activity": "События",
+			"activityHint": "События, которые проводит KaziSpace.",
+			"security": "Безопасность аккаунта",
+			"securityHint": "Всегда включено, чтобы вы знали об изменениях в аккаунте.",
+			"note": "Отключённый тип сообщений больше не отправляется. Объявления и сообщения о подписке отправляются всегда."
+		}
 	},
 	"profile": {
 		"birthLabel": "Год и месяц рождения",

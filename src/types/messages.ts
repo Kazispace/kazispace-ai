@@ -27,6 +27,17 @@ export interface SystemMessage {
   created_at: string;
 }
 
+/** The four switches in Me (messages.md, Notification settings in Me). All on for a new user. */
+export interface NotificationSettings {
+  learning: boolean;
+  reward: boolean;
+  activity: boolean;
+  /** Shown on whatever the server returns, and never sent by an app. */
+  security: boolean;
+}
+/** The switches a user can change. */
+export type NotificationSwitch = 'learning' | 'reward' | 'activity';
+
 export interface SystemMessagePage {
   items: SystemMessage[];
   /** Sent back as `before` for the next page; null on the last one. */

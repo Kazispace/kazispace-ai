@@ -74,7 +74,8 @@ export function subscriptionHref(
 }
 
 /** Sub-screens of Me (profile edit, plan, credits). */
-const ME_SUB_SCREENS = ['profile', 'credits', 'ledger', 'subscription'];
+// `notifications`: the notification settings (KAZI-1603; Messages, Notification settings in Me).
+const ME_SUB_SCREENS = ['profile', 'credits', 'ledger', 'subscription', 'notifications'];
 /** Me and its sub-screens. */
 const ME_SEGMENTS = ['mine', ...ME_SUB_SCREENS];
 
