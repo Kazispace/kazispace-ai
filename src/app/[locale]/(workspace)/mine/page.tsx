@@ -20,6 +20,7 @@ import { LogOut, ChevronRight, LayoutDashboard, CreditCard, Globe, Languages, Wa
 import { NbaActionCard } from "@/components/nba/nba-action-card";
 import { NbaActionCardSkeleton } from "@/components/nba/nba-action-card-skeleton";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
+import { NotificationsRow } from "@/components/messages/notifications-row";
 import { studioHref } from "@/lib/top-level-nav";
 
 interface MinePageProps {
@@ -147,6 +148,9 @@ export default function MinePage({ params }: MinePageProps) {
               <LocaleSwitcher locale={locale} />
             </CardContent>
           </Card>
+          {/* KAZI-1603 (kazispace-ui Messages, Notification settings in Me): shown while Messages is
+              available on the server. */}
+          {isLoggedIn ? <NotificationsRow locale={locale} /> : null}
           {/* Last in Settings (D29): shows while the radio is switched on, whoever the user is. */}
           <ClearRadioDataRow authenticated={isLoggedIn} />
           {/* KAZI-1502 (kazispace-ui scenario-english.md, Practice records: Clearing): for every signed-in user,

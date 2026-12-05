@@ -63,7 +63,19 @@
 		"subscriptionPlansLabel": "Жазылым",
 		"creditsLedgerLabel": "Баланс және тарих",
 		"linkedAccountsGroupTitle": "Байланыстырылған аккаунттар",
-		"clearRadioData": "Clear personal radio data"
+		"clearRadioData": "Clear personal radio data",
+		"notifications": "Notifications",
+		"notificationSettings": {
+			"learning": "Оқу",
+			"learningHint": "Дайын есептер мен жаттығу еске салғыштары.",
+			"reward": "Бонустар",
+			"rewardHint": "Аккаунтыңызға қосылған кредиттер мен тегін мүмкіндіктер.",
+			"activity": "Іс-шаралар",
+			"activityHint": "KaziSpace өткізетін іс-шаралар.",
+			"security": "Аккаунт қауіпсіздігі",
+			"securityHint": "Аккаунттағы өзгерістерді біліп отыруыңыз үшін әрқашан қосулы.",
+			"note": "Өшірілген хабар түрі енді жіберілмейді. Хабарландырулар мен жазылым туралы хабарлар әрқашан жіберіледі."
+		}
 	},
 	"profile": {
 		"title": "Мансап профилін өңдеу",

@@ -63,7 +63,19 @@
 		"subscriptionPlansLabel": "Obuna",
 		"creditsLedgerLabel": "Balans va tarix",
 		"linkedAccountsGroupTitle": "Bog'langan akkauntlar",
-		"clearRadioData": "Clear personal radio data"
+		"clearRadioData": "Clear personal radio data",
+		"notifications": "Notifications",
+		"notificationSettings": {
+			"learning": "O‘qish",
+			"learningHint": "Tayyor hisobotlar va mashg‘ulot eslatmalari.",
+			"reward": "Bonuslar",
+			"rewardHint": "Akkauntingizga qo‘shilgan kreditlar va bepul imkoniyatlar.",
+			"activity": "Tadbirlar",
+			"activityHint": "KaziSpace o‘tkazadigan tadbirlar.",
+			"security": "Akkaunt xavfsizligi",
+			"securityHint": "Akkauntdagi o‘zgarishlardan xabardor bo‘lishingiz uchun doim yoqilgan.",
+			"note": "O‘chirilgan xabar turi endi yuborilmaydi. E’lonlar va obuna haqidagi xabarlar doim yuboriladi."
+		}
 	},
 	"profile": {
 		"title": "Profilni tahrirlash",

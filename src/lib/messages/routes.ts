@@ -24,6 +24,12 @@ export function systemMessageIdOf(param: string): number | null {
   return /^[1-9]\d{0,15}$/.test(param) ? Number(param) : null;
 }
 
+/** Notification settings: a sub-screen of Me (messages.md, Notification settings in Me). */
+export const NOTIFICATIONS_SEGMENT = 'notifications';
+export function notificationSettingsHref(locale: string): string {
+  return `/${locale}/${NOTIFICATIONS_SEGMENT}`;
+}
+
 /**
  * Opening a row: the app paths a system message may carry. Any other value is "no destination", so an
  * older app still shows the message. A path is added to the spec's table before the server sends it.
