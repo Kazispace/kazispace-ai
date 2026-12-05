@@ -115,7 +115,7 @@ export function MessagesPage({ locale }: { locale: string }) {
           className={cn('min-h-0 flex-1 overflow-y-auto', id !== tab && 'hidden')}
         >
           <div className="mx-auto w-full max-w-content px-4 py-4">
-            {id === 'system' ? <SystemTab locale={locale} /> : id === 'feedback' ? <FeedbackTab /> : <CommunityTab />}
+            {id === 'system' ? <SystemTab locale={locale} /> : id === 'feedback' ? <FeedbackTab locale={locale} active={tab === 'feedback'} /> : <CommunityTab />}
           </div>
         </div>
       ))}

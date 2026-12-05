@@ -14,6 +14,8 @@ const api = vi.hoisted(() => ({
   markSystemMessagesRead: vi.fn(),
   deleteSystemMessage: vi.fn(),
   clearSystemMessages: vi.fn(),
+  getFaq: vi.fn(),
+  getFeedbackList: vi.fn(),
 }));
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const auth = vi.hoisted(() => ({ ready: true, authenticated: true }));
@@ -45,7 +47,8 @@ import { MessagesSummarySync } from '@/components/messages/messages-summary-sync
 import { SystemMessageScreen } from '@/components/messages/system-message-screen';
 import { BottomTabBar } from '@/components/navigation/bottom-tab-bar';
 import SystemMessagePage from '@/app/[locale]/(workspace)/messages/system/[id]/page';
-import { MESSAGES_TAB_STORAGE_KEY, systemMessageIdOf } from '@/lib/messages/routes';
+import { MESSAGES_TAB_STORAGE_KEY, messageIdOf } from '@/lib/messages/routes';
+import { useFeedbackStore } from '@/lib/messages/feedback-store';
 import { useMessagesStore } from '@/lib/messages/store';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import type { MessagesSummary, SystemMessage } from '@/types/messages';
@@ -99,9 +102,12 @@ beforeEach(() => {
   auth.authenticated = true;
   api.getMessagesSummary.mockResolvedValue(ok(summary()));
   api.getSystemMessages.mockResolvedValue(page([]));
+  api.getFaq.mockResolvedValue(ok({ items: [] }));
+  api.getFeedbackList.mockResolvedValue(ok({ items: [], next_before: null }));
   api.markSystemMessagesRead.mockResolvedValue({ success: true, status: 204 });
   window.localStorage.clear();
   useMessagesStore.getState().reset();
+  useFeedbackStore.getState().reset();
   useUIStore.setState({ toast: null, isTelegramMiniApp: false });
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -165,6 +171,11 @@ describe('the three tabs', () => {
 
   it('Feedback and Community show their sections, each with a heading and its empty line', async () => {
     await render(<MessagesPage locale="en" />);
+    // Feedback asks for its lists when its tab is shown, not while System is in front.
+    expect(api.getFaq).not.toHaveBeenCalled();
+    await click(q('messages-tab-feedback'));
+    expect(api.getFaq).toHaveBeenCalledTimes(1);
+    expect(api.getFeedbackList).toHaveBeenCalledTimes(1);
     const sections = (panel: string) =>
       Array.from(q(panel)!.querySelectorAll('section')).map((el) => [
         el.querySelector('h2')?.textContent,
@@ -180,8 +191,7 @@ describe('the three tabs', () => {
       ['messages.community.boards', 'messages.community.boardsEmpty', true],
       ['messages.community.groups', 'messages.community.groupsEmpty', true],
     ]);
-    // Nothing to tap in either until their screens exist.
-    expect(q('messages-panel-feedback')?.querySelector('a, button')).toBeNull();
+    // Nothing to tap in Community until its screens exist. Feedback's are in kazi-1603-feedback.test.tsx.
     expect(q('messages-panel-community')?.querySelector('a, button')).toBeNull();
   });
 });
@@ -206,6 +216,12 @@ describe('Messages switched off on the server', () => {
     await render(<MessagesPage locale="en" />);
     expect(q('messages-system-empty')).toBeTruthy();
     expect(api.getSystemMessages).not.toHaveBeenCalled();
+    // Feedback: its empty lines, no Send feedback, and nothing asked for.
+    expect(q('feedback-new')).toBeNull();
+    expect(q('messages-panel-feedback')?.textContent).toContain('messages.feedback.faqEmpty');
+    expect(q('messages-panel-feedback')?.textContent).toContain('messages.feedback.mineEmpty');
+    expect(api.getFaq).not.toHaveBeenCalled();
+    expect(api.getFeedbackList).not.toHaveBeenCalled();
   });
 
   it('the summary failing any other way: no dots, and the list still loads', async () => {
@@ -391,7 +407,7 @@ describe('a system message', () => {
   });
 
   it('an address whose id is not a whole number names no message: back to Messages, and nothing is asked for', async () => {
-    expect(['42', '7', 'abc', '4x', '-1', '0', '1.5', '', '1e3'].map(systemMessageIdOf)).toEqual([
+    expect(['42', '7', 'abc', '4x', '-1', '0', '1.5', '', '1e3'].map(messageIdOf)).toEqual([
       42, 7, null, null, null, null, null, null, null,
     ]);
     await render(<SystemMessagePage params={{ locale: 'en', id: 'abc' }} />);

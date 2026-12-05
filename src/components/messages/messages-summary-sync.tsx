@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { useFeedbackStore } from '@/lib/messages/feedback-store';
 import { useMessagesStore } from '@/lib/messages/store';
 import { useAuthStore, useUIStore } from '@/lib/store';
 
@@ -28,6 +29,7 @@ export function MessagesSummarySync() {
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       reset();
+      useFeedbackStore.getState().reset();
     };
   }, [ready, authenticated, userId, isTelegramMiniApp]);
 
