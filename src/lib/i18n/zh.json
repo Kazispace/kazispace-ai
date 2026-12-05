@@ -1296,10 +1296,100 @@
 		}
 	},
 	"messages": {
-		"personal": "我的消息",
-		"forum": "论坛",
-		"personalEmpty": "暂无消息。",
-		"forumEmpty": "暂无论坛消息。",
+		"tabs": "消息类型",
+		"tab": {
+			"system": "系统消息",
+			"feedback": "产品反馈",
+			"community": "社区交流"
+		},
+		"tabUnread": "{tab}，有未读",
+		"markAllRead": "全部标为已读",
+		"system": {
+			"empty": "暂无系统消息。",
+			"kind": {
+				"learning": "学习",
+				"reward": "权益",
+				"activity": "活动",
+				"announcement": "公告",
+				"security": "账号安全",
+				"account": "订阅"
+			},
+			"more": "更多操作",
+			"delete": "删除",
+			"clear": "清空",
+			"clearTitle": "清空全部系统消息？",
+			"clearBody": "账号安全消息会保留。清空后无法恢复。",
+			"clearYes": "清空",
+			"clearNo": "取消"
+		},
+		"feedback": {
+			"faq": "高频问题",
+			"faqEmpty": "暂无高频问题。",
+			"mine": "我的反馈",
+			"mineEmpty": "你还没有提交过反馈。",
+			"new": "提交反馈",
+			"stillNeedHelp": "还需要帮助？",
+			"category": {
+				"bug": "Bug",
+				"suggestion": "功能建议",
+				"question": "使用疑问",
+				"experience": "体验意见",
+				"courseAi": "课程与 AI 功能",
+				"other": "其他"
+			},
+			"status": {
+				"open": "待处理",
+				"inProgress": "处理中",
+				"replied": "已回复",
+				"closed": "已关闭"
+			},
+			"form": {
+				"title": "提交反馈",
+				"category": "想反馈哪一类？",
+				"related": "这些回答可能有帮助",
+				"text": "描述一下",
+				"textPlaceholder": "发生了什么？你原本期望的是什么？",
+				"counter": "{count}/{max}",
+				"screenshots": "截图（可选）",
+				"addScreenshot": "添加截图",
+				"removeScreenshot": "移除截图",
+				"screenshotHint": "最多 {max} 张，JPEG 或 PNG，每张不超过 {size} MB",
+				"send": "提交",
+				"discardTitle": "放弃这条反馈？",
+				"discardBody": "你写的内容不会保存。",
+				"discardYes": "放弃",
+				"discardNo": "继续写"
+			},
+			"thread": {
+				"me": "我",
+				"staff": "KaziSpace",
+				"replyPlaceholder": "补充说明",
+				"close": "关闭反馈",
+				"closeTitle": "关闭这条反馈？",
+				"closeBody": "关闭后不能再补充。你随时可以提交新的反馈。",
+				"closeYes": "关闭",
+				"closeNo": "取消",
+				"closed": "这条反馈已关闭。如果还需要帮助，请提交新的反馈。",
+				"autoClose": "如果 {days} 天内没有回复，这条反馈会关闭。",
+				"openImage": "查看截图",
+				"imageGone": "图片已不可用"
+			},
+			"error": {
+				"tooManyOpen": "你有 {max} 条反馈还未关闭。请等待回复，或先关闭一条。",
+				"dailyLimit": "你提交的反馈较多，请稍后再试。",
+				"attachment": "有一张截图无法使用。请使用不超过 {size} MB 的 JPEG 或 PNG 图片。",
+				"closed": "这条反馈已关闭。请提交新的反馈继续。"
+			}
+		},
+		"community": {
+			"reminders": "回复与通知",
+			"remindersEmpty": "暂无回复或通知。",
+			"boards": "公共版块",
+			"boardsEmpty": "暂无公共版块。",
+			"groups": "群组",
+			"groupsEmpty": "你还没有加入群组。",
+			"popularNew": "你的群组里有新的热门帖"
+		},
 		"unread": "未读"
 	},
 	"scenes": {

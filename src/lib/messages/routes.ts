@@ -1,0 +1,53 @@
+/**
+ * Messages: addresses, the tab used last, and the destinations a system message may open
+ * (KAZI-1603; kazispace-ui `docs/patterns/messages.md`).
+ */
+import { subscriptionHref } from '@/lib/top-level-nav';
+
+export type MessagesTab = 'system' | 'feedback' | 'community';
+export const MESSAGES_TABS: readonly MessagesTab[] = ['system', 'feedback', 'community'] as const;
+
+export function messagesHref(locale: string): string {
+  return `/${locale}/messages`;
+}
+
+/** A system message as a sub-screen: back to Messages, no tab row. */
+export function systemMessageHref(locale: string, id: string): string {
+  return `/${locale}/messages/system/${encodeURIComponent(id)}`;
+}
+
+/**
+ * Opening a row: the app paths a system message may carry. Any other value is "no destination", so an
+ * older app still shows the message. A path is added to the spec's table before the server sends it.
+ *
+ * `/billing` is Payments in Me; on the web that is the plan page, whose back link returns to Messages.
+ */
+export function systemMessageDestination(locale: string, link: string | null): string | null {
+  if (link === '/billing') return subscriptionHref(locale, { fromMessages: true });
+  return null;
+}
+
+/**
+ * System the first time, then the tab used last (Layout). Remembered per browser only, as Exam's mode is:
+ * a lost value just means System again.
+ */
+export const MESSAGES_TAB_STORAGE_KEY = 'kazi.messages.tab';
+
+export function readMessagesTab(): MessagesTab {
+  if (typeof window === 'undefined') return 'system';
+  try {
+    const stored = window.localStorage.getItem(MESSAGES_TAB_STORAGE_KEY);
+    return MESSAGES_TABS.includes(stored as MessagesTab) ? (stored as MessagesTab) : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function writeMessagesTab(tab: MessagesTab): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(MESSAGES_TAB_STORAGE_KEY, tab);
+  } catch {
+    /* storage unavailable: the tab is not remembered */
+  }
+}

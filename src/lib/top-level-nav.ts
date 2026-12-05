@@ -59,10 +59,17 @@ export function studioHref(locale: string): string {
  */
 export function subscriptionHref(
   locale: string,
-  opts: { fromChat?: boolean; fromRadio?: boolean } = {}
+  opts: { fromChat?: boolean; fromRadio?: boolean; fromMessages?: boolean } = {}
 ): string {
   // From the Radio destination's plan line (kazispace-ui D37), back returns to Radio.
-  const from = opts.fromChat ? '?return=chat' : opts.fromRadio ? '?return=radio' : '';
+  // From a system message about the subscription (KAZI-1603; Messages, Opening a row), back returns to Messages.
+  const from = opts.fromChat
+    ? '?return=chat'
+    : opts.fromRadio
+      ? '?return=radio'
+      : opts.fromMessages
+        ? '?return=messages'
+        : '';
   return `/${locale}/subscription${from}`;
 }
 
@@ -116,5 +123,8 @@ export function isTopLevelScreen(pathname: string, locale: string): boolean {
   // Scenario English (KAZI-1502; scenario-english.md, Screens and back): the scene list is the destination;
   // the task card, the scene screen, the review and the practice records are sub-screens.
   if (first === SCENES_SEGMENT) return segments.length === 1;
+  // Messages (KAZI-1603; messages.md, Layout): a screen opened from a tab (a message, later a feedback
+  // conversation, a group, a post) is a sub-screen with back to Messages.
+  if (first === MESSAGES_SEGMENT) return segments.length === 1;
   return !(first && SUB_SCREEN_SEGMENTS.includes(first));
 }

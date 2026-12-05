@@ -699,10 +699,100 @@
 		}
 	},
 	"messages": {
-		"personal": "Mening xabarlarim",
-		"forum": "Forum",
-		"personalEmpty": "Hozircha xabarlar yo‘q.",
-		"forumEmpty": "Forumda hozircha xabarlar yo‘q.",
+		"tabs": "Xabar turlari",
+		"tab": {
+			"system": "Tizim",
+			"feedback": "Fikrlar",
+			"community": "Hamjamiyat"
+		},
+		"tabUnread": "{tab}, o‘qilmaganlari bor",
+		"markAllRead": "Hammasini o‘qilgan deb belgilash",
+		"system": {
+			"empty": "Hozircha tizim xabarlari yo‘q.",
+			"kind": {
+				"learning": "O‘qish",
+				"reward": "Bonuslar",
+				"activity": "Tadbirlar",
+				"announcement": "E’lonlar",
+				"security": "Akkaunt xavfsizligi",
+				"account": "Obuna"
+			},
+			"more": "Boshqa amallar",
+			"delete": "O‘chirish",
+			"clear": "Hammasini tozalash",
+			"clearTitle": "Barcha tizim xabarlari o‘chirilsinmi?",
+			"clearBody": "Akkaunt xavfsizligi haqidagi xabarlar saqlanadi. Bu amalni bekor qilib bo‘lmaydi.",
+			"clearYes": "Tozalash",
+			"clearNo": "Bekor qilish"
+		},
+		"feedback": {
+			"faq": "Ko‘p beriladigan savollar",
+			"faqEmpty": "Hozircha savollar yo‘q.",
+			"mine": "Mening fikrlarim",
+			"mineEmpty": "Siz hali fikr yubormagansiz.",
+			"new": "Fikr yuborish",
+			"stillNeedHelp": "Yana yordam kerakmi?",
+			"category": {
+				"bug": "Xato",
+				"suggestion": "Taklif",
+				"question": "Foydalanish bo‘yicha savol",
+				"experience": "Ilova haqida fikr",
+				"courseAi": "Kurslar va AI imkoniyatlari",
+				"other": "Boshqa"
+			},
+			"status": {
+				"open": "Kutilmoqda",
+				"inProgress": "Ko‘rib chiqilmoqda",
+				"replied": "Javob berildi",
+				"closed": "Yopilgan"
+			},
+			"form": {
+				"title": "Fikr yuborish",
+				"category": "Nima haqida yozmoqchisiz?",
+				"related": "Bu javoblar yordam berishi mumkin",
+				"text": "Batafsil yozing",
+				"textPlaceholder": "Nima bo‘ldi va nimani kutgan edingiz?",
+				"counter": "{count}/{max}",
+				"screenshots": "Skrinshotlar (ixtiyoriy)",
+				"addScreenshot": "Skrinshot qo‘shish",
+				"removeScreenshot": "Skrinshotni olib tashlash",
+				"screenshotHint": "{max} tagacha rasm, JPEG yoki PNG, har biri {size} MB gacha",
+				"send": "Yuborish",
+				"discardTitle": "Bu fikrdan voz kechasizmi?",
+				"discardBody": "Yozganlaringiz saqlanmaydi.",
+				"discardYes": "Voz kechish",
+				"discardNo": "Yozishda davom etish"
+			},
+			"thread": {
+				"me": "Siz",
+				"staff": "KaziSpace",
+				"replyPlaceholder": "Xabar qo‘shish",
+				"close": "Fikrni yopish",
+				"closeTitle": "Bu fikr yopilsinmi?",
+				"closeBody": "Unga qo‘shimcha qila olmaysiz. Istalgan vaqtda yangi fikr yuborishingiz mumkin.",
+				"closeYes": "Yopish",
+				"closeNo": "Bekor qilish",
+				"closed": "Bu fikr yopilgan. Yordam hali kerak bo‘lsa, yangi fikr yuboring.",
+				"autoClose": "{days} kun ichida javob bermasangiz, bu fikr yopiladi.",
+				"openImage": "Skrinshotni ochish",
+				"imageGone": "Rasm endi mavjud emas"
+			},
+			"error": {
+				"tooManyOpen": "Sizda {max} ta ochiq fikr bor. Javobni kuting yoki bittasini yoping.",
+				"dailyLimit": "Siz ko‘p fikr yubordingiz. Keyinroq urinib ko‘ring.",
+				"attachment": "Skrinshotdan foydalanib bo‘lmadi. {size} MB gacha bo‘lgan JPEG yoki PNG rasmlardan foydalaning.",
+				"closed": "Bu fikr yopilgan. Davom etish uchun yangi fikr yuboring."
+			}
+		},
+		"community": {
+			"reminders": "Javoblar va bildirishnomalar",
+			"remindersEmpty": "Hozircha javoblar va bildirishnomalar yo‘q.",
+			"boards": "Umumiy bo‘limlar",
+			"boardsEmpty": "Hozircha umumiy bo‘limlar yo‘q.",
+			"groups": "Guruhlar",
+			"groupsEmpty": "Siz hali hech bir guruhga qo‘shilmagansiz.",
+			"popularNew": "Guruhlaringizda yangi mashhur postlar bor"
+		},
 		"unread": "O‘qilmagan"
 	},
 	"radio": {

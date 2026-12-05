@@ -15,6 +15,8 @@ import {
 } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
 import { TOP_LEVEL_ICONS } from '@/components/navigation/top-level-icons';
+import { UnreadDot } from '@/components/messages/unread-dot';
+import { useMessagesNavUnread } from '@/components/messages/use-messages-nav-unread';
 
 
 function isTextEntry(target: EventTarget | null): boolean {
@@ -57,6 +59,8 @@ export function BottomTabBar({ locale }: { locale: string }) {
   const keyboardOpen = useTextEntryFocused();
   const isTelegramMiniApp = useUIStore((s) => s.isTelegramMiniApp);
   const active = resolveTopLevelDestination(pathname, locale);
+  // Messages' unread dot (tab bar spec, States; KAZI-1603): while the three counts add up to more than zero.
+  const messagesUnread = useMessagesNavUnread();
 
   // Mini programs have no app-level navigation (kazispace-ui decisions D3);
   // sub-screens (job detail, credits, …) use back navigation instead.
@@ -75,10 +79,12 @@ export function BottomTabBar({ locale }: { locale: string }) {
         {TOP_LEVEL_DESTINATIONS.map((destination) => {
           const Icon = TOP_LEVEL_ICONS[destination];
           const selected = destination === active;
+          const unread = destination === 'messages' && messagesUnread;
           return (
             <li key={destination} className="flex min-w-0 flex-1">
               <Link
                 aria-current={selected ? 'page' : undefined}
+                aria-label={unread ? t('messagesUnread') : undefined}
                 href={topLevelHref(locale, destination)}
                 onClick={() => markNavIntent()}
                 className={cn(
@@ -94,11 +100,12 @@ export function BottomTabBar({ locale }: { locale: string }) {
                 <span
                   data-testid={selected ? 'tab-bar-pill' : undefined}
                   className={cn(
-                    'flex h-7 w-12 items-center justify-center rounded-full',
+                    'relative flex h-7 w-12 items-center justify-center rounded-full',
                     selected && 'bg-primary text-tab-bar-icon-active'
                   )}
                 >
                   <Icon className="h-6 w-6" aria-hidden />
+                  {unread ? <UnreadDot testId="tab-bar-messages-dot" className="absolute right-2 top-0" /> : null}
                 </span>
                 {t(destination)}
               </Link>

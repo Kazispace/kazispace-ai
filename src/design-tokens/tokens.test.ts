@@ -17,6 +17,7 @@ const MAPPED: Record<string, string> = {
   'tab-bar.item': 'color.tab-bar.item',
   'tab-bar.item-active': 'color.tab-bar.item-active',
   'tab-bar.icon-active': 'color.action.on-primary',
+  'feedback-error': 'color.feedback.error',
   'clinic-bubble': 'color.chat.assistant-bg',
   'agent-bubble': 'color.chat.specialist-bg',
   'user-bubble': 'color.chat.user-bg',
