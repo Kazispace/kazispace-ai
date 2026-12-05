@@ -909,7 +909,8 @@
 					"record": "Record",
 					"stopRecording": "Stop",
 					"removeRecording": "Remove recording",
-					"recordHint": "One recording, up to {seconds} seconds"
+					"recordHint": "One recording, up to {seconds} seconds",
+					"discardTitle": "Discard this post?"
 				},
 				"like": "Like",
 				"comments": "Comments",

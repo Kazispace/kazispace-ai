@@ -693,6 +693,20 @@ describe('a group\'s posts', () => {
     expect(q('post-audio', cards[1])?.hasAttribute('controls')).toBe(true);
   });
 
+  it('a recording that fails to play makes the list load once more, and only once', async () => {
+    api.getGroupPosts.mockResolvedValue(page([post(2, { audio: { id: 'c', mime_type: 'audio/webm', url: 'https://x.test/c' } })]));
+    await open();
+    expect(api.getGroupPosts).toHaveBeenCalledTimes(1);
+    api.getGroupPosts.mockResolvedValue(page([post(2, { audio: { id: 'c', mime_type: 'audio/webm', url: 'https://x.test/c2' } })]));
+    act(() => void q('post-audio')!.dispatchEvent(new Event('error')));
+    await settle();
+    expect(api.getGroupPosts).toHaveBeenCalledTimes(2);
+    expect(q('post-audio')?.getAttribute('src')).toBe('https://x.test/c2');
+    act(() => void q('post-audio')!.dispatchEvent(new Event('error')));
+    await settle();
+    expect(api.getGroupPosts).toHaveBeenCalledTimes(2);
+  });
+
   it('the chips: All, Popular, then the kinds; Study partner only for a user who may see it', async () => {
     await open();
     expect(all('post-filters')[0].querySelectorAll('button')).toHaveLength(6);

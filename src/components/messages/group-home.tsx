@@ -80,6 +80,7 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
   const [posts, setPosts] = useState<Posts>({ load: 'loading', items: [], next: null, more: 'idle' });
   const seq = useRef(0);
   const asked = useRef({ filter: 'all' as Filter, q: '' });
+  const mediaRetried = useRef(false);
 
   const gone = useCallback(() => router.replace(messagesHref(locale)), [locale, router]);
 
@@ -106,15 +107,17 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
     });
 
   const readPosts = useCallback(
-    async (of: Filter, query: string) => {
+    async (of: Filter, query: string, opts: { fromMedia?: boolean } = {}) => {
       if (id == null) return;
       const mine = ++seq.current;
       asked.current = { filter: of, q: query };
       setPosts((cur) => ({ ...cur, load: 'loading' }));
       const res = await ask(of, query, null);
       if (mine !== seq.current) return;
-      if (res.success && res.data) setPosts({ load: 'ready', items: res.data.items ?? [], next: res.data.next_before ?? null, more: 'idle' });
-      else if (res.status === 404) setPosts({ load: 'ready', items: [], next: null, more: 'idle' });
+      if (res.success && res.data) {
+        if (!opts.fromMedia) mediaRetried.current = false;
+        setPosts({ load: 'ready', items: res.data.items ?? [], next: res.data.next_before ?? null, more: 'idle' });
+      } else if (res.status === 404) setPosts({ load: 'ready', items: [], next: null, more: 'idle' });
       else setPosts({ load: 'error', items: [], next: null, more: 'idle' });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `ask` reads only `id`
@@ -162,6 +165,16 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
     const timer = setTimeout(() => void readPosts(filter, q), POST_SEARCH_WAIT_MS);
     return () => clearTimeout(timer);
   }, [enabled, id, filter, q, readPosts]);
+
+  /**
+   * A recording that fails to play (its address lasts 15 minutes) makes the list load once more, from its
+   * first page, for new addresses; only once, until the list is next read for another reason.
+   */
+  const onMediaError = () => {
+    if (mediaRetried.current) return;
+    mediaRetried.current = true;
+    void readPosts(asked.current.filter, asked.current.q, { fromMedia: true });
+  };
 
   const canLoadMore = posts.load === 'ready' && posts.next != null && posts.more === 'idle';
   const sentinel = useEndOfList(canLoadMore, () => void morePosts(), posts.items.length);
@@ -311,7 +324,7 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
                       <ul className="divide-y divide-workspace-border" aria-busy={posts.load === 'loading'}>
                         {posts.items.map((post) => (
                           <li key={post.id}>
-                            <PostCard locale={locale} post={post} />
+                            <PostCard locale={locale} post={post} onMediaError={onMediaError} />
                           </li>
                         ))}
                       </ul>

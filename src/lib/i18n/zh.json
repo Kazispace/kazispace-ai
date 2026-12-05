@@ -1475,7 +1475,8 @@
 					"record": "录音",
 					"stopRecording": "停止",
 					"removeRecording": "移除录音",
-					"recordHint": "一段录音，最长 {seconds} 秒"
+					"recordHint": "一段录音，最长 {seconds} 秒",
+					"discardTitle": "放弃这篇帖子？"
 				},
 				"like": "赞",
 				"comments": "评论",

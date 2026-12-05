@@ -126,8 +126,11 @@ export function PostCounts({ post }: { post: CommunityPost }) {
 /**
  * A post in a group's list (messages.md, Posts): author, kind, up to six lines of text, its pictures or its
  * recording, its counts, and the review line on the user's own post that others cannot see. A tap opens it.
+ *
+ * A recording's address is first used when the user presses play, which can be after it has expired:
+ * `onMediaError` lets the list read itself again for new addresses.
  */
-export function PostCard({ locale, post }: { locale: string; post: CommunityPost }) {
+export function PostCard({ locale, post, onMediaError }: { locale: string; post: CommunityPost; onMediaError?: () => void }) {
   return (
     <article data-testid="post-card" data-status={post.status} className="py-4">
       <Link
@@ -141,7 +144,7 @@ export function PostCard({ locale, post }: { locale: string; post: CommunityPost
         <span className="mt-2 line-clamp-6 block whitespace-pre-wrap break-words text-base text-workspace-text">{post.text}</span>
         <PostPictures images={post.images} />
       </Link>
-      <PostAudio audio={post.audio} />
+      <PostAudio audio={post.audio} onError={onMediaError} />
       <PostCounts post={post} />
       <ReviewLine status={post.status} />
     </article>
