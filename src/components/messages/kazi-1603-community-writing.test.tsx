@@ -377,6 +377,34 @@ describe('the post form', () => {
     expect(q('post-form-kind-share')).toBeNull();
   });
 
+  it('a user who is not a member gets Join in place of the form, before anything is written; joining brings the form', async () => {
+    api.getGroup.mockResolvedValue(ok(group(7, { name: 'KBTU' })));
+    await render(<PostFormPage params={{ locale: 'en', id: '7' }} />);
+    expect(container.querySelector('form')).toBeNull();
+    expect(q('community-join-to-take-part')?.textContent).toContain('messages.community.group.joinToTakePart');
+    api.joinGroup.mockResolvedValue(ok(group(7, { name: 'KBTU', membership: 'active' })));
+    await click(q('community-join'));
+    expect(api.joinGroup).toHaveBeenCalledWith(7);
+    expect(textBox()).toBeTruthy();
+  });
+
+  it('left or removed while writing: the refused Post reads the group again and the form gives way to Join', async () => {
+    await open();
+    await click(q('post-form-kind-question'));
+    await type(textBox(), 'hi');
+    api.createPost.mockResolvedValue(fail(403, 'mc_not_member'));
+    api.getGroup.mockResolvedValue(ok(group(7, { name: 'KBTU' })));
+    await submit(container.querySelector('form'));
+    expect(container.querySelector('form')).toBeNull();
+    expect(q('community-join')).toBeTruthy();
+  });
+
+  it('a group that cannot be read: the form is shown and the server decides', async () => {
+    api.getGroup.mockResolvedValue(fail(500));
+    await render(<PostFormPage params={{ locale: 'en', id: '7' }} />);
+    expect(textBox()).toBeTruthy();
+  });
+
   it('a muted user, or one with no birth year and month, gets the line and no form', async () => {
     api.getCommunityProfile.mockResolvedValue(ok(profile({ muted_until: '2026-12-09T10:00:00Z' })));
     await open();
@@ -553,6 +581,22 @@ describe('like and save', () => {
     expect(useUIStore.getState().toast).toBeNull();
   });
 
+  it('two quick taps: only the answer to the latest tap is shown, whichever order they come back in', async () => {
+    await openList(group(7, { membership: 'active' }), post(1));
+    const answers: Array<(v: unknown) => void> = [];
+    api.setPostMark.mockImplementation(() => new Promise((r) => answers.push(r)));
+    await click(q('post-like'));
+    await click(q('post-like'));
+    expect(api.setPostMark.mock.calls.map((c) => c[2])).toEqual([true, false]);
+    // The second answer first, then the first: the first is ignored.
+    answers[1](ok({ like_count: 3, like: false }));
+    await settle();
+    answers[0](ok({ like_count: 4, like: true }));
+    await settle();
+    expect(q('post-like')?.getAttribute('aria-pressed')).toBe('false');
+    expect(q('post-like-count')?.textContent).toBe('3');
+  });
+
   it('the comment count in a list opens the post', async () => {
     await openList(group(7, { membership: 'active' }), post(1));
     expect(q('post-comments-link')?.getAttribute('href')).toBe('/en/messages/community/posts/1');
@@ -656,6 +700,39 @@ describe('a post: comments', () => {
     expect(q('post-footer')).toBeNull();
     await click(q('post-more'));
     expect(q('post-more-delete')).toBeTruthy();
+  });
+
+  it('the group cannot be read: Like is sent and the comment field is shown, and the server answers', async () => {
+    api.getPost.mockResolvedValue(ok(thread(21, { comments: [comment(1)] })));
+    api.getGroup.mockResolvedValue(fail(500));
+    await render(<PostPage params={{ locale: 'en', id: '21' }} />);
+    expect(q('comment-form')).toBeTruthy();
+    expect(q('post-comment-reply')).toBeTruthy();
+    api.setPostMark.mockResolvedValue(ok({ like_count: 4, like: true }));
+    await click(q('post-like'));
+    expect(api.setPostMark).toHaveBeenCalledWith(21, 'like', true);
+    expect(q('post-like')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('a like before the group has answered is sent, not dropped', async () => {
+    api.getPost.mockResolvedValue(ok(thread(21)));
+    api.getGroup.mockReturnValue(new Promise(() => {}));
+    await render(<PostPage params={{ locale: 'en', id: '21' }} />);
+    expect(q('post-footer')?.textContent).toBe('');
+    api.setPostMark.mockResolvedValue(ok({ like_count: 4, like: true }));
+    await click(q('post-like'));
+    expect(api.setPostMark).toHaveBeenCalledWith(21, 'like', true);
+  });
+
+  it('a comment on a post deleted meanwhile: the post is read again and the screen says it is gone', async () => {
+    await open(thread(21));
+    await type(field(), 'hello');
+    api.createComment.mockResolvedValue(fail(404));
+    api.getPost.mockResolvedValue(fail(404));
+    await submit(q('comment-form'));
+    expect(q('comment-form')).toBeNull();
+    expect(q('post-text')).toBeNull();
+    expect(q('post-gone')).toBeTruthy();
   });
 
   it('Like on the post acts in place; the comment count there is not a link', async () => {

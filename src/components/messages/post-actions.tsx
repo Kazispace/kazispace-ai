@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Bookmark, Heart, MessageCircle } from 'lucide-react';
 
@@ -20,10 +21,14 @@ const ACTION_BUTTON =
  *
  * Like needs membership: `canLike` false, or the server saying the user is not a member, calls `onNeedJoin`
  * and changes nothing. Save is the user's private bookmark and works for anyone.
+ *
+ * Two quick taps send two requests whose answers may come back in either order: only the answer to the
+ * latest tap on that post and mark is shown, since that is the one the server acted on last.
  */
 export function usePostMarks(patch: (id: number, change: Partial<CommunityPost>) => void, onNeedJoin: (post: CommunityPost) => void) {
   const tStates = useTranslations('states');
   const showToast = useUIStore((s) => s.showToast);
+  const latest = useRef(new Map<string, number>());
   return async (post: CommunityPost, mark: PostMark, canLike: boolean) => {
     if (mark === 'like' && !canLike) {
       onNeedJoin(post);
@@ -36,7 +41,11 @@ export function usePostMarks(patch: (id: number, change: Partial<CommunityPost>)
       [field]: !was,
       ...(mark === 'like' ? { like_count: Math.max(0, post.like_count + (was ? -1 : 1)) } : {}),
     });
+    const key = `${post.id}:${mark}`;
+    const mine = (latest.current.get(key) ?? 0) + 1;
+    latest.current.set(key, mine);
     const res = await setPostMark(post.id, mark, !was);
+    if (latest.current.get(key) !== mine) return;
     if (res.success && res.data) {
       const state = res.data[mark];
       patch(post.id, { [field]: typeof state === 'boolean' ? state : !was, like_count: res.data.like_count });

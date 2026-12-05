@@ -59,6 +59,8 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
   const [load, setLoad] = useState<'loading' | 'ready' | 'gone' | 'error'>(id == null ? 'gone' : 'loading');
   /** The post's group: its name for the back link, and the user's place in it. A post carries only its id. */
   const [group, setGroup] = useState<CommunityGroup | null>(null);
+  /** The group could not be read: the app does not know the user's place in it, and lets the server answer. */
+  const [groupFailed, setGroupFailed] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<CommunityComment | null>(null);
@@ -111,7 +113,12 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
   const readGroup = useCallback(async () => {
     if (groupId == null) return;
     const res = await getGroup(groupId);
-    if (res.success && res.data) setGroup(res.data);
+    if (res.success && res.data) {
+      setGroup(res.data);
+      setGroupFailed(false);
+    } else {
+      setGroupFailed(true);
+    }
   }, [groupId]);
   useEffect(() => {
     void readGroup();
@@ -129,7 +136,9 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
     void read({ fromMedia: true });
   };
 
-  const member = group?.membership === 'active';
+  const member = group ? group.membership === 'active' : groupFailed;
+  // Until the group is known a like is sent, and the server says whether the user is a member.
+  const canLike = group == null || member;
   const canSend = text.trim().length > 0 && !sending;
   const send = async () => {
     if (id == null || !text.trim() || sending) return;
@@ -148,6 +157,11 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
     if (res.status === 404 && replyTo) {
       setReplyTo(null);
       setRefusal({ kind: 'other' });
+      void read();
+      return;
+    }
+    // The post itself is gone meanwhile: reading it again says so in its place.
+    if (res.status === 404) {
       void read();
       return;
     }
@@ -224,7 +238,7 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
                 </p>
                 <PostPictures images={post.images} onOpen={(imageId) => void openImage(imageId)} onError={onMediaError} />
                 <PostAudio audio={post.audio} onError={onMediaError} />
-                <PostActions locale={locale} post={post} onMark={(m) => void mark(post, m, member)} commentsLink={false} />
+                <PostActions locale={locale} post={post} onMark={(m) => void mark(post, m, canLike)} commentsLink={false} />
                 <ReviewLine status={post.status} />
               </article>
 
@@ -282,7 +296,7 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
       {post && visible ? (
         <footer className="shrink-0 border-t border-workspace-border" data-testid="post-footer">
           <div className="mx-auto w-full max-w-content px-4 py-3">
-            {group == null ? null : !member ? (
+            {group == null && !groupFailed ? null : !member ? (
               <JoinToTakePart group={group} busy={joining.busy} removed={joining.removed} onJoin={() => void joining.join(group)} />
             ) : block === 'muted' ? (
               <MutedLine locale={locale} until={profile?.muted_until ?? null} />

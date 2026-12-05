@@ -7,8 +7,9 @@ import { ArrowLeft, Loader2, Mic, Square, X } from 'lucide-react';
 
 import { CommunityNameSheet } from '@/components/messages/community-name-sheet';
 import { POST_KINDS, Skeleton, chipClass, postKindName } from '@/components/messages/community-parts';
-import { AgeRequired, MutedLine, WriteRefusalLine, writeBlock, writeRefusalOf, type WriteRefusal } from '@/components/messages/community-writing';
+import { AgeRequired, JoinToTakePart, MutedLine, WriteRefusalLine, writeBlock, writeRefusalOf, type WriteRefusal } from '@/components/messages/community-writing';
 import { ScreenshotStrip } from '@/components/messages/screenshot-strip';
+import { useJoinGroup } from '@/components/messages/use-join-group';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -23,6 +24,7 @@ import {
 import { useCommunityStore } from '@/lib/messages/community-store';
 import { NO_RECORDING, createRecorder, recordingType, type Recording } from '@/lib/messages/recording';
 import { groupHref, messagesHref } from '@/lib/messages/routes';
+import type { CommunityGroup } from '@/types/messages';
 import { screenshotIds, screenshotList, screenshotsUploading, type Screenshot } from '@/lib/messages/screenshots';
 
 /** The counter is announced once this few characters are left. */
@@ -33,6 +35,10 @@ const COUNTER_NEAR = 100;
  * the text, and up to four pictures or one recording, never both. Attachments are uploaded when picked or
  * recorded, and deleted when removed or discarded. After posting, the app returns to the group.
  *
+ * A user who is not a member of the group (the address opened by hand, or the group left meanwhile) sees
+ * "Join this group to post, comment or like" with Join in place of the form, before anything is written.
+ * If the group cannot be read the form is shown and the server decides.
+ *
  * Leaving by the back link with something written asks first. Nothing is kept as a draft.
  */
 export function PostForm({ locale, groupId }: { locale: string; groupId: number | null }) {
@@ -42,7 +48,10 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
   const router = useRouter();
   const { ready, authenticated } = useAuthReady();
   const profile = useCommunityStore((s) => s.profile);
-  const [groupName, setGroupName] = useState<string | null>(null);
+  const [group, setGroup] = useState<CommunityGroup | null>(null);
+  const [groupRead, setGroupRead] = useState(false);
+  const groupName = group?.name ?? null;
+  const joining = useJoinGroup(locale, setGroup);
   const [kind, setKind] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [pictures, setPictures] = useState<readonly Screenshot[]>([]);
@@ -91,8 +100,9 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
     let live = true;
     void getGroup(groupId).then((res) => {
       if (!live) return;
-      if (res.success && res.data) setGroupName(res.data.name);
+      if (res.success && res.data) setGroup(res.data);
       else if (res.status === 404) router.replace(messagesHref(locale));
+      setGroupRead(true);
     });
     return () => {
       live = false;
@@ -142,6 +152,12 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
     const why = writeRefusalOf(res, { audio: audio != null });
     setRefusal(why);
     if (why.kind === 'name') setNaming(true);
+    // Left or removed meanwhile: the form gives way to Join.
+    if (why.kind === 'notMember') {
+      void getGroup(groupId).then((again) => {
+        if (again.success && again.data) setGroup(again.data);
+      });
+    }
     // A kind this user may not write: it should not have been offered. The kinds are read again.
     if (why.kind === 'minorKind') {
       setKind(null);
@@ -177,8 +193,10 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-content px-4 py-4">
-          {profile == null ? (
+          {profile == null || !groupRead ? (
             <Skeleton testId="post-form-loading" />
+          ) : group && group.membership !== 'active' ? (
+            <JoinToTakePart group={group} busy={joining.busy} removed={joining.removed} onJoin={() => void joining.join(group)} />
           ) : block === 'muted' ? (
             <MutedLine locale={locale} until={profile.muted_until} />
           ) : block === 'age' ? (
@@ -315,6 +333,7 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
       />
       {/* No community name yet: the sheet, then the app sends again. */}
       <CommunityNameSheet open={naming} onClose={() => setNaming(false)} onSaved={() => void send()} />
+      {joining.dialog}
     </div>
   );
 }
