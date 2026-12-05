@@ -65,6 +65,15 @@ export function groupHref(locale: string, id: number): string {
   return `/${locale}/messages/community/groups/${id}`;
 }
 
+/** Writing a post in a group. */
+export function postFormHref(locale: string, groupId: number): string {
+  return `/${locale}/messages/community/groups/${groupId}/new`;
+}
+
+export function savedPostsHref(locale: string): string {
+  return `/${locale}/messages/community/saved`;
+}
+
 export function postHref(locale: string, id: number): string {
   return `/${locale}/messages/community/posts/${id}`;
 }

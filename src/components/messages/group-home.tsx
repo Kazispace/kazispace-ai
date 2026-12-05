@@ -11,28 +11,27 @@ import {
   EMPTY_LINE,
   MoreMenu,
   POST_KINDS,
-  Sheet,
   Skeleton,
   chipClass,
   groupKindName,
   useEndOfList,
 } from '@/components/messages/community-parts';
+import { AgeRequired, JoinToTakePart, MutedLine, writeBlock } from '@/components/messages/community-writing';
+import { usePostMarks } from '@/components/messages/post-actions';
 import { PostCard } from '@/components/messages/post-card';
+import { useJoinGroup } from '@/components/messages/use-join-group';
 import { BackLink } from '@/components/navigation/back-link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import {
-  COMMUNITY_CODE_GROUP_LIMIT,
-  COMMUNITY_CODE_REMOVED,
   GROUP_SEARCH_MAX,
   getGroup,
   getGroupPosts,
-  joinGroup,
   leaveGroup,
 } from '@/lib/messages/api';
-import { myGroupOfKind, useCommunityStore } from '@/lib/messages/community-store';
-import { groupHref, messagesHref } from '@/lib/messages/routes';
+import { useCommunityStore } from '@/lib/messages/community-store';
+import { messagesHref, postFormHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -57,23 +56,24 @@ interface Posts {
  * first, 20 at a time, with filter chips and a search. Any signed-in user can read; joining is what lets a
  * user write.
  *
- * This part shows no Write a post for a member: writing comes with the writing screens.
+ * A member's main action is Write a post, unless the profile says they may not write: then it says why.
+ * Like and Save act in place; a like by a user who is not a member offers Join there.
  */
 export function GroupHome({ locale, id }: { locale: string; id: number | null }) {
   const t = useTranslations('messages');
   const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
-  const tCommon = useTranslations('common');
   const router = useRouter();
   const { ready, authenticated } = useAuthReady();
   const showToast = useUIStore((s) => s.showToast);
-  const postKinds = useCommunityStore((s) => s.profile?.post_kinds ?? null);
+  const profile = useCommunityStore((s) => s.profile);
+  const postKinds = profile?.post_kinds ?? null;
   const [group, setGroup] = useState<CommunityGroup | null>(null);
   const [load, setLoad] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [busy, setBusy] = useState(false);
-  /** Learnt from the refused tap; shown for as long as this screen stays open. */
-  const [removed, setRemoved] = useState(false);
-  const [limit, setLimit] = useState<{ id: number | null; name: string | null } | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const joining = useJoinGroup(locale, setGroup);
+  const busy = leaving || joining.busy;
+  const removed = joining.removed;
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
@@ -81,6 +81,12 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
   const seq = useRef(0);
   const asked = useRef({ filter: 'all' as Filter, q: '' });
   const mediaRetried = useRef(false);
+  /** The post under which "Join this group to post, comment or like" shows, after a like that needs membership. */
+  const [needJoin, setNeedJoin] = useState<number | null>(null);
+  const mark = usePostMarks(
+    (postId, change) => setPosts((cur) => ({ ...cur, items: cur.items.map((p) => (p.id === postId ? { ...p, ...change } : p)) })),
+    (post) => setNeedJoin(post.id)
+  );
 
   const gone = useCallback(() => router.replace(messagesHref(locale)), [locale, router]);
 
@@ -149,8 +155,8 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
     }
     if (!enabled) return;
     void readGroup();
-    // Which kinds the user may see decides the chips.
-    if (useCommunityStore.getState().profile == null) void useCommunityStore.getState().loadProfile();
+    // Which kinds the user may see decides the chips; whether they may write decides the main action.
+    void useCommunityStore.getState().loadProfile();
   }, [enabled, gone, id, readGroup]);
 
   // At once for a chip or the first load; after a pause while the user types.
@@ -179,41 +185,12 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
   const canLoadMore = posts.load === 'ready' && posts.next != null && posts.more === 'idle';
   const sentinel = useEndOfList(canLoadMore, () => void morePosts(), posts.items.length);
 
-  const join = async () => {
-    if (id == null || !group || busy) return;
-    setBusy(true);
-    const res = await joinGroup(id);
-    if (res.success && res.data) {
-      setGroup(res.data);
-      void useCommunityStore.getState().loadGroups();
-    } else if (res.errorCode === COMMUNITY_CODE_REMOVED) {
-      setRemoved(true);
-    } else if (res.errorCode === COMMUNITY_CODE_GROUP_LIMIT) {
-      // The server names the group in the way, except when two joins land together: then it is taken from
-      // the user's own groups, and if none is found there the dialog has no action.
-      const named = res.errorDetail ?? {};
-      let other =
-        typeof named.group_id === 'number' && typeof named.group_name === 'string'
-          ? { id: named.group_id, name: named.group_name }
-          : null;
-      if (!other) {
-        await useCommunityStore.getState().loadGroups();
-        const found = myGroupOfKind(useCommunityStore.getState().groups.items, group.kind);
-        other = found ? { id: found.id, name: found.name } : null;
-      }
-      setLimit(other ?? { id: null, name: null });
-    } else {
-      showToast(tStates('retry'), 'error');
-    }
-    setBusy(false);
-  };
-
   const leave = async () => {
     if (id == null) return;
     setConfirmLeave(false);
-    setBusy(true);
+    setLeaving(true);
     const res = await leaveGroup(id);
-    setBusy(false);
+    setLeaving(false);
     if (res.success && res.data) {
       setGroup(res.data);
       void useCommunityStore.getState().loadGroups();
@@ -282,8 +259,23 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
                   <p className="text-sm text-workspace-secondary" data-testid="group-waiting">
                     {t('community.group.waiting')}
                   </p>
-                ) : group.membership === 'active' ? null : (
-                  <Button type="button" onClick={() => void join()} disabled={busy} className="min-h-11 w-full sm:w-auto" data-testid="group-join">
+                ) : group.membership === 'active' ? (
+                  writeBlock(profile) === 'muted' ? (
+                    <MutedLine locale={locale} until={profile?.muted_until ?? null} />
+                  ) : writeBlock(profile) === 'age' ? (
+                    <AgeRequired locale={locale} />
+                  ) : (
+                    <Link
+                      href={postFormHref(locale, group.id)}
+                      onClick={() => markNavIntent()}
+                      data-testid="group-write"
+                      className={cn(buttonVariants(), 'min-h-11 w-full sm:w-auto')}
+                    >
+                      {t('community.post.write')}
+                    </Link>
+                  )
+                ) : (
+                  <Button type="button" onClick={() => void joining.join(group)} disabled={busy} className="min-h-11 w-full sm:w-auto" data-testid="group-join">
                     {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
                     {group.join_mode === 'open' ? t('community.group.join') : t('community.group.ask')}
                   </Button>
@@ -324,7 +316,17 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
                       <ul className="divide-y divide-workspace-border" aria-busy={posts.load === 'loading'}>
                         {posts.items.map((post) => (
                           <li key={post.id}>
-                            <PostCard locale={locale} post={post} onMediaError={onMediaError} />
+                            <PostCard
+                              locale={locale}
+                              post={post}
+                              onMark={(m) => void mark(post, m, group.membership === 'active')}
+                              onMediaError={onMediaError}
+                              notice={
+                                needJoin === post.id && group.membership !== 'active' ? (
+                                  <JoinToTakePart group={group} busy={busy} removed={removed} onJoin={() => void joining.join(group)} />
+                                ) : null
+                              }
+                            />
                           </li>
                         ))}
                       </ul>
@@ -357,32 +359,7 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
         onConfirm={() => void leave()}
         onCancel={() => setConfirmLeave(false)}
       />
-      {/* Already in a group of this kind: the other group is named and can be opened. The app does not leave it for the user. */}
-      <Sheet
-        open={limit != null}
-        title={limit?.name ? t('community.group.limit', { group: limit.name }) : t('community.group.limitUnnamed')}
-        onClose={() => setLimit(null)}
-        testId="group-limit"
-      >
-        <div className="mt-6 flex justify-end gap-2">
-          <Button type="button" variant="ghost" className="min-h-11" onClick={() => setLimit(null)} data-testid="group-limit-close">
-            {tCommon('close')}
-          </Button>
-          {limit?.id != null ? (
-            <Link
-              href={groupHref(locale, limit.id)}
-              onClick={() => {
-                markNavIntent();
-                setLimit(null);
-              }}
-              data-testid="group-limit-open"
-              className={cn(buttonVariants(), 'min-h-11')}
-            >
-              {t('community.group.openOther')}
-            </Link>
-          ) : null}
-        </div>
-      </Sheet>
+      {joining.dialog}
     </div>
   );
 }
