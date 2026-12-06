@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { FaqRows } from '@/components/messages/feedback-tab';
+import { FaqRows } from '@/components/messages/feedback-faq-rows';
 import { BackLink } from '@/components/navigation/back-link';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuthReady } from '@/hooks/use-auth-ready';
