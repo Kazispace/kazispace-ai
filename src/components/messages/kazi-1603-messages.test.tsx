@@ -193,6 +193,7 @@ describe('the three tabs', () => {
         el.getAttribute('aria-labelledby') === el.querySelector('h2')?.id,
       ]);
     expect(sections('messages-panel-feedback')).toEqual([
+      ['messages.feedback.form.title', 'messages.feedback.form.counter(0,2000)', true],
       ['messages.feedback.faq', 'messages.feedback.faqEmpty', true],
       ['messages.feedback.mine', 'messages.feedback.mineEmpty', true],
     ]);
@@ -232,8 +233,8 @@ describe('Messages switched off on the server', () => {
     await render(<MessagesPage locale="en" />);
     expect(q('messages-system-empty')).toBeTruthy();
     expect(api.getSystemMessages).not.toHaveBeenCalled();
-    // Feedback: its empty lines, no Send feedback, and nothing asked for.
-    expect(q('feedback-new')).toBeNull();
+    // Feedback: its empty lines, no Send feedback form, and nothing asked for.
+    expect(q('messages-feedback-new')).toBeNull();
     expect(q('messages-panel-feedback')?.textContent).toContain('messages.feedback.faqEmpty');
     expect(q('messages-panel-feedback')?.textContent).toContain('messages.feedback.mineEmpty');
     expect(api.getFaq).not.toHaveBeenCalled();

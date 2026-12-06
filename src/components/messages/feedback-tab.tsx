@@ -1,23 +1,25 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronRight, Loader2 } from 'lucide-react';
 
+import { FaqRows } from '@/components/messages/feedback-faq-rows';
+import { FeedbackComposer } from '@/components/messages/feedback-composer';
 import { feedbackCategoryName } from '@/components/messages/feedback-kind';
 import { FeedbackStatusLabel } from '@/components/messages/feedback-status-label';
 import { MessagesSection } from '@/components/messages/messages-section';
 import { UnreadDot } from '@/components/messages/unread-dot';
-import { buttonVariants } from '@/components/ui/button';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { useFeedbackStore } from '@/lib/messages/feedback-store';
 import { formatRowTime } from '@/lib/messages/format';
-import { faqAnswerHref, faqListHref, feedbackFormHref, feedbackThreadHref } from '@/lib/messages/routes';
+import { faqListHref, feedbackThreadHref } from '@/lib/messages/routes';
 import { useMessagesStore } from '@/lib/messages/store';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { cn } from '@/lib/utils';
-import type { FaqItem, FeedbackTicket } from '@/types/messages';
+import type { FeedbackTicket } from '@/types/messages';
 
 /** The tab shows the first five questions in the server's order; See all opens the rest. */
 export const FAQ_IN_TAB = 5;
@@ -27,15 +29,17 @@ const ROW =
   'flex min-h-11 items-center gap-3 rounded-lg py-3 hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 /**
- * The Feedback tab (KAZI-1603; messages.md, Tabs: Feedback and Feedback in full): Frequently asked questions,
- * then My feedback, and Send feedback. A section with nothing in it says so in one line; it is never left out.
- * The two sections load on their own: one failing leaves the other working.
+ * The Feedback tab (KAZI-1603; messages.md, Tabs: Feedback and Feedback in full): the Send feedback form
+ * (FeedbackComposer) right here, no extra click to reach it, then Frequently asked questions, then My
+ * feedback. A section with nothing in it says so in one line; it is never left out. The two list sections
+ * load on their own: one failing leaves the other working.
  *
- * Send feedback is shown whether or not the sections have anything in them, but not while Messages is
- * switched off on the server.
+ * The form is shown whether or not the sections have anything in them, but not while Messages is switched
+ * off on the server.
  */
 export function FeedbackTab({ locale, active = true }: { locale: string; active?: boolean }) {
   const t = useTranslations('messages');
+  const router = useRouter();
   const { ready, authenticated } = useAuthReady();
   const off = useMessagesStore((s) => s.off);
   const loadFaq = useFeedbackStore((s) => s.loadFaq);
@@ -51,14 +55,16 @@ export function FeedbackTab({ locale, active = true }: { locale: string; active?
   return (
     <div className="space-y-6">
       {off ? null : (
-        <Link
-          href={feedbackFormHref(locale)}
-          onClick={() => markNavIntent()}
-          data-testid="feedback-new"
-          className={cn(buttonVariants(), 'min-h-11 w-full sm:w-auto')}
-        >
-          {t('feedback.new')}
-        </Link>
+        <MessagesSection id="feedback-new" title={t('feedback.form.title')}>
+          <FeedbackComposer
+            locale={locale}
+            category={null}
+            onSent={(id) => {
+              markNavIntent();
+              router.push(feedbackThreadHref(locale, id));
+            }}
+          />
+        </MessagesSection>
       )}
       <MessagesSection id="feedback-faq" title={t('feedback.faq')}>
         <FaqSection locale={locale} off={off} waiting={!ready || !authenticated} />
@@ -104,27 +110,6 @@ function FaqSection({ locale, off, waiting }: { locale: string; off: boolean; wa
         </Link>
       ) : null}
     </>
-  );
-}
-
-/** A question's row: the question in full and a chevron. No icon, no date. */
-export function FaqRows({ locale, items, fromForm = false }: { locale: string; items: FaqItem[]; fromForm?: boolean }) {
-  return (
-    <ul className="divide-y divide-workspace-border">
-      {items.map((item) => (
-        <li key={item.id}>
-          <Link
-            href={faqAnswerHref(locale, item.id, { fromForm })}
-            onClick={() => markNavIntent()}
-            data-testid="feedback-faq-row"
-            className={ROW}
-          >
-            <span className="min-w-0 flex-1 break-words text-base text-workspace-text">{item.question}</span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 

@@ -151,9 +151,12 @@ afterEach(() => {
 });
 
 describe('the Feedback tab', () => {
-  it('Send feedback, then the two sections with their empty lines', async () => {
+  it('the Send feedback form, then the two sections with their empty lines', async () => {
     await render(<FeedbackTab locale="en" />);
-    expect(q('feedback-new')?.getAttribute('href')).toBe('/en/messages/feedback/new');
+    expect(q('messages-feedback-new')?.textContent).toContain('messages.feedback.form.title');
+    expect(q('feedback-composer')).toBeTruthy();
+    expect(q('feedback-text')).toBeTruthy();
+    expect(q('feedback-send')).toBeTruthy();
     expect(q('messages-feedback-faq')?.textContent).toContain('messages.feedback.faqEmpty');
     expect(q('messages-feedback-mine')?.textContent).toContain('messages.feedback.mineEmpty');
   });
