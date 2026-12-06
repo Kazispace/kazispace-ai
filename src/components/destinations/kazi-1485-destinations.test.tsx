@@ -19,10 +19,6 @@ const scenarioHome = vi.hoisted(() => vi.fn());
 vi.mock('next-intl', () => ({
   useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
 }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => '/en/messages',
-}));
 vi.mock('@/hooks/use-auth-ready', () => ({ useAuthReady: () => ({ ready: true, authenticated: true }) }));
 vi.mock('@/lib/scenario/api', async (orig) => ({
   ...(await orig<typeof import('@/lib/scenario/api')>()),
