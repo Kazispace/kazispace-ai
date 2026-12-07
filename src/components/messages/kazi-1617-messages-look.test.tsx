@@ -180,11 +180,12 @@ describe('Messages looks like the rest of the app (KAZI-1617)', () => {
     expect(classes(group?.previousElementSibling).has('mb-3')).toBe(true);
   });
 
-  it('on a wide screen the tab row lines up with the column below it; on a phone it is full width', async () => {
+  it('the tabs line up with the column below them', async () => {
     await render(<MessagesPage locale="en" />);
-    const row = container.querySelector('[role="tablist"]');
-    expect(hasAll(row, 'max-w-content md:px-4')).toBe(true);
-    expect(classes(row).has('px-4')).toBe(false);
+    // KAZI-1618 (Messages 0.9) put the tabs on a track; the track sits in the same column as the rows below.
+    // ❌ Former (KAZI-1617): the tablist itself was `max-w-content md:px-4`, full width on a phone.
+    const column = container.querySelector('[role="tablist"]')?.parentElement;
+    expect(hasAll(column, 'mx-auto w-full max-w-content px-4')).toBe(true);
   });
 
   it('an empty section is one row in a group: its icon, then its empty line (messages.md, States)', async () => {
