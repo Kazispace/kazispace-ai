@@ -1,7 +1,5 @@
-/** P0 feature flag — parallel UAT with v1 hub (SSOT §9). */
-export function isWorkspaceAssetRailV2Enabled(): boolean {
-  return process.env.NEXT_PUBLIC_WORKSPACE_ASSET_RAIL_V2 === 'true';
-}
+// ❌ Former: `isWorkspaceAssetRailV2Enabled()` chose between the side panel's two hubs (NEXT_PUBLIC_WORKSPACE_ASSET_RAIL_V2).
+// ✅ KAZI-1584 (D64): the side panel is gone, and the Studio page always used the asset hub.
 
 /** Hub lists user-wide assets; do not pass space_id (Clinic + all Spaces). */
 export const WORKSPACE_ASSET_HUB_SCOPE = 'user' as const;

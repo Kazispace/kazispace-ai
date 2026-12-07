@@ -399,25 +399,6 @@
 		"loading": "Жүктелуде...",
 		"loadError": "Балансты жүктеу сәтсіз"
 	},
-	"cv": {
-		"closeRail": "Түйіндеме панелін жабу",
-		"railHub": {
-			"title": "Студия",
-			"zoneBusiness": "Бизнес",
-			"zoneBusinessHint": "Кеңістіктер және болашақ құралдар.",
-			"tileEnglish": "Ағылшын",
-			"tileSpaces": "Кеңістіктер",
-			"sessionEnglish": "Ағылшын",
-			"olderEnglishSessions": "Ескі ағылшын сессиялары ({count})",
-			"openWorkspaceRail": "Актив панелін ашу",
-			"assetV2": {
-				"olderAssets": "Ертерек ({count})",
-				"historyBadge": "Тарих",
-				"indexFailedNoRetry": "Генерация сәтсіз"
-			},
-			"resizeRail": "Панель енін өзгерту"
-		}
-	},
 	"nba": {
 		"sectionTitle": "Келесі қадам",
 		"cta": "Жалғастыру",
@@ -634,6 +615,14 @@
 			"unavailable": "Алдын ала қарау жоқ.",
 			"openFailed": "Файлды ашу мүмкін болмады. Тізімнен қайта көріңіз.",
 			"close": "Панельді жабу"
+		},
+		"subtitle": "Чатта жасағаныңыз — жұмысқа дайын",
+		"objects": {
+			"english": "Ағылшын",
+			"older": "Ертерек ({count})",
+			"pastBadge": "Тарих",
+			"generationFailed": "Генерация сәтсіз",
+			"signInRequired": "Жасағаныңызды көру үшін кіріңіз."
 		}
 	},
 	"home": {

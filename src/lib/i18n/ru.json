@@ -432,26 +432,6 @@
 		"loading": "Загрузка...",
 		"loadError": "Не удалось загрузить баланс"
 	},
-	"cv": {
-		"closeRail": "Закрыть панель резюме",
-		"railHub": {
-			"title": "Студия",
-			"subtitle": "То, что вы создали в чате, — готово к работе",
-			"zoneBusiness": "Бизнес",
-			"zoneBusinessHint": "Пространства и будущие инструменты.",
-			"tileEnglish": "Английский",
-			"tileSpaces": "Пространства",
-			"sessionEnglish": "Английский",
-			"olderEnglishSessions": "Ранние сессии английского ({count})",
-			"openWorkspaceRail": "Открыть панель активов",
-			"assetV2": {
-				"olderAssets": "Ранее ({count})",
-				"historyBadge": "Архив",
-				"indexFailedNoRetry": "Ошибка генерации"
-			},
-			"resizeRail": "Изменить ширину панели"
-		}
-	},
 	"nba": {
 		"sectionTitle": "Рекомендуемый шаг",
 		"cta": "Продолжить",
@@ -705,6 +685,14 @@
 			"unavailable": "Предпросмотр недоступен.",
 			"openFailed": "Не удалось открыть файл. Повторите из списка активов.",
 			"close": "Закрыть панель"
+		},
+		"subtitle": "То, что вы создали в чате, — готово к работе",
+		"objects": {
+			"english": "Английский",
+			"older": "Ранее ({count})",
+			"pastBadge": "Прежняя",
+			"generationFailed": "Ошибка генерации",
+			"signInRequired": "Войдите, чтобы увидеть то, что вы создали."
 		}
 	},
 	"home": {

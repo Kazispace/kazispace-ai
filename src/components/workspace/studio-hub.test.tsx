@@ -8,7 +8,9 @@
  * ✅ KAZI-1171: five sections, always, in this order — 英语护照 · 个人电台 · 个人教室 · 求职历史 ·
  * 个人简历. An empty one says so in its own line; 求职历史 linked job recommendations.
  * ✅ KAZI-1560 (KaziSpace is an English-learning partner): 求职历史 (with its "See recommended jobs"
- * button) and 个人简历 are gone, so the side rail has three sections — 英语护照 · 个人电台 · 个人教室.
+ * button) and 个人简历 are gone.
+ * ✅ KAZI-1584 (D64): the panel beside the chat, which added 个人电台, is gone; Studio is the Studio page only,
+ * two sections — 英语护照 · 个人教室 (D36) — and its grid's copy is kazispace-ui `studio.objects.*` (Studio 0.7).
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -107,14 +109,13 @@ let container: HTMLDivElement;
 let root: Root;
 const onNavigate = vi.fn();
 
-function render(sections?: 'studio' | 'all') {
-  // The app renders Studio inside QueryClientProvider (components/providers.tsx); the radio section
-  // (KAZI-1209) reads its status through react-query.
+function render() {
+  // The app renders Studio inside QueryClientProvider (components/providers.tsx).
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   act(() => {
     root.render(
       <QueryClientProvider client={client}>
-        <WorkspaceAssetRailHub locale="en" showCloseButton={false} onNavigate={onNavigate} sections={sections} />
+        <WorkspaceAssetRailHub locale="en" onNavigate={onNavigate} />
       </QueryClientProvider>
     );
   });
@@ -145,18 +146,14 @@ afterEach(() => {
   container.remove();
 });
 
-const SECTIONS = [
-  'studio.sections.passport',
-  'studio.sections.radio',
-  'studio.sections.classroom',
-];
+const SECTIONS = ['studio.sections.passport', 'studio.sections.classroom'];
 const section = (key: string) =>
   Array.from(container.querySelectorAll('section')).find(
     (el) => el.querySelector(':scope > h2')?.textContent === key
   );
 
 describe('Studio', () => {
-  it('shows the three sections in order; resumes and interview results are not shown (KAZI-1560)', () => {
+  it('shows the two sections in order; resumes and interview results are not shown (KAZI-1560)', () => {
     state.data = {
       resume: { items: [asset('resume', 'Data analyst — English')], count: 1, history: 0 },
       english: { items: [asset('english', 'English report')], count: 1, history: 0 },
@@ -174,10 +171,8 @@ describe('Studio', () => {
     render();
     expect(headings()).toEqual(SECTIONS);
     expect(container.querySelector('[data-testid="studio-empty"]')).toBeNull();
-    // An English interface is offered the radio (KAZI-1442): its section asks the server instead of
-    // saying Coming soon. What the radio section then shows is covered in kazi-1209-studio-radio.test.tsx.
-    expect(section('studio.sections.radio')?.querySelector('[data-testid^="studio-radio"]')).not.toBeNull();
-    expect(section('studio.sections.radio')?.textContent).not.toContain('studio.comingSoon');
+    // D36: the radio is its own destination; Studio has no radio section (KAZI-1584: nor a panel that added one).
+    expect(headings()).not.toContain('studio.sections.radio');
     expect(container.querySelector('[data-testid="studio-classroom"]')?.textContent).toBe('studio.comingSoon');
     expect(container.textContent).not.toContain('studio.jobHistoryEmpty');
     expect(container.textContent).not.toContain('studio.resumesEmpty');
@@ -186,18 +181,18 @@ describe('Studio', () => {
   it('keeps a kind that only has older versions', () => {
     state.data = { english: { items: [], count: 0, history: 2 } };
     render();
-    expect(section('studio.sections.passport')?.textContent).toContain('cv.railHub.tileEnglish');
+    expect(section('studio.sections.passport')?.textContent).toContain('studio.objects.english');
   });
 
   it('keeps the lists while loading or signed out, so their own state shows', () => {
     state.loading = true;
     render();
-    expect(section('studio.sections.passport')?.textContent).toContain('cv.railHub.tileEnglish');
+    expect(section('studio.sections.passport')?.textContent).toContain('studio.objects.english');
 
     state.loading = false;
     state.authenticated = false;
     render();
-    expect(container.textContent).toContain('cv.railHub.assetV2.loginRequired');
+    expect(container.textContent).toContain('studio.objects.signInRequired');
     expect(section('studio.sections.passport')?.textContent).toContain('passport:out');
   });
 
@@ -331,7 +326,7 @@ describe('Studio', () => {
       act(() => {
         root.render(
           <QueryClientProvider client={new QueryClient()}>
-            <WorkspaceAssetRailHub locale="en" showCloseButton={false} onOpenAsset={onOpenAsset} />
+            <WorkspaceAssetRailHub locale="en" onOpenAsset={onOpenAsset} />
           </QueryClientProvider>
         );
       });
@@ -363,8 +358,8 @@ describe('Studio', () => {
 });
 
 // KAZI-1485 (Owen 2026-11-26, kazispace-ui D36, Studio 0.5): the Studio page has two sections,
-// English passport and My classroom. The side rail (the default) adds the radio; KAZI-1560 took
-// out its Job history and Resumes.
+// English passport and My classroom. ❌ Former: the side rail (the default) added the radio. ✅ KAZI-1584 (D64): the
+// side rail is gone, so the hub is the Studio page only.
 describe('the Studio page (D36)', () => {
   it('shows only English passport and My classroom, in that order', () => {
     state.data = {
@@ -372,7 +367,7 @@ describe('the Studio page (D36)', () => {
       english: { items: [asset('english', 'English report')], count: 1, history: 0 },
       interview: { items: [asset('interview', 'Mock interview')], count: 1, history: 0 },
     };
-    render('studio');
+    render();
     expect(headings()).toEqual(['studio.sections.passport', 'studio.sections.classroom']);
     expect(section('studio.sections.passport')?.textContent).toContain('English report');
     expect(container.textContent).not.toContain('Data analyst — English');
@@ -380,8 +375,9 @@ describe('the Studio page (D36)', () => {
     expect(container.querySelector('[data-testid="studio-classroom"]')?.textContent).toBe('studio.comingSoon');
   });
 
-  it('the side rail keeps passport, radio and classroom (KAZI-1560)', () => {
+  it('has no close button (it was the side rail\'s)', () => {
     render();
-    expect(headings()).toEqual(SECTIONS);
+    expect(container.textContent).not.toContain('cv.closeRail');
+    expect(container.querySelector('button[aria-label="cv.closeRail"]')).toBeNull();
   });
 });

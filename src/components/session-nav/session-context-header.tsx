@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FileText, FolderOpen, LayoutGrid, Menu, MoreHorizontal, Search } from 'lucide-react';
+import { FileText, FolderOpen, Menu, MoreHorizontal, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -26,8 +26,7 @@ import {
   resolveActiveCapability,
   shouldUseGlobalAgentForContextHeader,
 } from '@/lib/spaces/capability';
-import { isClinicChatPathname, readableSpaceName, resolveSpaceIdFromPathname } from '@/lib/space-nav';
-import { publishSessionNavToggleWorkspaceRail } from '@/lib/session-nav-events';
+import { isClinicChatPathname, readableSpaceName } from '@/lib/space-nav';
 import {
   resolveContextHeaderSession,
   resolveSessionNavBadge,
@@ -45,8 +44,6 @@ interface SessionContextHeaderProps {
   locale: string;
   sessionsByAgent: CurrentSessionsByAgent;
   spaceId?: string | null;
-  /** Whether the workspace chat side rail is open (CV hub / job detail). */
-  workspaceRailOpen?: boolean;
   /**
    * Mobile only: opens the conversation list. The button sits in this bar, not in a
    * row of its own — the chat has one bar above it (kazispace-ui decisions D24).
@@ -67,7 +64,6 @@ export function SessionContextHeader({
   locale,
   sessionsByAgent,
   spaceId = null,
-  workspaceRailOpen = false,
   onOpenMobilePanel,
   mobilePanelLabel,
   fixedTitle = null,
@@ -75,7 +71,6 @@ export function SessionContextHeader({
   const pathname = usePathname();
   const t = useTranslations('sessionNav');
   const tSpaces = useTranslations('spaces');
-  const tRailHub = useTranslations('cv.railHub');
   const tClinic = useTranslations('clinic');
   const spaceTemplateLabel = useCallback(
     (templateId: string) => {
@@ -238,8 +233,6 @@ export function SessionContextHeader({
   );
   const showHeaderActions =
     showSessionActions || showBackToClinic || showSpaceLifecycle;
-  const showClinicWorkspaceRail =
-    !fixedTitle && (isClinicChatPathname(pathname) || Boolean(resolveSpaceIdFromPathname(pathname)));
 
   const closeDrawer = () => {
     setDrawer(null);
@@ -323,21 +316,7 @@ export function SessionContextHeader({
               {slotAction.label}
             </button>
           ) : null}
-          {showClinicWorkspaceRail ? (
-            <button
-              type="button"
-              onClick={() => publishSessionNavToggleWorkspaceRail()}
-              className={cn(
-                'rounded-lg p-2 text-workspace-muted hover:bg-workspace-hover hover:text-workspace-text',
-                workspaceRailOpen && 'bg-workspace-active text-primary'
-              )}
-              aria-label={tRailHub('openWorkspaceRail')}
-              aria-pressed={workspaceRailOpen}
-              title={tRailHub('openWorkspaceRail')}
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-          ) : null}
+          {/* ❌ Former: a button that opened the Studio panel beside the chat. ✅ KAZI-1584 (D64): the panel is gone. */}
           {showSessionActions ? (
             <>
               <button

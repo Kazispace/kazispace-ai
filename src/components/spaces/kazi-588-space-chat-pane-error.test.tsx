@@ -49,14 +49,6 @@ vi.mock('@/hooks/use-history-stub-hydrate', () => ({
   useHistoryStubHydrate: () => undefined,
 }));
 
-vi.mock('@/hooks/use-active-workspace-chrome', () => ({
-  useActiveWorkspaceRailEvents: () => undefined,
-}));
-
-vi.mock('@/components/chat/chat-side-rails-host', () => ({
-  ChatSideRailsHost: ({ children }: { children: ReactNode }) => children,
-}));
-
 vi.mock('@/components/spaces/space-shell', () => ({
   SpaceShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));

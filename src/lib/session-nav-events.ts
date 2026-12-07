@@ -9,54 +9,8 @@ export const SESSION_NAV_SESSION_OPENED_EVENT = 'kazi-session-nav-session-opened
 export const SESSION_NAV_SESSION_EXITED_EVENT = 'kazi-session-nav-session-exited';
 
 
-/** Open Clinic / Space right-rail workspace hub (icon tiles). */
-export const SESSION_NAV_OPEN_WORKSPACE_RAIL_EVENT =
-  'kazi-session-nav-open-workspace-rail';
-
-export function publishSessionNavOpenWorkspaceRail(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(
-    new CustomEvent(SESSION_NAV_OPEN_WORKSPACE_RAIL_EVENT)
-  );
-}
-
-/** Toggle Clinic / Space workspace asset rail (open ↔ close). */
-export const SESSION_NAV_TOGGLE_WORKSPACE_RAIL_EVENT =
-  'kazi-session-nav-toggle-workspace-rail';
-
-export function publishSessionNavToggleWorkspaceRail(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(
-    new CustomEvent(SESSION_NAV_TOGGLE_WORKSPACE_RAIL_EVENT)
-  );
-}
-
-export const SESSION_NAV_CHAT_SIDE_RAIL_OPEN_EVENT =
-  'kazi-session-nav-chat-side-rail-open';
-
-const chatSideRailOpenSyncListeners = new Set<(open: boolean) => void>();
-
-/** Shell layout reads open state synchronously (portal column width). */
-export function registerSessionNavChatSideRailOpenSync(
-  fn: (open: boolean) => void
-): () => void {
-  chatSideRailOpenSyncListeners.add(fn);
-  return () => {
-    chatSideRailOpenSyncListeners.delete(fn);
-  };
-}
-
-export function publishSessionNavChatSideRailOpen(open: boolean): void {
-  chatSideRailOpenSyncListeners.forEach((fn) => {
-    fn(open);
-  });
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(
-    new CustomEvent(SESSION_NAV_CHAT_SIDE_RAIL_OPEN_EVENT, {
-      detail: { open },
-    })
-  );
-}
+// ❌ Former: events to open / toggle the Studio panel beside the chat, and to sync whether it was open.
+// ✅ KAZI-1584 (kazispace-ui D64): the panel is gone.
 
 export type SessionNavSelectHistoryDetail = {
   agentId: string;

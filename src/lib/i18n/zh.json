@@ -643,27 +643,6 @@
 		"loading": "加载中…",
 		"loadError": "无法加载余额"
 	},
-	"cv": {
-		"closeRail": "关闭简历面板",
-		"railHub": {
-			"title": "工作室",
-			"subtitle": "在对话里做出的内容，随时接着做",
-			"zoneBusiness": "商务区",
-			"zoneBusinessHint": "空间与后续业务工具。",
-			"tileEnglish": "英语",
-			"tileSpaces": "空间",
-			"sessionEnglish": "英语",
-			"olderEnglishSessions": "更早的英语 ({count})",
-			"openWorkspaceRail": "打开资产面板",
-			"assetV2": {
-				"olderAssets": "更早的… · {count}",
-				"historyBadge": "历史",
-				"indexFailedNoRetry": "生成失败",
-				"loginRequired": "登录后查看职业区文件"
-			},
-			"resizeRail": "调整面板宽度"
-		}
-	},
 	"nba": {
 		"sectionTitle": "建议的下一步",
 		"cta": "继续",
@@ -884,6 +863,14 @@
 			"classroom": "我的教室"
 		},
 		"comingSoon": "即将上线",
+		"subtitle": "在对话里做出的内容，随时接着做",
+		"objects": {
+			"english": "英语",
+			"older": "更早的（{count}）",
+			"pastBadge": "历史",
+			"generationFailed": "生成失败",
+			"signInRequired": "登录后查看你做出的内容"
+		},
 		"passport": {
 			"empty": "还没有英语护照等级。去英语空间练习，你的英语能力会记录在这里。",
 			"openSpace": "去英语空间练习"

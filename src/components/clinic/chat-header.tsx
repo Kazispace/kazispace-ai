@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bot, History, LayoutGrid } from "lucide-react";
+import { Bot, History } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,6 @@ interface ChatHeaderProps {
   isOnline?: boolean;
   onBackToClinic?: () => void;
   onOpenSessionHistory?: () => void;
-  onOpenWorkspaceHub?: () => void;
 }
 
 export function ChatHeader({
@@ -36,13 +35,11 @@ export function ChatHeader({
   isOnline = true,
   onBackToClinic,
   onOpenSessionHistory,
-  onOpenWorkspaceHub,
 }: ChatHeaderProps) {
   const t = useTranslations("chat");
   const tSessions = useTranslations("agentSessions");
   const tNav = useTranslations("nav");
   const tTma = useTranslations("tma");
-  const tCv = useTranslations("cv.railHub");
   const isTelegramMiniApp = useUIStore((s) => s.isTelegramMiniApp);
 
   const headerName =
@@ -130,18 +127,7 @@ export function ChatHeader({
         </Button>
       ) : null}
 
-      {mode === "clinic" && onOpenWorkspaceHub ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 text-white/70 hover:text-white shrink-0"
-          onClick={onOpenWorkspaceHub}
-          aria-label={tCv("openWorkspaceRail")}
-        >
-          <LayoutGrid className="h-4 w-4" />
-        </Button>
-      ) : null}
+      {/* ❌ Former: a button that opened the Studio panel beside the chat. ✅ KAZI-1584 (D64): the panel is gone. */}
 
       <Link href={`/${locale}/mine`} prefetch={false} className="shrink-0">
         <Button variant="ghost" size="sm" className="text-white/70 hover:text-white">
