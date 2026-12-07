@@ -537,7 +537,7 @@
 		"preview": {
 			"loading": "Yuklanmoqda…",
 			"unavailable": "Ko‘rib bo‘lmaydi.",
-			"openFailed": "Faylni ochib bo‘lmadi. Ro‘yxatdan qayta urinib ko‘ring.",
+			"openFailed": "Ochib bo‘lmadi. Studiyadan qayta urinib ko‘ring.",
 			"close": "Panelni yopish"
 		},
 		"subtitle": "Chatda yaratganingiz — ishlashga tayyor",
