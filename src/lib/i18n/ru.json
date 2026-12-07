@@ -815,7 +815,7 @@
 	"messages": {
 		"tabs": "Типы сообщений",
 		"tab": {
-			"system": "Системные",
+			"system": "Система",
 			"feedback": "Отзывы",
 			"community": "Форум"
 		},
