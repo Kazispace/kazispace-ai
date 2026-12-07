@@ -76,6 +76,8 @@ export const TEMPLATE_EMOJI: Record<string, string> = {
  * next-intl keys under `spaces.*` for template labels (picker, space list, header).
  * `job_sprint` keeps its title only: an archived job sprint is still listed and opened by name
  * (D39), but it is never offered in the picker (KAZI-1564 removed its description).
+ * KAZI-1584: the title stays "Job sprint" — it names the user's own archived space, not an
+ * offer (Owen 2026-12-07, an option chosen in a question).
  */
 export const TEMPLATE_I18N_KEYS: Record<string, { title: string; desc?: string }> = {
   blank_conversation: { title: 'templateBlank', desc: 'templateBlankDesc' },

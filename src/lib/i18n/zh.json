@@ -32,7 +32,6 @@
 	"mine": {
 		"title": "个人中心",
 		"editProfileTitle": "编辑资料",
-		"editProfileContent": "正在打开资料编辑页…",
 		"upgradePlanToast": "正在打开订阅与套餐…",
 		"tgLinkingToast": "正在连接 Telegram…",
 		"logoutConfirmTitle": "退出登录",
@@ -126,8 +125,6 @@
 		"missingFields": {
 			"primary_country": "国家 / 地区",
 			"primary_locale": "应用语言（我的 → 语言）",
-			"career_goal": "职业目标",
-			"target_role": "目标岗位",
 			"english_level": "英语水平",
 			"weekly_hours_budget": "每周学习时间"
 		},
@@ -234,8 +231,6 @@
 		"badgeCompleted": "已完成",
 		"badgeNotStarted": "未开始",
 		"pipelineFeedbackPending": "待反馈",
-		"pipelineInterviewActive": "面试进行中",
-		"pipelineCvBuilding": "简历进行中",
 		"pipelinePrep": "准备中",
 		"pipelineReview": "确认中",
 		"pipelineCompleted": "已完成",
@@ -555,21 +550,6 @@
 					"insert": "我有个问题：",
 					"desc": "关于英语或考试的任何问题"
 				},
-				"cv": {
-					"label": "改简历",
-					"insert": "帮我优化简历：",
-					"desc": "简历优化与求职材料"
-				},
-				"jobs": {
-					"label": "找工作",
-					"insert": "帮我找工作：",
-					"desc": "岗位推荐与求职方向"
-				},
-				"interview": {
-					"label": "练面试",
-					"insert": "帮我准备面试：",
-					"desc": "面试技巧与模拟练习"
-				},
 				"grammar": {
 					"label": "练语法",
 					"insert": "给我出几道适合我水平的语法题",
@@ -587,12 +567,6 @@
 				}
 			},
 			"examples": {
-				"cvOptimize": "帮我优化简历，突出适合哈萨克斯坦市场的经历",
-				"cvOptimizeShort": "优化简历",
-				"kzJobs": "哈萨克斯坦现在有哪些适合我的热门岗位？",
-				"kzJobsShort": "热门岗位",
-				"interviewPrep": "如何准备下一场求职面试？给我一份清单",
-				"interviewPrepShort": "面试清单",
 				"quickGrammar": "给我 5 道适合我水平的语法小题",
 				"quickGrammarShort": "语法小练",
 				"speakingPart2": "给我一道雅思口语 Part 2 题目，然后给我的回答打分",
@@ -631,7 +605,6 @@
 	"subscription": {
 		"title": "升级 PRO",
 		"proTab": "PRO 订阅",
-		"sprintTab": "职业冲刺",
 		"proMonthlyName": "PRO 月度版",
 		"savePercentage": "节省 40%",
 		"payNow": "立即购买"
