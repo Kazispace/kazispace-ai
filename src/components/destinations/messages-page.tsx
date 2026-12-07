@@ -20,9 +20,9 @@ import { cn } from '@/lib/utils';
  * System the first time, then the tab used last. The row stays while the content scrolls, and each tab
  * keeps its place while the user is in another: the three panels stay mounted and scroll on their own.
  *
- * On a wide screen the row lines up with the content column below it (its tabs start and end where the rows do);
- * on a phone it is full width (messages.md, Layout). ❌ Former: on a wide screen the row ran 16px past the column
- * on either side.
+ * The row's band is full width; its track lines up with the content column below it (it starts and ends where
+ * the rows do), on a wide screen and on a phone (messages.md 0.9, Layout, KAZI-1618). ❌ Former (KAZI-1617):
+ * the tabs themselves were full width on a phone, with no track.
  *
  * While Messages is switched off on the server (`404` from the summary) every tab shows its empty lines,
  * with no dot and no error (Data).
@@ -67,45 +67,61 @@ export function MessagesPage({ locale }: { locale: string }) {
 
   return (
     <div className="flex h-full flex-col bg-workspace-bg" data-testid="messages-page">
-      <header className="shrink-0 border-b border-workspace-border">
-        <div className="mx-auto w-full max-w-content px-4 pt-6">
+      <header className="shrink-0">
+        <div className="mx-auto w-full max-w-content px-4 pb-3 pt-6">
           <h1 className="text-xl font-semibold text-workspace-text">{tNav('messages')}</h1>
         </div>
-        <div role="tablist" aria-label={t('tabs')} className="mx-auto mt-2 flex w-full max-w-content md:px-4">
-          {MESSAGES_TABS.map((id) => {
-            const selected = id === tab;
-            const unread = unreadOf(summary, id);
-            const label = t(`tab.${id}`);
-            return (
-              <button
-                key={id}
-                ref={(el) => {
-                  tabRefs.current[id] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`messages-tab-${id}`}
-                aria-selected={selected}
-                aria-controls={`messages-panel-${id}`}
-                aria-label={unread ? t('tabUnread', { tab: label }) : undefined}
-                tabIndex={selected ? 0 : -1}
-                data-testid={`messages-tab-${id}`}
-                onClick={() => choose(id)}
-                onKeyDown={onKeyDown}
-                className={cn(
-                  // One line; the selected tab differs by weight and by its line, not by colour alone.
-                  '-mb-px flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-sm',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-                  selected
-                    ? 'border-primary font-semibold text-workspace-text'
-                    : 'border-transparent font-medium text-workspace-secondary hover:text-workspace-text'
-                )}
-              >
-                {label}
-                {unread ? <UnreadDot testId={`messages-tab-dot-${id}`} /> : null}
-              </button>
-            );
-          })}
+        {/*
+          KAZI-1618 (kazispace-ui Messages 0.9 › Layout › Look, D63): the tab row takes Exam's switch look in
+          Radio's colours (`radio.*` tokens, as ExamModeSwitch): the page gradient row, a surface track as wide
+          as the content column, the selected tab on the accent gradient. The title above and the tabs' content
+          keep the usual look. ❌ Former (D62, 0.2 to 0.8): a light row with a line under the selected tab.
+        */}
+        <div
+          data-testid="messages-tab-row"
+          className="bg-gradient-to-r from-radio-bg-top to-radio-bg-bottom py-2 rtl:bg-gradient-to-l"
+        >
+          <div className="mx-auto w-full max-w-content px-4">
+            <div role="tablist" aria-label={t('tabs')} className="flex w-full rounded-full bg-radio-surface p-1">
+              {MESSAGES_TABS.map((id) => {
+                const selected = id === tab;
+                const unread = unreadOf(summary, id);
+                const label = t(`tab.${id}`);
+                return (
+                  <button
+                    key={id}
+                    ref={(el) => {
+                      tabRefs.current[id] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`messages-tab-${id}`}
+                    aria-selected={selected}
+                    aria-controls={`messages-panel-${id}`}
+                    aria-label={unread ? t('tabUnread', { tab: label }) : undefined}
+                    tabIndex={selected ? 0 : -1}
+                    data-testid={`messages-tab-${id}`}
+                    onClick={() => choose(id)}
+                    onKeyDown={onKeyDown}
+                    className={cn(
+                      // One line, at least 44px tall; the selected tab differs by its fill and its weight.
+                      'flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-sm transition-colors',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-radio-ring',
+                      selected
+                        ? 'bg-gradient-to-r from-radio-accent-start to-radio-accent-end font-semibold text-radio-on-accent shadow-sm rtl:bg-gradient-to-l'
+                        : 'font-medium text-radio-secondary hover:text-radio-text'
+                    )}
+                  >
+                    {label}
+                    {unread ? (
+                      // The red alone is 2.48:1 on the track and ~1:1 on the accent; the white outline carries it.
+                      <UnreadDot testId={`messages-tab-dot-${id}`} className="ring-2 ring-radio-on-accent" />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </header>
       {MESSAGES_TABS.map((id) => (
