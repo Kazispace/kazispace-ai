@@ -53,11 +53,13 @@ describe('the locale files', () => {
     }
   });
 
-  it('English matches kazispace-ui Studio 0.6.2', () => {
+  // KAZI-1584 C: copy names no kind of thing, and points to Studio. ❌ Former (Studio 0.6.2):
+  // "Preview is not available for this file." / "Could not open this file. Try again from the asset list."
+  it('English matches kazispace-ui Studio 0.7.1', () => {
     expect(at(en, ['studio', 'preview'])).toEqual({
       loading: 'Loading preview…',
-      unavailable: 'Preview is not available for this file.',
-      openFailed: 'Could not open this file. Try again from the asset list.',
+      unavailable: "There's no preview for this.",
+      openFailed: "Couldn't open this. Try again from Studio.",
       close: 'Close panel',
     });
   });

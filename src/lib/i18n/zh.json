@@ -850,8 +850,8 @@
 		},
 		"preview": {
 			"loading": "加载预览…",
-			"unavailable": "暂无法预览此文件。",
-			"openFailed": "无法打开该文件，请从资产列表重试。",
+			"unavailable": "暂无法预览。",
+			"openFailed": "无法打开，请在工作室里重试。",
 			"close": "关闭面板"
 		}
 	},

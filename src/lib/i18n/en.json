@@ -944,8 +944,8 @@
 		},
 		"preview": {
 			"loading": "Loading preview…",
-			"unavailable": "Preview is not available for this file.",
-			"openFailed": "Could not open this file. Try again from the asset list.",
+			"unavailable": "There's no preview for this.",
+			"openFailed": "Couldn't open this. Try again from Studio.",
 			"close": "Close panel"
 		}
 	},
