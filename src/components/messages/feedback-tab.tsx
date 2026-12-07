@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronRight, CircleHelp, Loader2, MessageSquare } from 'lucide-react';
 
 import { FaqRows } from '@/components/messages/feedback-faq-rows';
 import { feedbackCategoryName } from '@/components/messages/feedback-kind';
@@ -19,13 +19,14 @@ import { useMessagesStore } from '@/lib/messages/store';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { cn } from '@/lib/utils';
 import type { FeedbackTicket } from '@/types/messages';
+import { LIST_GROUP, LIST_ROW } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 /** The tab shows the first five questions in the server's order; See all opens the rest. */
 export const FAQ_IN_TAB = 5;
 
 const ACTION = 'inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline';
-const ROW =
-  'flex min-h-11 items-center gap-3 rounded-lg py-3 hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const ROW = LIST_ROW;
 
 /**
  * The Feedback tab (KAZI-1603; messages.md, Tabs: Feedback and Feedback in full): one guide button to Send
@@ -87,7 +88,7 @@ function FaqSection({ locale, off, waiting }: { locale: string; off: boolean; wa
   const tStates = useTranslations('states');
   const faq = useFeedbackStore((s) => s.faq);
   const loadFaq = useFeedbackStore((s) => s.loadFaq);
-  if (off) return <p className="text-sm text-workspace-secondary">{t('feedback.faqEmpty')}</p>;
+  if (off) return <EmptyLine icon={CircleHelp}>{t('feedback.faqEmpty')}</EmptyLine>;
   if (waiting || faq.load === 'idle' || faq.load === 'loading') return <Skeleton testId="feedback-faq-loading" />;
   if (faq.load === 'error') {
     return (
@@ -96,7 +97,7 @@ function FaqSection({ locale, off, waiting }: { locale: string; off: boolean; wa
       </button>
     );
   }
-  if (faq.items.length === 0) return <p className="text-sm text-workspace-secondary">{t('feedback.faqEmpty')}</p>;
+  if (faq.items.length === 0) return <EmptyLine icon={CircleHelp}>{t('feedback.faqEmpty')}</EmptyLine>;
   return (
     <>
       <FaqRows locale={locale} items={faq.items.slice(0, FAQ_IN_TAB)} />
@@ -129,7 +130,7 @@ function MineSection({ locale, off, waiting }: { locale: string; off: boolean; w
     return () => observer.disconnect();
   }, [canLoadMore, loadMoreMine, mine.items.length]);
 
-  if (off) return <p className="text-sm text-workspace-secondary">{t('feedback.mineEmpty')}</p>;
+  if (off) return <EmptyLine icon={MessageSquare}>{t('feedback.mineEmpty')}</EmptyLine>;
   if (waiting || mine.load === 'idle' || mine.load === 'loading') return <Skeleton testId="feedback-mine-loading" />;
   if (mine.load === 'error') {
     return (
@@ -138,10 +139,10 @@ function MineSection({ locale, off, waiting }: { locale: string; off: boolean; w
       </button>
     );
   }
-  if (mine.items.length === 0) return <p className="text-sm text-workspace-secondary">{t('feedback.mineEmpty')}</p>;
+  if (mine.items.length === 0) return <EmptyLine icon={MessageSquare}>{t('feedback.mineEmpty')}</EmptyLine>;
   return (
     <>
-      <ul className="divide-y divide-workspace-border">
+      <ul className={LIST_GROUP}>
         {mine.items.map((ticket) => (
           <li key={ticket.id}>
             <MineRow locale={locale} ticket={ticket} />

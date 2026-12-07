@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, MoreHorizontal } from 'lucide-react';
+import { Inbox, Loader2, MoreHorizontal } from 'lucide-react';
 
 import { systemKindIcon, systemKindOf } from '@/components/messages/system-kind';
 import { UnreadDot } from '@/components/messages/unread-dot';
@@ -16,6 +16,8 @@ import { markNavIntent } from '@/lib/perf/nav-intent';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { SystemMessage } from '@/types/messages';
+import { LIST_GROUP, ROW_EDGES } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 const ACTION = 'inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline disabled:opacity-60';
 
@@ -86,9 +88,9 @@ export function SystemTab({ locale }: { locale: string }) {
   }
   if (system.items.length === 0) {
     return (
-      <p className="text-sm text-workspace-secondary" data-testid="messages-system-empty">
+      <EmptyLine icon={Inbox} testId="messages-system-empty">
         {t('system.empty')}
-      </p>
+      </EmptyLine>
     );
   }
 
@@ -116,7 +118,7 @@ export function SystemTab({ locale }: { locale: string }) {
           ) : null}
         </div>
       ) : null}
-      <ul className="divide-y divide-workspace-border">
+      <ul className={LIST_GROUP}>
         {system.items.map((message) => (
           <li key={message.id}>
             <SystemRow locale={locale} message={message} />
@@ -160,14 +162,14 @@ function SystemRow({ locale, message }: { locale: string; message: SystemMessage
   const href = systemMessageDestination(locale, message.link) ?? systemMessageHref(locale, message.id);
   const time = formatRowTime(message.created_at, locale);
   return (
-    <div className="flex items-start gap-1" data-testid="messages-system-row" data-read={message.read}>
+    <div className={cn('flex items-start gap-1 pr-1 hover:bg-workspace-hover', ROW_EDGES)} data-testid="messages-system-row" data-read={message.read}>
       <Link
         href={href}
         onClick={() => {
           markNavIntent();
           markSystemRead(message.id);
         }}
-        className="flex min-h-11 min-w-0 flex-1 items-start gap-3 rounded-lg py-3 hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-h-14 min-w-0 flex-1 items-start gap-3 py-3 pl-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
         <Icon
           role="img"
@@ -245,7 +247,7 @@ function RowMore({ id }: { id: number }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         data-testid="messages-system-row-more"
-        className="flex h-11 w-11 items-center justify-center rounded-lg text-workspace-muted hover:bg-workspace-hover hover:text-workspace-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-1.5 flex h-11 w-11 items-center justify-center rounded-lg text-workspace-muted hover:bg-workspace-border/60 hover:text-workspace-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <MoreHorizontal className="h-5 w-5" aria-hidden />
       </button>

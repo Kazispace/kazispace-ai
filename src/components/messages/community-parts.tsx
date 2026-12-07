@@ -8,10 +8,10 @@ import { MoreHorizontal } from 'lucide-react';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import { cn } from '@/lib/utils';
 import type { CommunityAuthor } from '@/types/messages';
+import { LIST_ROW } from '@/components/messages/list-group';
 
 export const ACTION = 'inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline disabled:opacity-60';
-export const ROW =
-  'flex min-h-11 w-full items-center gap-3 rounded-lg py-3 text-left hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+export const ROW = LIST_ROW;
 export const EMPTY_LINE = 'text-sm text-workspace-secondary';
 export const CHIP =
   'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';

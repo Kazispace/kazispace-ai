@@ -13,6 +13,8 @@ import { useFeedbackStore } from '@/lib/messages/feedback-store';
 import { feedbackFormHref, messagesHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { cn } from '@/lib/utils';
+import { CircleHelp } from 'lucide-react';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 /** The questions are read once per screen that needs them and are not there yet. */
 function useFaq() {
@@ -68,7 +70,7 @@ export function FaqListScreen({ locale }: { locale: string }) {
       ) : faq.load !== 'ready' ? (
         <Loading />
       ) : faq.items.length === 0 ? (
-        <p className="text-sm text-workspace-secondary">{t('feedback.faqEmpty')}</p>
+        <EmptyLine icon={CircleHelp}>{t('feedback.faqEmpty')}</EmptyLine>
       ) : (
         <FaqRows locale={locale} items={faq.items} />
       )}

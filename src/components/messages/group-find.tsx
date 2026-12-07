@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { Loader2, SearchX } from 'lucide-react';
 
-import { ACTION, EMPTY_LINE, Skeleton, chipClass, useEndOfList } from '@/components/messages/community-parts';
+import { ACTION, Skeleton, chipClass, useEndOfList } from '@/components/messages/community-parts';
 import { GroupRow } from '@/components/messages/community-tab';
 import { BackLink } from '@/components/navigation/back-link';
 import { buttonVariants } from '@/components/ui/button';
@@ -16,6 +16,8 @@ import { groupRequestHref, messagesHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { cn } from '@/lib/utils';
 import type { CommunityGroup, GroupKind } from '@/types/messages';
+import { LIST_GROUP } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 const KINDS: readonly GroupKind[] = ['university', 'city'];
 /** The search waits this long after the last key before asking. */
@@ -132,7 +134,7 @@ export function GroupFind({ locale }: { locale: string }) {
             <Skeleton testId="group-find-loading" />
           ) : list.items.length === 0 ? (
             <div data-testid="group-find-none">
-              <p className={EMPTY_LINE}>{t('community.group.noneFound')}</p>
+              <EmptyLine icon={SearchX} className="mb-3">{t('community.group.noneFound')}</EmptyLine>
               {/* For adults only: the app does not show the action to anyone else. */}
               {adult ? (
                 <Link
@@ -147,7 +149,7 @@ export function GroupFind({ locale }: { locale: string }) {
             </div>
           ) : (
             <>
-              <ul className="divide-y divide-workspace-border" aria-busy={list.load === 'loading'}>
+              <ul className={LIST_GROUP} aria-busy={list.load === 'loading'}>
                 {list.items.map((group) => (
                   <li key={group.id}>
                     <GroupRow locale={locale} group={group} />

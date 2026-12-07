@@ -125,7 +125,7 @@ export function PostCard({
   notice?: ReactNode;
 }) {
   return (
-    <article data-testid="post-card" data-status={post.status} className="py-4">
+    <article data-testid="post-card" data-status={post.status} className="px-4 py-4">
       <Link
         href={postHref(locale, post.id)}
         onClick={() => markNavIntent()}

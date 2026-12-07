@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Send, X } from 'lucide-react';
+import { MessageCircle, Send, X } from 'lucide-react';
 
 import { CommunityNameSheet } from '@/components/messages/community-name-sheet';
 import { ACTION, CommunityAvatar, EMPTY_LINE, MoreMenu, ReviewLine, Skeleton, authorName, type MenuItem } from '@/components/messages/community-parts';
@@ -32,6 +32,8 @@ import { groupHref, messagesHref } from '@/lib/messages/routes';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { CommunityComment, CommunityGroup, CommunityPostThread } from '@/types/messages';
+import { SECTION_TITLE } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 /** Image and audio addresses stop working 15 minutes after the post was loaded; a minute is kept in hand. */
 const MEDIA_FRESH_MS = 14 * 60 * 1000;
@@ -243,13 +245,13 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
               </article>
 
               <section className="mt-6" aria-labelledby="post-comments" data-testid="post-comments">
-                <h2 id="post-comments" className="mb-2 text-sm font-semibold text-workspace-text">
+                <h2 id="post-comments" className={cn('mb-2', SECTION_TITLE)}>
                   {t('community.post.comments')}
                 </h2>
                 {post.comments.length === 0 ? (
-                  <p className={EMPTY_LINE} data-testid="post-comments-none">
+                  <EmptyLine icon={MessageCircle} testId="post-comments-none">
                     {t('community.comment.none')}
-                  </p>
+                  </EmptyLine>
                 ) : (
                   <ol className="space-y-4">
                     {post.comments.map((comment) => (

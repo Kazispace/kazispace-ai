@@ -22,6 +22,7 @@ import { faqOfCategory, useFeedbackStore } from '@/lib/messages/feedback-store';
 import { screenshotIds, screenshotsUploading } from '@/lib/messages/screenshots';
 import { useMessagesStore } from '@/lib/messages/store';
 import { cn } from '@/lib/utils';
+import { LIST_GROUP, SECTION_TITLE } from '@/components/messages/list-group';
 
 /** The counter is announced once this few characters are left. */
 const COUNTER_NEAR = 100;
@@ -97,9 +98,9 @@ export function FeedbackComposer({
     >
       <fieldset disabled={sending}>
         <legend className="mb-2 text-sm font-semibold text-workspace-text">{t('feedback.form.category')}</legend>
-        <div className="divide-y divide-workspace-border">
+        <div className={LIST_GROUP}>
           {FEEDBACK_CATEGORIES.map((value) => (
-            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 py-2 text-base text-workspace-text">
+            <label key={value} className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 text-base text-workspace-text">
               <input
                 type="radio"
                 name="feedback-category"
@@ -117,7 +118,7 @@ export function FeedbackComposer({
 
       {related.length > 0 ? (
         <section aria-labelledby="feedback-related" data-testid="feedback-related">
-          <h2 id="feedback-related" className="mb-1 text-sm font-semibold text-workspace-text">
+          <h2 id="feedback-related" className={cn('mb-1', SECTION_TITLE)}>
             {t('feedback.form.related')}
           </h2>
           <FaqRows locale={locale} items={related} fromForm />

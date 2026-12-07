@@ -4,14 +4,14 @@ import { ChevronRight } from 'lucide-react';
 import { faqAnswerHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import type { FaqItem } from '@/types/messages';
+import { LIST_GROUP, LIST_ROW } from '@/components/messages/list-group';
 
-const ROW =
-  'flex min-h-11 items-center gap-3 rounded-lg py-3 hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const ROW = LIST_ROW;
 
 /** A question's row: the question in full and a chevron. No icon, no date. */
 export function FaqRows({ locale, items, fromForm = false }: { locale: string; items: FaqItem[]; fromForm?: boolean }) {
   return (
-    <ul className="divide-y divide-workspace-border">
+    <ul className={LIST_GROUP}>
       {items.map((item) => (
         <li key={item.id}>
           <Link

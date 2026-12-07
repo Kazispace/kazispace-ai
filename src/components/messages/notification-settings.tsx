@@ -11,6 +11,7 @@ import { useUIStore } from '@/lib/store';
 import { topLevelHref } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
 import type { NotificationSettings as Settings, NotificationSwitch } from '@/types/messages';
+import { LIST_GROUP, STATIC_ROW } from '@/components/messages/list-group';
 
 const SWITCHES = ['learning', 'reward', 'activity', 'security'] as const;
 
@@ -93,13 +94,13 @@ export function NotificationSettings({ locale }: { locale: string }) {
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-workspace-border">
+            <ul className={LIST_GROUP}>
               {SWITCHES.map((name) => {
                 const locked = name === 'security';
                 const checked = locked ? true : settings[name];
                 const hintId = `notification-${name}-hint`;
                 return (
-                  <li key={name} className="flex min-h-11 items-center justify-between gap-4 py-3">
+                  <li key={name} className={cn(STATIC_ROW, 'justify-between gap-4')}>
                     <span className="min-w-0">
                       <span className="block text-base text-workspace-text">{t(`notificationSettings.${name}`)}</span>
                       <span id={hintId} className="mt-0.5 block text-xs text-workspace-secondary">
