@@ -14,6 +14,7 @@ import { groupHref, messagesHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import type { CommunityPost } from '@/types/messages';
 import Link from 'next/link';
+import { LIST_GROUP } from '@/components/messages/list-group';
 
 interface Saved {
   load: 'loading' | 'ready' | 'error';
@@ -109,7 +110,7 @@ export function SavedPosts({ locale }: { locale: string }) {
             </p>
           ) : (
             <>
-              <ul className="divide-y divide-workspace-border">
+              <ul className={LIST_GROUP}>
                 {saved.items.map((post) => (
                   <li key={post.id}>
                     <PostCard

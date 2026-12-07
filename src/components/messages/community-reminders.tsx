@@ -17,6 +17,7 @@ import { markNavIntent } from '@/lib/perf/nav-intent';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { CommunityReminder } from '@/types/messages';
+import { LIST_GROUP, LIST_ROW, STATIC_ROW } from '@/components/messages/list-group';
 
 /**
  * A reminder's row (messages.md, Replies and notices): its title, its text on one line, when it arrived, and
@@ -27,7 +28,7 @@ import type { CommunityReminder } from '@/types/messages';
 export function ReminderRows({ locale, items }: { locale: string; items: CommunityReminder[] }) {
   const t = useTranslations('messages');
   return (
-    <ul className="divide-y divide-workspace-border">
+    <ul className={LIST_GROUP}>
       {items.map((item) => {
         const href = communityReminderDestination(locale, item.link);
         const inner = (
@@ -53,12 +54,12 @@ export function ReminderRows({ locale, items }: { locale: string; items: Communi
               <Link
                 href={href}
                 onClick={() => markNavIntent()}
-                className="flex min-h-11 items-start gap-3 rounded-lg py-3 hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className={cn(LIST_ROW, 'items-start')}
               >
                 {inner}
               </Link>
             ) : (
-              <div className="flex min-h-11 items-start gap-3 py-3">{inner}</div>
+              <div className={cn(STATIC_ROW, 'items-start')}>{inner}</div>
             )}
           </li>
         );

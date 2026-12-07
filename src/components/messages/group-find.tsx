@@ -16,6 +16,7 @@ import { groupRequestHref, messagesHref } from '@/lib/messages/routes';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { cn } from '@/lib/utils';
 import type { CommunityGroup, GroupKind } from '@/types/messages';
+import { LIST_GROUP } from '@/components/messages/list-group';
 
 const KINDS: readonly GroupKind[] = ['university', 'city'];
 /** The search waits this long after the last key before asking. */
@@ -147,7 +148,7 @@ export function GroupFind({ locale }: { locale: string }) {
             </div>
           ) : (
             <>
-              <ul className="divide-y divide-workspace-border" aria-busy={list.load === 'loading'}>
+              <ul className={LIST_GROUP} aria-busy={list.load === 'loading'}>
                 {list.items.map((group) => (
                   <li key={group.id}>
                     <GroupRow locale={locale} group={group} />

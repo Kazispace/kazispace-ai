@@ -32,6 +32,7 @@ import { groupHref, messagesHref } from '@/lib/messages/routes';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { CommunityComment, CommunityGroup, CommunityPostThread } from '@/types/messages';
+import { SECTION_TITLE } from '@/components/messages/list-group';
 
 /** Image and audio addresses stop working 15 minutes after the post was loaded; a minute is kept in hand. */
 const MEDIA_FRESH_MS = 14 * 60 * 1000;
@@ -243,7 +244,7 @@ export function PostScreen({ locale, id }: { locale: string; id: number | null }
               </article>
 
               <section className="mt-6" aria-labelledby="post-comments" data-testid="post-comments">
-                <h2 id="post-comments" className="mb-2 text-sm font-semibold text-workspace-text">
+                <h2 id="post-comments" className={cn('mb-2', SECTION_TITLE)}>
                   {t('community.post.comments')}
                 </h2>
                 {post.comments.length === 0 ? (

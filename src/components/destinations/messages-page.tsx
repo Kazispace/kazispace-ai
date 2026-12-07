@@ -20,6 +20,10 @@ import { cn } from '@/lib/utils';
  * System the first time, then the tab used last. The row stays while the content scrolls, and each tab
  * keeps its place while the user is in another: the three panels stay mounted and scroll on their own.
  *
+ * On a wide screen the row lines up with the content column below it (its tabs start and end where the rows do);
+ * on a phone it is full width (messages.md, Layout). ❌ Former: on a wide screen the row ran 16px past the column
+ * on either side.
+ *
  * While Messages is switched off on the server (`404` from the summary) every tab shows its empty lines,
  * with no dot and no error (Data).
  */
@@ -67,7 +71,7 @@ export function MessagesPage({ locale }: { locale: string }) {
         <div className="mx-auto w-full max-w-content px-4 pt-6">
           <h1 className="text-xl font-semibold text-workspace-text">{tNav('messages')}</h1>
         </div>
-        <div role="tablist" aria-label={t('tabs')} className="mx-auto mt-2 flex w-full max-w-content">
+        <div role="tablist" aria-label={t('tabs')} className="mx-auto mt-2 flex w-full max-w-content md:px-4">
           {MESSAGES_TABS.map((id) => {
             const selected = id === tab;
             const unread = unreadOf(summary, id);

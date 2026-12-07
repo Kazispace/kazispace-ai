@@ -36,6 +36,7 @@ import { markNavIntent } from '@/lib/perf/nav-intent';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { CommunityGroup, CommunityPost } from '@/types/messages';
+import { LIST_GROUP, SECTION_TITLE } from '@/components/messages/list-group';
 
 /** The search waits this long after the last key before asking. */
 export const POST_SEARCH_WAIT_MS = 300;
@@ -243,7 +244,7 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
               ) : null}
               {group.announcement ? (
                 <section className="mt-4" aria-labelledby="group-rules" data-testid="group-rules">
-                  <h2 id="group-rules" className="mb-1 text-sm font-semibold text-workspace-text">
+                  <h2 id="group-rules" className={cn('mb-1', SECTION_TITLE)}>
                     {t('community.group.rules')}
                   </h2>
                   <p className="whitespace-pre-wrap break-words text-sm text-workspace-secondary">{group.announcement}</p>
@@ -313,7 +314,7 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
                     </p>
                   ) : (
                     <>
-                      <ul className="divide-y divide-workspace-border" aria-busy={posts.load === 'loading'}>
+                      <ul className={LIST_GROUP} aria-busy={posts.load === 'loading'}>
                         {posts.items.map((post) => (
                           <li key={post.id}>
                             <PostCard

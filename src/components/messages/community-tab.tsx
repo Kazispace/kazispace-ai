@@ -15,6 +15,8 @@ import { communityRemindersHref, groupFindHref, groupHref, savedPostsHref } from
 import { useMessagesStore } from '@/lib/messages/store';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import type { CommunityGroup } from '@/types/messages';
+import { LIST_GROUP, SECTION_TITLE, STATIC_ROW } from '@/components/messages/list-group';
+import { cn } from '@/lib/utils';
 
 /** The tab shows the newest five reminders; See all opens the rest. */
 export const REMINDERS_IN_TAB = 5;
@@ -46,7 +48,7 @@ export function CommunityTab({ locale, active = true }: { locale: string; active
     <div className="space-y-6">
       <section aria-labelledby="messages-community-reminders" data-testid="messages-community-reminders">
         <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
-          <h2 id="messages-community-reminders" className="text-sm font-semibold text-workspace-text">
+          <h2 id="messages-community-reminders" className={SECTION_TITLE}>
             {t('community.reminders')}
           </h2>
           {off ? null : <MarkAllReminders />}
@@ -54,13 +56,13 @@ export function CommunityTab({ locale, active = true }: { locale: string; active
         <RemindersSection locale={locale} off={off} waiting={waiting} />
       </section>
       <section aria-labelledby="messages-community-boards" data-testid="messages-community-boards">
-        <h2 id="messages-community-boards" className="mb-2 text-sm font-semibold text-workspace-text">
+        <h2 id="messages-community-boards" className={cn('mb-2', SECTION_TITLE)}>
           {t('community.boards')}
         </h2>
         <p className={EMPTY_LINE}>{t('community.boardsEmpty')}</p>
       </section>
       <section aria-labelledby="messages-community-groups" data-testid="messages-community-groups">
-        <h2 id="messages-community-groups" className="mb-2 flex items-center gap-2 text-sm font-semibold text-workspace-text">
+        <h2 id="messages-community-groups" className={cn('mb-2 flex items-center gap-2', SECTION_TITLE)}>
           {t('community.groups')}
           {popularNew && !off ? <UnreadDot testId="community-groups-dot" /> : null}
         </h2>
@@ -142,8 +144,8 @@ function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean;
   }
   return (
     <>
-      {groups.items.length === 0 && groups.requests.length === 0 ? <p className={EMPTY_LINE}>{t('community.groupsEmpty')}</p> : null}
-      <ul className="divide-y divide-workspace-border">
+      {groups.items.length === 0 && groups.requests.length === 0 ? <p className={cn(EMPTY_LINE, 'mb-3')}>{t('community.groupsEmpty')}</p> : null}
+      <ul className={LIST_GROUP}>
         {groups.items.map((group) => (
           <li key={`group-${group.id}`}>
             <GroupRow locale={locale} group={group} />
@@ -151,7 +153,7 @@ function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean;
         ))}
         {/* A request for a new group that waits or was not approved: listed with its status, and opens nothing. */}
         {groups.requests.map((request) => (
-          <li key={`request-${request.id}`} data-testid="community-request-row" data-status={request.status} className="flex min-h-11 items-center gap-3 py-3">
+          <li key={`request-${request.id}`} data-testid="community-request-row" data-status={request.status} className={STATIC_ROW}>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base text-workspace-text">{request.name}</span>
               <span className="mt-0.5 block truncate text-xs text-workspace-secondary">{groupKindName(t, request.kind)}</span>

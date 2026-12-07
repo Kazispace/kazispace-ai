@@ -19,13 +19,13 @@ import { useMessagesStore } from '@/lib/messages/store';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { cn } from '@/lib/utils';
 import type { FeedbackTicket } from '@/types/messages';
+import { LIST_GROUP, LIST_ROW } from '@/components/messages/list-group';
 
 /** The tab shows the first five questions in the server's order; See all opens the rest. */
 export const FAQ_IN_TAB = 5;
 
 const ACTION = 'inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline';
-const ROW =
-  'flex min-h-11 items-center gap-3 rounded-lg py-3 hover:bg-workspace-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const ROW = LIST_ROW;
 
 /**
  * The Feedback tab (KAZI-1603; messages.md, Tabs: Feedback and Feedback in full): one guide button to Send
@@ -141,7 +141,7 @@ function MineSection({ locale, off, waiting }: { locale: string; off: boolean; w
   if (mine.items.length === 0) return <p className="text-sm text-workspace-secondary">{t('feedback.mineEmpty')}</p>;
   return (
     <>
-      <ul className="divide-y divide-workspace-border">
+      <ul className={LIST_GROUP}>
         {mine.items.map((ticket) => (
           <li key={ticket.id}>
             <MineRow locale={locale} ticket={ticket} />
