@@ -111,13 +111,5 @@ describe('Form mode header title (KAZI-1510)', () => {
   });
 });
 
-describe('workspace rail column in Form mode (KAZI-1510, #319 review R1)', () => {
-  it('a rail opened in Chat does not stay open beside the form page', async () => {
-    const { railColumnShown } = await import('./session-nav-shell');
-    expect(railColumnShown('chat', true, true)).toBe(true);
-    expect(railColumnShown(null, true, true)).toBe(true);
-    expect(railColumnShown('form', true, true)).toBe(false);
-    expect(railColumnShown('chat', false, true)).toBe(false);
-    expect(railColumnShown('chat', true, false)).toBe(false);
-  });
-});
+// ❌ Former: a case that the Studio panel's column never showed in Form mode (#319 review R1).
+// ✅ KAZI-1584 (D64): the panel and its column are gone.

@@ -2,12 +2,10 @@
 
 import dynamic from 'next/dynamic';
 import { useState, type ReactNode } from 'react';
-import { Archive, ChevronDown, FileText, Loader2, RefreshCw, X } from 'lucide-react';
+import { Archive, ChevronDown, FileText, Loader2, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { StudioGetStarted } from '@/components/workspace/studio-get-started';
-import { StudioRadio } from '@/components/workspace/studio-radio';
-import { HUB_ASSET_GRID_CLASS } from '@/components/workspace/workspace-side-rail-hub';
 import { useStudioGetStarted } from '@/hooks/use-studio-get-started';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import {
@@ -22,26 +20,21 @@ import {
 import { cn } from '@/lib/utils';
 import type { WorkspaceAsset, WorkspaceAssetCategory } from '@/types/workspace-asset';
 
-// KAZI-1171: the passport section pulls in the English profile and ability code. Studio also
-// renders inside the workspace rail (a budgeted chunk), so the section loads as its own chunk.
+// KAZI-1171: the passport section pulls in the English profile and ability code, so it loads as its own chunk.
+// ❌ Former: Studio also rendered inside the panel beside the chat (a budgeted chunk). ✅ KAZI-1584 (D64): gone.
 const StudioPassport = dynamic(
   () => import('@/components/workspace/studio-passport').then((m) => m.StudioPassport),
   { ssr: false, loading: () => null }
 );
 
+/** The Studio page's object grid: a grid of icons, four columns, five from `sm`. */
+export const HUB_ASSET_GRID_CLASS = 'grid grid-cols-4 gap-1 sm:grid-cols-5';
+
 interface WorkspaceAssetRailHubProps {
   locale: string;
   className?: string;
-  showCloseButton?: boolean;
-  onClose?: () => void;
   onOpenAsset?: (asset: WorkspaceAsset) => void;
   onNavigate?: (path: string) => void;
-  /**
-   * `studio`: the Studio page, two sections (English passport, My classroom; kazispace-ui D36,
-   * Studio 0.5). `all` (the default): the side rail, which adds the radio section.
-   * KAZI-1560: neither shows job history or resumes any more.
-   */
-  sections?: 'studio' | 'all';
 }
 
 type AssetTone = 'resume' | 'assessment' | 'muted';
@@ -60,30 +53,24 @@ const CATEGORY_TONE: Record<WorkspaceAssetCategory, AssetTone> = {
 
 /**
  * Studio (KAZI-1171, Owen 2026-10-26; kazispace-ui D20). Sections, always shown, in this order:
- * 英语护照 · 个人电台 (side rail only) · 个人教室.
+ * 英语护照 · 个人教室 (kazispace-ui D36, Studio 0.5).
  *
  * ❌ Former (KAZI-1171): five sections, adding 求职历史 (mock interview results plus a "See
  * recommended jobs" link) and 个人简历 (resumes, with archive / restore).
  * ✅ KAZI-1560: KaziSpace is an English-learning partner; job history and resumes are no longer
  * shown, and the interview / resume asset categories are not fetched here.
  *
- * An empty section says so in its own line. 个人教室 is a placeholder. 个人电台 is the way into the
- * radio for a Chinese interface while the radio is on and open to the user (KAZI-1209, D28:
- * `StudioRadio`). The Get started row (D25) sits on top.
+ * An empty section says so in its own line. 个人教室 is a placeholder. The Get started row (D25) sits on top.
+ * ❌ Former: in the panel beside the chat, a 个人电台 section too (KAZI-1209). ✅ KAZI-1584 (D64): the panel is gone.
  */
 export function WorkspaceAssetRailHub({
   locale,
   className,
-  showCloseButton = true,
-  onClose,
   onOpenAsset,
   onNavigate,
-  sections = 'all',
 }: WorkspaceAssetRailHubProps) {
-  const studioOnly = sections === 'studio';
-  const t = useTranslations('cv.railHub');
-  const tV2 = useTranslations('cv.railHub.assetV2');
-  const tCv = useTranslations('cv');
+  // KAZI-1584: the grid's copy is kazispace-ui `studio.objects.*` (Studio 0.7). ❌ Former: `cv.railHub.*`.
+  const tObjects = useTranslations('studio.objects');
 
   const englishQuery = useWorkspaceAssets(
     { scope: WORKSPACE_ASSET_HUB_SCOPE, category: 'english', includeHistory: false },
@@ -116,16 +103,6 @@ export function WorkspaceAssetRailHub({
         className
       )}
     >
-      {showCloseButton && onClose ? (
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-1.5 top-1.5 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-workspace-secondary shadow-sm ring-1 ring-gray-200/80 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-          aria-label={tCv('closeRail')}
-        >
-          <X className="h-4 w-4" aria-hidden />
-        </button>
-      ) : null}
 
       {showGetStarted ? (
         <StudioGetStarted
@@ -144,7 +121,7 @@ export function WorkspaceAssetRailHub({
           <div className={HUB_ASSET_GRID_CLASS}>
             <CareerAssetSubcategory
               category="english"
-              label={t('tileEnglish')}
+              label={tObjects('english')}
               count={englishQuery.categories.english}
               historyCount={englishQuery.historyCounts.english}
               items={englishQuery.items.filter((item) => item.is_current)}
@@ -152,24 +129,19 @@ export function WorkspaceAssetRailHub({
               authenticated={authenticated}
               isLoading={englishQuery.isLoading}
               error={englishQuery.error}
-              loginRequiredLabel={tV2('loginRequired')}
-              olderAssetsLabel={tV2('olderAssets', {
+              loginRequiredLabel={tObjects('signInRequired')}
+              olderAssetsLabel={tObjects('older', {
                 count: englishQuery.historyCounts.english,
               })}
               onOpenAsset={onOpenAsset}
               onRetry={englishQuery.refresh}
-              t={tV2}
+              t={tObjects}
             />
           </div>
         ) : null}
       </StudioSection>
 
-      {/* D36: the radio is its own destination; the Studio page no longer has its section. */}
-      {studioOnly ? null : (
-        <StudioSection title={tStudio('sections.radio')}>
-          <StudioRadio locale={locale} authenticated={authReady && authenticated} />
-        </StudioSection>
-      )}
+      {/* D36: the radio is its own destination; the Studio page has no radio section. */}
 
       <StudioSection title={tStudio('sections.classroom')}>
         <StudioComingSoon label={tStudio('comingSoon')} testId="studio-classroom" />
@@ -261,7 +233,7 @@ function CareerAssetSubcategory({
   onArchive?: (asset: WorkspaceAsset) => void;
   busyObjectId?: string | null;
   onRetry: () => void;
-  t: ReturnType<typeof useTranslations<'cv.railHub.assetV2'>>;
+  t: ReturnType<typeof useTranslations<'studio.objects'>>;
 }) {
   const tone = CATEGORY_TONE[category];
 
@@ -324,7 +296,7 @@ function CategoryHistoryFold({
   tone: AssetTone;
   onOpenAsset?: (asset: WorkspaceAsset) => void;
   onRetry: () => void;
-  t: ReturnType<typeof useTranslations<'cv.railHub.assetV2'>>;
+  t: ReturnType<typeof useTranslations<'studio.objects'>>;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -399,7 +371,7 @@ function WorkspaceAssetIcon({
   onArchive?: () => void;
   archiving?: boolean;
   onRetry: () => void;
-  t: ReturnType<typeof useTranslations<'cv.railHub.assetV2'>>;
+  t: ReturnType<typeof useTranslations<'studio.objects'>>;
 }) {
   const tStates = useTranslations('states');
   const tStudio = useTranslations('studio');
@@ -454,12 +426,12 @@ function WorkspaceAssetIcon({
         </span>
         {historical ? (
           <span className="absolute -left-0.5 -top-0.5 rounded bg-workspace-muted px-0.5 text-[7px] font-medium leading-none text-white">
-            {t('historyBadge')}
+            {t('pastBadge')}
           </span>
         ) : null}
       </span>
       <span className="line-clamp-2 w-full text-center text-[10px] leading-tight text-workspace-secondary">
-        {isFailed ? t('indexFailedNoRetry') : asset.display_name}
+        {isFailed ? t('generationFailed') : asset.display_name}
       </span>
       {isFailed && reindexEnabled ? (
         <span className="line-clamp-1 w-full text-center text-[9px] font-medium leading-tight text-primary">

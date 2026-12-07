@@ -54,10 +54,6 @@ import { publishSessionNavSessionExited } from '@/lib/session-nav-events';
 import { isTelegramWebApp } from '@/lib/telegram';
 import { useDismissSpaceListOnOutside } from '@/lib/space-list-dismiss';
 import { WorkspaceShellProvider } from '@/lib/workspace-shell-context';
-import {
-  WorkspaceRailPortalProvider,
-  useWorkspaceRailPortal,
-} from '@/lib/workspace-rail-portal';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
@@ -425,7 +421,6 @@ function SessionNavShellLayout({
     <SessionNavControllerProvider value={controllerValue}>
       {/* Provider wraps floating sheets too — Clinic/Space shells must see embedded=true. */}
       <WorkspaceShellProvider>
-      <WorkspaceRailPortalProvider>
       <div className="flex h-[100dvh] w-full overflow-hidden bg-workspace-bg">
         <SessionIconRail
           locale={locale}
@@ -518,7 +513,6 @@ function SessionNavShellLayout({
         onConfirm={() => void handleConfirmAbandon()}
         onCancel={cancelConfirmAbandon}
       />
-      </WorkspaceRailPortalProvider>
       </WorkspaceShellProvider>
     </SessionNavControllerProvider>
   );
@@ -533,19 +527,6 @@ const examPanelId = (mode: ExamMode) => `exam-mode-panel-${mode}`;
  */
 export function spaceListShown(onExamTopLevel: boolean, examMode: ExamMode | null): boolean {
   return onExamTopLevel && examMode !== 'form';
-}
-
-/**
- * Whether the chat's workspace rail column shows beside the main column.
- * KAZI-1510 (#319 review R1): Form mode hides the chat but keeps it mounted, so a rail opened in Chat would stay
- * open beside the form page, and Form mode's fixed-title header has no button to close it. ⇒ never in Form mode.
- */
-export function railColumnShown(
-  examMode: ExamMode | null,
-  chatSideRailOpen: boolean,
-  portalHasChild: boolean
-): boolean {
-  return examMode !== 'form' && chatSideRailOpen && portalHasChild;
 }
 
 function WorkspaceCenterColumn({
@@ -572,24 +553,6 @@ function WorkspaceCenterColumn({
   onExamModeChange: (mode: ExamMode) => void;
   children: React.ReactNode;
 }) {
-  const portal = useWorkspaceRailPortal();
-  const chatSideRailOpen = portal?.chatSideRailOpen ?? false;
-  const [portalHasChild, setPortalHasChild] = useState(false);
-
-  useEffect(() => {
-    const host = portal?.portalHost;
-    if (!host) {
-      setPortalHasChild(false);
-      return;
-    }
-    const sync = () => setPortalHasChild(host.childElementCount > 0);
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(host, { childList: true });
-    return () => observer.disconnect();
-  }, [portal?.portalHost]);
-
-  const showPortalColumn = railColumnShown(examMode, chatSideRailOpen, portalHasChild);
   const tExamMode = useTranslations('exam.mode');
   const formTitle = tExamMode('form');
 
@@ -616,7 +579,6 @@ function WorkspaceCenterColumn({
               locale={locale}
               sessionsByAgent={sessionsByAgent}
               spaceId={contextHeaderSpaceId}
-              workspaceRailOpen={chatSideRailOpen}
               onOpenMobilePanel={showConversationListButton ? onOpenMobilePanel : undefined}
               mobilePanelLabel={mobilePanelLabel}
               // KAZI-1510 (Owen: "标题可以固定"): Form mode shows the Form tab's name, not the last chat's name.
@@ -653,17 +615,7 @@ function WorkspaceCenterColumn({
             ) : null}
           </main>
         </div>
-        <div
-          ref={(el) => portal?.setPortalHost(el)}
-          className={cn(
-            'hidden min-h-0 min-w-0 shrink-0 self-stretch overflow-hidden md:flex md:flex-col',
-            'transition-[width,min-width] duration-200 ease-out',
-            showPortalColumn
-              ? 'min-w-[320px] border-l border-workspace-border bg-white'
-              : 'pointer-events-none w-0 max-w-0 border-l-0'
-          )}
-          aria-hidden={!showPortalColumn}
-        />
+        {/* ❌ Former: a column for the Studio panel beside the chat. ✅ KAZI-1584 (D64): the panel is gone. */}
       </div>
       <BottomTabBar locale={locale} />
     </div>

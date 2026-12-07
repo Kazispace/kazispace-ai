@@ -1,69 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import path from 'path';
 
 import routeJsBudgets from '@/lib/perf/route-js-budgets.json';
 
-const ROOT = path.resolve(__dirname, '../../..');
-const NEXT_DIR = path.join(ROOT, '.next');
-
-// CI's job order is typecheck → lint → `npm test` → `npm run build` (see
-// .github/workflows/ci.yml) — `npm test` runs BEFORE the real production
-// build, and `next lint` (which runs even earlier) leaves behind a stub
-// `.next` (cache dir, no manifests). So `existsSync(NEXT_DIR)` alone is true
-// in CI's `npm test` step despite there being no usable build yet — check
-// for the actual manifest files this test reads, not just the directory
-// (PR #209 review round 3: this test crashed CI with ENOENT before this fix).
-function hasUsableNextBuild(): boolean {
-  return (
-    existsSync(path.join(NEXT_DIR, 'app-build-manifest.json')) &&
-    existsSync(path.join(NEXT_DIR, 'build-manifest.json')) &&
-    existsSync(path.join(NEXT_DIR, 'react-loadable-manifest.json'))
-  );
-}
-
-function fileSize(rel: string): number {
-  for (const candidate of [
-    path.join(NEXT_DIR, rel),
-    path.join(NEXT_DIR, 'static', rel.replace(/^static\//, '')),
-  ]) {
-    if (existsSync(candidate)) return statSync(candidate).size;
-  }
-  return 0;
-}
-
-function measureLoadableKey(loadableKey: string): number {
-  const manifest = JSON.parse(
-    readFileSync(path.join(NEXT_DIR, 'react-loadable-manifest.json'), 'utf8')
-  );
-  const files: string[] = manifest[loadableKey]?.files ?? [];
-  return files.filter((f) => f.endsWith('.js')).reduce((sum, f) => sum + fileSize(f), 0);
-}
-
-function measurePageKey(pageKey: string): number {
-  const files = new Set<string>();
-  const buildManifest = JSON.parse(
-    readFileSync(path.join(NEXT_DIR, 'build-manifest.json'), 'utf8')
-  );
-  for (const key of ['polyfillFiles', 'lowPriorityFiles', 'rootMainFiles']) {
-    for (const f of buildManifest[key] ?? []) files.add(f);
-  }
-  const appManifest = JSON.parse(
-    readFileSync(path.join(NEXT_DIR, 'app-build-manifest.json'), 'utf8')
-  );
-  for (const f of appManifest.pages?.[pageKey] ?? []) files.add(f);
-  return Array.from(files)
-    .filter((f) => f.endsWith('.js'))
-    .reduce((sum, f) => sum + fileSize(f), 0);
-}
-
 describe('KAZI-654 per-route JS budget gate', () => {
   // ❌ Former: four routes (cv, english, interview, space). ✅ KAZI-1171: `/english` is gone,
   // so its budget went with it. ✅ KAZI-1564: `/interview` is gone too, and the CV builder's
-  // rail chunk is now the Studio assets rail only (`workspace_rail`) — two remain.
+  // rail chunk is now the Studio assets rail only (`workspace_rail`) — two remain. ✅ KAZI-1584 (D64): that panel
+  // beside the chat is gone, so `workspace_rail` went with it — one remains.
   it('defines a budget for each target route', () => {
-    expect(Object.keys(routeJsBudgets.routes).sort()).toEqual(['space', 'workspace_rail']);
-    for (const [name, budget] of Object.entries(routeJsBudgets.routes)) {
+    expect(Object.keys(routeJsBudgets.routes).sort()).toEqual(['space']);
+    for (const [name, budget] of Object.entries(routeJsBudgets.routes) as [
+      string,
+      { page_key?: string; loadable_key?: string; first_js_decoded_bytes: number; measured_decoded_bytes: number }
+    ][]) {
       // Each route measures either a page's first-load JS (page_key) or a
       // specific next/dynamic() chunk's own files (loadable_key) — never
       // both, and never neither (KAZI-654 PR #209 review: a redirect-only
@@ -125,26 +76,7 @@ describe('KAZI-654 per-route JS budget gate', () => {
     expect(sharedLibSrc).toMatch(/matchPageKey\(pageKey\)/);
   });
 
-  it('measures the workspace rail via its next/dynamic() chunk (KAZI-1564: formerly "cv")', () => {
-    const rail = routeJsBudgets.routes.workspace_rail as { loadable_key?: string; page_key?: string };
-    expect(rail.page_key).toBeUndefined();
-    expect(rail.loadable_key).toBe(
-      'components/chat/chat-side-rails-host.tsx -> @/components/workspace/workspace-rail'
-    );
-  });
-
-  // KAZI-654 PR #209 review point 5: the tests above only check config shape — none of them
-  // actually run a measurement, so a manifest-key typo would still pass vitest. When a real
-  // production build is present locally (this test is a no-op in CI's `npm test` step, which
-  // runs before `npm run build`), assert the rail's own chunk is found and is a small fraction
-  // of the shared workspace graph. The hard `npm run build` gate remains the authority.
-  // ❌ Former: compared "cv" with the redirect-only `/cv` page (KAZI-1564 deleted that page).
-  it('when a build exists, the rail chunk is found and much smaller than the shared space graph', () => {
-    if (!hasUsableNextBuild()) return;
-    const rail = routeJsBudgets.routes.workspace_rail as { loadable_key: string };
-    const railChunkTotal = measureLoadableKey(rail.loadable_key);
-    if (railChunkTotal === 0) return; // this build did not enable the flag that mounts the rail
-    const spaceTotal = measurePageKey('/[locale]/(workspace)/spaces/[spaceId]/page');
-    expect(railChunkTotal).toBeLessThan(spaceTotal * 0.5);
-  });
+  // ❌ Former: two cases on the workspace rail's next/dynamic() chunk (its loadable key, and its size against the
+  // shared space graph when a build exists). ✅ KAZI-1584 (D64): the rail is gone; the script keeps its loadable-chunk
+  // branch (checked above) for a future chunk budget.
 });

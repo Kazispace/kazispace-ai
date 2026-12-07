@@ -47,23 +47,24 @@ describe('KAZI-573 keep-alive shell contracts', () => {
     expect(host).toMatch(/!active && 'hidden'/);
   });
 
-  it('ClinicShell gates rail events on active and does not remount-bootstrap', () => {
+  // ❌ Former: ClinicShell and SpaceChatPane gated the side panel's open / toggle events on `active`, so a cached,
+  // hidden workspace did not open its panel. ✅ KAZI-1584 (D64): the panel and its events are gone; what stays is
+  // that ClinicShell does not remount-bootstrap and that neither listens on window.
+  it('ClinicShell does not remount-bootstrap', () => {
     const shell = readFileSync(
       path.resolve(__dirname, '../clinic/clinic-shell.tsx'),
       'utf8'
     );
-    expect(shell).toMatch(/useActiveWorkspaceRailEvents\(active/);
     expect(shell).toMatch(/didClinicBootstrapRef/);
     expect(shell).toMatch(/alignToLatest:\s*true/);
-    expect(shell).not.toMatch(/window\.addEventListener\(\s*SESSION_NAV_OPEN_WORKSPACE_RAIL_EVENT/);
+    expect(shell).not.toMatch(/WORKSPACE_RAIL/);
   });
 
-  it('SpaceChatPane gates rail events on active', () => {
+  it('SpaceChatPane does not listen on window', () => {
     const pane = readFileSync(
       path.resolve(__dirname, './space-chat-pane.tsx'),
       'utf8'
     );
-    expect(pane).toMatch(/useActiveWorkspaceRailEvents\(active,/);
     expect(pane).not.toMatch(/window\.addEventListener/);
   });
 });

@@ -26,7 +26,6 @@ import { ClinicParkedCapabilityBanner } from "./clinic-parked-capability-banner"
 import { ConfirmAbandonSessionDialog } from "@/components/session-nav/confirm-abandon-session-dialog";
 import { VoiceEnabledChatInput } from "@/components/chat/voice-enabled-chat-input";
 import { ChatHistoryLoadError } from "@/components/chat/chat-history-load-error";
-import { ChatSideRailsHost } from "@/components/chat/chat-side-rails-host";
 import { useClinicChat } from "@/hooks/use-clinic-chat";
 import { useChatScroll } from "@/hooks/use-chat-scroll";
 import { useHistoryStubHydrate } from "@/hooks/use-history-stub-hydrate";
@@ -41,12 +40,8 @@ import { newAgentSession } from "@/lib/agent-api";
 import { openHubAgentSession } from "@/lib/hub-agent-open";
 import { getAgentHubPath } from "@/lib/agent-transition/surfaces";
 import { publishSessionNavInvalidate } from "@/lib/session-nav-invalidate";
-import {
-  publishSessionNavChatSideRailOpen,
-} from "@/lib/session-nav-events";
 import { useLayerStatusBadge } from "@/hooks/use-layer-status-badge";
 import { useActiveAgentSync } from "@/hooks/use-active-agent-sync";
-import { useActiveWorkspaceRailEvents } from "@/hooks/use-active-workspace-chrome";
 import { getDeepLinkAgentId, getDeepLinkReferralId, clearReferralFromUrl, stripAgentParamsFromUrl, useAgentSwitch } from "@/hooks/use-agent-switch";
 import { useAgentChat } from "@/hooks/use-agent-chat";
 import { useNbaAction } from "@/hooks/use-nba-action";
@@ -142,32 +137,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
   const tmaInitComplete = useUIStore((s) => s.tmaInitComplete);
   const embeddedInWorkspace = useEmbeddedInWorkspaceShell();
 
-  const [workspaceRailOpen, setWorkspaceRailOpen] = useState(false);
-
-  const openWorkspaceRail = useCallback(() => {
-    setWorkspaceRailOpen(true);
-    publishSessionNavChatSideRailOpen(true);
-  }, []);
-
-  const closeWorkspaceRail = useCallback(() => {
-    setWorkspaceRailOpen(false);
-    publishSessionNavChatSideRailOpen(false);
-  }, []);
-
-  const workspaceRailOpenRef = useRef(workspaceRailOpen);
-  workspaceRailOpenRef.current = workspaceRailOpen;
-
-  const onToggleWorkspaceRail = useCallback(() => {
-    if (workspaceRailOpenRef.current) {
-      closeWorkspaceRail();
-      return;
-    }
-    openWorkspaceRail();
-  }, [closeWorkspaceRail, openWorkspaceRail]);
-  useActiveWorkspaceRailEvents(active, {
-    onOpen: openWorkspaceRail,
-    onToggle: onToggleWorkspaceRail,
-  });
+  // ❌ Former: open / close / toggle state for the Studio panel beside the chat. ✅ KAZI-1584 (D64): the panel is gone.
 
   // KAZI-1171: no `/english` page any more — the English tutor lives in the user's English Space.
   const routeEnglishPage = useCallback(() => {
@@ -1337,11 +1307,6 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
               }
             : undefined
         }
-        onOpenWorkspaceHub={
-          !isAgentMode && isLoggedIn
-            ? openWorkspaceRail
-            : undefined
-        }
       />
       )}
 
@@ -1398,11 +1363,8 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
         </p>
       ) : null}
 
-      <ChatSideRailsHost
-        locale={locale}
-        railOpen={workspaceRailOpen}
-        onCloseRail={closeWorkspaceRail}
-      >
+      <div className="relative flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
@@ -1592,7 +1554,8 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
           </div>
         </div>
       )}
-      </ChatSideRailsHost>
+      </div>
+      </div>
 
       <AgentSwitcher
         locale={locale}

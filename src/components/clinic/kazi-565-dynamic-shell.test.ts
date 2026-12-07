@@ -33,16 +33,13 @@ describe('KAZI-565 dynamic ClinicShell and rails', () => {
     expect(layout).not.toMatch(/clinic-shell/);
   });
 
-  // ❌ Former: the CV rail and the job detail rail (KAZI-1564 removed both; the rail is now the
-  // Studio assets rail).
-  it('ChatSideRailsHost dynamically imports the workspace rail', () => {
-    const src = readFileSync(
-      path.resolve(__dirname, '../chat/chat-side-rails-host.tsx'),
-      'utf8'
-    );
-    expect(src).toMatch(/next\/dynamic/);
-    expect(src).toMatch(/import\('@\/components\/workspace\/workspace-rail'\)/);
-    expect(src).not.toMatch(/import\s+\{\s*WorkspaceRail\s*\}\s+from/);
+  // ❌ Former: the CV rail and the job detail rail (KAZI-1564 removed both), then the Studio assets rail, loaded with
+  // next/dynamic by ChatSideRailsHost. ✅ KAZI-1584 (D64): the panel beside the chat is gone, and nothing loads it.
+  it('the chat column loads no side panel', () => {
+    for (const rel of ['./clinic-shell.tsx', '../spaces/space-chat-pane.tsx']) {
+      const src = readFileSync(path.resolve(__dirname, rel), 'utf8');
+      expect(src, rel).not.toMatch(/chat-side-rails-host|workspace-rail/);
+    }
   });
 
   it('Providers does not statically import ensureDirectoryLoaded', () => {

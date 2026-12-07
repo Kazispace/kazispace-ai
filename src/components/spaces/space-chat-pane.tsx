@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 
 import { MessageBubble } from '@/components/clinic/message-bubble';
 import { ChatHistoryLoadError } from '@/components/chat/chat-history-load-error';
-import { ChatSideRailsHost } from '@/components/chat/chat-side-rails-host';
 import { useOfflineQueueFlush } from '@/hooks/use-offline-queue-flush';
 import { SpaceShell } from '@/components/spaces/space-shell';
 import { useChatScroll } from '@/hooks/use-chat-scroll';
@@ -33,8 +32,6 @@ import type { ChatNextAction } from '@/types/chat-envelope';
 import { cn } from '@/lib/utils';
 import { useUIStore } from '@/lib/store';
 import { isAnsweredTurn, type ReplyFormSubmit } from '@/lib/reply-form';
-import { publishSessionNavChatSideRailOpen } from '@/lib/session-nav-events';
-import { useActiveWorkspaceRailEvents } from '@/hooks/use-active-workspace-chrome';
 
 type SpaceWelcomeKey = 'blankWelcome' | 'ieltsWelcome';
 
@@ -69,40 +66,7 @@ export function SpaceChatPane({
   const tStates = useTranslations('states');
   const router = useRouter();
   const requestComposerInsert = useUIStore((s) => s.requestComposerInsert);
-  const [workspaceRailOpen, setWorkspaceRailOpen] = useState(false);
-
-  const publishRail = useCallback(
-    (open: boolean) => {
-      if (!active) return;
-      publishSessionNavChatSideRailOpen(open);
-    },
-    [active]
-  );
-
-  const closeWorkspaceRail = useCallback(() => {
-    setWorkspaceRailOpen(false);
-    publishRail(false);
-  }, [publishRail]);
-
-  const openWorkspaceRail = useCallback(() => {
-    setWorkspaceRailOpen(true);
-    publishRail(true);
-  }, [publishRail]);
-
-  const workspaceRailOpenRef = useRef(workspaceRailOpen);
-  workspaceRailOpenRef.current = workspaceRailOpen;
-
-  const onToggleWorkspaceRail = useCallback(() => {
-    if (workspaceRailOpenRef.current) {
-      closeWorkspaceRail();
-      return;
-    }
-    openWorkspaceRail();
-  }, [closeWorkspaceRail, openWorkspaceRail]);
-  useActiveWorkspaceRailEvents(active, {
-    onOpen: openWorkspaceRail,
-    onToggle: onToggleWorkspaceRail,
-  });
+  // ❌ Former: open / close / toggle state for the Studio panel beside the chat. ✅ KAZI-1584 (D64): the panel is gone.
   const {
     messages,
     isHydrating,
@@ -283,12 +247,8 @@ export function SpaceChatPane({
   ) : null;
 
   return (
-    <ChatSideRailsHost
-      locale={locale}
-      railOpen={workspaceRailOpen}
-      onCloseRail={closeWorkspaceRail}
-      className="h-full w-full"
-    >
+    <div className="relative flex h-full min-h-0 w-full flex-1">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <SpaceShell
         locale={locale}
         space={space}
@@ -356,6 +316,7 @@ export function SpaceChatPane({
           ) : null}
         </div>
       </SpaceShell>
-    </ChatSideRailsHost>
+      </div>
+    </div>
   );
 }

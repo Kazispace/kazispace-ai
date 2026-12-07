@@ -31,7 +31,8 @@ function detailToAsset(detail: WorkspaceAssetDetail): WorkspaceAsset {
 }
 
 function ClinicWorkspaceHubContent({ locale }: ClinicWorkspaceHubShellProps) {
-  const t = useTranslations('cv.railHub');
+  // KAZI-1584: the header is kazispace-ui `nav.studio` and `studio.subtitle` (Studio 0.7). ❌ Former: `cv.railHub.*`.
+  const tStudio = useTranslations('studio');
   const tNav = useTranslations('nav');
   // KAZI-1577: the preview's copy is kazispace-ui `studio.preview.*`; back is `nav.backTo` (Studio 0.6.2).
   const tPreview = useTranslations('studio.preview');
@@ -126,12 +127,12 @@ function ClinicWorkspaceHubContent({ locale }: ClinicWorkspaceHubShellProps) {
           <h1 className="truncate text-sm font-semibold text-workspace-text">
             {view === 'preview' && previewAsset
               ? previewAsset.display_name
-              : t('title')}
+              : tNav('studio')}
           </h1>
           <p className="truncate text-xs text-workspace-muted">
             {view === 'preview' && previewAsset?.subtitle
               ? previewAsset.subtitle
-              : t('subtitle')}
+              : tStudio('subtitle')}
           </p>
         </div>
       </header>
@@ -176,8 +177,6 @@ function ClinicWorkspaceHubContent({ locale }: ClinicWorkspaceHubShellProps) {
         ) : (
           <WorkspaceAssetRailHub
             locale={locale}
-            sections="studio"
-            showCloseButton={false}
             onOpenAsset={openAsset}
             onNavigate={handleNavigate}
             className="h-full"

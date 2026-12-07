@@ -650,27 +650,6 @@
 		"loading": "Loading...",
 		"loadError": "Could not load balance"
 	},
-	"cv": {
-		"closeRail": "Close CV workspace",
-		"railHub": {
-			"title": "Studio",
-			"subtitle": "What you made in chat, ready to work on",
-			"zoneBusiness": "Business",
-			"zoneBusinessHint": "Spaces and future business tools.",
-			"tileEnglish": "English",
-			"tileSpaces": "Spaces",
-			"sessionEnglish": "English",
-			"olderEnglishSessions": "Older English sessions ({count})",
-			"openWorkspaceRail": "Open workspace panel",
-			"assetV2": {
-				"olderAssets": "Older ({count})",
-				"historyBadge": "Past",
-				"indexFailedNoRetry": "Generation failed",
-				"loginRequired": "Sign in to view your career files."
-			},
-			"resizeRail": "Resize panel"
-		}
-	},
 	"nba": {
 		"sectionTitle": "Suggested next step",
 		"cta": "Continue",
@@ -1001,6 +980,14 @@
 			"classroom": "My classroom"
 		},
 		"comingSoon": "Coming soon",
+		"subtitle": "What you made in chat, ready to work on",
+		"objects": {
+			"english": "English",
+			"older": "Older ({count})",
+			"pastBadge": "Past",
+			"generationFailed": "Generation failed",
+			"signInRequired": "Sign in to see what you've made."
+		},
 		"passport": {
 			"empty": "No English passport level yet. Practise in your English space and your ability is recorded here.",
 			"openSpace": "Practise in my English space"

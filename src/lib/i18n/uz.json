@@ -368,25 +368,6 @@
 		"loading": "Yuklanmoqda...",
 		"loadError": "Balansni yuklab bo'lmadi"
 	},
-	"cv": {
-		"closeRail": "Rezyume panelini yopish",
-		"railHub": {
-			"title": "Studiya",
-			"zoneBusiness": "Biznes",
-			"zoneBusinessHint": "Joylar va kelajak vositalar.",
-			"tileEnglish": "Ingliz tili",
-			"tileSpaces": "Joylar",
-			"sessionEnglish": "Ingliz",
-			"olderEnglishSessions": "Eski ingliz sessiyalari ({count})",
-			"openWorkspaceRail": "Aktiv paneli",
-			"assetV2": {
-				"olderAssets": "Avvalgilar ({count})",
-				"historyBadge": "Tarix",
-				"indexFailedNoRetry": "Yaratish muvaffaqiyatsiz"
-			},
-			"resizeRail": "Panel kengligini o'zgartirish"
-		}
-	},
 	"nba": {
 		"sectionTitle": "Tavsiya etilgan qadam",
 		"cta": "Davom etish",
@@ -603,6 +584,14 @@
 			"unavailable": "Ko‘rib bo‘lmaydi.",
 			"openFailed": "Faylni ochib bo‘lmadi. Ro‘yxatdan qayta urinib ko‘ring.",
 			"close": "Panelni yopish"
+		},
+		"subtitle": "Chatda yaratganingiz — ishlashga tayyor",
+		"objects": {
+			"english": "Ingliz tili",
+			"older": "Avvalgilar ({count})",
+			"pastBadge": "Tarix",
+			"generationFailed": "Yaratish muvaffaqiyatsiz",
+			"signInRequired": "Yaratganingizni ko‘rish uchun kiring."
 		}
 	},
 	"home": {
