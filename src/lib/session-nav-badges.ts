@@ -11,8 +11,6 @@ export type SessionNavBadgeTranslator = (
     | 'badgeCompleted'
     | 'badgeNotStarted'
     | 'pipelineFeedbackPending'
-    | 'pipelineInterviewActive'
-    | 'pipelineCvBuilding'
     | 'pipelinePrep'
     | 'pipelineReview'
     | 'pipelineCompleted'
@@ -20,36 +18,27 @@ export type SessionNavBadgeTranslator = (
 
 type SessionNavPipelineKey =
   | 'pipelineFeedbackPending'
-  | 'pipelineInterviewActive'
-  | 'pipelineCvBuilding'
   | 'pipelinePrep'
   | 'pipelineReview'
   | 'pipelineCompleted';
 
 /**
- * Global pipeline_state → badge label (CV + Interview + job_search prep today).
+ * Global pipeline_state → badge label.
+ *
+ * ❌ Former: CV-building and interview states had their own labels ("CV in progress",
+ * "Interview in progress"). ✅ KAZI-1584: CVs and interviews are no longer offered
+ * (kazispace-ui D58); an old session in one of those states shows `badgeInProgress`.
  * TODO(KAZI-148): scope by agentId — e.g. resolvePipelineBadgeLabel(agentId, state, t)
  * so English Tutor / future agents do not share ambiguous keys like `completed`.
  */
 export const PIPELINE_STATE_LABEL_KEYS: Record<string, SessionNavPipelineKey> = {
   feedback_pending: 'pipelineFeedbackPending',
   completed: 'pipelineCompleted',
-  answering: 'pipelineInterviewActive',
-  role_intake: 'pipelineInterviewActive',
   prep_hook: 'pipelinePrep',
   // CV-only review states (needs_confirmation, review_confirm)
   review_confirm: 'pipelineReview',
   needs_confirmation: 'pipelineReview',
   generated: 'pipelineCompleted',
-  collecting: 'pipelineCvBuilding',
-  intake: 'pipelineCvBuilding',
-  entered: 'pipelineCvBuilding',
-  profile_analysis: 'pipelineCvBuilding',
-  cv_analysis: 'pipelineCvBuilding',
-  job_target: 'pipelineCvBuilding',
-  strength: 'pipelineCvBuilding',
-  draft_generate: 'pipelineCvBuilding',
-  polish: 'pipelineCvBuilding',
 };
 
 export function resolvePipelineBadgeLabel(

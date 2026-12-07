@@ -32,7 +32,6 @@
 	"mine": {
 		"title": "Profil",
 		"editProfileTitle": "Profilni tahrirlash",
-		"editProfileContent": "Karyera profilini tahrirlashga o'tish.",
 		"upgradePlanToast": "Billing va obunalarni ishga tushirish...",
 		"tgLinkingToast": "Telegram-botni ulash...",
 		"logoutConfirmTitle": "Tizimdan chiqish",
@@ -115,8 +114,6 @@
 		"missingFields": {
 			"primary_country": "Mamlakat / mintaqa",
 			"primary_locale": "Ilova tili («Mening» → Til)",
-			"career_goal": "Karyera maqsadi",
-			"target_role": "Maqsadli lavozim",
 			"english_level": "Ingliz tili darajasi",
 			"weekly_hours_budget": "Haftalik o'qish vaqti"
 		},
@@ -284,21 +281,6 @@
 					"insert": "Savolim bor: ",
 					"desc": "Ingliz tili yoki imtihon haqidagi savollar"
 				},
-				"cv": {
-					"label": "Rezyume",
-					"insert": "Rezyumeni yaxshilashga yordam bering: ",
-					"desc": "Rezyume va materiallar"
-				},
-				"jobs": {
-					"label": "Ish qidirish",
-					"insert": "Ish topishga yordam bering: ",
-					"desc": "Ish qidirish va yo'nalish"
-				},
-				"interview": {
-					"label": "Suhbat",
-					"insert": "Suhbatga tayyorlanishga yordam bering: ",
-					"desc": "Suhbat maslahatlari va mashq"
-				},
 				"grammar": {
 					"label": "Grammatika",
 					"insert": "Darajamga mos bir nechta grammatika savolini bering",
@@ -316,12 +298,6 @@
 				}
 			},
 			"examples": {
-				"cvOptimize": "Qozog'iston bozori uchun rezyumemni yaxshilashga yordam bering",
-				"cvOptimizeShort": "Rezyume",
-				"kzJobs": "Qozog'istonda men uchun qanday ishlar talab qilinmoqda?",
-				"kzJobsShort": "Talab ishlar",
-				"interviewPrep": "Keyingi ish suhbatiga qanday tayyorlanaman? Ro'yxat bering",
-				"interviewPrepShort": "Suhbat ro'yxati",
 				"quickGrammar": "Darajamga mos 5 ta qisqa grammatika savolini bering",
 				"quickGrammarShort": "Tezkor grammatika",
 				"speakingPart2": "IELTS Speaking Part 2 mavzusini bering va javobimni baholang",
@@ -356,7 +332,6 @@
 	"subscription": {
 		"title": "PRO'ga o'tish",
 		"proTab": "PRO obuna",
-		"sprintTab": "Karyera Sprint",
 		"proMonthlyName": "PRO oylik",
 		"savePercentage": "40% tejash",
 		"payNow": "Hozir sotib olish"
@@ -422,26 +397,6 @@
 		"loading": "Yuklanmoqda…",
 		"featureDisabled": "Ingliz pasporti hali yoqilmagan.",
 		"backToClinic": "Serík'ka",
-		"onboarding": {
-			"title": "Karyera ingliz pasporti",
-			"subtitle": "Ikki savol va ~5 daqiqalik test.",
-			"goalQuestion": "Ingliz tilini karyerada nima uchun ishlatasiz?",
-			"levelQuestion": "Ingliz darajangizni qanday baholaysiz?",
-			"quickCta": "Tezkor test (~5 daq)",
-			"goals": {
-				"better_job": "Yaxshiroq ish topish",
-				"promotion": "Ko'tarilish yoki rol o'zgarishi",
-				"interview_english": "Ingliz suhbatidan o'tish",
-				"prove_ability": "Haqiqiy darajani isbotlash",
-				"long_term_growth": "Uzoq muddatli o'sish"
-			},
-			"bands": {
-				"beginner": "Boshlang'ich",
-				"elementary": "Elementar",
-				"intermediate": "O'rta",
-				"advanced": "Yuqori"
-			}
-		},
 		"passport": {
 			"title": "Ingliz pasporti",
 			"levelUnknown": "Jarayonda",
