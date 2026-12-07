@@ -105,13 +105,13 @@ function RemindersSection({ locale, off, waiting }: { locale: string; off: boole
   );
 }
 
-/** A group's row: its name, its kind and member count, and a chevron; "Waiting for approval" while the user waits. */
 /**
  * KAZI-1617 (messages.md, Community): the three entry rows under Groups carry an icon, as Me's rows do; 24px in
  * `color.text.secondary` (List row). ❌ Former: no icon.
  */
 const ENTRY_ICON = 'h-6 w-6 shrink-0 text-workspace-secondary';
 
+/** A group's row: its name, its kind and member count, and a chevron; "Waiting for approval" while the user waits. */
 export function GroupRow({ locale, group }: { locale: string; group: CommunityGroup }) {
   const t = useTranslations('messages');
   return (
