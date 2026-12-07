@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, MoreHorizontal } from 'lucide-react';
+import { Inbox, Loader2, MoreHorizontal } from 'lucide-react';
 
 import { systemKindIcon, systemKindOf } from '@/components/messages/system-kind';
 import { UnreadDot } from '@/components/messages/unread-dot';
@@ -17,6 +17,7 @@ import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { SystemMessage } from '@/types/messages';
 import { LIST_GROUP, ROW_EDGES } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 const ACTION = 'inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline disabled:opacity-60';
 
@@ -87,9 +88,9 @@ export function SystemTab({ locale }: { locale: string }) {
   }
   if (system.items.length === 0) {
     return (
-      <p className="text-sm text-workspace-secondary" data-testid="messages-system-empty">
+      <EmptyLine icon={Inbox} testId="messages-system-empty">
         {t('system.empty')}
-      </p>
+      </EmptyLine>
     );
   }
 

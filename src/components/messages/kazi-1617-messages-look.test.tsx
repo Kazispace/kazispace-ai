@@ -186,4 +186,33 @@ describe('Messages looks like the rest of the app (KAZI-1617)', () => {
     expect(hasAll(row, 'max-w-content md:px-4')).toBe(true);
     expect(classes(row).has('px-4')).toBe(false);
   });
+
+  it('an empty section is one row in a group: its icon, then its empty line (messages.md, States)', async () => {
+    await render(<MessagesPage locale="en" />);
+    const empty = q('messages-system-empty');
+    expect(empty?.hasAttribute('data-empty-line')).toBe(true);
+    expect(empty?.querySelector('svg')).toBeTruthy();
+    expect(empty?.textContent).toBe('messages.system.empty');
+    expect(hasAll(empty, 'rounded-lg border border-workspace-border bg-workspace-panel')).toBe(true);
+    await click(q('messages-tab-feedback'));
+    await click(q('messages-tab-community'));
+    for (const panel of ['messages-panel-feedback', 'messages-panel-community']) {
+      const lines = Array.from(q(panel)!.querySelectorAll('section p'));
+      expect(lines.length).toBeGreaterThan(0);
+      for (const line of lines) {
+        expect(line.hasAttribute('data-empty-line')).toBe(true);
+        expect(line.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+      }
+    }
+  });
+
+  it("Community's three entry rows carry an icon, as Me's rows do", async () => {
+    await render(<MessagesPage locale="en" />);
+    await click(q('messages-tab-community'));
+    for (const id of ['community-group-find', 'community-saved-row', 'community-name-row']) {
+      const icon = q(id)?.firstElementChild;
+      expect(icon?.tagName.toLowerCase()).toBe('svg');
+      expect(hasAll(icon, 'h-6 w-6 text-workspace-secondary')).toBe(true);
+    }
+  });
 });

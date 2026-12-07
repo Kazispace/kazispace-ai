@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { Bookmark, Loader2 } from 'lucide-react';
 
-import { ACTION, EMPTY_LINE, Skeleton, useEndOfList } from '@/components/messages/community-parts';
+import { ACTION, Skeleton, useEndOfList } from '@/components/messages/community-parts';
 import { usePostMarks } from '@/components/messages/post-actions';
 import { PostCard } from '@/components/messages/post-card';
 import { BackLink } from '@/components/navigation/back-link';
@@ -15,6 +15,7 @@ import { markNavIntent } from '@/lib/perf/nav-intent';
 import type { CommunityPost } from '@/types/messages';
 import Link from 'next/link';
 import { LIST_GROUP } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 interface Saved {
   load: 'loading' | 'ready' | 'error';
@@ -105,9 +106,9 @@ export function SavedPosts({ locale }: { locale: string }) {
           ) : saved.load === 'loading' ? (
             <Skeleton testId="saved-loading" />
           ) : saved.items.length === 0 ? (
-            <p className={EMPTY_LINE} data-testid="saved-none">
+            <EmptyLine icon={Bookmark} testId="saved-none">
               {t('community.savedNone')}
-            </p>
+            </EmptyLine>
           ) : (
             <>
               <ul className={LIST_GROUP}>

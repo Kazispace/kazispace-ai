@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronRight } from 'lucide-react';
+import { Bell, Bookmark, ChevronRight, LayoutGrid, Search, UserPen, Users } from 'lucide-react';
 
 import { CommunityNameSheet } from '@/components/messages/community-name-sheet';
-import { ACTION, EMPTY_LINE, ROW, Skeleton, groupKindName } from '@/components/messages/community-parts';
+import { ACTION, ROW, Skeleton, groupKindName } from '@/components/messages/community-parts';
 import { MarkAllReminders, ReminderRows } from '@/components/messages/community-reminders';
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -17,6 +17,7 @@ import { markNavIntent } from '@/lib/perf/nav-intent';
 import type { CommunityGroup } from '@/types/messages';
 import { LIST_GROUP, SECTION_TITLE, STATIC_ROW } from '@/components/messages/list-group';
 import { cn } from '@/lib/utils';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 /** The tab shows the newest five reminders; See all opens the rest. */
 export const REMINDERS_IN_TAB = 5;
@@ -59,7 +60,7 @@ export function CommunityTab({ locale, active = true }: { locale: string; active
         <h2 id="messages-community-boards" className={cn('mb-2', SECTION_TITLE)}>
           {t('community.boards')}
         </h2>
-        <p className={EMPTY_LINE}>{t('community.boardsEmpty')}</p>
+        <EmptyLine icon={LayoutGrid}>{t('community.boardsEmpty')}</EmptyLine>
       </section>
       <section aria-labelledby="messages-community-groups" data-testid="messages-community-groups">
         <h2 id="messages-community-groups" className={cn('mb-2 flex items-center gap-2', SECTION_TITLE)}>
@@ -82,7 +83,7 @@ function RemindersSection({ locale, off, waiting }: { locale: string; off: boole
   const tCommon = useTranslations('common');
   const tStates = useTranslations('states');
   const reminders = useCommunityStore((s) => s.reminders);
-  if (off) return <p className={EMPTY_LINE}>{t('community.remindersEmpty')}</p>;
+  if (off) return <EmptyLine icon={Bell}>{t('community.remindersEmpty')}</EmptyLine>;
   if (waiting || reminders.load === 'idle' || reminders.load === 'loading') return <Skeleton testId="community-reminders-loading" />;
   if (reminders.load === 'error') {
     return (
@@ -91,7 +92,7 @@ function RemindersSection({ locale, off, waiting }: { locale: string; off: boole
       </button>
     );
   }
-  if (reminders.items.length === 0) return <p className={EMPTY_LINE}>{t('community.remindersEmpty')}</p>;
+  if (reminders.items.length === 0) return <EmptyLine icon={Bell}>{t('community.remindersEmpty')}</EmptyLine>;
   return (
     <>
       <ReminderRows locale={locale} items={reminders.items.slice(0, REMINDERS_IN_TAB)} />
@@ -105,6 +106,12 @@ function RemindersSection({ locale, off, waiting }: { locale: string; off: boole
 }
 
 /** A group's row: its name, its kind and member count, and a chevron; "Waiting for approval" while the user waits. */
+/**
+ * KAZI-1617 (messages.md, Community): the three entry rows under Groups carry an icon, as Me's rows do; 24px in
+ * `color.text.secondary` (List row). ❌ Former: no icon.
+ */
+const ENTRY_ICON = 'h-6 w-6 shrink-0 text-workspace-secondary';
+
 export function GroupRow({ locale, group }: { locale: string; group: CommunityGroup }) {
   const t = useTranslations('messages');
   return (
@@ -133,7 +140,7 @@ function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean;
   const groups = useCommunityStore((s) => s.groups);
   const nickname = useCommunityStore((s) => s.profile?.nickname ?? null);
   const [naming, setNaming] = useState(false);
-  if (off) return <p className={EMPTY_LINE}>{t('community.groupsEmpty')}</p>;
+  if (off) return <EmptyLine icon={Users}>{t('community.groupsEmpty')}</EmptyLine>;
   if (waiting || groups.load === 'idle' || groups.load === 'loading') return <Skeleton testId="community-groups-loading" />;
   if (groups.load === 'error') {
     return (
@@ -144,7 +151,7 @@ function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean;
   }
   return (
     <>
-      {groups.items.length === 0 && groups.requests.length === 0 ? <p className={cn(EMPTY_LINE, 'mb-3')}>{t('community.groupsEmpty')}</p> : null}
+      {groups.items.length === 0 && groups.requests.length === 0 ? <EmptyLine icon={Users} className="mb-3">{t('community.groupsEmpty')}</EmptyLine> : null}
       <ul className={LIST_GROUP}>
         {groups.items.map((group) => (
           <li key={`group-${group.id}`}>
@@ -165,18 +172,21 @@ function GroupsSection({ locale, off, waiting }: { locale: string; off: boolean;
         ))}
         <li>
           <Link href={groupFindHref(locale)} onClick={() => markNavIntent()} data-testid="community-group-find" className={ROW}>
+            <Search className={ENTRY_ICON} aria-hidden />
             <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.group.find')}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
           </Link>
         </li>
         <li>
           <Link href={savedPostsHref(locale)} onClick={() => markNavIntent()} data-testid="community-saved-row" className={ROW}>
+            <Bookmark className={ENTRY_ICON} aria-hidden />
             <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.saved')}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />
           </Link>
         </li>
         <li>
           <button type="button" onClick={() => setNaming(true)} data-testid="community-name-row" className={ROW}>
+            <UserPen className={ENTRY_ICON} aria-hidden />
             <span className="min-w-0 flex-1 text-base text-workspace-text">{t('community.name.title')}</span>
             {nickname ? <span className="max-w-[50%] shrink-0 truncate text-sm text-workspace-secondary">{nickname}</span> : null}
             <ChevronRight className="h-4 w-4 shrink-0 text-workspace-secondary" aria-hidden />

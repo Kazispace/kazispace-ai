@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { Bell, Loader2 } from 'lucide-react';
 
-import { ACTION, EMPTY_LINE, Skeleton, useEndOfList } from '@/components/messages/community-parts';
+import { ACTION, Skeleton, useEndOfList } from '@/components/messages/community-parts';
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { BackLink } from '@/components/navigation/back-link';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -18,6 +18,7 @@ import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { CommunityReminder } from '@/types/messages';
 import { LIST_GROUP, LIST_ROW, STATIC_ROW } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 /**
  * A reminder's row (messages.md, Replies and notices): its title, its text on one line, when it arrived, and
@@ -115,7 +116,7 @@ export function CommunityRemindersScreen({ locale }: { locale: string }) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-content px-4 py-4">
           {off ? (
-            <p className={EMPTY_LINE}>{t('community.remindersEmpty')}</p>
+            <EmptyLine icon={Bell}>{t('community.remindersEmpty')}</EmptyLine>
           ) : reminders.load === 'error' ? (
             <button type="button" onClick={() => void loadReminders()} className={ACTION} data-testid="community-reminders-error">
               {tStates('retry')}
@@ -123,7 +124,7 @@ export function CommunityRemindersScreen({ locale }: { locale: string }) {
           ) : reminders.load !== 'ready' ? (
             <Skeleton testId="community-reminders-loading" />
           ) : reminders.items.length === 0 ? (
-            <p className={EMPTY_LINE}>{t('community.remindersEmpty')}</p>
+            <EmptyLine icon={Bell}>{t('community.remindersEmpty')}</EmptyLine>
           ) : (
             <>
               <ReminderRows locale={locale} items={reminders.items} />

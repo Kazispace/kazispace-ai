@@ -4,11 +4,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { FileText, Loader2 } from 'lucide-react';
 
 import {
   ACTION,
-  EMPTY_LINE,
   MoreMenu,
   POST_KINDS,
   Skeleton,
@@ -37,6 +36,7 @@ import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { CommunityGroup, CommunityPost } from '@/types/messages';
 import { LIST_GROUP, SECTION_TITLE } from '@/components/messages/list-group';
+import { EmptyLine } from '@/components/messages/empty-line';
 
 /** The search waits this long after the last key before asking. */
 export const POST_SEARCH_WAIT_MS = 300;
@@ -309,9 +309,9 @@ export function GroupHome({ locale, id }: { locale: string; id: number | null })
                   ) : posts.load === 'loading' && posts.items.length === 0 ? (
                     <Skeleton testId="posts-loading" />
                   ) : posts.items.length === 0 ? (
-                    <p className={EMPTY_LINE} data-testid="posts-none">
+                    <EmptyLine icon={FileText} testId="posts-none">
                       {t('community.post.none')}
-                    </p>
+                    </EmptyLine>
                   ) : (
                     <>
                       <ul className={LIST_GROUP} aria-busy={posts.load === 'loading'}>
