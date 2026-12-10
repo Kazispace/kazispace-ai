@@ -1,0 +1,236 @@
+/**
+ * KAZI-1626 (kazispace-design unified-user-system-v1.8.1 §7.1): WeChat QR sign-in.
+ *
+ * Only ever live on the cn-chengdu cluster (`https://api.kazispace.cn`) — never resolved by
+ * phone (there is no phone yet at this point) and never left to the default host resolution,
+ * which falls through to the international bootstrap host (`bot.kazispace.ai`, a different
+ * cluster) when there is no session, no `phone` and no explicit `apiBase`. Every call below
+ * pins `apiBase` to the cn-mainland row explicitly for that reason.
+ *
+ * `GET /auth/wechat/status` is un-gated by backend design so the frontend never has to read a
+ * 404 as "off" — it is the one supported way to decide whether to show the WeChat entry at all.
+ */
+import { apiRequest, AUTH_TIMEOUT_MS } from './api-client';
+import { clearAuthToken, setRegionAuthSession } from './auth';
+import { mapUserFromApi } from './api-mappers';
+import { BUNDLED_DIRECTORY } from './region/directory';
+import { buildSessionFromVerify } from './region/session';
+import type { ApiResponse, OtpVerifyResponse } from '@/types';
+
+/** The cn-mainland row's `api_base`, or `null` if the bundled directory ever lacks one. */
+export function chinaApiBase(): string | null {
+  return (
+    BUNDLED_DIRECTORY.regions.find((r) => r.data_region === 'cn-mainland')?.api_base ?? null
+  );
+}
+
+function unavailable<T>(): ApiResponse<T> {
+  return { success: false, error: 'WeChat login is not available', errorCode: 'WECHAT_UNAVAILABLE' };
+}
+
+const PENDING_KEY = 'kazi_pending_wechat_login';
+
+export interface PendingWechatLogin {
+  /** Must match the `state` WeChat echoes back on the callback (KAZI-1626 CSRF guard). */
+  state: string;
+  /** Never sent anywhere but `exchange` — its SHA-256 is what `start` saw. */
+  verifier: string;
+  /** The `?redirect=` the user had on `/login` before leaving for WeChat, if any. */
+  redirect: string | null;
+}
+
+/** sessionStorage only — same rule as the OTP pending phone (KAZI-577 R1): never localStorage. */
+export function setPendingWechatLogin(value: PendingWechatLogin): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(value));
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+export function getPendingWechatLogin(): PendingWechatLogin | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(PENDING_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingWechatLogin>;
+    if (typeof parsed.state !== 'string' || typeof parsed.verifier !== 'string') return null;
+    return { state: parsed.state, verifier: parsed.verifier, redirect: parsed.redirect ?? null };
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingWechatLogin(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(PENDING_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** A random verifier the client keeps to itself; only its SHA-256 (via {@link sha256Hex}) goes to `start`. */
+export function createWechatVerifier(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export interface WechatStatus {
+  enabled: boolean;
+}
+
+/** Never throws, never surfaces a network error to the caller: "unknown" and "off" render the same (no button). */
+export async function getWechatStatus(): Promise<WechatStatus> {
+  const apiBase = chinaApiBase();
+  if (!apiBase) return { enabled: false };
+  const res = await apiRequest<WechatStatus>('/api/v1/auth/wechat/status', { apiBase });
+  return res.success && res.data?.enabled === true ? { enabled: true } : { enabled: false };
+}
+
+export interface WechatStartResult {
+  state: string;
+  appid: string;
+  scope: string;
+  expires_in: number;
+}
+
+export async function startWechatLogin(verifierHash: string): Promise<ApiResponse<WechatStartResult>> {
+  const apiBase = chinaApiBase();
+  if (!apiBase) return unavailable();
+  return apiRequest<WechatStartResult>('/api/v1/auth/wechat/start', {
+    method: 'POST',
+    body: JSON.stringify({ verifier_hash: verifierHash }),
+    apiBase,
+    timeoutMs: AUTH_TIMEOUT_MS,
+  });
+}
+
+/**
+ * Builds the region session from a backend login payload shaped like `/auth/otp/verify`'s
+ * (`_issue_login` in `auth_wechat.py` reuses that exact shape) and persists it — mirrors
+ * `verifyOtp` in `api-client.ts`. Returns `null` (and clears any half-written session) when the
+ * payload is not a usable login.
+ */
+function buildAndPersistLoginSession(
+  raw: Record<string, unknown>,
+  pinnedBase: string
+): OtpVerifyResponse | null {
+  const token = raw.access_token;
+  if (typeof token !== 'string' || !token) return null;
+
+  const session = buildSessionFromVerify({
+    token,
+    home_api_base: typeof raw.home_api_base === 'string' ? raw.home_api_base : undefined,
+    data_region: typeof raw.data_region === 'string' ? raw.data_region : undefined,
+    directory_version: typeof raw.directory_version === 'number' ? raw.directory_version : undefined,
+    fallbackHome: { api_base: pinnedBase, data_region: 'cn-mainland' },
+  });
+  if (!session) {
+    clearAuthToken();
+    return null;
+  }
+  setRegionAuthSession(session);
+
+  return {
+    success: true,
+    token,
+    user: mapUserFromApi((raw.user ?? {}) as Record<string, unknown>),
+    home_api_base: session.home_api_base,
+    data_region: session.data_region,
+    directory_version: session.directory_version,
+  };
+}
+
+export type WechatExchangeResult =
+  | ({ status: 'login' } & OtpVerifyResponse)
+  | { status: 'bind_required'; bind_credential: string; expires_in: number };
+
+export async function exchangeWechatCode(input: {
+  code: string;
+  state: string;
+  verifier: string;
+  source_code?: string;
+}): Promise<ApiResponse<WechatExchangeResult>> {
+  const apiBase = chinaApiBase();
+  if (!apiBase) return unavailable();
+
+  const res = await apiRequest<Record<string, unknown>>('/api/v1/auth/wechat/exchange', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    apiBase,
+    timeoutMs: AUTH_TIMEOUT_MS,
+  });
+  if (!res.success || !res.data) {
+    return { success: false, error: res.error, errorCode: res.errorCode, status: res.status, errorDetail: res.errorDetail };
+  }
+
+  const raw = res.data;
+  if (raw.status === 'bind_required') {
+    const credential = raw.bind_credential;
+    const expiresIn = raw.expires_in;
+    if (typeof credential !== 'string' || typeof expiresIn !== 'number') {
+      return { success: false, error: 'Invalid WeChat exchange response' };
+    }
+    return { success: true, data: { status: 'bind_required', bind_credential: credential, expires_in: expiresIn } };
+  }
+
+  const session = buildAndPersistLoginSession(raw, apiBase);
+  if (!session) return { success: false, error: 'Invalid WeChat login response' };
+  return { success: true, data: { status: 'login', ...session } };
+}
+
+export interface WechatBindPhoneRequestResult {
+  status: string;
+  retry_after_seconds: number;
+  otp_request_id: number | string;
+  _mock_code?: string;
+}
+
+export async function requestWechatBindPhoneOtp(input: {
+  bind_credential: string;
+  phone: string;
+}): Promise<ApiResponse<WechatBindPhoneRequestResult>> {
+  const apiBase = chinaApiBase();
+  if (!apiBase) return unavailable();
+  return apiRequest<WechatBindPhoneRequestResult>('/api/v1/auth/wechat/bind-phone/request', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    apiBase,
+    timeoutMs: AUTH_TIMEOUT_MS,
+  });
+}
+
+export async function confirmWechatBindPhone(input: {
+  bind_credential: string;
+  phone: string;
+  otp_code: string;
+  otp_request_id?: number | string;
+}): Promise<ApiResponse<OtpVerifyResponse>> {
+  const apiBase = chinaApiBase();
+  if (!apiBase) return unavailable();
+
+  const res = await apiRequest<Record<string, unknown>>('/api/v1/auth/wechat/bind-phone/confirm', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    apiBase,
+    timeoutMs: AUTH_TIMEOUT_MS,
+  });
+  if (!res.success || !res.data) {
+    return { success: false, error: res.error, errorCode: res.errorCode, status: res.status, errorDetail: res.errorDetail };
+  }
+  const session = buildAndPersistLoginSession(res.data, apiBase);
+  if (!session) return { success: false, error: 'Invalid WeChat login response' };
+  return { success: true, data: session };
+}

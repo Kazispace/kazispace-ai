@@ -21,6 +21,8 @@ import {
 import { syncMasterSession } from "@/lib/master-session";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
+import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
+import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
 
 interface LoginPageProps {
   params: { locale: string };
@@ -32,7 +34,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const t = useTranslations("login");
   const router = useRouter();
 
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<"phone" | "otp" | "wechat">("phone");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [otpAttempt, setOtpAttempt] = useState<OtpAttempt | null>(null);
@@ -48,6 +50,8 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const user = useAuthStore((s) => s.user);
   const resuming = !authReady || Boolean(isLoggedIn && user) || entering;
+  // KAZI-1626: null (unknown) renders the same as false — the button never flashes in then out.
+  const wechatAvailable = useWechatLoginAvailable();
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
@@ -251,6 +255,17 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? t("sending") : t("sendCode")}
               </Button>
+              {wechatAvailable && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setStep("wechat")}
+                  data-testid="login-wechat-entry"
+                >
+                  {t("wechat.loginWithWechat")}
+                </Button>
+              )}
               <p className="text-center text-sm text-workspace-secondary" data-testid="login-switch">
                 {mode === "signup" ? t("haveAccount") : t("noAccount")}{" "}
                 <button type="button" onClick={switchMode} className="font-medium text-primary hover:underline">
@@ -258,6 +273,16 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
                 </button>
               </p>
             </form>
+          ) : step === "wechat" ? (
+            <WechatQrPanel
+              locale={_params.locale}
+              redirectAfterLogin={
+                typeof window !== "undefined"
+                  ? new URLSearchParams(window.location.search).get("redirect")
+                  : null
+              }
+              onBack={() => setStep("phone")}
+            />
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
