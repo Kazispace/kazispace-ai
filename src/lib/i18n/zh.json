@@ -27,7 +27,19 @@
 		"noAccount": "还没有账号？",
 		"switchToSignUp": "注册",
 		"entering": "正在进入…",
-		"tagline": "你的 AI 英语学习伙伴"
+		"tagline": "你的 AI 英语学习伙伴",
+		"wechat": {
+			"loginWithWechat": "微信登录",
+			"scanHint": "请打开微信扫描二维码",
+			"notConfigured": "微信登录尚未配置",
+			"startFailed": "启动微信登录失败，请重试",
+			"exchangeFailed": "微信未返回有效身份，请重试",
+			"callbackInvalid": "该微信登录链接已失效或过期，请重新开始",
+			"bindIntro": "这个微信账号还没有绑定 KaziSpace，请验证手机号完成绑定",
+			"phoneMustBeCn": "微信登录仅支持中国大陆手机号（+86）",
+			"bindExpired": "本次微信登录已过期，请重新扫码",
+			"identityAlreadyExists": "该微信已绑定其他账号，请改用微信登录"
+		}
 	},
 	"mine": {
 		"title": "个人中心",

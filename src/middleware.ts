@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  CANONICAL_HOST,
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   STORAGE_KEYS,
@@ -19,7 +20,6 @@ const intlMiddleware = createMiddleware({
 
 /** Apex → www (CDN also accelerates apex; keep one canonical host). */
 const APEX_HOST = "kazispace.cn"; // pragma: allowlist secret
-const CANONICAL_HOST = "www.kazispace.cn"; // pragma: allowlist secret
 
 /**
  * KAZI-1171: `/english` and its sub-pages are gone; old links land in Studio.

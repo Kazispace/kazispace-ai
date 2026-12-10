@@ -38,6 +38,13 @@ vi.mock('@/lib/master-session', () => ({
   syncMasterSession: () => syncMasterSessionMock(),
 }));
 
+// KAZI-1626: this file is about the phone/OTP flow; the WeChat entry (a separate feature,
+// covered by its own tests) must stay off here regardless of what it would call.
+vi.mock('@/lib/wechat', () => ({
+  getWechatStatus: async () => ({ enabled: false }),
+  isWechatCallbackHost: () => false,
+}));
+
 import LoginPage from '@/app/[locale]/login/page';
 import { LoginIntro } from '@/components/home/login-intro';
 

@@ -27,7 +27,19 @@
 		"noAccount": "New to KaziSpace?",
 		"switchToSignUp": "Sign up",
 		"entering": "Opening KaziSpace…",
-		"tagline": "Your AI partner for learning English"
+		"tagline": "Your AI partner for learning English",
+		"wechat": {
+			"loginWithWechat": "Log in with WeChat",
+			"scanHint": "Open WeChat and scan to continue.",
+			"notConfigured": "WeChat login is not configured yet.",
+			"startFailed": "Could not start WeChat login. Please try again.",
+			"exchangeFailed": "WeChat did not return a usable identity. Please try again.",
+			"callbackInvalid": "This WeChat sign-in link is invalid or has expired. Please start again.",
+			"bindIntro": "This WeChat account is new to KaziSpace. Verify a phone number to finish.",
+			"phoneMustBeCn": "WeChat login only supports mainland China numbers (+86).",
+			"bindExpired": "This WeChat sign-in has expired. Please scan again.",
+			"identityAlreadyExists": "This WeChat account is already linked to another KaziSpace account. Log in with WeChat instead."
+		}
 	},
 	"mine": {
 		"title": "Profile",
