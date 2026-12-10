@@ -24,6 +24,21 @@ export function chinaApiBase(): string | null {
   );
 }
 
+/**
+ * The one domain WeChat Open Platform is configured to redirect back to (see
+ * `src/middleware.ts`'s `CANONICAL_HOST`). Anywhere else — the international site, a
+ * preview deploy, `localhost` — this flow has nothing to open: WeChat's own
+ * authorized-callback-domain check would refuse the redirect regardless of what this
+ * client renders, so the entry must not be shown and the status probe must not be
+ * called there either (KAZI-1626 R1-1).
+ */
+export const WECHAT_CALLBACK_HOST = 'www.kazispace.cn';
+
+/** `true` only when the current page is on {@link WECHAT_CALLBACK_HOST}. `false` on the server. */
+export function isWechatCallbackHost(): boolean {
+  return typeof window !== 'undefined' && window.location.host === WECHAT_CALLBACK_HOST;
+}
+
 function unavailable<T>(): ApiResponse<T> {
   return { success: false, error: 'WeChat login is not available', errorCode: 'WECHAT_UNAVAILABLE' };
 }
@@ -130,10 +145,18 @@ function buildAndPersistLoginSession(
   const token = raw.access_token;
   if (typeof token !== 'string' || !token) return null;
 
+  // Token was issued by the pinned WeChat host (cn-mainland) — session home MUST stay
+  // there, same rule as verifyOtp's own pinnedBase handling in api-client.ts. Do not let
+  // a differing BE home_api_base move the session elsewhere; only adopt BE's data_region
+  // when it actually matches the pinned host's own directory row.
+  const row = BUNDLED_DIRECTORY.regions.find((r) => r.api_base === pinnedBase);
+  const beRegion = typeof raw.data_region === 'string' ? raw.data_region : null;
+  const dataRegion = beRegion && row && beRegion === row.data_region ? beRegion : row?.data_region ?? 'cn-mainland';
+
   const session = buildSessionFromVerify({
     token,
-    home_api_base: typeof raw.home_api_base === 'string' ? raw.home_api_base : undefined,
-    data_region: typeof raw.data_region === 'string' ? raw.data_region : undefined,
+    home_api_base: pinnedBase,
+    data_region: dataRegion,
     directory_version: typeof raw.directory_version === 'number' ? raw.directory_version : undefined,
     fallbackHome: { api_base: pinnedBase, data_region: 'cn-mainland' },
   });

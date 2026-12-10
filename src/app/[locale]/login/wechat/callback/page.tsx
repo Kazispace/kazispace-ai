@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -65,7 +65,14 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
     [router]
   );
 
+  // Guards against React Strict Mode / dev double-invocation re-running the exchange: the
+  // backend would lock-reject the second call as INVALID_STATE anyway (harmless), but this
+  // keeps local dev from showing a spurious failure for what was actually a success.
+  const ranRef = useRef(false);
+
   useEffect(() => {
+    if (ranRef.current) return;
+    ranRef.current = true;
     let cancelled = false;
 
     async function run() {
@@ -80,16 +87,19 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
         if (!cancelled) {
           setError(t('wechat.callbackInvalid'));
           setStage('error');
+          window.history.replaceState(null, '', window.location.pathname);
         }
         return;
       }
 
       setRedirectAfterLogin(pending.redirect);
       const result = await exchangeWechatCode({ code, state: urlState, verifier: pending.verifier });
-      clearPendingWechatLogin();
       if (cancelled) return;
 
       if (!result.success || !result.data) {
+        // Do NOT clear the pending blob here: the backend intentionally does not consume
+        // `state` on a verifier mismatch or a transient failure, so a legitimate retry
+        // (going back and scanning again with the same pending attempt) must still work.
         setError(
           result.errorCode === 'INVALID_STATE' || result.errorCode === 'VERIFIER_MISMATCH'
             ? t('wechat.callbackInvalid')
@@ -98,8 +108,12 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
               : result.error || t('wechat.exchangeFailed')
         );
         setStage('error');
+        window.history.replaceState(null, '', window.location.pathname);
         return;
       }
+
+      // Only clear on confirmed success — this attempt is now spent either way.
+      clearPendingWechatLogin();
 
       if (result.data.status === 'bind_required') {
         setBindCredential(result.data.bind_credential);

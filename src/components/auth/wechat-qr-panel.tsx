@@ -7,6 +7,7 @@ import {
   setPendingWechatLogin,
   sha256Hex,
   startWechatLogin,
+  WECHAT_CALLBACK_HOST,
 } from '@/lib/wechat';
 
 declare global {
@@ -49,7 +50,7 @@ interface WechatQrPanelProps {
 /**
  * KAZI-1626: the WeChat QR step on the sign-in screen. Generates the PKCE-style verifier,
  * calls `start`, stashes `{state, verifier, redirect}` for the callback page
- * (`/login/wechat`), then hands the rest to WeChat's own widget — it renders the QR, polls
+ * (`/login/wechat/callback`), then hands the rest to WeChat's own widget — it renders the QR, polls
  * scan status, and once confirmed in the WeChat app, **navigates the top-level page itself**
  * to `redirect_uri?code=...&state=...` (`self_redirect: false`). Nothing here polls anything.
  */
@@ -87,7 +88,11 @@ export function WechatQrPanel({ locale, redirectAfterLogin, onBack }: WechatQrPa
       }
       if (cancelled || !containerRef.current || !window.WxLogin) return;
 
-      const redirectUri = `${window.location.origin}/${locale}/login/wechat`;
+      // Hardcoded to the registered callback domain (R1-1) — never the page's own origin,
+      // which this component only renders on in the first place (see
+      // useWechatLoginAvailable's gating), but must not silently depend on if that ever
+      // changes: WeChat only ever redirects back to this exact host.
+      const redirectUri = `https://${WECHAT_CALLBACK_HOST}/${locale}/login/wechat/callback`;
       containerRef.current.innerHTML = '';
       // eslint-disable-next-line no-new
       new window.WxLogin({

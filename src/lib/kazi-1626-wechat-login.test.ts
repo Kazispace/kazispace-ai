@@ -8,8 +8,10 @@ import {
   clearPendingWechatLogin,
   createWechatVerifier,
   getPendingWechatLogin,
+  isWechatCallbackHost,
   setPendingWechatLogin,
   sha256Hex,
+  WECHAT_CALLBACK_HOST,
 } from '@/lib/wechat';
 import { BUNDLED_DIRECTORY } from '@/lib/region/directory';
 import { getSession } from '@/lib/region';
@@ -34,6 +36,14 @@ describe('KAZI-1626 chinaApiBase', () => {
     const cnRow = BUNDLED_DIRECTORY.regions.find((r) => r.data_region === 'cn-mainland');
     expect(base).toBe(cnRow?.api_base);
     expect(base).toBe('https://api.kazispace.cn');
+  });
+});
+
+describe('KAZI-1626 R1-1 isWechatCallbackHost', () => {
+  it('is true only on the registered callback host', () => {
+    expect(WECHAT_CALLBACK_HOST).toBe('www.kazispace.cn');
+    expect(window.location.host).not.toBe(WECHAT_CALLBACK_HOST);
+    expect(isWechatCallbackHost()).toBe(false);
   });
 });
 
@@ -118,5 +128,64 @@ describe('KAZI-1626 API calls always pin apiBase to cn-chengdu', () => {
       data: { status: 'bind_required', bind_credential: 'cred-1', expires_in: 900 },
     });
     expect(getAuthToken()).toBeNull();
+  });
+
+  it('exchangeWechatCode pins the session home to cn-mainland even if BE sends a different data_region (R1-2)', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        status: 'login',
+        access_token: 'tok-456',
+        user: { user_id: 'u2', status: 'identified', primary_locale: 'zh', is_bound: true },
+        // Wrong on purpose: the token was issued by the pinned cn-mainland host, so this
+        // must be ignored in favor of the pinned host's own directory row, exactly like
+        // verifyOtp's pinnedBase rule in api-client.ts.
+        data_region: 'global',
+        home_api_base: 'https://bot.kazispace.ai',
+      })
+    );
+    const { exchangeWechatCode } = await import('@/lib/wechat');
+    const result = await exchangeWechatCode({ code: 'c2', state: 's2', verifier: 'v2' });
+    expect(result.success).toBe(true);
+    expect(getSession()?.home_api_base).toBe('https://api.kazispace.cn');
+    expect(getSession()?.data_region).toBe('cn-mainland');
+  });
+
+  it('startWechatLogin calls https://api.kazispace.cn, never the bootstrap host', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ state: 's1', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+    );
+    const { startWechatLogin } = await import('@/lib/wechat');
+    await startWechatLogin('hash123');
+    const [url] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe('https://api.kazispace.cn/api/v1/auth/wechat/start');
+  });
+
+  it('requestWechatBindPhoneOtp calls https://api.kazispace.cn, never the bootstrap host', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ status: 'sent', retry_after_seconds: 60, otp_request_id: 1 })
+    );
+    const { requestWechatBindPhoneOtp } = await import('@/lib/wechat');
+    await requestWechatBindPhoneOtp({ bind_credential: 'cred-1', phone: '+8613800000000' });
+    const [url] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe('https://api.kazispace.cn/api/v1/auth/wechat/bind-phone/request');
+  });
+
+  it('confirmWechatBindPhone calls https://api.kazispace.cn and persists a cn-mainland session', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        access_token: 'tok-789',
+        user: { user_id: 'u3', status: 'identified', primary_locale: 'zh', is_bound: true },
+      })
+    );
+    const { confirmWechatBindPhone } = await import('@/lib/wechat');
+    const result = await confirmWechatBindPhone({
+      bind_credential: 'cred-1',
+      phone: '+8613800000000',
+      otp_code: '123456',
+    });
+    const [url] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe('https://api.kazispace.cn/api/v1/auth/wechat/bind-phone/confirm');
+    expect(result.success).toBe(true);
+    expect(getSession()?.home_api_base).toBe('https://api.kazispace.cn');
   });
 });

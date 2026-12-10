@@ -42,6 +42,7 @@ vi.mock('@/lib/master-session', () => ({
 // covered by its own tests) must stay off here regardless of what it would call.
 vi.mock('@/lib/wechat', () => ({
   getWechatStatus: async () => ({ enabled: false }),
+  isWechatCallbackHost: () => false,
 }));
 
 import LoginPage from '@/app/[locale]/login/page';
