@@ -13,6 +13,7 @@
 import { apiRequest, AUTH_TIMEOUT_MS } from './api-client';
 import { clearAuthToken, setRegionAuthSession } from './auth';
 import { mapUserFromApi } from './api-mappers';
+import { CANONICAL_HOST } from './constants';
 import { BUNDLED_DIRECTORY } from './region/directory';
 import { buildSessionFromVerify } from './region/session';
 import type { ApiResponse, OtpVerifyResponse } from '@/types';
@@ -25,14 +26,15 @@ export function chinaApiBase(): string | null {
 }
 
 /**
- * The one domain WeChat Open Platform is configured to redirect back to (see
- * `src/middleware.ts`'s `CANONICAL_HOST`). Anywhere else — the international site, a
- * preview deploy, `localhost` — this flow has nothing to open: WeChat's own
- * authorized-callback-domain check would refuse the redirect regardless of what this
- * client renders, so the entry must not be shown and the status probe must not be
- * called there either (KAZI-1626 R1-1).
+ * The one domain WeChat Open Platform is configured to redirect back to — the same
+ * `CANONICAL_HOST` `src/middleware.ts` redirects the apex to, re-exported under this
+ * flow's own name rather than duplicated as a second literal. Anywhere else — the
+ * international site, a preview deploy, `localhost` — this flow has nothing to open:
+ * WeChat's own authorized-callback-domain check would refuse the redirect regardless of
+ * what this client renders, so the entry must not be shown and the status probe must not
+ * be called there either (KAZI-1626 R1-1).
  */
-export const WECHAT_CALLBACK_HOST = 'www.kazispace.cn';
+export const WECHAT_CALLBACK_HOST = CANONICAL_HOST;
 
 /** `true` only when the current page is on {@link WECHAT_CALLBACK_HOST}. `false` on the server. */
 export function isWechatCallbackHost(): boolean {

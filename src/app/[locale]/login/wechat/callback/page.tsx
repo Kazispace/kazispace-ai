@@ -65,15 +65,17 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
     [router]
   );
 
-  // Guards against React Strict Mode / dev double-invocation re-running the exchange: the
-  // backend would lock-reject the second call as INVALID_STATE anyway (harmless), but this
-  // keeps local dev from showing a spurious failure for what was actually a success.
+  // Guards against React Strict Mode / dev double-invocation re-running the exchange.
+  // No `cancelled`/cleanup flag alongside it: Strict Mode's mount→cleanup→mount would set
+  // such a flag from the *first* run's cleanup, which then makes every `if (cancelled)`
+  // check in that first run's own (still in flight) body true -- the real result of the
+  // one `exchange` call that actually fires would then never be shown (R2-1). React 18
+  // does not warn on a `setState` after unmount, so there is nothing that flag protects.
   const ranRef = useRef(false);
 
   useEffect(() => {
     if (ranRef.current) return;
     ranRef.current = true;
-    let cancelled = false;
 
     async function run() {
       const search = new URLSearchParams(window.location.search);
@@ -84,22 +86,22 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
       // The pending blob is this tab's own — a different tab, a reload that lost
       // sessionStorage, or a replayed URL all land here with nothing to match against.
       if (!code || !urlState || !pending || pending.state !== urlState) {
-        if (!cancelled) {
-          setError(t('wechat.callbackInvalid'));
-          setStage('error');
-          window.history.replaceState(null, '', window.location.pathname);
-        }
+        clearPendingWechatLogin();
+        setError(t('wechat.callbackInvalid'));
+        setStage('error');
+        window.history.replaceState(null, '', window.location.pathname);
         return;
       }
 
       setRedirectAfterLogin(pending.redirect);
       const result = await exchangeWechatCode({ code, state: urlState, verifier: pending.verifier });
-      if (cancelled) return;
+      // WeChat's `code` is one-time-use either way, so a retry always has to go back and
+      // scan again, which runs `start` again and overwrites this blob with a new `state` —
+      // keeping the old one around on failure would not make any retry work. Clear it here
+      // unconditionally rather than leaving a stale, now-useless verifier in sessionStorage.
+      clearPendingWechatLogin();
 
       if (!result.success || !result.data) {
-        // Do NOT clear the pending blob here: the backend intentionally does not consume
-        // `state` on a verifier mismatch or a transient failure, so a legitimate retry
-        // (going back and scanning again with the same pending attempt) must still work.
         setError(
           result.errorCode === 'INVALID_STATE' || result.errorCode === 'VERIFIER_MISMATCH'
             ? t('wechat.callbackInvalid')
@@ -112,9 +114,6 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
         return;
       }
 
-      // Only clear on confirmed success — this attempt is now spent either way.
-      clearPendingWechatLogin();
-
       if (result.data.status === 'bind_required') {
         setBindCredential(result.data.bind_credential);
         setStage('bind');
@@ -125,9 +124,6 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
     }
 
     void run();
-    return () => {
-      cancelled = true;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

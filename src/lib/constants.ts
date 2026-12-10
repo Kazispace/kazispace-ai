@@ -8,6 +8,14 @@ export function isSupportedLocale(value: string): value is SupportedLocale {
 /** English as universal fallback; CIS/KZ users still get ru via Accept-Language. */
 export const DEFAULT_LOCALE: SupportedLocale = 'en';
 
+/**
+ * The one canonical host (middleware redirects the apex `kazispace.cn` here) — also the
+ * exact domain WeChat Open Platform's authorized callback is registered against
+ * (KAZI-1626). Shared here, not duplicated in `middleware.ts` and `lib/wechat.ts`
+ * separately, so a domain change only has one literal to update.
+ */
+export const CANONICAL_HOST = 'www.kazispace.cn'; // pragma: allowlist secret
+
 export const ROUTES = {
   HOME: '/',
   CHAT: '/chat',

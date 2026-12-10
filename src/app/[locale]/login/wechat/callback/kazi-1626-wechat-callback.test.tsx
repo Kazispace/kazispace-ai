@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { act } from 'react';
+import { act, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,7 +37,7 @@ vi.mock('@/lib/master-session', () => ({
 
 import WechatCallbackPage from '@/app/[locale]/login/wechat/callback/page';
 
-describe('KAZI-1626 R1-4 /login/wechat/callback', () => {
+describe('KAZI-1626 R1-4/R2-1 /login/wechat/callback', () => {
   let root: Root | null = null;
   let host: HTMLDivElement | null = null;
 
@@ -69,7 +69,7 @@ describe('KAZI-1626 R1-4 /login/wechat/callback', () => {
     sessionStorage.clear();
   });
 
-  it('rejects a replayed/mismatched callback without calling exchange, and strips the URL', async () => {
+  it('rejects a replayed/mismatched callback without calling exchange, strips the URL, and clears the stale pending attempt', async () => {
     window.history.replaceState(null, '', '/en/login/wechat/callback?code=abc&state=does-not-match');
     setPendingWechatLogin({ state: 'real-state', verifier: 'v1', redirect: null });
 
@@ -80,11 +80,12 @@ describe('KAZI-1626 R1-4 /login/wechat/callback', () => {
     expect(exchangeWechatCodeMock).not.toHaveBeenCalled();
     expect(host?.textContent).toContain('wechat.callbackInvalid');
     expect(window.location.search).toBe('');
-    // The pending attempt is untouched -- a real retry (with the real state) must still work.
-    expect(getPendingWechatLogin()).toEqual({ state: 'real-state', verifier: 'v1', redirect: null });
+    // A retry means going back and scanning again, which always runs `start` again and
+    // overwrites this blob with a fresh state (R2-2) -- nothing is gained by keeping it.
+    expect(getPendingWechatLogin()).toBeNull();
   });
 
-  it('on a failed exchange (e.g. VERIFIER_MISMATCH), does not clear the pending attempt so a retry can still work', async () => {
+  it('on a failed exchange (e.g. VERIFIER_MISMATCH), clears the pending attempt too (R2-2: the code is one-time-use regardless)', async () => {
     window.history.replaceState(null, '', '/en/login/wechat/callback?code=abc&state=s1');
     setPendingWechatLogin({ state: 's1', verifier: 'v1', redirect: null });
     exchangeWechatCodeMock.mockResolvedValue({
@@ -100,7 +101,7 @@ describe('KAZI-1626 R1-4 /login/wechat/callback', () => {
     expect(exchangeWechatCodeMock).toHaveBeenCalledWith({ code: 'abc', state: 's1', verifier: 'v1' });
     expect(host?.textContent).toContain('wechat.callbackInvalid');
     expect(window.location.search).toBe('');
-    expect(getPendingWechatLogin()).toEqual({ state: 's1', verifier: 'v1', redirect: null });
+    expect(getPendingWechatLogin()).toBeNull();
   });
 
   it('on a login success, clears the pending attempt and completes sign-in', async () => {
@@ -149,6 +150,38 @@ describe('KAZI-1626 R1-4 /login/wechat/callback', () => {
     });
 
     expect(getPendingWechatLogin()).toBeNull();
+    expect(host?.querySelector('input[type="tel"]')).not.toBeNull();
+  });
+
+  // R2-1 regression: under <StrictMode> the effect runs mount -> cleanup -> mount. A
+  // `cancelled`-flag cleanup set by the first run's cleanup would make the first run's own
+  // still-in-flight `if (cancelled) return` checks true once `exchange` resolves, so the
+  // one call that actually fires would never show its result. Exercise the real double
+  // mount/cleanup/mount here, not just the double-effect-body call ranRef alone guards.
+  it('under StrictMode, still shows the exchange result exactly once (R2-1)', async () => {
+    window.history.replaceState(null, '', '/en/login/wechat/callback?code=abc&state=s1');
+    setPendingWechatLogin({ state: 's1', verifier: 'v1', redirect: null });
+    let resolveExchange!: (v: unknown) => void;
+    exchangeWechatCodeMock.mockReturnValue(new Promise((r) => (resolveExchange = r)));
+
+    await act(async () => {
+      root!.render(
+        <StrictMode>
+          <WechatCallbackPage params={{ locale: 'en' }} />
+        </StrictMode>
+      );
+    });
+
+    // Strict Mode double-invokes the effect; only one `exchange` call must actually fire.
+    expect(exchangeWechatCodeMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveExchange({
+        success: true,
+        data: { status: 'bind_required', bind_credential: 'cred-1', expires_in: 900 },
+      });
+    });
+
     expect(host?.querySelector('input[type="tel"]')).not.toBeNull();
   });
 });
