@@ -16,7 +16,7 @@ import { planBadgeKey } from "@/lib/api-mappers";
 import { getMe } from "@/lib/api-client";
 import { syncUserLanguageCookies } from "@/lib/locale";
 import { resolveMineNbaAction } from "@/lib/nba-display";
-import { LogOut, ChevronRight, LayoutDashboard, CreditCard, Globe, Languages, Wallet } from "lucide-react";
+import { LogOut, ChevronRight, LayoutDashboard, CreditCard, Globe, Languages, Wallet, Receipt } from "lucide-react";
 import { NbaActionCard } from "@/components/nba/nba-action-card";
 import { NbaActionCardSkeleton } from "@/components/nba/nba-action-card-skeleton";
 import { LocaleSwitcher } from "@/components/locale/locale-switcher";
@@ -168,6 +168,12 @@ export default function MinePage({ params }: MinePageProps) {
             href={`/${locale}/subscription`}
             icon={<CreditCard className="w-5 h-5 text-workspace-secondary" />}
             label={t("subscriptionPlansLabel")}
+          />
+          {/* KAZI-1650 (kazispace-ui plans-and-checkout, "Payments history"): the user's orders. */}
+          <MeLinkRow
+            href={`/${locale}/payments`}
+            icon={<Receipt className="w-5 h-5 text-workspace-secondary" />}
+            label={t("paymentsLabel")}
           />
         </MeGroup>
 

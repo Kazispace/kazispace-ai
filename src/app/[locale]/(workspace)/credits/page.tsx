@@ -50,7 +50,7 @@ export default function CreditsPage({ params }: CreditsPageProps) {
           </div>
         )}
 
-        <Link href={`/${locale}/subscription`}>
+        <Link href={`/${locale}/subscription?first=pack`}>
           <Button className="w-full py-6">{t("buyCredits")}</Button>
         </Link>
       </div>

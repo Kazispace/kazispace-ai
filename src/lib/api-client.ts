@@ -32,6 +32,12 @@ import {
   regionAwareApiClient,
 } from './region/client';
 import type {
+  AccountSummary,
+  OrderListResponse,
+  OrderOut,
+  PlansResponse,
+} from '@/lib/billing/checkout';
+import type {
   ApiResponse,
   OtpRequestResponse,
   OtpVerifyResponse,
@@ -587,6 +593,44 @@ export async function getLedger(
     return { success: true, data: { entries: [] } };
   }
   return { success: false, error: res.error, errorCode: res.errorCode };
+}
+
+// ── Plans, orders and payments (KAZI-1650; client API contract 2.7.0) ─────────────────────────
+
+export async function getPlans(): Promise<ApiResponse<PlansResponse>> {
+  return apiRequest<PlansResponse>('/api/v1/billing/plans');
+}
+
+/** The account block of the plan page: balance, current subscription, a paid next period. */
+export async function getAccountSummary(): Promise<ApiResponse<AccountSummary>> {
+  return apiRequest<AccountSummary>('/api/v1/billing/summary');
+}
+
+/**
+ * Create an order. Never retried (a write), and the caller disables its button while this is in flight, so a double
+ * tap makes one order; the server returns the open order for the same plan and method rather than a second one.
+ */
+export async function createOrder(planId: string, providerId: string): Promise<ApiResponse<OrderOut>> {
+  return apiRequest<OrderOut>('/api/v1/billing/orders', {
+    method: 'POST',
+    body: JSON.stringify({ plan_id: planId, provider_id: providerId }),
+  });
+}
+
+export async function getOrder(orderId: string): Promise<ApiResponse<OrderOut>> {
+  return apiRequest<OrderOut>(`/api/v1/billing/orders/${encodeURIComponent(orderId)}`);
+}
+
+/** Close an unpaid order so its QR code can no longer be paid. A paid or expired order comes back as it is. */
+export async function cancelOrder(orderId: string): Promise<ApiResponse<OrderOut>> {
+  return apiRequest<OrderOut>(`/api/v1/billing/orders/${encodeURIComponent(orderId)}/cancel`, {
+    method: 'POST',
+  });
+}
+
+export async function listOrders(before?: string | null): Promise<ApiResponse<OrderListResponse>> {
+  const query = before ? `?before=${encodeURIComponent(before)}` : '';
+  return apiRequest<OrderListResponse>(`/api/v1/billing/orders${query}`);
 }
 
 /** Extract clinic/agent reply fields; `reply` may be empty — callers must validate. */

@@ -86,7 +86,8 @@
 			"security": "Account security",
 			"securityHint": "Always on, so you know about changes to your account.",
 			"note": "A type you turn off is no longer sent. Announcements and messages about your subscription are always sent."
-		}
+		},
+		"paymentsLabel": "Payments"
 	},
 	"profile": {
 		"birthLabel": "Birth year and month",
@@ -1720,5 +1721,101 @@
 		"seeAll": "See all",
 		"cancel": "Cancel",
 		"close": "Close"
+	},
+	"plans": {
+		"title": "Plans",
+		"account": "Your account",
+		"balanceLabel": "Credits",
+		"validUntil": "Valid until {date}",
+		"periodEnded": "Your plan period has ended. Buy the next period below.",
+		"noPlan": "No paid plan",
+		"empty": "No plans are on sale right now.",
+		"loadFailed": "Could not load the plans.",
+		"unavailable": "This plan is not available any more.",
+		"nextPeriodPaid": "Your next period is already paid for.",
+		"buy": "Buy",
+		"subscribe": "Subscribe",
+		"perMonth": "{credits} credits per month",
+		"once": "{credits} credits, once",
+		"neverExpires": "Credits never expire",
+		"finePrint": "A subscription does not renew by itself. When it ends, buy the next period here.",
+		"family": {
+			"starter": "Starter",
+			"pro": "Pro",
+			"max": "Max"
+		},
+		"pack": {
+			"name": "Credit pack"
+		}
+	},
+	"checkout": {
+		"payTitle": "Pay for your order",
+		"qrAlt": "Payment QR code. Scan it with WeChat on your phone.",
+		"scanInstruction": "Open WeChat on your phone and scan this code to pay.",
+		"expiresIn": "Time left: {time}",
+		"expiresInAnnounce": "About {minutes} minutes left to pay",
+		"expired": "This order has expired",
+		"cancel": "Cancel order",
+		"creating": "Creating your order…",
+		"payWith": "Pay with {method}",
+		"chooseMethod": "Choose how to pay",
+		"method": {
+			"native_qr": "WeChat Pay (scan a QR code)",
+			"jsapi": "WeChat Pay",
+			"redirect": "Online payment"
+		},
+		"useMiniProgram": "To pay on a phone, open KaziSpace in the WeChat Mini Program.",
+		"useDesktop": "To pay, open KaziSpace in a desktop browser.",
+		"methodUnavailable": "No payment method is available here right now.",
+		"channelDown": "Payment is unavailable right now. Nothing was charged. Please try again.",
+		"networkError": "Network problem. Please check your connection and try again.",
+		"genericError": "Something went wrong. Please try again.",
+		"tryAgain": "Try again",
+		"loadFailed": "Could not load this order.",
+		"notFound": "This order was not found",
+		"waiting": "Waiting for your payment…",
+		"offlineWaiting": "You are offline. We will check again when you are back.",
+		"receivedTitle": "Payment received",
+		"received": "We have your payment and are adding your credits.",
+		"receivedSlow": "This is taking longer than usual. Your payment is safe; you can check its status in Payments.",
+		"doneTitle": "Payment complete",
+		"nextPeriodTitle": "Next period paid",
+		"paidLate": "Your payment arrived after the order expired. It has been applied.",
+		"creditsAdded": "{credits} credits added",
+		"newBalance": "New balance: {balance}",
+		"nextPeriodStarts": "Your next period starts on {date}",
+		"validUntil": "Valid until {date}",
+		"done": "Done",
+		"close": "Close",
+		"viewPayments": "View payments",
+		"buyAgain": "Buy again",
+		"cancelledTitle": "Order cancelled",
+		"failed": "The payment did not go through",
+		"needsHelpTitle": "We are checking your order",
+		"needsHelp": "We received your payment. Your credits are being checked by hand.",
+		"orderNumber": "Order number",
+		"contactSupport": "If you need help, contact support and quote the order number.",
+		"refunded": "This order was refunded"
+	},
+	"payments": {
+		"title": "Payments",
+		"plansLink": "Plans",
+		"empty": "You have no orders yet.",
+		"loadFailed": "Could not load your payments.",
+		"orderNumber": "Order number",
+		"amount": "Amount",
+		"created": "Created",
+		"paid": "Paid",
+		"loadMore": "Show more",
+		"state": {
+			"awaiting_payment": "Awaiting payment",
+			"received": "Payment received",
+			"done": "Complete",
+			"expired": "Expired",
+			"cancelled": "Cancelled",
+			"needs_help": "Being checked",
+			"failed": "Failed",
+			"refunded": "Refunded"
+		}
 	}
 }
