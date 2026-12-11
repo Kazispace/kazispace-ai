@@ -1680,6 +1680,8 @@
 		"genericError": "出错了，请重试。",
 		"loadFailed": "订单加载失败。",
 		"notFound": "未找到该订单",
+		"startedElsewhere": "这笔订单是在别处发起的，请在原处支付，或在此取消。",
+		"checking": "正在确认支付结果…",
 		"waiting": "等待支付…",
 		"offlineWaiting": "当前离线，恢复网络后会自动重新查询。",
 		"receivedTitle": "已收到付款",

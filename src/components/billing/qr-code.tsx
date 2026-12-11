@@ -10,7 +10,18 @@ import QRCode from 'qrcode';
  */
 const QUIET_ZONE = 4;
 
-export function QrCode({ value, label, size = 224 }: { value: string; label: string; size?: number }) {
+export function QrCode({
+  value,
+  label,
+  size = 224,
+  fallback = null,
+}: {
+  value: string;
+  label: string;
+  size?: number;
+  /** Shown when the text cannot be encoded, so the screen never has a blank where the QR should be. */
+  fallback?: React.ReactNode;
+}) {
   const cells = useMemo(() => {
     try {
       const qr = QRCode.create(value, { errorCorrectionLevel: 'M' });
@@ -27,7 +38,7 @@ export function QrCode({ value, label, size = 224 }: { value: string; label: str
     }
   }, [value]);
 
-  if (!cells) return null;
+  if (!cells) return <>{fallback}</>;
   const total = cells.n + QUIET_ZONE * 2;
   return (
     <svg

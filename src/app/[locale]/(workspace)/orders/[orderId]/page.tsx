@@ -130,16 +130,20 @@ export default function OrderPage({ params }: OrderPageProps) {
         <p className="text-2xl font-extrabold text-primary" data-testid="order-amount">{amount}</p>
         {code ? (
           <div className="my-4 flex justify-center">
-            <QrCode value={code} label={t("qrAlt")} />
+            <QrCode value={code} label={t("qrAlt")} fallback={<p className="text-sm text-gray-600" data-testid="order-elsewhere">{t("startedElsewhere")}</p>} />
           </div>
         ) : (
-          <p className="text-sm text-gray-600 my-4">{t("waiting")}</p>
+          <p className="text-sm text-gray-600 my-4" data-testid="order-elsewhere">{t("startedElsewhere")}</p>
         )}
-        <p className="text-sm text-gray-700 text-center">{t("scanInstruction")}</p>
-        {left !== null ? (
+        {code ? <p className="text-sm text-gray-700 text-center">{t("scanInstruction")}</p> : null}
+        {code && left !== null && left > 0 ? (
           <p className="text-center mt-2 text-lg tabular-nums" data-testid="order-countdown">
             {t("expiresIn", { time: formatCountdown(left) })}
           </p>
+        ) : null}
+        {/* The device clock can run ahead of the server's: at zero, say so instead of a stopped 00:00. */}
+        {code && left === 0 ? (
+          <p className="text-center mt-2 text-sm text-gray-700" role="status" data-testid="order-checking">{t("checking")}</p>
         ) : null}
         {offline ? <p className="text-center text-sm text-amber-700 mt-2" role="status">{t("offlineWaiting")}</p> : null}
         {cancelFailed ? <p className="text-center text-sm text-red-600 mt-2" role="alert">{t("channelDown")}</p> : null}

@@ -1774,6 +1774,8 @@
 		"genericError": "Something went wrong. Please try again.",
 		"loadFailed": "Could not load this order.",
 		"notFound": "This order was not found",
+		"startedElsewhere": "This order was started somewhere else. Pay it there, or cancel it here.",
+		"checking": "Checking your payment…",
 		"waiting": "Waiting for your payment…",
 		"offlineWaiting": "You are offline. We will check again when you are back.",
 		"receivedTitle": "Payment received",

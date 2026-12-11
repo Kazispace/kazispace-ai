@@ -103,6 +103,26 @@ describe('KAZI-1650 payment screen (/orders/{id})', () => {
     expect(Math.max(...xs) + 1).toBeLessThanOrEqual(total - 4);
   });
 
+  it('an open order this device cannot pay (jsapi, or no instructions) says so and keeps Cancel', async () => {
+    for (const instructions of [{ kind: 'jsapi' }, undefined]) {
+      setOrder('awaiting_payment', instructions ? { payment_instructions: instructions } : {});
+      await render();
+      expect(host.querySelector('[data-testid="payment-qr"]')).toBeNull();
+      expect(host.querySelector('[data-testid="order-elsewhere"]')?.textContent).toBe('startedElsewhere');
+      expect(text()).toContain('cancel');
+      expect(host.querySelector('[data-testid="order-countdown"]')).toBeNull();
+      await act(async () => root.render(<div />));
+    }
+  });
+
+  it('at the end of the countdown with the server still saying open, the QR is not left under a stopped 00:00', async () => {
+    setOrder('awaiting_payment', { expires_at: new Date(Date.now() - 5_000).toISOString(), payment_instructions: { kind: 'native_qr', code_url: 'weixin://x' } });
+    await render();
+    expect(host.querySelector('[data-testid="order-countdown"]')).toBeNull();
+    expect(host.querySelector('[data-testid="order-checking"]')?.textContent).toBe('checking');
+    expect(refresh).toHaveBeenCalled();
+  });
+
   it('when the order is expired the QR is gone at once, not left under a message', async () => {
     setOrder('expired', { expired: true, payment_instructions: { kind: 'native_qr', code_url: 'weixin://x' } });
     await render();

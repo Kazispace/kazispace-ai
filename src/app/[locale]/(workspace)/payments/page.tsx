@@ -151,6 +151,9 @@ export default function PaymentsPage({ params }: PaymentsPageProps) {
           </ul>
         )}
 
+        {failed && rows.length > 0 ? (
+          <p role="alert" className="text-sm text-red-600 mt-3 text-center" data-testid="payments-more-failed">{t("loadFailed")}</p>
+        ) : null}
         {next ? (
           <Button variant="outline" className="w-full min-h-[44px] mt-4" disabled={moreBusy} onClick={() => void load(next)}>
             {t("loadMore")}

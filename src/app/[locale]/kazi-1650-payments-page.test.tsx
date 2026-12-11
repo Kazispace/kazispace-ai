@@ -89,6 +89,17 @@ describe('KAZI-1650 payments history (/payments)', () => {
     expect(Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'loadMore')).toBeUndefined();
   });
 
+  it('a failed "show more" says so and keeps the rows and the button', async () => {
+    listOrders.mockResolvedValueOnce({ success: true, data: { orders: [row('ord_3', 'done')], next_before: 'cur_1' } });
+    listOrders.mockResolvedValueOnce({ success: false, errorCode: 'NETWORK_ERROR' });
+    await render();
+    const more = Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'loadMore') as HTMLButtonElement;
+    await act(async () => more.click());
+    expect(host.querySelector('[data-testid="payments-more-failed"]')).not.toBeNull();
+    expect(host.querySelectorAll('[data-testid="payments-list"] li')).toHaveLength(1);
+    expect(Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'loadMore')).toBeDefined();
+  });
+
   it('empty: says so with a way to the plans; a failure: says so with a retry', async () => {
     listOrders.mockResolvedValue({ success: true, data: { orders: [], next_before: null } });
     await render();
