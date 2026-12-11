@@ -35,6 +35,7 @@ export default function PaymentsPage({ params }: PaymentsPageProps) {
   const tp = useTranslations("plans");
   const tNav = useTranslations("nav");
   const tc = useTranslations("checkout");
+  const tCommon = useTranslations("common");
   const { data: plans } = usePlans();
   const [rows, setRows] = useState<OrderListItem[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -89,7 +90,7 @@ export default function PaymentsPage({ params }: PaymentsPageProps) {
         ) : failed && rows.length === 0 ? (
           <div role="alert" className="text-center py-8">
             <p className="text-sm text-red-600 mb-3">{t("loadFailed")}</p>
-            <Button onClick={() => void load()}>{tc("tryAgain")}</Button>
+            <Button onClick={() => void load()}>{tCommon("tryAgain")}</Button>
           </div>
         ) : rows.length === 0 ? (
           <div className="text-center py-8" data-testid="payments-empty">

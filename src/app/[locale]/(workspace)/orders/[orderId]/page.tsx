@@ -34,6 +34,7 @@ interface OrderPageProps {
 export default function OrderPage({ params }: OrderPageProps) {
   const { locale, orderId } = params;
   const t = useTranslations("checkout");
+  const tCommon = useTranslations("common");
   const tp = useTranslations("plans");
   const router = useRouter();
   const { order, state, loadFailed, notFound, offline, cancelling, cancel, startedAt, refresh } = useOrder(orderId);
@@ -116,7 +117,7 @@ export default function OrderPage({ params }: OrderPageProps) {
     body = loadFailed ? (
       <div role="alert">
         <p className="text-sm text-red-600 mb-3">{t("loadFailed")}</p>
-        <Button onClick={() => void refresh()}>{t("tryAgain")}</Button>
+        <Button onClick={() => void refresh()}>{tCommon("tryAgain")}</Button>
       </div>
     ) : (
       <div aria-busy="true" data-testid="order-loading"><Skeleton className="h-64 w-full" /></div>
@@ -182,7 +183,7 @@ export default function OrderPage({ params }: OrderPageProps) {
         {nextStarts ? <p className="text-sm text-gray-800">{t("nextPeriodStarts", { date: formatDate(nextStarts, locale) })}</p> : null}
         {validUntil ? <p className="text-sm text-gray-800">{t("validUntil", { date: formatDate(validUntil, locale) })}</p> : null}
         <div className="mt-4 flex flex-col gap-2">
-          <Link href={`/${locale}/mine`}><Button className="w-full min-h-[44px]">{t("done")}</Button></Link>
+          <Link href={`/${locale}/mine`}><Button className="w-full min-h-[44px]">{tCommon("done")}</Button></Link>
           <Link href={paymentsHref}><Button variant="outline" className="w-full min-h-[44px]">{t("viewPayments")}</Button></Link>
         </div>
       </>
@@ -192,7 +193,7 @@ export default function OrderPage({ params }: OrderPageProps) {
       <>
         <Title>{t("expired")}</Title>
         {sharedActions}
-        <Link href={`/${locale}/mine`}><Button variant="outline" className="w-full min-h-[44px] mt-2">{t("close")}</Button></Link>
+        <Link href={`/${locale}/mine`}><Button variant="outline" className="w-full min-h-[44px] mt-2">{tCommon("close")}</Button></Link>
       </>
     );
   } else if (state === "cancelled") {
@@ -217,7 +218,7 @@ export default function OrderPage({ params }: OrderPageProps) {
         <p className="text-sm text-gray-700">{t("needsHelp")}</p>
         <p className="text-sm mt-2">{t("orderNumber")}: <span className="font-mono">{order.order_id}</span></p>
         <p className="text-sm text-gray-600 mt-3">{t("contactSupport")}</p>
-        <Link href={`/${locale}/mine`}><Button variant="outline" className="w-full min-h-[44px] mt-4">{t("close")}</Button></Link>
+        <Link href={`/${locale}/mine`}><Button variant="outline" className="w-full min-h-[44px] mt-4">{tCommon("close")}</Button></Link>
       </>
     );
   } else {

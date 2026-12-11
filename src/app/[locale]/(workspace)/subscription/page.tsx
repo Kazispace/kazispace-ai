@@ -78,6 +78,7 @@ function usePackFirst(): boolean {
 function PlanPageBody({ locale }: { locale: string }) {
   const t = useTranslations("plans");
   const tc = useTranslations("checkout");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const packFirst = usePackFirst();
   const isTelegramMiniApp = useUIStore((s) => s.isTelegramMiniApp);
@@ -177,7 +178,7 @@ function PlanPageBody({ locale }: { locale: string }) {
       ) : failed ? (
         <div role="alert" className="text-center py-8">
           <p className="text-sm text-red-600 mb-3">{t("loadFailed")}</p>
-          <Button onClick={() => void reload()}>{tc("tryAgain")}</Button>
+          <Button onClick={() => void reload()}>{tCommon("tryAgain")}</Button>
         </div>
       ) : plans.length === 0 ? (
         <p className="text-center text-gray-500 py-8">{t("empty")}</p>

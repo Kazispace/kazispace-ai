@@ -1626,7 +1626,9 @@
 	"common": {
 		"seeAll": "See all",
 		"cancel": "取消",
-		"close": "关闭"
+		"close": "关闭",
+		"tryAgain": "重试",
+		"done": "完成"
 	},
 	"plans": {
 		"title": "套餐",
@@ -1676,7 +1678,6 @@
 		"channelDown": "支付暂时不可用，未产生扣款，请稍后重试。",
 		"networkError": "网络异常，请检查网络后重试。",
 		"genericError": "出错了，请重试。",
-		"tryAgain": "重试",
 		"loadFailed": "订单加载失败。",
 		"notFound": "未找到该订单",
 		"waiting": "等待支付…",
@@ -1691,8 +1692,6 @@
 		"newBalance": "当前余额：{balance}",
 		"nextPeriodStarts": "下一周期从 {date} 开始",
 		"validUntil": "有效期至 {date}",
-		"done": "完成",
-		"close": "关闭",
 		"viewPayments": "查看支付记录",
 		"buyAgain": "重新购买",
 		"cancelledTitle": "订单已取消",

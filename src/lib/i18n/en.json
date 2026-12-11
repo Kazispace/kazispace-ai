@@ -1720,7 +1720,9 @@
 	"common": {
 		"seeAll": "See all",
 		"cancel": "Cancel",
-		"close": "Close"
+		"close": "Close",
+		"tryAgain": "Try again",
+		"done": "Done"
 	},
 	"plans": {
 		"title": "Plans",
@@ -1770,7 +1772,6 @@
 		"channelDown": "Payment is unavailable right now. Nothing was charged. Please try again.",
 		"networkError": "Network problem. Please check your connection and try again.",
 		"genericError": "Something went wrong. Please try again.",
-		"tryAgain": "Try again",
 		"loadFailed": "Could not load this order.",
 		"notFound": "This order was not found",
 		"waiting": "Waiting for your payment…",
@@ -1785,8 +1786,6 @@
 		"newBalance": "New balance: {balance}",
 		"nextPeriodStarts": "Your next period starts on {date}",
 		"validUntil": "Valid until {date}",
-		"done": "Done",
-		"close": "Close",
 		"viewPayments": "View payments",
 		"buyAgain": "Buy again",
 		"cancelledTitle": "Order cancelled",
