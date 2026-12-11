@@ -29,10 +29,28 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(''),
 }));
 vi.mock('next-intl', () => ({
-  useTranslations: (ns?: string) => (key: string) => (ns ? `${ns}.${key}` : key),
+  useTranslations: (ns?: string) => {
+    const t = (key: string) => (ns ? `${ns}.${key}` : key);
+    t.has = () => true;
+    return t;
+  },
   useMessages: () => ({}),
 }));
 vi.mock('@/hooks/use-billing', () => ({ useBilling: () => billing.value }));
+// KAZI-1650: the plan page reads the server's plans, not a hard-coded Pro card.
+vi.mock('@/hooks/use-plans', () => ({
+  usePlans: () => ({
+    data: {
+      currency: 'CNY',
+      plans: [{ plan_id: 'pro_beta', family: 'pro', kind: 'subscription', currency: 'CNY', list_price: '29.90', pay_pct: 100, price: '29.90', credits: 3000, period: 'month' }],
+      providers: [],
+    },
+    loading: false,
+    failed: false,
+    reload: () => {},
+  }),
+  useAccountSummary: () => ({ data: null, failed: false, reload: () => {} }),
+}));
 vi.mock('@/hooks/use-nba-action', () => ({ useNbaAction: () => nba.value }));
 vi.mock('@/components/radio/clear-radio-data-row', () => ({ ClearRadioDataRow: () => null }));
 vi.mock('@/components/scenes/scene-records', () => ({ ClearSceneRecords: () => null }));
@@ -270,12 +288,15 @@ describe('Chat next actions', () => {
 });
 
 describe('Subscription', () => {
-  it('has no Career Sprint tab and shows the four Pro features', async () => {
+  // ❌ Former: the page was a mock with a Pro tab description and four hard-coded Pro features.
+  // ✅ KAZI-1650: it lists the plans the server returns. Career Sprint stays gone (KAZI-1560).
+  it('has no Career Sprint tab and lists the server plans', async () => {
     await render(<SubscriptionPage params={{ locale: 'en' }} />);
     const text = host.textContent ?? '';
     expect(text).not.toContain('billing.sprintTab');
     expect(text).not.toContain('billing.sprint7dName');
-    expect(text).toContain('billing.proTabDesc');
-    for (const n of [1, 2, 3, 4]) expect(text).toContain(`billing.proFeature${n}`);
+    expect(text).not.toMatch(/sprint/i);
+    expect(text).toContain('plans.family.pro');
+    expect(text).toContain('plans.title');
   });
 });

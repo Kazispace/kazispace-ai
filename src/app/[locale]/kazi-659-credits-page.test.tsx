@@ -106,7 +106,9 @@ describe('KAZI-659 /credits page', () => {
       root!.render(<CreditsPage params={{ locale: 'ru' }} />);
     });
 
-    const link = host?.querySelector('a[href="/ru/subscription"]');
+    // ❌ Former: the link was `/ru/subscription`.
+    // ✅ KAZI-1650: from a not-enough-credits entry the plan page puts the credit packs first (`?first=pack`).
+    const link = host?.querySelector('a[href="/ru/subscription?first=pack"]');
     expect(link).not.toBeNull();
   });
 });
