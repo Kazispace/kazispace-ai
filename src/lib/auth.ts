@@ -247,7 +247,7 @@ export function clearPendingOtpPhone(): void {
 }
 
 /**
- * KAZI-1660: the phone a returning visitor last signed in with, so the phone step can
+ * KAZI-1672: the phone a returning visitor last signed in with, so the phone step can
  * prefill it on a later visit (not just a same-tab resume of one unfinished attempt, which
  * `PENDING_OTP_PHONE_SESSION_KEY` already covers). Deliberately separate from that key and
  * from `LEGACY_LAST_OTP_PHONE_KEY`: this one is set only on a *successful* login, not on

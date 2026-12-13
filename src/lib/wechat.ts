@@ -137,7 +137,17 @@ export type WechatPrewarmResult =
   | { success: true; state: string; appid: string; verifier: string }
   | { success: false; errorCode?: string };
 
+/** Mirrors the backend's `STATE_TTL_SECONDS` (auth_wechat.py) -- a prewarmed `state` older than
+ * this would fail at the callback (`INVALID_STATE`) exactly like an expired, non-prewarmed one. */
+const WECHAT_STATE_TTL_MS = 10 * 60 * 1000;
+/** Stop reusing a prewarmed `state` this far before it actually expires, so a click that lands
+ * right at the edge still has the backend's own grace, not zero. */
+const PREWARM_REUSE_MARGIN_MS = 60 * 1000;
+
 let prewarmPromise: Promise<WechatPrewarmResult> | null = null;
+/** Epoch ms the currently cached `prewarmPromise`'s `state` was minted, once known. `null` while
+ * a prewarm is still in flight, or after any failure (nothing usable to time out). */
+let prewarmMintedAt: number | null = null;
 
 async function runWechatPrewarm(): Promise<WechatPrewarmResult> {
   const verifier = createWechatVerifier();
@@ -146,35 +156,65 @@ async function runWechatPrewarm(): Promise<WechatPrewarmResult> {
     startWechatLogin(verifierHash),
     loadWxLoginScript(),
   ]);
-  if (startOutcome.status === 'rejected') return { success: false };
+  if (startOutcome.status === 'rejected') {
+    // Nothing usable was minted -- clear the cache immediately so the very next call (e.g. the
+    // click this background prewarm was meant to serve) tries again instead of replaying this
+    // same failure (KAZI-1672 R1-3).
+    prewarmPromise = null;
+    return { success: false };
+  }
   const result = startOutcome.value;
   if (!result.success || !result.data) {
+    prewarmPromise = null;
     return { success: false, errorCode: result.errorCode };
   }
-  if (scriptOutcome.status === 'rejected') return { success: false };
+  if (scriptOutcome.status === 'rejected') {
+    // The `state` itself is real and still good, but without the widget script there is
+    // nothing to render it with -- rather than cache a one-time `state` behind a permanently
+    // failed promise (which a 2nd call could never recover), drop it too: `start` is cheap
+    // enough to call again, and simplicity here beats salvaging one DB row.
+    prewarmPromise = null;
+    return { success: false, errorCode: result.errorCode };
+  }
+  prewarmMintedAt = Date.now();
   return { success: true, state: result.data.state, appid: result.data.appid, verifier };
 }
 
 /**
- * KAZI-1660 (issue 4): runs `start` and the WeChat script load in parallel, as soon as the
- * WeChat entry is known to exist (`useWechatLoginAvailable` resolving true on the login page)
- * -- well before the visitor clicks into the WeChat step, so `WechatQrPanel` can paint the QR
- * on mount instead of waiting on two sequential network calls after the click. The one-time
- * `state` this returns is good for 10 minutes (kazispace-ui sign-in.md Flow B step 1), far
- * longer than a click normally takes, so caching and reusing it here is safe. Single-flight: a
- * second call while one is in flight (or already resolved) reuses the same promise rather than
- * starting a second attempt and burning a second `state`.
+ * KAZI-1672 (issue 4): runs `start` and the WeChat script load in parallel, triggered by an
+ * intent signal on the WeChat entry (hover, focus, or touchstart -- see page.tsx) rather than
+ * merely the entry existing, so this does not turn every login-page view into a write on the
+ * mainland China service (KAZI-1635 tracks the backend-side rate limit/cleanup for `start`,
+ * still To Do; this keeps the frontend from relying on it being done first). `WechatQrPanel`
+ * also calls this on mount as the final consumer -- normally it is already settled by then, so
+ * the QR paints immediately instead of waiting on two sequential network calls after the click.
+ *
+ * Single-flight: a second call while one is in flight reuses the same promise. Once resolved,
+ * a successful `state` is reused only while it is fresh -- `state` is good for 10 minutes
+ * (kazispace-ui sign-in.md Flow B step 1); a call that lands after the visitor hovered or
+ * focused the entry and then left the page alone for a long time before clicking discards the
+ * stale attempt and starts over, the same as an ordinary non-prewarmed click would. A failed
+ * attempt is never reused (see runWechatPrewarm): the cache is cleared as soon as the failure
+ * is known, not on some later explicit reset.
  */
 export function prewarmWechatQr(): Promise<WechatPrewarmResult> {
+  if (prewarmPromise && prewarmMintedAt !== null) {
+    const age = Date.now() - prewarmMintedAt;
+    if (age >= WECHAT_STATE_TTL_MS - PREWARM_REUSE_MARGIN_MS) {
+      prewarmPromise = null;
+      prewarmMintedAt = null;
+    }
+  }
   if (!prewarmPromise) {
     prewarmPromise = runWechatPrewarm();
   }
   return prewarmPromise;
 }
 
-/** Drop a failed (or otherwise unusable) prewarmed attempt so the next call starts fresh. */
+/** Test hook / explicit reset: drop whatever is cached so the next call starts fresh. */
 export function resetWechatPrewarm(): void {
   prewarmPromise = null;
+  prewarmMintedAt = null;
 }
 
 export interface WechatStatus {

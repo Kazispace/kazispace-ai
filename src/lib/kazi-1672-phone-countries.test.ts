@@ -14,7 +14,7 @@ import {
 } from '@/lib/phone-countries';
 
 describe('phone-countries', () => {
-  // KAZI-1660: this module's four codes/ranges must stay in lock-step with
+  // KAZI-1672: this module's four codes/ranges must stay in lock-step with
   // SUPPORTED_PHONE_PATTERN (api-mappers.ts) -- prove it both ways: every
   // PHONE_COUNTRIES boundary is accepted by the pattern, and the pattern accepts
   // nothing this module doesn't also recognize as one of its countries.

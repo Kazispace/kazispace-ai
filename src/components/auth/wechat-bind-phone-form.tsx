@@ -11,7 +11,7 @@ import { PhoneNumberField } from '@/components/auth/phone-number-field';
 import type { OtpVerifyResponse } from '@/types';
 
 // KAZI-1626 fixes this form to +86 (WeChat login only exists on cn-chengdu) — see the
-// doc comment below. KAZI-1660 (issue 3): still worth the shared digits-only field.
+// doc comment below. KAZI-1672 (issue 3): still worth the shared digits-only field.
 const CN = PHONE_COUNTRIES.find((c) => c.id === 'cn')!;
 
 interface WechatBindPhoneFormProps {

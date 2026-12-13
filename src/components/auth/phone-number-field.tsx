@@ -15,7 +15,7 @@ interface PhoneNumberFieldProps {
 }
 
 /**
- * KAZI-1660 (issue 3): a country-code selector next to a plain-digits field, instead of one
+ * KAZI-1672 (issue 3): a country-code selector next to a plain-digits field, instead of one
  * field the visitor had to type the whole `+<code><digits>` number into by hand. Shared by the
  * main login phone step (selectable, defaulted by host/locale — see `defaultPhoneCountry`) and
  * the WeChat bind-phone step (fixed to +86: that flow only ever accepts a mainland number, so

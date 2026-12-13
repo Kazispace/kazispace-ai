@@ -1,5 +1,5 @@
 /**
- * KAZI-1660: the four country codes `SUPPORTED_PHONE_PATTERN` (api-mappers.ts) accepts, split
+ * KAZI-1672: the four country codes `SUPPORTED_PHONE_PATTERN` (api-mappers.ts) accepts, split
  * out of the one combined `+<code><digits>` string the OTP/login APIs still take. The phone
  * step used to make a visitor type the whole thing, `+` included — this is what lets the UI
  * offer a country selector next to a plain-digits field instead, with a sensible default,
@@ -57,7 +57,7 @@ export function defaultPhoneCountryByLocale(locale: string): PhoneCountry {
 }
 
 /**
- * `+86` on the cn-chengdu host regardless of locale (KAZI-1660 item 3) — the same host check
+ * `+86` on the cn-chengdu host regardless of locale (KAZI-1672 item 3) — the same host check
  * Flow B's entry uses (`isWechatCallbackHost`), kept local here to avoid a dependency on the
  * WeChat module for something that has nothing to do with it. Elsewhere, by locale.
  *

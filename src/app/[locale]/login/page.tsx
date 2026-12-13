@@ -31,7 +31,7 @@ import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
-import { prewarmWechatQr } from "@/lib/wechat";
+import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
 
 interface LoginPageProps {
   params: { locale: string };
@@ -40,7 +40,7 @@ interface LoginPageProps {
 }
 
 /**
- * KAZI-1660: how long the login screen waits on `authReady` before showing the phone form
+ * KAZI-1672: how long the login screen waits on `authReady` before showing the phone form
  * regardless. `Providers`' session-resume `getMe()` call can retry with up to 20s timeouts
  * and 1.5s/4s backoff (`ME_RETRY_DELAYS_MS`, `AUTH_TIMEOUT_MS`) — exactly right for a page
  * that must *know* whether content is protected, but this screen has a free fallback (the
@@ -57,7 +57,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const router = useRouter();
 
   const [step, setStep] = useState<"phone" | "otp" | "wechat">("phone");
-  // KAZI-1660 (issue 3): country + plain digits, not one field the visitor had to type a "+"
+  // KAZI-1672 (issue 3): country + plain digits, not one field the visitor had to type a "+"
   // and country code into by hand. `defaultPhoneCountryByLocale` only (not the host-aware
   // `defaultPhoneCountry`) so the initial render matches server and client — see its comment.
   const [phoneCountry, setPhoneCountry] = useState<PhoneCountry>(() =>
@@ -77,7 +77,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const authReady = useAuthStore((s) => s.authReady);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const user = useAuthStore((s) => s.user);
-  // KAZI-1660: false until AUTH_RESUME_GRACE_MS after mount (see its own comment).
+  // KAZI-1672: false until AUTH_RESUME_GRACE_MS after mount (see its own comment).
   const [resumeGraceExpired, setResumeGraceExpired] = useState(false);
   const resuming = (!authReady && !resumeGraceExpired) || Boolean(isLoggedIn && user) || entering;
   // KAZI-1626: null (unknown) renders the same as false — the button never flashes in then out.
@@ -88,23 +88,33 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     return () => clearTimeout(timer);
   }, []);
 
-  // KAZI-1660 (issue 4): start the WeChat `start` call + script load as soon as the entry is
-  // known to exist, well before any click into the WeChat step — WechatQrPanel then reuses this
-  // same cached attempt (prewarmWechatQr is single-flight) so the QR paints on mount instead of
-  // waiting on those two network calls after the click. Harmless to call again if this effect
-  // re-runs (e.g. StrictMode double-invoke): prewarmWechatQr() is a no-op once already warmed.
+  // KAZI-1672 (issue 4): load WeChat's QR widget script as soon as the entry is known to exist,
+  // well before any click — it's a static asset, not a call to the backend, so there is no cost
+  // to loading it eagerly on every view that shows this entry. The `start` call is a write on
+  // the mainland China service every time it runs (KAZI-1635, its rate limit/cleanup, is still
+  // To Do), so it waits for an intent signal instead -- see onWechatEntryIntent below, wired to
+  // the button's hover/focus/touchstart. Harmless to call again if this effect re-runs (e.g.
+  // StrictMode double-invoke): loadWxLoginScript() is a no-op once already loading/loaded.
   useEffect(() => {
     if (wechatAvailable) {
-      void prewarmWechatQr();
+      void loadWxLoginScript();
     }
   }, [wechatAvailable]);
+
+  // Fired on hover, focus or touchstart on the WeChat entry (not merely it being visible) --
+  // see the effect above for why `start` waits for this. WechatQrPanel calls prewarmWechatQr()
+  // itself too on mount, as the final consumer, so a click with no prior intent signal (e.g. a
+  // screen reader that never fires these events) still works, just without the head start.
+  const onWechatEntryIntent = () => {
+    void prewarmWechatQr();
+  };
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
     if (search.get("expired") === "1") {
       setSessionExpired(true);
     }
-    // KAZI-1660: a mid-attempt phone (same tab, e.g. after a session-expired redirect) wins
+    // KAZI-1672: a mid-attempt phone (same tab, e.g. after a session-expired redirect) wins
     // over a merely remembered one — it is the number this visitor is actively signing in
     // with right now. Either way, split it back into country + digits for the two fields.
     const restoredPhone = getPendingOtpPhone() ?? getRememberedPhone();
@@ -113,7 +123,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
       setPhoneCountry(split.country);
       setPhoneDigits(split.digits);
     } else {
-      // Nothing to restore: now it is safe to apply the host-aware default (KAZI-1660 item
+      // Nothing to restore: now it is safe to apply the host-aware default (KAZI-1672 item
       // 3) — see defaultPhoneCountry's comment on why this can't be the initial useState.
       setPhoneCountry(defaultPhoneCountry(_params.locale));
     }
@@ -312,6 +322,9 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
                   variant="outline"
                   className="w-full"
                   onClick={() => setStep("wechat")}
+                  onMouseEnter={onWechatEntryIntent}
+                  onFocus={onWechatEntryIntent}
+                  onTouchStart={onWechatEntryIntent}
                   data-testid="login-wechat-entry"
                 >
                   {t("wechat.loginWithWechat")}

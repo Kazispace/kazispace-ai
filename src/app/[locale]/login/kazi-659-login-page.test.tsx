@@ -44,6 +44,7 @@ vi.mock('@/lib/wechat', () => ({
   getWechatStatus: async () => ({ enabled: false }),
   isWechatCallbackHost: () => false,
   prewarmWechatQr: vi.fn(async () => ({ success: false as const })),
+  loadWxLoginScript: vi.fn(async () => undefined),
 }));
 
 import LoginPage from '@/app/[locale]/login/page';
@@ -61,7 +62,7 @@ function setInputValue(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-// KAZI-1660: same reasoning as setInputValue, for the new country <select>.
+// KAZI-1672: same reasoning as setInputValue, for the new country <select>.
 function selectCountry(select: HTMLSelectElement, code: string) {
   const nativeSetter = Object.getOwnPropertyDescriptor(
     window.HTMLSelectElement.prototype,
@@ -144,7 +145,7 @@ describe('KAZI-659 /login page', () => {
     expect(host!.querySelector('[data-testid="login-title"]')?.textContent).toBe('signUpTitle');
     const sw = host!.querySelector('[data-testid="login-switch"]')!;
     expect(sw.textContent).toContain('haveAccount');
-    // zh defaults the country to +86 already (KAZI-1660 item 3), so only the digits are typed.
+    // zh defaults the country to +86 already (KAZI-1672 item 3), so only the digits are typed.
     await act(async () => setInputValue(digitsInput(host!), '13262788342'));
     // Switching keeps the number typed so far, and the URL (redirect stays, mode goes).
     await act(async () => (sw.querySelector('button') as HTMLButtonElement).click());
@@ -344,6 +345,32 @@ describe('KAZI-659 /login page', () => {
     expect(digitsInput(host!).value).toBe('7001234567');
   });
 
+  // KAZI-1672 (issue 2, R1-5): a mid-attempt pending phone wins over a merely remembered one --
+  // it is the number this visit is actively signing in with right now.
+  it('a pending phone takes priority over a remembered one when both are present', async () => {
+    sessionStorage.setItem('kazi_pending_otp_phone', '+77001234567');
+    localStorage.setItem('kazi_remembered_phone', '+8613800138000');
+
+    await act(async () => {
+      root!.render(<LoginPage params={{ locale: 'en' }} />);
+    });
+
+    expect(countrySelect(host!).value).toBe('+7');
+    expect(digitsInput(host!).value).toBe('7001234567');
+  });
+
+  // KAZI-1672 (issue 2): with no pending phone, a remembered one still prefills the fields.
+  it('prefills from a remembered phone when there is no pending one', async () => {
+    localStorage.setItem('kazi_remembered_phone', '+8613800138000');
+
+    await act(async () => {
+      root!.render(<LoginPage params={{ locale: 'en' }} />);
+    });
+
+    expect(countrySelect(host!).value).toBe('+86');
+    expect(digitsInput(host!).value).toBe('13800138000');
+  });
+
   // Regression for KAZI-577 R1: "token-without-user is invalid" — the login
   // page must derive `resuming`/redirect purely from the auth store (authReady,
   // isLoggedIn, user), and must never redirect on isLoggedIn without a real user.
@@ -359,7 +386,7 @@ describe('KAZI-659 /login page', () => {
       expect(replaceMock).not.toHaveBeenCalled();
     });
 
-    // KAZI-1660: a slow/retrying session resume (getMe() can retry with up to 20s timeouts)
+    // KAZI-1672: a slow/retrying session resume (getMe() can retry with up to 20s timeouts)
     // must not hold the phone form hostage — the screen falls back to it after a short grace
     // period even while authReady is still false.
     it('falls back to the phone form once the resume grace period elapses, still with authReady false', async () => {

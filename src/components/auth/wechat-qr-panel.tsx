@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  prewarmWechatQr,
-  resetWechatPrewarm,
-  setPendingWechatLogin,
-  WECHAT_CALLBACK_HOST,
-} from '@/lib/wechat';
+import { prewarmWechatQr, setPendingWechatLogin, WECHAT_CALLBACK_HOST } from '@/lib/wechat';
 
 const QR_CONTAINER_ID = 'kazi-wechat-qr';
 
@@ -20,7 +15,7 @@ interface WechatQrPanelProps {
 
 /**
  * KAZI-1626: the WeChat QR step on the sign-in screen. Reuses the prewarmed `start` + script
- * load `prewarmWechatQr` kicked off as soon as the WeChat entry appeared (KAZI-1660 issue 4;
+ * load `prewarmWechatQr` kicked off as soon as the WeChat entry appeared (KAZI-1672 issue 4;
  * see its comment in wechat.ts) — on mount this is normally already settled, so the QR paints
  * immediately instead of waiting on two sequential network calls behind this click. Stashes
  * `{state, verifier, redirect}` for the callback page (`/login/wechat/callback`), then hands
@@ -41,10 +36,9 @@ export function WechatQrPanel({ locale, redirectAfterLogin, onBack }: WechatQrPa
       const result = await prewarmWechatQr();
       if (cancelled) return;
       if (!result.success) {
-        // This attempt is unusable (start failed, or the script never loaded) -- drop the
-        // cache so the next prewarm (another mount of this panel, or a fresh page load) tries
-        // again instead of replaying the same failure forever.
-        resetWechatPrewarm();
+        // wechat.ts's own prewarmWechatQr clears its cache as soon as a failure is known
+        // (KAZI-1672 R1-3), so the next call -- another mount of this panel, or an intent
+        // signal on the button -- tries again on its own; nothing to reset here.
         setError(
           result.errorCode === 'WECHAT_NOT_CONFIGURED'
             ? t('wechat.notConfigured')

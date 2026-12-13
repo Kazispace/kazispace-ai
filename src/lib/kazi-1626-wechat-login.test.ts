@@ -192,8 +192,8 @@ describe('KAZI-1626 API calls always pin apiBase to cn-chengdu', () => {
   });
 });
 
-// KAZI-1660 (issue 4): start + script load, prewarmed in parallel, cached single-flight.
-describe('KAZI-1660 prewarmWechatQr', () => {
+// KAZI-1672 (issue 4): start + script load, prewarmed in parallel, cached single-flight.
+describe('KAZI-1672 prewarmWechatQr', () => {
   beforeEach(() => {
     resetWechatPrewarm();
     // Short-circuits loadWxLoginScript (it returns immediately once window.WxLogin exists),
@@ -213,21 +213,82 @@ describe('KAZI-1660 prewarmWechatQr', () => {
     expect(first).toMatchObject({ success: true, state: 's1', appid: 'wx123' });
   });
 
-  it('returns the errorCode from a failed start, and resetWechatPrewarm lets the next call retry', async () => {
+  it('returns the errorCode from a failed start, and the next call retries on its own -- no explicit reset needed (R1-3)', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ detail: 'not configured' }, 503));
 
     const result = await prewarmWechatQr();
     expect(result.success).toBe(false);
 
-    // Without a reset, a second call would reuse the same (failed) cached promise.
+    // Deliberately no resetWechatPrewarm() call here: runWechatPrewarm clears its own cache as
+    // soon as a failure resolves, so this second call must not reuse the failed promise.
     fetchMock.mockClear();
-    resetWechatPrewarm();
     fetchMock.mockResolvedValueOnce(
       jsonResponse({ state: 's2', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
     );
     const retried = await prewarmWechatQr();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(retried).toMatchObject({ success: true, state: 's2' });
+  });
+
+  it('does not reuse a cached success forever when the script load (not start) fails (R1-3)', async () => {
+    (window as unknown as { WxLogin?: unknown }).WxLogin = undefined;
+    const originalCreateElement = document.createElement.bind(document);
+    const createElementSpy = vi
+      .spyOn(document, 'createElement')
+      .mockImplementation((tag: string) => {
+        const el = originalCreateElement(tag);
+        if (tag === 'script') {
+          queueMicrotask(() => el.dispatchEvent(new Event('error')));
+        }
+        return el;
+      });
+    try {
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse({ state: 's-script-fail', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+      );
+      const result = await prewarmWechatQr();
+      expect(result.success).toBe(false);
+
+      (window as unknown as { WxLogin?: unknown }).WxLogin = class {};
+      fetchMock.mockClear();
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse({ state: 's-retry', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+      );
+      const retried = await prewarmWechatQr();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(retried).toMatchObject({ success: true, state: 's-retry' });
+    } finally {
+      createElementSpy.mockRestore();
+    }
+  });
+
+  it('discards a prewarmed state once it is within the reuse margin of its 10-minute TTL (R1-1)', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse({ state: 's-stale', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+      );
+      const first = await prewarmWechatQr();
+      expect(first).toMatchObject({ success: true, state: 's-stale' });
+
+      // Still within the reuse cutoff (10 minutes minus the 60s margin = 9 minutes).
+      vi.advanceTimersByTime(8 * 60 * 1000 + 50 * 1000);
+      fetchMock.mockClear();
+      const stillFresh = await prewarmWechatQr();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(stillFresh).toMatchObject({ success: true, state: 's-stale' });
+
+      // Past the 9-minute reuse cutoff: must restart.
+      vi.advanceTimersByTime(15 * 1000);
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse({ state: 's-fresh', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+      );
+      const refreshed = await prewarmWechatQr();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(refreshed).toMatchObject({ success: true, state: 's-fresh' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("the returned verifier's SHA-256 is what start actually received", async () => {
