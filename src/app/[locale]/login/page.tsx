@@ -11,7 +11,15 @@ import { requestOtp, verifyOtp, getMe } from "@/lib/api-client";
 import { isValidOtpPhone } from "@/lib/api-mappers";
 import { topLevelHref } from "@/lib/top-level-nav";
 import type { OtpAttempt } from "@/lib/region";
-import { getPendingOtpPhone, setPendingOtpPhone } from "@/lib/auth";
+import { getPendingOtpPhone, getRememberedPhone, setPendingOtpPhone } from "@/lib/auth";
+import {
+  defaultPhoneCountry,
+  defaultPhoneCountryByLocale,
+  joinPhone,
+  splitPhone,
+  type PhoneCountry,
+} from "@/lib/phone-countries";
+import { PhoneNumberField } from "@/components/auth/phone-number-field";
 import {
   resolvePostLoginLocale,
   switchLocalePath,
@@ -23,6 +31,7 @@ import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
+import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
 
 interface LoginPageProps {
   params: { locale: string };
@@ -30,12 +39,31 @@ interface LoginPageProps {
   searchParams?: { mode?: string | string[] };
 }
 
+/**
+ * KAZI-1672: how long the login screen waits on `authReady` before showing the phone form
+ * regardless. `Providers`' session-resume `getMe()` call can retry with up to 20s timeouts
+ * and 1.5s/4s backoff (`ME_RETRY_DELAYS_MS`, `AUTH_TIMEOUT_MS`) — exactly right for a page
+ * that must *know* whether content is protected, but this screen has a free fallback (the
+ * form) and nothing to protect, so it must never ride that budget. Short enough that a
+ * genuinely slow resume never reads as "stuck"; long enough that a normal, fast resume
+ * (almost always <300ms) still swaps straight to "entering" without the form flashing first.
+ * A resume that finishes after the grace expires still redirects — this only changes what
+ * renders while it is in flight, not the resume logic itself (see the effect below).
+ */
+const AUTH_RESUME_GRACE_MS = 900;
+
 export default function LoginPage({ params: _params, searchParams }: LoginPageProps) {
   const t = useTranslations("login");
   const router = useRouter();
 
   const [step, setStep] = useState<"phone" | "otp" | "wechat">("phone");
-  const [phone, setPhone] = useState("");
+  // KAZI-1672 (issue 3): country + plain digits, not one field the visitor had to type a "+"
+  // and country code into by hand. `defaultPhoneCountryByLocale` only (not the host-aware
+  // `defaultPhoneCountry`) so the initial render matches server and client — see its comment.
+  const [phoneCountry, setPhoneCountry] = useState<PhoneCountry>(() =>
+    defaultPhoneCountryByLocale(_params.locale)
+  );
+  const [phoneDigits, setPhoneDigits] = useState("");
   const [otp, setOtp] = useState("");
   const [otpAttempt, setOtpAttempt] = useState<OtpAttempt | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -49,18 +77,57 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const authReady = useAuthStore((s) => s.authReady);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const user = useAuthStore((s) => s.user);
-  const resuming = !authReady || Boolean(isLoggedIn && user) || entering;
+  // KAZI-1672: false until AUTH_RESUME_GRACE_MS after mount (see its own comment).
+  const [resumeGraceExpired, setResumeGraceExpired] = useState(false);
+  const resuming = (!authReady && !resumeGraceExpired) || Boolean(isLoggedIn && user) || entering;
   // KAZI-1626: null (unknown) renders the same as false — the button never flashes in then out.
   const wechatAvailable = useWechatLoginAvailable();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setResumeGraceExpired(true), AUTH_RESUME_GRACE_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // KAZI-1672 (issue 4): load WeChat's QR widget script as soon as the entry is known to exist,
+  // well before any click — it's a static asset, not a call to the backend, so there is no cost
+  // to loading it eagerly on every view that shows this entry. The `start` call is a write on
+  // the mainland China service every time it runs (KAZI-1635, its rate limit/cleanup, is still
+  // To Do), so it waits for an intent signal instead -- see onWechatEntryIntent below, wired to
+  // the button's hover/focus/touchstart. Harmless to call again if this effect re-runs (e.g.
+  // StrictMode double-invoke): loadWxLoginScript() is a no-op once already loading/loaded.
+  useEffect(() => {
+    if (wechatAvailable) {
+      void loadWxLoginScript();
+    }
+  }, [wechatAvailable]);
+
+  // Fired on hover, focus or touchstart on the WeChat entry (not merely it being visible) --
+  // see the effect above for why `start` waits for this. WechatQrPanel calls prewarmWechatQr()
+  // itself too on mount, as the final consumer, so a click with no prior intent signal (e.g. a
+  // screen reader that never fires these events) still works, just without the head start.
+  const onWechatEntryIntent = () => {
+    void prewarmWechatQr();
+  };
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
     if (search.get("expired") === "1") {
       setSessionExpired(true);
     }
-    const pendingPhone = getPendingOtpPhone();
-    if (pendingPhone) setPhone(pendingPhone);
-  }, []);
+    // KAZI-1672: a mid-attempt phone (same tab, e.g. after a session-expired redirect) wins
+    // over a merely remembered one — it is the number this visitor is actively signing in
+    // with right now. Either way, split it back into country + digits for the two fields.
+    const restoredPhone = getPendingOtpPhone() ?? getRememberedPhone();
+    const split = restoredPhone ? splitPhone(restoredPhone) : null;
+    if (split) {
+      setPhoneCountry(split.country);
+      setPhoneDigits(split.digits);
+    } else {
+      // Nothing to restore: now it is safe to apply the host-aware default (KAZI-1672 item
+      // 3) — see defaultPhoneCountry's comment on why this can't be the initial useState.
+      setPhoneCountry(defaultPhoneCountry(_params.locale));
+    }
+  }, [_params.locale]);
 
   useEffect(() => {
     if (!authReady || !isLoggedIn || !user) return;
@@ -80,7 +147,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     router.replace(destination);
   }, [authReady, isLoggedIn, user, router]);
 
-  const normalizedPhone = phone.replace(/\s/g, "");
+  const normalizedPhone = joinPhone(phoneCountry, phoneDigits);
 
   const switchMode = () => {
     const next = mode === "signup" ? "login" : "signup";
@@ -236,19 +303,13 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
           ) : step === "phone" ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-text mb-1 block">
-                  {t("phoneLabel")}
-                </label>
-                <Input
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder={t("phonePlaceholder")}
-                  className="w-full"
+                <PhoneNumberField
+                  country={phoneCountry}
+                  onCountryChange={setPhoneCountry}
+                  digits={phoneDigits}
+                  onDigitsChange={setPhoneDigits}
+                  disabled={isLoading}
                 />
-                <p className="text-xs text-muted-foreground mt-1.5">{t("phoneHint")}</p>
                 <p className="text-xs text-muted-foreground mt-1.5">{t("regionNotice")}</p>
               </div>
               {error && <p className="text-red-500 text-sm">{error}</p>}
@@ -261,6 +322,9 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
                   variant="outline"
                   className="w-full"
                   onClick={() => setStep("wechat")}
+                  onMouseEnter={onWechatEntryIntent}
+                  onFocus={onWechatEntryIntent}
+                  onTouchStart={onWechatEntryIntent}
                   data-testid="login-wechat-entry"
                 >
                   {t("wechat.loginWithWechat")}

@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import type { User, ChatMessage, CreditBalance } from '@/types';
-import { clearAuthToken, clearPendingOtpPhone, setUserInfo } from './auth';
+import {
+  clearAuthToken,
+  clearPendingOtpPhone,
+  clearRememberedPhone,
+  setRememberedPhone,
+  setUserInfo,
+} from './auth';
 import { getSession as getRegionSession } from './region/session';
 import { publishAuthSessionCleared } from './auth-session-events';
 import { publishWorkspaceAssetsInvalidate } from './workspace-assets-invalidate';
@@ -59,6 +65,15 @@ export const useAuthStore = create<AuthStore>()((set) => ({
     }
     setUserInfo(user);
     clearPendingOtpPhone();
+    // KAZI-1672: remember this phone for next time, separately from the pending-OTP state
+    // just cleared above (that one is mid-attempt only; this one is "signed in with this
+    // phone before" and survives across sessions until an explicit logout). login() is called
+    // on every path that establishes a signed-in state, not only a fresh OTP/WeChat sign-in --
+    // Providers' session-resume (providers.tsx), the TMA launch flow, and mine/page.tsx's own
+    // resume all call it too. That's fine here: the write is idempotent (the same already
+    // signed-in user's phone doesn't change between calls), so this just keeps the remembered
+    // value in step rather than writing it once and letting it drift.
+    if (user.phone) setRememberedPhone(user.phone);
     set({ token, user, isLoggedIn: true, authReady: true });
     publishWorkspaceAssetsInvalidate();
   },
@@ -67,6 +82,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
     clearMasterSession();
     clearLocaleCookies();
     clearBillingCache();
+    clearRememberedPhone();
     // KAZI-1155: an unsent chat draft is this user's text too.
     useUIStore.getState().clearComposerDrafts();
     useAgentStore.getState().reset();

@@ -43,6 +43,8 @@ vi.mock('@/lib/master-session', () => ({
 vi.mock('@/lib/wechat', () => ({
   getWechatStatus: async () => ({ enabled: false }),
   isWechatCallbackHost: () => false,
+  prewarmWechatQr: vi.fn(async () => ({ success: false as const })),
+  loadWxLoginScript: vi.fn(async () => undefined),
 }));
 
 import LoginPage from '@/app/[locale]/login/page';
@@ -58,6 +60,24 @@ function setInputValue(input: HTMLInputElement, value: string) {
   )!.set!;
   nativeSetter.call(input, value);
   input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+// KAZI-1672: same reasoning as setInputValue, for the new country <select>.
+function selectCountry(select: HTMLSelectElement, code: string) {
+  const nativeSetter = Object.getOwnPropertyDescriptor(
+    window.HTMLSelectElement.prototype,
+    'value'
+  )!.set!;
+  nativeSetter.call(select, code);
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function digitsInput(host: HTMLElement): HTMLInputElement {
+  return host.querySelector('[data-testid="phone-digits-input"]') as HTMLInputElement;
+}
+
+function countrySelect(host: HTMLElement): HTMLSelectElement {
+  return host.querySelector('[data-testid="phone-country-select"]') as HTMLSelectElement;
 }
 
 function sampleUser(overrides: Partial<User> = {}): User {
@@ -125,13 +145,13 @@ describe('KAZI-659 /login page', () => {
     expect(host!.querySelector('[data-testid="login-title"]')?.textContent).toBe('signUpTitle');
     const sw = host!.querySelector('[data-testid="login-switch"]')!;
     expect(sw.textContent).toContain('haveAccount');
-    const input = host!.querySelector('input[type="tel"]') as HTMLInputElement;
-    await act(async () => setInputValue(input, '+8613262788342'));
+    // zh defaults the country to +86 already (KAZI-1672 item 3), so only the digits are typed.
+    await act(async () => setInputValue(digitsInput(host!), '13262788342'));
     // Switching keeps the number typed so far, and the URL (redirect stays, mode goes).
     await act(async () => (sw.querySelector('button') as HTMLButtonElement).click());
     expect(host!.querySelector('[data-testid="login-title"]')?.textContent).toBe('title');
     expect(host!.querySelector('[data-testid="login-switch"]')?.textContent).toContain('noAccount');
-    expect((host!.querySelector('input[type="tel"]') as HTMLInputElement).value).toBe('+8613262788342');
+    expect(digitsInput(host!).value).toBe('13262788342');
     expect(window.location.search).toBe('?redirect=%2Fzh%2Fspaces');
     await act(async () => (host!.querySelector('[data-testid="login-switch"] button') as HTMLButtonElement).click());
     expect(host!.querySelector('[data-testid="login-title"]')?.textContent).toBe('signUpTitle');
@@ -206,11 +226,11 @@ describe('KAZI-659 /login page', () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    const input = host!.querySelector('input[type="tel"]') as HTMLInputElement;
     const form = host!.querySelector('form') as HTMLFormElement;
 
+    // en defaults to +1, which requires exactly 10 digits -- 7 digits is too short.
     await act(async () => {
-      setInputValue(input, '+1 555 0100');
+      setInputValue(digitsInput(host!), '5550100');
     });
     await act(async () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -230,11 +250,13 @@ describe('KAZI-659 /login page', () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    const input = host!.querySelector('input[type="tel"]') as HTMLInputElement;
     const form = host!.querySelector('form') as HTMLFormElement;
 
     await act(async () => {
-      setInputValue(input, '+77001234567');
+      selectCountry(countrySelect(host!), '+7');
+    });
+    await act(async () => {
+      setInputValue(digitsInput(host!), '7001234567');
     });
     await act(async () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -242,7 +264,7 @@ describe('KAZI-659 /login page', () => {
 
     expect(requestOtpMock).toHaveBeenCalledWith('+77001234567');
     expect(host?.textContent).toContain('otpLabel');
-    expect(host?.querySelector('input[type="tel"]')).toBeNull();
+    expect(host?.querySelector('[data-testid="phone-digits-input"]')).toBeNull();
   });
 
   it('surfaces the request error and stays on the phone step when requestOtp fails', async () => {
@@ -252,18 +274,20 @@ describe('KAZI-659 /login page', () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    const input = host!.querySelector('input[type="tel"]') as HTMLInputElement;
     const form = host!.querySelector('form') as HTMLFormElement;
 
     await act(async () => {
-      setInputValue(input, '+77001234567');
+      selectCountry(countrySelect(host!), '+7');
+    });
+    await act(async () => {
+      setInputValue(digitsInput(host!), '7001234567');
     });
     await act(async () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
 
     expect(host?.textContent).toContain('sendCodeFailed');
-    expect(host?.querySelector('input[type="tel"]')).not.toBeNull();
+    expect(host?.querySelector('[data-testid="phone-digits-input"]')).not.toBeNull();
   });
 
   // Real bug found via manual review: apiRequest's catch-all network-error
@@ -283,11 +307,13 @@ describe('KAZI-659 /login page', () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    const input = host!.querySelector('input[type="tel"]') as HTMLInputElement;
     const form = host!.querySelector('form') as HTMLFormElement;
 
     await act(async () => {
-      setInputValue(input, '+77001234567');
+      selectCountry(countrySelect(host!), '+7');
+    });
+    await act(async () => {
+      setInputValue(digitsInput(host!), '7001234567');
     });
     await act(async () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -315,8 +341,34 @@ describe('KAZI-659 /login page', () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    const input = host!.querySelector('input[type="tel"]') as HTMLInputElement;
-    expect(input.value).toBe('+77001234567');
+    expect(countrySelect(host!).value).toBe('+7');
+    expect(digitsInput(host!).value).toBe('7001234567');
+  });
+
+  // KAZI-1672 (issue 2, R1-5): a mid-attempt pending phone wins over a merely remembered one --
+  // it is the number this visit is actively signing in with right now.
+  it('a pending phone takes priority over a remembered one when both are present', async () => {
+    sessionStorage.setItem('kazi_pending_otp_phone', '+77001234567');
+    localStorage.setItem('kazi_remembered_phone', '+8613800138000');
+
+    await act(async () => {
+      root!.render(<LoginPage params={{ locale: 'en' }} />);
+    });
+
+    expect(countrySelect(host!).value).toBe('+7');
+    expect(digitsInput(host!).value).toBe('7001234567');
+  });
+
+  // KAZI-1672 (issue 2): with no pending phone, a remembered one still prefills the fields.
+  it('prefills from a remembered phone when there is no pending one', async () => {
+    localStorage.setItem('kazi_remembered_phone', '+8613800138000');
+
+    await act(async () => {
+      root!.render(<LoginPage params={{ locale: 'en' }} />);
+    });
+
+    expect(countrySelect(host!).value).toBe('+86');
+    expect(digitsInput(host!).value).toBe('13800138000');
   });
 
   // Regression for KAZI-577 R1: "token-without-user is invalid" — the login
@@ -332,6 +384,30 @@ describe('KAZI-659 /login page', () => {
 
       expect(host?.querySelector('input[type="tel"]')).toBeNull();
       expect(replaceMock).not.toHaveBeenCalled();
+    });
+
+    // KAZI-1672: a slow/retrying session resume (getMe() can retry with up to 20s timeouts)
+    // must not hold the phone form hostage — the screen falls back to it after a short grace
+    // period even while authReady is still false.
+    it('falls back to the phone form once the resume grace period elapses, still with authReady false', async () => {
+      vi.useFakeTimers();
+      useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: false });
+      try {
+        await act(async () => {
+          root!.render(<LoginPage params={{ locale: 'en' }} />);
+        });
+        expect(host?.querySelector('input[type="tel"]')).toBeNull();
+
+        await act(async () => {
+          vi.advanceTimersByTime(1000);
+        });
+
+        expect(useAuthStore.getState().authReady).toBe(false);
+        expect(host?.querySelector('input[type="tel"]')).not.toBeNull();
+        expect(replaceMock).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('does not redirect on isLoggedIn=true with a null user (invalid state)', async () => {
@@ -387,8 +463,12 @@ describe('KAZI-659 /login page', () => {
       await act(async () => {
         root!.render(<LoginPage params={{ locale: 'en' }} />);
       });
+      // en defaults to +1; select +7 to match validPhone.
       await act(async () => {
-        setInputValue(host!.querySelector('input[type="tel"]') as HTMLInputElement, validPhone);
+        selectCountry(countrySelect(host!), '+7');
+      });
+      await act(async () => {
+        setInputValue(digitsInput(host!), '7001234567');
       });
       await act(async () => {
         currentForm().dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));

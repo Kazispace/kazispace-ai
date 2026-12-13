@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isValidOtpPhone } from '@/lib/api-mappers';
 import { confirmWechatBindPhone, requestWechatBindPhoneOtp } from '@/lib/wechat';
+import { PHONE_COUNTRIES, joinPhone } from '@/lib/phone-countries';
+import { PhoneNumberField } from '@/components/auth/phone-number-field';
 import type { OtpVerifyResponse } from '@/types';
+
+// KAZI-1626 fixes this form to +86 (WeChat login only exists on cn-chengdu) — see the
+// doc comment below. KAZI-1672 (issue 3): still worth the shared digits-only field.
+const CN = PHONE_COUNTRIES.find((c) => c.id === 'cn')!;
 
 interface WechatBindPhoneFormProps {
   /** From `exchange`'s `bind_required` response — a new WeChat identity, scoped to one phone bind. */
@@ -24,13 +30,13 @@ interface WechatBindPhoneFormProps {
 export function WechatBindPhoneForm({ bindCredential, onSuccess, onBack }: WechatBindPhoneFormProps) {
   const t = useTranslations('login');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
-  const [phone, setPhone] = useState('');
+  const [phoneDigits, setPhoneDigits] = useState('');
   const [otp, setOtp] = useState('');
   const [otpRequestId, setOtpRequestId] = useState<string | number | undefined>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const normalizedPhone = phone.replace(/\s/g, '');
+  const normalizedPhone = joinPhone(CN, phoneDigits);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,15 +132,11 @@ export function WechatBindPhoneForm({ bindCredential, onSuccess, onBack }: Wecha
     <form onSubmit={handleSendOtp} className="space-y-4">
       <p className="text-sm text-workspace-secondary">{t('wechat.bindIntro')}</p>
       <div>
-        <label className="text-sm font-medium text-text mb-1 block">{t('phoneLabel')}</label>
-        <Input
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder={t('phonePlaceholder')}
-          className="w-full"
+        <PhoneNumberField
+          country={CN}
+          digits={phoneDigits}
+          onDigitsChange={setPhoneDigits}
+          disabled={isLoading}
         />
       </div>
       {error && <p className="text-red-500 text-sm">{error}</p>}

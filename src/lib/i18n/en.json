@@ -2,9 +2,14 @@
 	"login": {
 		"title": "Log in",
 		"phoneLabel": "Phone number",
-		"phonePlaceholder": "+77015551234",
-		"phoneHint": "United States (+1), Kazakhstan (+7), Uzbekistan (+998), or China (+86)",
-		"phoneInvalid": "Enter a valid number: +1 and 10 digits, or +7, +998, or +86",
+		"phoneCountryLabel": "Country / region code",
+		"phoneCountry": {
+			"us": "United States",
+			"kz": "Kazakhstan",
+			"uz": "Uzbekistan",
+			"cn": "China"
+		},
+		"phoneInvalid": "Enter a valid phone number for the selected country.",
 		"otpRegionHostFailed": "Failed to pin OTP region host",
 		"sendCodeFailed": "Failed to send code",
 		"networkError": "Network error",

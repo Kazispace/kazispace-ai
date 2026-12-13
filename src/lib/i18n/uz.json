@@ -2,9 +2,14 @@
 	"login": {
 		"title": "Kirish",
 		"phoneLabel": "Telefon raqami",
-		"phonePlaceholder": "+77015551234",
-		"phoneHint": "AQSH (+1), Qozog'iston (+7), O'zbekiston (+998) yoki Xitoy (+86) raqamlari",
-		"phoneInvalid": "Raqamni kiriting: +1 va 10 ta raqam, yoki +7, +998, +86",
+		"phoneCountryLabel": "Mamlakat/hudud kodi",
+		"phoneCountry": {
+			"us": "AQSH",
+			"kz": "Qozog'iston",
+			"uz": "O'zbekiston",
+			"cn": "Xitoy"
+		},
+		"phoneInvalid": "Tanlangan mamlakat uchun yaroqli telefon raqamini kiriting.",
 		"otpRegionHostFailed": "OTP mintaqaviy hostini biriktirib bo'lmadi",
 		"sendCodeFailed": "Kodni yuborib bo'lmadi",
 		"networkError": "Tarmoq xatosi",
