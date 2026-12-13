@@ -140,9 +140,11 @@ export type WechatPrewarmResult =
 /** Mirrors the backend's `STATE_TTL_SECONDS` (auth_wechat.py) -- a prewarmed `state` older than
  * this would fail at the callback (`INVALID_STATE`) exactly like an expired, non-prewarmed one. */
 const WECHAT_STATE_TTL_MS = 10 * 60 * 1000;
-/** Stop reusing a prewarmed `state` this far before it actually expires, so a click that lands
- * right at the edge still has the backend's own grace, not zero. */
-const PREWARM_REUSE_MARGIN_MS = 60 * 1000;
+/** Stop reusing a prewarmed `state` this far before it actually expires. A click isn't the end
+ * of this `state`'s use -- the visitor still has to pick up their phone, scan, and confirm in
+ * WeChat, so a margin just long enough for the click itself (R2 review, KAZI-1672) would still
+ * let a scan started near the edge expire mid-attempt. Two minutes covers that. */
+const PREWARM_REUSE_MARGIN_MS = 2 * 60 * 1000;
 
 let prewarmPromise: Promise<WechatPrewarmResult> | null = null;
 /** Epoch ms the currently cached `prewarmPromise`'s `state` was minted, once known. `null` while

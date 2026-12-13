@@ -271,14 +271,14 @@ describe('KAZI-1672 prewarmWechatQr', () => {
       const first = await prewarmWechatQr();
       expect(first).toMatchObject({ success: true, state: 's-stale' });
 
-      // Still within the reuse cutoff (10 minutes minus the 60s margin = 9 minutes).
-      vi.advanceTimersByTime(8 * 60 * 1000 + 50 * 1000);
+      // Still within the reuse cutoff (10 minutes minus the 2-minute margin = 8 minutes).
+      vi.advanceTimersByTime(7 * 60 * 1000 + 50 * 1000);
       fetchMock.mockClear();
       const stillFresh = await prewarmWechatQr();
       expect(fetchMock).not.toHaveBeenCalled();
       expect(stillFresh).toMatchObject({ success: true, state: 's-stale' });
 
-      // Past the 9-minute reuse cutoff: must restart.
+      // Past the 8-minute reuse cutoff: must restart.
       vi.advanceTimersByTime(15 * 1000);
       fetchMock.mockResolvedValueOnce(
         jsonResponse({ state: 's-fresh', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
