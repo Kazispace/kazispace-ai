@@ -11,7 +11,7 @@ import { requestOtp, verifyOtp, getMe } from "@/lib/api-client";
 import { isValidOtpPhone } from "@/lib/api-mappers";
 import { topLevelHref } from "@/lib/top-level-nav";
 import type { OtpAttempt } from "@/lib/region";
-import { getPendingOtpPhone, getRememberedPhone, setPendingOtpPhone } from "@/lib/auth";
+import { getPendingOtpPhone, setPendingOtpPhone } from "@/lib/auth";
 import {
   defaultPhoneCountry,
   defaultPhoneCountryByLocale,
@@ -114,10 +114,11 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     if (search.get("expired") === "1") {
       setSessionExpired(true);
     }
-    // KAZI-1672: a mid-attempt phone (same tab, e.g. after a session-expired redirect) wins
-    // over a merely remembered one — it is the number this visitor is actively signing in
-    // with right now. Either way, split it back into country + digits for the two fields.
-    const restoredPhone = getPendingOtpPhone() ?? getRememberedPhone();
+    // KAZI-1672: a mid-attempt phone left over from this same tab (e.g. after a
+    // session-expired redirect) is restored and split back into country + digits. No phone
+    // is ever remembered beyond this one unfinished attempt -- see KAZI-1672's decision note
+    // on why a persistent, cross-visit remembered phone was dropped (shared-device disclosure).
+    const restoredPhone = getPendingOtpPhone();
     const split = restoredPhone ? splitPhone(restoredPhone) : null;
     if (split) {
       setPhoneCountry(split.country);
