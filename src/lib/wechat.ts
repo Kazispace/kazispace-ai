@@ -104,6 +104,79 @@ export async function sha256Hex(text: string): Promise<string> {
     .join('');
 }
 
+declare global {
+  interface Window {
+    WxLogin?: new (options: Record<string, unknown>) => void;
+  }
+}
+
+const WX_LOGIN_SCRIPT_SRC = 'https://res.wx.qq.com/connect/zh_CN/htmledition/js/wxLogin.js';
+
+let scriptLoadPromise: Promise<void> | null = null;
+
+/** Loads WeChat Open Platform's own QR widget once; it renders and polls the QR itself. */
+export function loadWxLoginScript(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (window.WxLogin) return Promise.resolve();
+  if (scriptLoadPromise) return scriptLoadPromise;
+  scriptLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = WX_LOGIN_SCRIPT_SRC;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      scriptLoadPromise = null;
+      reject(new Error('Failed to load WeChat login script'));
+    };
+    document.head.appendChild(script);
+  });
+  return scriptLoadPromise;
+}
+
+export type WechatPrewarmResult =
+  | { success: true; state: string; appid: string; verifier: string }
+  | { success: false; errorCode?: string };
+
+let prewarmPromise: Promise<WechatPrewarmResult> | null = null;
+
+async function runWechatPrewarm(): Promise<WechatPrewarmResult> {
+  const verifier = createWechatVerifier();
+  const verifierHash = await sha256Hex(verifier);
+  const [startOutcome, scriptOutcome] = await Promise.allSettled([
+    startWechatLogin(verifierHash),
+    loadWxLoginScript(),
+  ]);
+  if (startOutcome.status === 'rejected') return { success: false };
+  const result = startOutcome.value;
+  if (!result.success || !result.data) {
+    return { success: false, errorCode: result.errorCode };
+  }
+  if (scriptOutcome.status === 'rejected') return { success: false };
+  return { success: true, state: result.data.state, appid: result.data.appid, verifier };
+}
+
+/**
+ * KAZI-1660 (issue 4): runs `start` and the WeChat script load in parallel, as soon as the
+ * WeChat entry is known to exist (`useWechatLoginAvailable` resolving true on the login page)
+ * -- well before the visitor clicks into the WeChat step, so `WechatQrPanel` can paint the QR
+ * on mount instead of waiting on two sequential network calls after the click. The one-time
+ * `state` this returns is good for 10 minutes (kazispace-ui sign-in.md Flow B step 1), far
+ * longer than a click normally takes, so caching and reusing it here is safe. Single-flight: a
+ * second call while one is in flight (or already resolved) reuses the same promise rather than
+ * starting a second attempt and burning a second `state`.
+ */
+export function prewarmWechatQr(): Promise<WechatPrewarmResult> {
+  if (!prewarmPromise) {
+    prewarmPromise = runWechatPrewarm();
+  }
+  return prewarmPromise;
+}
+
+/** Drop a failed (or otherwise unusable) prewarmed attempt so the next call starts fresh. */
+export function resetWechatPrewarm(): void {
+  prewarmPromise = null;
+}
+
 export interface WechatStatus {
   enabled: boolean;
 }

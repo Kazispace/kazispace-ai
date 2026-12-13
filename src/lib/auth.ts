@@ -247,6 +247,46 @@ export function clearPendingOtpPhone(): void {
 }
 
 /**
+ * KAZI-1660: the phone a returning visitor last signed in with, so the phone step can
+ * prefill it on a later visit (not just a same-tab resume of one unfinished attempt, which
+ * `PENDING_OTP_PHONE_SESSION_KEY` already covers). Deliberately separate from that key and
+ * from `LEGACY_LAST_OTP_PHONE_KEY`: this one is set only on a *successful* login, not on
+ * every OTP request, and survives across tabs/sessions in localStorage — an explicit sign-out
+ * clears it (logout() in store.ts), a session merely expiring does not.
+ */
+const REMEMBERED_PHONE_KEY = 'kazi_remembered_phone';
+
+export function getRememberedPhone(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(REMEMBERED_PHONE_KEY);
+    return raw && raw.trim() ? raw.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setRememberedPhone(phone: string): void {
+  if (typeof window === 'undefined') return;
+  const trimmed = phone.trim();
+  if (!trimmed) return;
+  try {
+    localStorage.setItem(REMEMBERED_PHONE_KEY, trimmed);
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+export function clearRememberedPhone(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(REMEMBERED_PHONE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/**
  * Persist a full region session (token + home_api_base + data_region + directory_version).
  * Dual-writes auth cookie for middleware (SDD v1.1 §7.2).
  */

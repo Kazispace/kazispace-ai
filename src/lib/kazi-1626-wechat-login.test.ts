@@ -9,6 +9,8 @@ import {
   createWechatVerifier,
   getPendingWechatLogin,
   isWechatCallbackHost,
+  prewarmWechatQr,
+  resetWechatPrewarm,
   setPendingWechatLogin,
   sha256Hex,
   WECHAT_CALLBACK_HOST,
@@ -187,5 +189,58 @@ describe('KAZI-1626 API calls always pin apiBase to cn-chengdu', () => {
     expect(String(url)).toBe('https://api.kazispace.cn/api/v1/auth/wechat/bind-phone/confirm');
     expect(result.success).toBe(true);
     expect(getSession()?.home_api_base).toBe('https://api.kazispace.cn');
+  });
+});
+
+// KAZI-1660 (issue 4): start + script load, prewarmed in parallel, cached single-flight.
+describe('KAZI-1660 prewarmWechatQr', () => {
+  beforeEach(() => {
+    resetWechatPrewarm();
+    // Short-circuits loadWxLoginScript (it returns immediately once window.WxLogin exists),
+    // since jsdom never actually fires the injected <script>'s onload.
+    (window as unknown as { WxLogin?: unknown }).WxLogin = class {};
+  });
+
+  it('calls start exactly once even when awaited twice (single-flight cache)', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ state: 's1', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+    );
+
+    const [first, second] = await Promise.all([prewarmWechatQr(), prewarmWechatQr()]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(first).toEqual(second);
+    expect(first).toMatchObject({ success: true, state: 's1', appid: 'wx123' });
+  });
+
+  it('returns the errorCode from a failed start, and resetWechatPrewarm lets the next call retry', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ detail: 'not configured' }, 503));
+
+    const result = await prewarmWechatQr();
+    expect(result.success).toBe(false);
+
+    // Without a reset, a second call would reuse the same (failed) cached promise.
+    fetchMock.mockClear();
+    resetWechatPrewarm();
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ state: 's2', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+    );
+    const retried = await prewarmWechatQr();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(retried).toMatchObject({ success: true, state: 's2' });
+  });
+
+  it("the returned verifier's SHA-256 is what start actually received", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ state: 's3', appid: 'wx123', scope: 'snsapi_login', expires_in: 600 })
+    );
+
+    const result = await prewarmWechatQr();
+    expect(result.success).toBe(true);
+    if (!result.success) throw new Error('unreachable');
+
+    const [, init] = fetchMock.mock.calls[0];
+    const sentHash = JSON.parse((init as RequestInit).body as string).verifier_hash;
+    expect(sentHash).toBe(await sha256Hex(result.verifier));
   });
 });
