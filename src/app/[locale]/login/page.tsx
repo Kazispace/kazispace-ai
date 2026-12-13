@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -108,6 +108,23 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const onWechatEntryIntent = () => {
     void prewarmWechatQr();
   };
+
+  // KAZI-1672 (issue 4, R2): on the mainland China host, open straight on the QR step --
+  // no click into a "Log in with WeChat" button first. `wechatAvailable` is the earliest
+  // point this can fire without risking a flash the other way (false→true), and firing it
+  // only once (the ref) means it never fights a choice the visitor already made: typing a
+  // phone number (`phoneDigits` not empty -- covers a restored pending phone too, since that
+  // restore effect runs first) counts as having chosen phone login already, and clicking
+  // "back" out of the QR step afterward must stick, not bounce them back into it.
+  const autoAdvancedToWechatRef = useRef(false);
+  useEffect(() => {
+    if (autoAdvancedToWechatRef.current) return;
+    if (!wechatAvailable) return;
+    autoAdvancedToWechatRef.current = true;
+    if (step === "phone" && phoneDigits === "") {
+      setStep("wechat");
+    }
+  }, [wechatAvailable, step, phoneDigits]);
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
