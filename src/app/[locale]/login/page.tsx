@@ -359,7 +359,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full gap-2 border-transparent bg-[#07C160] text-white hover:bg-[#06AD56] hover:text-white"
+                  className="w-full gap-2 border-transparent bg-[#07C160] text-black hover:bg-[#06AD56] hover:text-black"
                   onClick={() => setStep("wechat")}
                   onMouseEnter={onWechatEntryIntent}
                   onFocus={onWechatEntryIntent}
