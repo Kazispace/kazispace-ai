@@ -31,6 +31,7 @@ import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
 import { useHasFinePointer } from "@/hooks/use-has-fine-pointer";
+import { WechatIcon } from "@/components/icons/wechat-icon";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
 import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
 
@@ -358,13 +359,14 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full"
+                  className="w-full gap-2 border-transparent bg-[#07C160] text-black hover:bg-[#06AD56] hover:text-black"
                   onClick={() => setStep("wechat")}
                   onMouseEnter={onWechatEntryIntent}
                   onFocus={onWechatEntryIntent}
                   onTouchStart={onWechatEntryIntent}
                   data-testid="login-wechat-entry"
                 >
+                  <WechatIcon className="h-5 w-5" />
                   {t("wechat.loginWithWechat")}
                 </Button>
               )}
