@@ -360,6 +360,19 @@ describe('KAZI-659 /login page', () => {
     expect(digitsInput(host!).value).toBe('');
   });
 
+  // R1-3 (PR #374 review): the reversal's whole point was that this key shouldn't sit in
+  // plaintext on a shared/public computer -- not reading it for a prefill isn't enough,
+  // it needs to actually be gone.
+  it('clears a leftover remembered-phone key from localStorage outright', async () => {
+    localStorage.setItem('kazi_remembered_phone', '+8613800138000');
+
+    await act(async () => {
+      root!.render(<LoginPage params={{ locale: 'en' }} />);
+    });
+
+    expect(localStorage.getItem('kazi_remembered_phone')).toBeNull();
+  });
+
   // Regression for KAZI-577 R1: "token-without-user is invalid" — the login
   // page must derive `resuming`/redirect purely from the auth store (authReady,
   // isLoggedIn, user), and must never redirect on isLoggedIn without a real user.

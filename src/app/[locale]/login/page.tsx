@@ -135,6 +135,17 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     // session-expired redirect) is restored and split back into country + digits. No phone
     // is ever remembered beyond this one unfinished attempt -- see KAZI-1672's decision note
     // on why a persistent, cross-visit remembered phone was dropped (shared-device disclosure).
+    // R1-3 (PR #374 review): a browser that visited while the dropped feature was still
+    // live may still be holding this key in plaintext -- that's the exact shared-device
+    // exposure the reversal was for. It's already never read for a prefill; this clears it
+    // outright so it doesn't keep sitting there. Safe to remove once no build has written
+    // this key in a while.
+    try {
+      window.localStorage.removeItem("kazi_remembered_phone");
+    } catch {
+      // Storage access can throw (private browsing, disabled storage) -- nothing to clean up then.
+    }
+
     const restoredPhone = getPendingOtpPhone();
     const split = restoredPhone ? splitPhone(restoredPhone) : null;
     if (split) {

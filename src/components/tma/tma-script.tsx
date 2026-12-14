@@ -1,4 +1,7 @@
+'use client';
+
 import Script from 'next/script';
+import { markTmaScriptLoaded } from '@/lib/tma-script-ready';
 
 export function TmaScript() {
   // KAZI-1672 (issue 1, root cause): this is rendered in the root layout, so it loads on
@@ -13,15 +16,20 @@ export function TmaScript() {
   // login/page.tsx, a real but separate issue) until traced to this script directly.
   //
   // `afterInteractive` still loads this early -- right as hydration starts, not deferred to
-  // idle -- so Telegram Mini App users (useTmaInit's effect, which reads
-  // `window.Telegram.WebApp` only inside a `useEffect`, already after hydration regardless)
-  // see no behavioral change. It just stops blocking hydration on an external, sometimes
-  // network-blocked script that 99%+ of visitors -- everyone not opening this site inside
-  // Telegram's own app, where telegram.org is never blocked -- have no reason to wait on.
+  // idle -- so it just stops blocking hydration on an external, sometimes network-blocked
+  // script that 99%+ of visitors -- everyone not opening this site inside Telegram's own app,
+  // where telegram.org is never blocked -- have no reason to wait on.
+  //
+  // R1-1 (PR #374 review): this does mean the script can now finish loading *after* a mount
+  // effect has already run and given up on `window.Telegram.WebApp` being present. The two
+  // places that check for it on mount (useTmaInit, the TMA launch page) use
+  // `waitForTmaScript()` from `@/lib/tma-script-ready` to wait for this `onLoad` before
+  // concluding the visitor isn't in a Telegram Mini App.
   return (
     <Script
       src="https://telegram.org/js/telegram-web-app.js"
       strategy="afterInteractive"
+      onLoad={markTmaScriptLoaded}
     />
   );
 }

@@ -5,6 +5,7 @@ import { authTelegramWebapp, getMe } from '@/lib/api-client';
 import { getAuthToken } from '@/lib/auth';
 import { syncMasterSession } from '@/lib/master-session';
 import { captureStartParamFromContext } from '@/lib/tma-routing';
+import { waitForTmaScript } from '@/lib/tma-script-ready';
 import {
   applyTelegramTheme,
   expandTelegramWebApp,
@@ -43,12 +44,23 @@ export function useTmaInit() {
   const setTmaInitComplete = useUIStore((s) => s.setTmaInitComplete);
 
   useEffect(() => {
-    // telegram-web-app.js injects `window.Telegram.WebApp` on every page load
-    // (TmaScript is global). Only treat this as TMA when initData is present —
-    // otherwise SessionNavShell would skip the whole desktop nav chrome.
-    if (!isTelegramWebApp()) return;
+    let cancelled = false;
 
     const init = async () => {
+      // telegram-web-app.js injects `window.Telegram.WebApp` on every page load
+      // (TmaScript is global). Only treat this as TMA when initData is present —
+      // otherwise SessionNavShell would skip the whole desktop nav chrome.
+      //
+      // R1-1: the script loads with `afterInteractive` now, so it can still be in
+      // flight when this effect first runs. Wait for it once before giving up --
+      // everyone who isn't in a Telegram client just pays the (bounded) wait with no
+      // visible effect, since nothing here renders while it resolves.
+      if (!isTelegramWebApp()) {
+        await waitForTmaScript();
+        if (cancelled) return;
+      }
+      if (!isTelegramWebApp()) return;
+
       setTelegramMiniApp(true);
       readyTelegramWebApp();
       expandTelegramWebApp();
@@ -63,6 +75,9 @@ export function useTmaInit() {
     };
 
     void init();
+    return () => {
+      cancelled = true;
+    };
   }, [setTelegramMiniApp, setTmaInitComplete]);
 }
 
