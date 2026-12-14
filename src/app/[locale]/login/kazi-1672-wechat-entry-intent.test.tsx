@@ -73,6 +73,21 @@ function backButton(host: HTMLElement): HTMLButtonElement | null {
   return Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'back') ?? null;
 }
 
+// jsdom has no matchMedia; useHasFinePointer (gating the auto-advance on a mouse/trackpad
+// device, #374 follow-up) needs one. `isFine` flips per test for the touch-only coverage below.
+function installPointerFine(isFine: boolean) {
+  window.matchMedia = ((query: string) => ({
+    matches: isFine,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+}
+
 describe('KAZI-1672 R2: WeChat entry auto-advance and intent signals', () => {
   let root: Root | null = null;
   let host: HTMLDivElement | null = null;
@@ -84,6 +99,7 @@ describe('KAZI-1672 R2: WeChat entry auto-advance and intent signals', () => {
   beforeEach(() => {
     prewarmWechatQrMock.mockClear();
     loadWxLoginScriptMock.mockClear();
+    installPointerFine(true);
     useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: true });
     host = document.createElement('div');
     document.body.appendChild(host);
@@ -169,6 +185,22 @@ describe('KAZI-1672 R2: WeChat entry auto-advance and intent signals', () => {
     });
     expect(qrContainer(host!)).toBeNull();
     expect(wechatEntryButton(host!)).not.toBeNull();
+  });
+
+  it('does not auto-advance on a touch-only device, even once WeChat is available', async () => {
+    installPointerFine(false);
+
+    await renderAndLetWechatStatusResolve();
+
+    // A touch-only visitor can't scan a QR code on the same screen it's shown on, so
+    // the auto-advance stays off for them -- they still get the old click-triggered entry.
+    expect(qrContainer(host!)).toBeNull();
+    expect(wechatEntryButton(host!)).not.toBeNull();
+
+    await act(async () => {
+      wechatEntryButton(host!)!.click();
+    });
+    expect(qrContainer(host!)).not.toBeNull();
   });
 
   describe('once back on the phone form, the WeChat button still gates the backend-writing call on intent', () => {

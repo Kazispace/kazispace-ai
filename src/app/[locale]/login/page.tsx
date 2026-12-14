@@ -30,6 +30,7 @@ import { syncMasterSession } from "@/lib/master-session";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
+import { useHasFinePointer } from "@/hooks/use-has-fine-pointer";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
 import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
 
@@ -82,6 +83,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const resuming = (!authReady && !resumeGraceExpired) || Boolean(isLoggedIn && user) || entering;
   // KAZI-1626: null (unknown) renders the same as false — the button never flashes in then out.
   const wechatAvailable = useWechatLoginAvailable();
+  const hasFinePointer = useHasFinePointer();
 
   useEffect(() => {
     const timer = setTimeout(() => setResumeGraceExpired(true), AUTH_RESUME_GRACE_MS);
@@ -116,15 +118,22 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   // phone number (`phoneDigits` not empty -- covers a restored pending phone too, since that
   // restore effect runs first) counts as having chosen phone login already, and clicking
   // "back" out of the QR step afterward must stick, not bounce them back into it.
+  //
+  // #374 review follow-up: gated on `hasFinePointer` -- a touch-only visitor can't scan a
+  // code shown on the same screen it's displayed on, so auto-opening it there was pure cost
+  // (an extra `/auth/wechat/start` write on every such view, for a step they'd always have
+  // to back out of) with no upside. Touch-only visitors keep the pre-R2 behavior: the
+  // WeChat entry button, intent-gated as before. This also cuts most of the added backend
+  // write volume R1-2 flagged, since touch devices are a large share of this traffic.
   const autoAdvancedToWechatRef = useRef(false);
   useEffect(() => {
     if (autoAdvancedToWechatRef.current) return;
-    if (!wechatAvailable) return;
+    if (!wechatAvailable || !hasFinePointer) return;
     autoAdvancedToWechatRef.current = true;
     if (step === "phone" && phoneDigits === "") {
       setStep("wechat");
     }
-  }, [wechatAvailable, step, phoneDigits]);
+  }, [wechatAvailable, hasFinePointer, step, phoneDigits]);
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
