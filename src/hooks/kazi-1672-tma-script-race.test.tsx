@@ -22,9 +22,18 @@ const authTelegramMock = vi.hoisted(() => vi.fn(async (_initData: string) => ({ 
 vi.mock('@/lib/telegram', () => ({
   isTelegramWebApp: () => isTma.value,
   getInitData: () => (isTma.value ? 'query_id=1' : ''),
+  getTelegramWebApp: () => (isTma.value ? {} : null),
   readyTelegramWebApp: () => undefined,
   expandTelegramWebApp: () => undefined,
   applyTelegramTheme: () => undefined,
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+}));
+
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
 }));
 
 vi.mock('@/lib/api-client', () => ({
@@ -42,6 +51,7 @@ vi.mock('@/lib/tma-routing', () => ({
 
 import { useTmaInit } from '@/hooks/use-tma-init';
 import { markTmaScriptLoaded, resetTmaScriptReadyForTests } from '@/lib/tma-script-ready';
+import TmaLaunchPage from '@/app/[locale]/tma/launch/page';
 
 function TmaInitProbe() {
   useTmaInit();
@@ -108,5 +118,76 @@ describe('KAZI-1672 R1-1: TMA init waits for a late-arriving script', () => {
     expect(authTelegramMock).not.toHaveBeenCalled();
     expect(useUIStore.getState().isTelegramMiniApp).toBe(false);
     expect(useUIStore.getState().tmaInitComplete).toBe(false);
+  });
+
+  // R2 review (🟢 nit): the previous test only proved the flags haven't flipped on *yet*
+  // (before the bounded wait's timeout). This one lets that timeout actually fire and
+  // proves they still never flip -- there's nothing past the timeout that would.
+  it('still does not flip the flags on after the bounded wait times out (script never loads)', async () => {
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        root!.render(<TmaInitProbe />);
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(4100);
+      });
+      expect(authTelegramMock).not.toHaveBeenCalled();
+      expect(useUIStore.getState().isTelegramMiniApp).toBe(false);
+      expect(useUIStore.getState().tmaInitComplete).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('KAZI-1672 R2: the TMA launch page also waits for a late-arriving script', () => {
+  let root: Root | null = null;
+  let host: HTMLDivElement | null = null;
+
+  beforeEach(() => {
+    isTma.value = false;
+    resetTmaScriptReadyForTests();
+    useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: true });
+    useUIStore.setState({ isTelegramMiniApp: false, tmaInitComplete: false });
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount();
+    });
+    host?.remove();
+    root = null;
+    host = null;
+  });
+
+  it('does not fall back to "loading" (Telegram not found) before the script has had a chance to load', async () => {
+    await act(async () => {
+      root!.render(<TmaLaunchPage params={{ locale: 'en' }} />);
+    });
+    // Still mid-wait: neither "fallback" nor a completed TMA init should show yet.
+    expect(host?.textContent).not.toContain('fallback');
+    expect(useUIStore.getState().isTelegramMiniApp).toBe(false);
+  });
+
+  it('proceeds as a TMA launch once the script loads late and Telegram is actually present', async () => {
+    await act(async () => {
+      root!.render(<TmaLaunchPage params={{ locale: 'en' }} />);
+    });
+
+    isTma.value = true;
+    act(() => {
+      markTmaScriptLoaded();
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(useUIStore.getState().isTelegramMiniApp).toBe(true);
   });
 });
