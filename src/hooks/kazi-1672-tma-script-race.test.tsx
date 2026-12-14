@@ -164,12 +164,18 @@ describe('KAZI-1672 R2: the TMA launch page also waits for a late-arriving scrip
     host = null;
   });
 
-  it('does not fall back to "loading" (Telegram not found) before the script has had a chance to load', async () => {
+  it('does not fall back to "not Telegram" before the script has had a chance to load', async () => {
     await act(async () => {
       root!.render(<TmaLaunchPage params={{ locale: 'en' }} />);
     });
-    // Still mid-wait: neither "fallback" nor a completed TMA init should show yet.
-    expect(host?.textContent).not.toContain('fallback');
+    // R3 review (sumriver): the previous version of this assertion
+    // (`not.toContain('fallback')`) was vacuous -- the mocked `t` returns raw keys, and
+    // the fallback branch's copy ('openInTelegramTitle' etc.) never contains that literal
+    // word, so it would have passed even if the page had already fallen back. Assert
+    // against the actual status-gated copy instead: still mid-wait means still showing
+    // the loading state's `launching` text, not the fallback state's `openInTelegramTitle`.
+    expect(host?.textContent).toContain('launching');
+    expect(host?.textContent).not.toContain('openInTelegramTitle');
     expect(useUIStore.getState().isTelegramMiniApp).toBe(false);
   });
 
