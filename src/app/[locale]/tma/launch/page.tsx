@@ -17,6 +17,7 @@ import {
 import { authTelegramWebapp, getMe } from '@/lib/api-client';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
+import { waitForTmaScript } from '@/lib/tma-script-ready';
 
 interface TmaLaunchPageProps {
   params: { locale: string };
@@ -35,7 +36,17 @@ export default function TmaLaunchPage({ params }: TmaLaunchPageProps) {
     let cancelled = false;
 
     const run = async () => {
-      const tg = getTelegramWebApp();
+      let tg = getTelegramWebApp();
+
+      // R1-1 (KAZI-1672 PR #374 review): telegram-web-app.js now loads with
+      // `afterInteractive`, so it can still be in flight on this page's first render.
+      // Wait for it once before falling back -- a real TMA launch always arrives with
+      // this script tag present, so the wait is never paid by a plain browser visit.
+      if (!tg || !getInitData()) {
+        await waitForTmaScript();
+        if (cancelled) return;
+        tg = getTelegramWebApp();
+      }
 
       if (!tg || !getInitData()) {
         if (!cancelled) setStatus('fallback');

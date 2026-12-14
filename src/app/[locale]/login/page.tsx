@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { requestOtp, verifyOtp, getMe } from "@/lib/api-client";
 import { isValidOtpPhone } from "@/lib/api-mappers";
 import { topLevelHref } from "@/lib/top-level-nav";
 import type { OtpAttempt } from "@/lib/region";
-import { getPendingOtpPhone, getRememberedPhone, setPendingOtpPhone } from "@/lib/auth";
+import { getPendingOtpPhone, setPendingOtpPhone } from "@/lib/auth";
 import {
   defaultPhoneCountry,
   defaultPhoneCountryByLocale,
@@ -30,6 +30,7 @@ import { syncMasterSession } from "@/lib/master-session";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
+import { useHasFinePointer } from "@/hooks/use-has-fine-pointer";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
 import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
 
@@ -82,6 +83,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const resuming = (!authReady && !resumeGraceExpired) || Boolean(isLoggedIn && user) || entering;
   // KAZI-1626: null (unknown) renders the same as false — the button never flashes in then out.
   const wechatAvailable = useWechatLoginAvailable();
+  const hasFinePointer = useHasFinePointer();
 
   useEffect(() => {
     const timer = setTimeout(() => setResumeGraceExpired(true), AUTH_RESUME_GRACE_MS);
@@ -109,15 +111,51 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     void prewarmWechatQr();
   };
 
+  // KAZI-1672 (issue 4, R2): on the mainland China host, open straight on the QR step --
+  // no click into a "Log in with WeChat" button first. `wechatAvailable` is the earliest
+  // point this can fire without risking a flash the other way (false→true), and firing it
+  // only once (the ref) means it never fights a choice the visitor already made: typing a
+  // phone number (`phoneDigits` not empty -- covers a restored pending phone too, since that
+  // restore effect runs first) counts as having chosen phone login already, and clicking
+  // "back" out of the QR step afterward must stick, not bounce them back into it.
+  //
+  // #374 review follow-up: gated on `hasFinePointer` -- a touch-only visitor can't scan a
+  // code shown on the same screen it's displayed on, so auto-opening it there was pure cost
+  // (an extra `/auth/wechat/start` write on every such view, for a step they'd always have
+  // to back out of) with no upside. Touch-only visitors keep the pre-R2 behavior: the
+  // WeChat entry button, intent-gated as before. This also cuts most of the added backend
+  // write volume R1-2 flagged, since touch devices are a large share of this traffic.
+  const autoAdvancedToWechatRef = useRef(false);
+  useEffect(() => {
+    if (autoAdvancedToWechatRef.current) return;
+    if (!wechatAvailable || !hasFinePointer) return;
+    autoAdvancedToWechatRef.current = true;
+    if (step === "phone" && phoneDigits === "") {
+      setStep("wechat");
+    }
+  }, [wechatAvailable, hasFinePointer, step, phoneDigits]);
+
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
     if (search.get("expired") === "1") {
       setSessionExpired(true);
     }
-    // KAZI-1672: a mid-attempt phone (same tab, e.g. after a session-expired redirect) wins
-    // over a merely remembered one — it is the number this visitor is actively signing in
-    // with right now. Either way, split it back into country + digits for the two fields.
-    const restoredPhone = getPendingOtpPhone() ?? getRememberedPhone();
+    // KAZI-1672: a mid-attempt phone left over from this same tab (e.g. after a
+    // session-expired redirect) is restored and split back into country + digits. No phone
+    // is ever remembered beyond this one unfinished attempt -- see KAZI-1672's decision note
+    // on why a persistent, cross-visit remembered phone was dropped (shared-device disclosure).
+    // R1-3 (PR #374 review): a browser that visited while the dropped feature was still
+    // live may still be holding this key in plaintext -- that's the exact shared-device
+    // exposure the reversal was for. It's already never read for a prefill; this clears it
+    // outright so it doesn't keep sitting there. Safe to remove once no build has written
+    // this key in a while.
+    try {
+      window.localStorage.removeItem("kazi_remembered_phone");
+    } catch {
+      // Storage access can throw (private browsing, disabled storage) -- nothing to clean up then.
+    }
+
+    const restoredPhone = getPendingOtpPhone();
     const split = restoredPhone ? splitPhone(restoredPhone) : null;
     if (split) {
       setPhoneCountry(split.country);

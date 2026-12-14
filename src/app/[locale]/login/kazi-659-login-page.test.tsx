@@ -105,6 +105,19 @@ describe('KAZI-659 /login page', () => {
 
   beforeAll(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    // jsdom has no matchMedia; useHasFinePointer (gating the WeChat auto-advance, #374
+    // follow-up) needs one unconditionally, even in this file where WeChat itself is off.
+    // Fine-pointer by default -- this file isn't testing the touch-only path.
+    window.matchMedia = ((query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
   });
 
   beforeEach(() => {
@@ -345,30 +358,32 @@ describe('KAZI-659 /login page', () => {
     expect(digitsInput(host!).value).toBe('7001234567');
   });
 
-  // KAZI-1672 (issue 2, R1-5): a mid-attempt pending phone wins over a merely remembered one --
-  // it is the number this visit is actively signing in with right now.
-  it('a pending phone takes priority over a remembered one when both are present', async () => {
-    sessionStorage.setItem('kazi_pending_otp_phone', '+77001234567');
+  // KAZI-1672 decision note: a persistent, cross-visit remembered phone was dropped -- on a
+  // shared/public computer the next visitor would see the previous signer's number prefilled.
+  // Regression: a leftover `kazi_remembered_phone` key (e.g. from before this reversal, or an
+  // old build still writing it) must never resurface as a prefill.
+  it('never prefills from a leftover remembered-phone key in localStorage', async () => {
     localStorage.setItem('kazi_remembered_phone', '+8613800138000');
 
     await act(async () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    expect(countrySelect(host!).value).toBe('+7');
-    expect(digitsInput(host!).value).toBe('7001234567');
+    expect(countrySelect(host!).value).toBe('+1');
+    expect(digitsInput(host!).value).toBe('');
   });
 
-  // KAZI-1672 (issue 2): with no pending phone, a remembered one still prefills the fields.
-  it('prefills from a remembered phone when there is no pending one', async () => {
+  // R1-3 (PR #374 review): the reversal's whole point was that this key shouldn't sit in
+  // plaintext on a shared/public computer -- not reading it for a prefill isn't enough,
+  // it needs to actually be gone.
+  it('clears a leftover remembered-phone key from localStorage outright', async () => {
     localStorage.setItem('kazi_remembered_phone', '+8613800138000');
 
     await act(async () => {
       root!.render(<LoginPage params={{ locale: 'en' }} />);
     });
 
-    expect(countrySelect(host!).value).toBe('+86');
-    expect(digitsInput(host!).value).toBe('13800138000');
+    expect(localStorage.getItem('kazi_remembered_phone')).toBeNull();
   });
 
   // Regression for KAZI-577 R1: "token-without-user is invalid" — the login
