@@ -75,11 +75,11 @@ export function readSavedSpeed(): number | null {
 
 /**
  * The speed a listen starts at: the position saved on the account (`prefs.speed`), else the copy on this device,
- * else the one for the listener's level, else 1×.
+ * else 1× for every listener, whatever their level (Personal radio 0.47, KAZI-1681). The level only sets the mark.
  */
-export function startSpeed(band: string | null | undefined, account?: number | null): number {
+export function startSpeed(account?: number | null): number {
   if (typeof account === 'number' && Number.isFinite(account)) return clampSpeed(account);
-  return readSavedSpeed() ?? (band ? SPEED_BY_BAND[band] : undefined) ?? 1;
+  return readSavedSpeed() ?? 1;
 }
 
 /** Clearing radio memory removes the saved speed on the account; the device copy goes with it. */

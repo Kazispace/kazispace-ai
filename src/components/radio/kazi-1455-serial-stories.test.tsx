@@ -287,11 +287,11 @@ describe('an episode in the player', () => {
     root = createRoot(container);
     FakeAudio.all = [];
     await player();
-    expect(q('radio-speed-label')?.textContent).toContain('0.8×'); // HOME.profile.band is B1
-    expect(audio().playbackRate).toBe(0.8);
+    expect(q('radio-speed-label')?.textContent).toContain('1×'); // B1, but 1× whatever the level (KAZI-1681)
+    expect(audio().playbackRate).toBe(1);
   });
 
-  it('a save that succeeds leaves no copy on the device (so clearing memory, or another account, starts from the level)', async () => {
+  it('a save that succeeds leaves no copy on the device (so clearing memory, or another account, starts at 1×)', async () => {
     m.episode.mockResolvedValue(ok(episode()));
     m.prefs.mockResolvedValue(ok({ prefs: { ...HOME.prefs, speed: 0.6 }, profile: HOME.profile }));
     await player();
@@ -308,7 +308,7 @@ describe('an episode in the player', () => {
     m.episode.mockResolvedValue(ok(episode()));
     await player();
     await click(q('radio-play-pause'));
-    await drag(q('radio-speed'), 0.8);
+    await drag(q('radio-speed'), 1);
     expect(m.prefs).not.toHaveBeenCalled();
     expect(m.track.mock.calls.filter((c) => c[0] === 'speed_changed')).toEqual([]);
   });
@@ -343,9 +343,11 @@ describe('an episode in the player', () => {
     const mark = () => q('radio-speed-level') as HTMLElement;
     expect(mark().getAttribute('data-level')).toBe('0.8'); // HOME.profile.band is B1
     expect(mark().textContent).toContain('0.8×');
-    expect(mark().getAttribute('data-side')).toBe('at');
+    expect(mark().getAttribute('data-side')).toBe('above'); // starts at 1×, above B1's 0.8×
     const left = mark().style.left;
     await click(q('radio-play-pause'));
+    await drag(q('radio-speed'), 0.8);
+    expect(mark().getAttribute('data-side')).toBe('at');
     await drag(q('radio-speed'), 0.6);
     expect(mark().getAttribute('data-side')).toBe('below');
     await drag(q('radio-speed'), 1.1);
@@ -366,7 +368,7 @@ describe('an episode in the player', () => {
     await drag(slider(), 0.6);
     expect(m.prefs.mock.calls).toEqual([[{ speed: 0.6 }]]); // sent to the account, once, when the listener lets go
     expect(window.localStorage.getItem('kazi.radio.defaultSpeed')).toBe('0.6'); // the send failed: the copy holds it
-    expect(m.track.mock.calls.filter((c) => c[0] === 'speed_changed').map((c) => c[2])).toEqual([{ from: 0.8, to: 0.6 }]);
+    expect(m.track.mock.calls.filter((c) => c[0] === 'speed_changed').map((c) => c[2])).toEqual([{ from: 1, to: 0.6 }]);
     await click(q('radio-play-pause'));
     expect(audio().playbackRate).toBe(0.6);
   });
