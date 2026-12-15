@@ -712,6 +712,7 @@
 			},
 			"modalityEmpty": "还没有判过分。",
 			"latest": "最近一次",
+			"dimensionsAverage": "分项 · 最近至多 3 次的平均",
 			"trendLine": "{name}分数走势",
 			"empty": "还没有分数。完成一次写作或口语练习后，这里会显示你的能力分。",
 			"error": "能力分加载失败。",

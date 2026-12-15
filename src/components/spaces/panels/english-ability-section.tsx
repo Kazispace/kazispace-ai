@@ -257,16 +257,21 @@ function ModalityCard({
       </dl>
 
       {modality.dimensions.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-          {modality.dimensions.map((d) => (
-            <li key={d.id} className="flex justify-between gap-2">
-              <span className="text-gray-600">
-                {dimensionLabel(tEnvelope, { key: d.id, label: d.label })}
-              </span>
-              <span className="tabular-nums text-gray-800">{formatAbilityScore(d.score)}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-1">
+          {/* KAZIOP-41: the mean of up to the last 3 attempts that carry dimensions (ET Capability §5.5.4),
+              not the breakdown of 「最近一次」 above — without this line they read as that attempt's scores. */}
+          <p className="text-xs text-gray-500">{t('dimensionsAverage')}</p>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+            {modality.dimensions.map((d) => (
+              <li key={d.id} className="flex justify-between gap-2">
+                <span className="text-gray-600">
+                  {dimensionLabel(tEnvelope, { key: d.id, label: d.label })}
+                </span>
+                <span className="tabular-nums text-gray-800">{formatAbilityScore(d.score)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
       <Sparkline modality={modality} label={t('trendLine', { name })} />
