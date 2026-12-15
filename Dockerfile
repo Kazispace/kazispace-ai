@@ -19,6 +19,10 @@ ENV NEXT_PUBLIC_IRP_PROFILE_ENABLED=true
 ENV NEXT_PUBLIC_EPP_PROFILE_ENABLED=true
 ENV NEXT_PUBLIC_SPACES_ENABLED=true
 ENV NEXT_PUBLIC_WORKSPACE_ASSET_RAIL_V2=true
+# KAZI-1686: the address of the mystery-trial pages' index (https). Empty = no entry on the radio home.
+# Pass it for the China build only: --build-arg NEXT_PUBLIC_RADIO_MYSTERY_TRIAL_URL=https://…/index.html
+ARG NEXT_PUBLIC_RADIO_MYSTERY_TRIAL_URL=
+ENV NEXT_PUBLIC_RADIO_MYSTERY_TRIAL_URL=$NEXT_PUBLIC_RADIO_MYSTERY_TRIAL_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
