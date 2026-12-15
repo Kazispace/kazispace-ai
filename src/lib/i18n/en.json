@@ -806,6 +806,7 @@
 			},
 			"modalityEmpty": "No graded attempts yet.",
 			"latest": "Latest attempt",
+			"dimensionsAverage": "Skills · average of up to your last 3 attempts",
 			"trendLine": "{name} score trend",
 			"empty": "No scores yet. Finish one writing or speaking task and your ability will show here.",
 			"error": "Couldn't load your ability scores.",

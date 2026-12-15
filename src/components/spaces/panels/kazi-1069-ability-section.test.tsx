@@ -82,6 +82,22 @@ describe('KAZI-1069 ability section (real zh messages, real BE shape)', () => {
     expect(container.querySelectorAll('svg[role="img"]')).toHaveLength(1); // writing only: speaking has 1 point
   });
 
+  it('labels the dimension grid as an average, not the latest attempt (KAZIOP-41)', () => {
+    const text = render(ready('populated'));
+    // The grid is the mean of up to 3 attempts (§5.5.4); next to 「最近一次」 it read as that attempt's scores.
+    expect(text).toContain('分项 · 最近至多 3 次的平均');
+    // One label per modality card that has dimensions, and it sits right above that card's grid.
+    const cards = Array.from(container.querySelectorAll('section section')).filter((s) =>
+      s.querySelector('ul.grid')
+    );
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      const grid = card.querySelector('ul.grid')!;
+      expect(grid.previousElementSibling?.textContent).toBe('分项 · 最近至多 3 次的平均');
+    }
+    expect(text.split('分项 · 最近至多 3 次的平均').length - 1).toBe(cards.length);
+  });
+
   it('signs a falling window from the value', () => {
     const text = render(ready('declining'));
     expect(text).toContain('下降');
