@@ -1311,6 +1311,11 @@
 				"later": "Not now"
 			}
 		},
+		"mysteryTrial": {
+			"section": "Mystery cases · preview",
+			"title": "Four short cases you solve by listening",
+			"body": "Home, dorm, workshop, office. Pick the level closest to yours. Opens in a new window; the pages are large, so Wi-Fi is best."
+		},
 		"serial": {
 			"section": "Serial stories",
 			"empty": "No serial stories yet.",

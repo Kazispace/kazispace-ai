@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { Info, Loader2, Play, Settings } from 'lucide-react';
 
 import { LiveSection } from '@/components/radio/live-section';
+import { mysteryTrialUrl } from '@/lib/radio/mystery-trial';
 import { RadioCover, RadioCoverNote } from '@/components/radio/radio-cover';
 import { DeleteSaveDialog, ListenedSection, SaveMenu, useDailyGreeting } from '@/components/radio/radio-saves';
 import { StoryFilterBar, storyGenreLabel, useStoryFilters } from '@/components/radio/story-filters';
@@ -228,6 +229,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
   // KAZI-1513 (Personal radio 0.36, AI label · Covers): where the region labels AI content, image covers carry the
   // "AI" badge, and its text is read with each card.
   const badge: CoverBadge = { aiBadge: home.availability?.aigc_label === true, aiBadgeLabel: t('player.aigcCover') };
+  const trialUrl = mysteryTrialUrl();
   const continueOthers = home.continue_listening.filter((save) => !(resume?.kind === 'story' && resume.key === save.save_id));
 
   return (
@@ -345,6 +347,22 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
 
       {/* Serial stories (KAZI-1455): only while the server lists them (`null` = switched off: no section). */}
       {home.storylines ? <SerialSection locale={locale} storylines={home.storylines} started={home.continue_storylines ?? []} badge={badge} /> : null}
+
+      {/* Mystery-case trial (KAZI-1686): pages outside the player, only where the build names their address. */}
+      {trialUrl ? (
+        <Section title={t('mysteryTrial.section')} testId="radio-home-mystery-trial">
+          <a
+            data-testid="radio-mystery-trial-link"
+            href={trialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col gap-1 rounded-xl bg-radio-surface p-4"
+          >
+            <span className="font-medium text-radio-text">{t('mysteryTrial.title')}</span>
+            <span className="text-sm text-radio-secondary">{t('mysteryTrial.body')}</span>
+          </a>
+        </Section>
+      ) : null}
 
       <Section title={t('home.programs')} testId="radio-home-programs">
         {home.programs.length === 0 ? (
