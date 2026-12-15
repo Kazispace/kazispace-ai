@@ -489,12 +489,12 @@ describe('the story player: phrases, events, the ending summary', () => {
     m.save.mockResolvedValue({ success: true, data: resp() });
     m.turn.mockResolvedValue({ success: true, data: resp({ nodeId: 'n2', save_version: 4 }) });
     await mount(<StoryPlayerScreen locale="zh" saveId="sv1" from="home" />);
-    // The slider is locked while a sentence plays; paused, it moves from the level's position (B1 ⇒ 0.8×).
+    // The slider is locked while a sentence plays; paused, it moves from 1× (B1, but 1× whatever the level: KAZI-1681).
     expect((q('radio-speed') as HTMLInputElement).disabled).toBe(true);
     await click(q('radio-play-pause'));
     expect((q('radio-speed') as HTMLInputElement).disabled).toBe(false);
     await drag(q('radio-speed'), 0.6);
-    expect(EV.radioEventQueue().filter((e) => e.kind === 'speed_changed').map((e) => e.payload)).toEqual([{ from: 0.8, to: 0.6 }]);
+    expect(EV.radioEventQueue().filter((e) => e.kind === 'speed_changed').map((e) => e.payload)).toEqual([{ from: 1, to: 0.6 }]);
     expect(window.localStorage.getItem('kazi.radio.defaultSpeed')).toBe('0.6');
     await click(q('radio-play-pause'));
     expect(FakeAudio.all[0].playbackRate).toBe(0.6);

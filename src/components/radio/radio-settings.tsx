@@ -89,11 +89,11 @@ export function RadioSettingsScreen({ locale, saveId, from }: { locale: string; 
     }
   }, [home, stored]);
 
-  // The speed slider: the saved position, else the one for the listener's level (it follows a level change
-  // until the listener moves it).
+  // The speed slider: the saved position, else the device copy, else 1× whatever the level (KAZI-1681).
+  // The level only places the mark.
   const speedBand = stored?.profile.band ?? null;
   const accountSpeed = stored?.prefs.speed ?? null;
-  useEffect(() => setSpeed(startSpeed(speedBand, accountSpeed)), [speedBand, accountSpeed]);
+  useEffect(() => setSpeed(startSpeed(accountSpeed)), [accountSpeed]);
 
   // Background music: the group shows only when there is music to play.
   useEffect(() => {

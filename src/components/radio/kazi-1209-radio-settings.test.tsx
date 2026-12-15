@@ -173,14 +173,14 @@ describe('the rules', () => {
     expect(shownEnRatio('A2', null)).toBe(0.3);
   });
 
-  it('the speed: the level\'s position until the listener saves one, which then wins at every level', () => {
+  it('the speed: 1× at every level until the listener saves one (KAZI-1681)', () => {
     expect(readSavedSpeed()).toBeNull();
-    expect(['A2', 'B1', 'B2', 'C1', null].map((b) => startSpeed(b))).toEqual([0.7, 0.8, 0.9, 1, 1]);
+    expect(startSpeed()).toBe(1);
+    expect(startSpeed(null)).toBe(1);
     writeDefaultSpeed(0.75);
     expect(readSavedSpeed()).toBe(0.75);
-    expect(['A2', 'C1', null].map((b) => startSpeed(b))).toEqual([0.75, 0.75, 0.75]);
-    expect(startSpeed('A2', 1.1)).toBe(1.1); // the account's position comes first
-    expect(startSpeed('A2', null)).toBe(0.75);
+    expect(startSpeed(null)).toBe(0.75);
+    expect(startSpeed(1.1)).toBe(1.1); // the account's position comes first
   });
 
   it('a saved speed is kept on the slider\'s range and step; rubbish reads as not saved', () => {
@@ -216,8 +216,8 @@ describe('RadioSettingsScreen', () => {
     expect(Array.from(container.querySelectorAll('[data-testid="radio-settings-en-ratio"] [role="radio"]')).map((b) => b.textContent)).toEqual(['30%', '40%', '50%']);
     expect(checked('voice')).toBe('en_gb_f1'); // profile.voice_id, not the first in the list
     expect(Array.from(container.querySelectorAll('[data-testid="radio-settings-voice"] [role="radio"]')).map((b) => b.getAttribute('data-value'))).toEqual(HOME.voices);
-    expect((q('radio-speed') as HTMLInputElement).value).toBe('0.8'); // nothing saved: the position for B1
-    expect(q('radio-speed-label')?.textContent).toBe('0.8×');
+    expect((q('radio-speed') as HTMLInputElement).value).toBe('1'); // nothing saved: 1× whatever the level (KAZI-1681)
+    expect(q('radio-speed-label')?.textContent).toBe('1×');
     expect(q('radio-speed-level')?.getAttribute('data-level')).toBe('0.8'); // the mark for B1
     expect(q('radio-listen')?.getAttribute('aria-checked')).toBe('false'); // off until the user turns it on
     expect(q('radio-bgm')).toBeNull(); // no music available → the whole group is hidden
@@ -279,13 +279,13 @@ describe('RadioSettingsScreen', () => {
     m.prefs.mockResolvedValue({ success: false, status: 500, error: 'x' });
     await settings();
     await drag(q('radio-speed'), 0.65);
-    expect((q('radio-speed') as HTMLInputElement).value).toBe('0.8');
-    expect(readSavedSpeed()).toBeNull(); // the level's position was never the listener's choice
+    expect((q('radio-speed') as HTMLInputElement).value).toBe('1');
+    expect(readSavedSpeed()).toBeNull(); // the starting 1× was never the listener's choice
   });
 
   it('the speed slider: let go where it started ⇒ nothing is sent', async () => {
     await settings();
-    await drag(q('radio-speed'), 0.8);
+    await drag(q('radio-speed'), 1);
     expect(m.prefs).not.toHaveBeenCalled();
   });
 

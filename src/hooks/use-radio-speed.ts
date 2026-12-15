@@ -36,8 +36,8 @@ export function useRadioSpeed({
   homeRef.current = home;
   const account = home?.prefs?.speed ?? null;
   useEffect(() => {
-    if (!touched.current) setSpeed(startSpeed(band, account));
-  }, [band, account]);
+    if (!touched.current) setSpeed(startSpeed(account));
+  }, [account]);
   const slide = useCallback((to: PlayerSpeed) => {
     touched.current = true;
     setSpeed(to);
