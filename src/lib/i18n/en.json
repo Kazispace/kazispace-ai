@@ -450,6 +450,13 @@
 		"statusLabel": "Status: {status}"
 	},
 	"chat": {
+		"deepSearch": "Deep Search",
+		"deepSearchOnHint": "On: searches dig deeper and answer with a sourced report.",
+		"deepSearchOffHint": "Off: searches answer short. Say “deep research …” to go deep anyway.",
+		"answerLanguage": "Answer language",
+		"answerLanguageEnHint": "Answers in English, pitched at your English level.",
+		"answerLanguageZhHint": "Answers in Chinese.",
+		"searchPrefsSaveFailed": "Couldn’t save your search setting. Please try again.",
 		"title": "{name} · AI partner for learning English",
 		"backToClinic": "← Back to Serík",
 		"status": {

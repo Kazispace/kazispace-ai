@@ -15,8 +15,8 @@ import { AgentSwitchDialog } from "./agent-switch-dialog";
 import { QuickReplies } from "./quick-replies";
 import { AgentSwitcher } from "./agent-switcher";
 import { ReferralPrompt } from "./referral-prompt";
+import { ClinicComposerToolbar } from "./clinic-composer-toolbar";
 import {
-  ClinicStarterCapabilityToolbar,
   ClinicStarterExampleStrip,
   resolveLatestClinicNextActions,
   shouldHideClinicStarterForNextActions,
@@ -1543,12 +1543,11 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
               onOpenAgents={() => setSwitcherOpen(true)}
               variant="card"
               toolbar={
-                showClinicStarter && clinicStarter ? (
-                  <ClinicStarterCapabilityToolbar
-                    cfg={clinicStarter.cfg}
-                    disabled={clinicInputDisabled}
-                  />
-                ) : null
+                <ClinicComposerToolbar
+                  isLoggedIn={isLoggedIn}
+                  starterCfg={showClinicStarter && clinicStarter ? clinicStarter.cfg : null}
+                  disabled={clinicInputDisabled}
+                />
               }
             />
           </div>

@@ -450,6 +450,13 @@
 		"statusLabel": "状态：{status}"
 	},
 	"chat": {
+		"deepSearch": "深度搜索",
+		"deepSearchOnHint": "开：搜索会查得更深，给出带来源的报告。",
+		"deepSearchOffHint": "关：搜索给简短回答。说「帮我深入研究…」仍会深度搜索。",
+		"answerLanguage": "回答语言",
+		"answerLanguageEnHint": "用英文回答，难度按你的英语水平。",
+		"answerLanguageZhHint": "用中文回答。",
+		"searchPrefsSaveFailed": "搜索设置没保存上，请再试一次。",
 		"title": "{name} · AI 英语学习伙伴",
 		"backToClinic": "← 返回 Serík",
 		"welcome": {
