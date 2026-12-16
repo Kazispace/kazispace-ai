@@ -83,12 +83,41 @@ describe('KAZI-1691 search prefs', () => {
       expect(patchMe.mock.calls[1][0].preferences_updated_at).toBe('T2');
     });
 
+    it('retries with the stamp from the 409 body, without a second GET /me', async () => {
+      patchMe
+        .mockResolvedValueOnce({
+          success: false,
+          errorCode: 'PREFERENCES_CONFLICT',
+          status: 409,
+          errorDetail: { error_code: 'PREFERENCES_CONFLICT', preferences_updated_at: 'T3' },
+        })
+        .mockResolvedValueOnce({ success: true, data: USER });
+      const res = await saveSearchPrefs({ deep: false }, null);
+      expect(res.success).toBe(true);
+      expect(patchMe.mock.calls[1][0].preferences_updated_at).toBe('T3');
+      expect(getMe).not.toHaveBeenCalled();
+    });
+
     it('does not retry other errors', async () => {
       patchMe.mockResolvedValue({ success: false, errorCode: 'VALIDATION_ERROR', status: 422 });
       const res = await saveSearchPrefs({ deep: true }, 'T1');
       expect(res.success).toBe(false);
       expect(patchMe).toHaveBeenCalledTimes(1);
       expect(getMe).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Deep-off hint', () => {
+    // kazispace-ai #379 review: the hint may quote only a phrase the backend treats as an explicit deep ask
+    // (copied from backend `router._EXPLICIT_RESEARCH_MARKERS`; it has no Russian marker).
+    const BACKEND_MARKERS = ['深入研究', '深度研究', '深度调研', 'deep research', 'in-depth research'];
+    it.each(['en', 'zh', 'ru'])('%s quotes a backend marker', async (lang) => {
+      const dict = (await import(`@/lib/i18n/${lang}.json`)).default as Record<string, Record<string, string>>;
+      const hint = Object.values(dict)
+        .map((ns) => (ns && typeof ns === 'object' ? ns.deepSearchOffHint : undefined))
+        .find(Boolean) as string;
+      expect(hint).toBeTruthy();
+      expect(BACKEND_MARKERS.some((m) => hint.toLowerCase().includes(m))).toBe(true);
     });
   });
 

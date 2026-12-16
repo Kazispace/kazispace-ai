@@ -421,7 +421,14 @@ export async function patchMe(body: PatchMeBody): Promise<ApiResponse<User>> {
     body: JSON.stringify(body),
   });
   if (!res.success || !res.data) {
-    return { success: false, error: res.error, errorCode: res.errorCode, status: res.status };
+    // KAZI-1691: keep the 409 body — it carries the current `preferences_updated_at`.
+    return {
+      success: false,
+      error: res.error,
+      errorCode: res.errorCode,
+      status: res.status,
+      ...(res.errorDetail ? { errorDetail: res.errorDetail } : {}),
+    };
   }
   return { success: true, data: mapUserFromApi(res.data) };
 }

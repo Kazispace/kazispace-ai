@@ -3,7 +3,9 @@
 /**
  * KAZI-1691 (design kazi-search-cap-defaults-v1.0.md §4): two composer controls.
  *
- * - Deep Search: on by default. Off ⇒ searches answer short (an explicit "研究一下" still goes deep).
+ * - Deep Search: on by default. Off ⇒ searches answer short (an explicit ask still goes deep). The hint quotes
+ *   only phrases on the backend's `router._EXPLICIT_RESEARCH_MARKERS` (「帮我深入研究」 / "deep research"); that list
+ *   has no Russian marker, so ru quotes the English one (kazispace-ai #379 review).
  * - Answer language: EN (default) / 中. 中 forces search answers into Chinese.
  *
  * Both are saved per user (`preferences.search`), so they only show when logged in.

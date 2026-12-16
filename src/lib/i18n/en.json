@@ -452,7 +452,7 @@
 	"chat": {
 		"deepSearch": "Deep Search",
 		"deepSearchOnHint": "On: searches dig deeper and answer with a sourced report.",
-		"deepSearchOffHint": "Off: searches answer short. Say “research” to go deep anyway.",
+		"deepSearchOffHint": "Off: searches answer short. Say “deep research …” to go deep anyway.",
 		"answerLanguage": "Answer language",
 		"answerLanguageEnHint": "Answers in English, pitched at your English level.",
 		"answerLanguageZhHint": "Answers in Chinese.",
