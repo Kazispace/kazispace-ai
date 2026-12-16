@@ -46,6 +46,9 @@ export function SearchPrefsToggles({ disabled }: { disabled?: boolean }) {
     if (res.success && res.data) {
       updateUser(res.data);
       setUserInfo({ ...user, ...res.data });
+      // Touch browsers never show `title`: say once what the switch now does — for Deep off, that is the only
+      // place a phone user learns how to still get a deep answer (kazispace-ai #379 review B).
+      if (patch.deep !== undefined) showToast(t(patch.deep ? "deepSearchOnHint" : "deepSearchOffHint"), "info");
     } else {
       updateUser({ searchPrefs: before });
       showToast(t("searchPrefsSaveFailed"), "error");
@@ -73,7 +76,8 @@ export function SearchPrefsToggles({ disabled }: { disabled?: boolean }) {
         )}
       >
         <Telescope className="h-3.5 w-3.5" aria-hidden />
-        {t("deepSearch")}
+        {/* Icon only below `sm:` so the narrow toolbar row keeps room; `aria-label` names it. */}
+        <span className="hidden sm:inline">{t("deepSearch")}</span>
       </button>
       <div
         role="radiogroup"

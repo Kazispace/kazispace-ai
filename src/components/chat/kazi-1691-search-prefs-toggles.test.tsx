@@ -109,7 +109,8 @@ describe('KAZI-1691 search prefs', () => {
 
   describe('Deep-off hint', () => {
     // kazispace-ai #379 review: the hint may quote only a phrase the backend treats as an explicit deep ask
-    // (copied from backend `router._EXPLICIT_RESEARCH_MARKERS`; it has no Russian marker).
+    // (copied by hand from backend `backend/router.py` `_EXPLICIT_RESEARCH_MARKERS` — re-check it there if a marker changes;
+    // that list has no Russian marker).
     const BACKEND_MARKERS = ['深入研究', '深度研究', '深度调研', 'deep research', 'in-depth research'];
     it.each(['en', 'zh', 'ru'])('%s quotes a backend marker', async (lang) => {
       const dict = (await import(`@/lib/i18n/${lang}.json`)).default as Record<string, Record<string, string>>;
@@ -173,6 +174,26 @@ describe('KAZI-1691 search prefs', () => {
       expect(patchMe.mock.calls[0][0].preferences).toEqual({ search: { deep: false } });
       expect(deep().getAttribute('aria-checked')).toBe('false');
       expect(useAuthStore.getState().user?.preferencesUpdatedAt).toBe('T9');
+      // #379 review B: touch browsers never show `title`, so the hint is said once after the switch.
+      expect(useUIStore.getState().toast).toEqual({ message: 'deepSearchOffHint', type: 'info' });
+    });
+
+    it('turning Deep on says the on-hint', async () => {
+      useAuthStore.setState({ isLoggedIn: true, user: { ...USER, searchPrefs: { deep: false, answerLanguage: null } } });
+      patchMe.mockResolvedValue({
+        success: true,
+        data: { ...USER, searchPrefs: { deep: true, answerLanguage: null } },
+      });
+      mount();
+      act(() => deep().click());
+      await flush();
+      expect(useUIStore.getState().toast).toEqual({ message: 'deepSearchOnHint', type: 'info' });
+    });
+
+    it('the Deep pill keeps its accessible name when the label is hidden on narrow screens', () => {
+      mount();
+      expect(deep().getAttribute('aria-label')).toBe('deepSearch');
+      expect(deep().querySelector('span')?.className).toContain('hidden sm:inline');
     });
 
     it('中 forces Chinese answers', async () => {
