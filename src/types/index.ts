@@ -11,6 +11,15 @@ export interface ProfileCompletion {
   minimumFieldsTotal: number;
 }
 
+/** KAZI-1691: the answer language a user forced; `null` = not chosen (the backend default, English). */
+export type SearchAnswerLanguage = 'en' | 'zh';
+
+/** KAZI-1691: the user's saved search choices. `deep` defaults to on when never set. */
+export interface SearchPrefs {
+  deep: boolean;
+  answerLanguage: SearchAnswerLanguage | null;
+}
+
 export interface User {
   id: string;
   displayName: string;
@@ -36,6 +45,10 @@ export interface User {
   needsAge?: boolean;
   /** KAZI-1436: IANA zone the backend holds for this user; `null` = the region's audience zone. */
   timeZone?: string | null;
+  /** KAZI-1691: `preferences.search` from GET /me (Search Cap defaults §4). */
+  searchPrefs?: SearchPrefs;
+  /** KAZI-1691: the optimistic-lock stamp PATCH /me needs with any `preferences` write. */
+  preferencesUpdatedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

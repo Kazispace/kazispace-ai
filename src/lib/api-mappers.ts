@@ -1,4 +1,4 @@
-import type { CreditBalance, ProfileCompletion, User } from '@/types';
+import type { CreditBalance, ProfileCompletion, SearchPrefs, User } from '@/types';
 import { nativeLanguageFromApi } from '@/lib/native-language';
 import type { BillingSummary, CurrentPlan } from '@/types';
 
@@ -13,6 +13,19 @@ function mapProfileCompletion(raw: Record<string, unknown>): ProfileCompletion |
     overallPct: Number(block.overall_pct ?? 0),
     minimumFieldsCompleted: Number(block.minimum_fields_completed ?? 0),
     minimumFieldsTotal: Number(block.minimum_fields_total ?? 0),
+  };
+}
+
+/** KAZI-1691: read `preferences.search`; anything missing or malformed reads as the default. */
+export function searchPrefsFromApi(preferences: unknown): SearchPrefs {
+  const search =
+    preferences && typeof preferences === 'object'
+      ? ((preferences as Record<string, unknown>).search as Record<string, unknown> | undefined)
+      : undefined;
+  const lang = search?.answer_language;
+  return {
+    deep: search?.deep !== false,
+    answerLanguage: lang === 'en' || lang === 'zh' ? lang : null,
   };
 }
 
@@ -46,6 +59,9 @@ export function mapUserFromApi(raw: Record<string, unknown>): User {
         : null,
     needsAge: raw.needs_age === true,
     timeZone: typeof raw.time_zone === 'string' ? raw.time_zone : null,
+    searchPrefs: searchPrefsFromApi(raw.preferences),
+    preferencesUpdatedAt:
+      typeof raw.preferences_updated_at === 'string' ? raw.preferences_updated_at : null,
     createdAt: String(raw.first_value_at ?? raw.created_at ?? ''),
     updatedAt: String(raw.hook_state_updated_at ?? raw.updated_at ?? ''),
   };

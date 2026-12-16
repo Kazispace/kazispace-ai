@@ -410,6 +410,9 @@ export interface PatchMeBody {
   birth_year_month?: string;
   /** KAZI-1436: the browser's IANA zone, sent with the birth year-month (§5.1.1 ⑧). */
   time_zone?: string;
+  /** KAZI-1691: merged server-side; needs `preferences_updated_at` (409 PREFERENCES_CONFLICT when stale). */
+  preferences?: { search?: { deep?: boolean; answer_language?: 'en' | 'zh' } };
+  preferences_updated_at?: string;
 }
 
 export async function patchMe(body: PatchMeBody): Promise<ApiResponse<User>> {
@@ -418,7 +421,7 @@ export async function patchMe(body: PatchMeBody): Promise<ApiResponse<User>> {
     body: JSON.stringify(body),
   });
   if (!res.success || !res.data) {
-    return { success: false, error: res.error, errorCode: res.errorCode };
+    return { success: false, error: res.error, errorCode: res.errorCode, status: res.status };
   }
   return { success: true, data: mapUserFromApi(res.data) };
 }

@@ -24,6 +24,7 @@ import {
 } from "./clinic-starter";
 import { ClinicParkedCapabilityBanner } from "./clinic-parked-capability-banner";
 import { ConfirmAbandonSessionDialog } from "@/components/session-nav/confirm-abandon-session-dialog";
+import { SearchPrefsToggles } from "@/components/chat/search-prefs-toggles";
 import { VoiceEnabledChatInput } from "@/components/chat/voice-enabled-chat-input";
 import { ChatHistoryLoadError } from "@/components/chat/chat-history-load-error";
 import { useClinicChat } from "@/hooks/use-clinic-chat";
@@ -1543,11 +1544,17 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
               onOpenAgents={() => setSwitcherOpen(true)}
               variant="card"
               toolbar={
-                showClinicStarter && clinicStarter ? (
-                  <ClinicStarterCapabilityToolbar
-                    cfg={clinicStarter.cfg}
-                    disabled={clinicInputDisabled}
-                  />
+                isLoggedIn || (showClinicStarter && clinicStarter) ? (
+                  <div className="flex w-max items-center gap-2">
+                    {/* KAZI-1691: Deep Search + answer language; renders nothing when logged out. */}
+                    <SearchPrefsToggles disabled={clinicInputDisabled} />
+                    {showClinicStarter && clinicStarter ? (
+                      <ClinicStarterCapabilityToolbar
+                        cfg={clinicStarter.cfg}
+                        disabled={clinicInputDisabled}
+                      />
+                    ) : null}
+                  </div>
                 ) : null
               }
             />
