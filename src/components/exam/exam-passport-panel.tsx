@@ -1,11 +1,15 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { EppPassportHome } from '@/components/english/epp-passport-home';
 import { EnglishAbilitySection } from '@/components/spaces/panels/english-ability-section';
 import { useEnglishProfile } from '@/hooks/use-english-profile';
+import { useWorkspaceAssets } from '@/hooks/use-workspace-assets';
 import { EPP_PROFILE_ENABLED } from '@/lib/constants';
+import { buildClinicHubHref } from '@/lib/hub-entry';
+import { WORKSPACE_ASSET_HUB_SCOPE } from '@/lib/workspace-assets-constants';
 
 /**
  * Exam's Passport mode, 「能力护照」 / "Ability passport" (KAZI-1695; kazispace-ui Exam 0.17 "Passport mode", D67).
@@ -13,6 +17,8 @@ import { EPP_PROFILE_ENABLED } from '@/lib/constants';
  * The English passport moved here from Studio, which no longer shows it. Same readings, read-only, same order:
  * - the passport level and its dimensions, when the user has one (else `exam.passport.empty`);
  * - the ability measured from practice: no 「练这个」 here, practice buttons stay in Chat and Level Sprint;
+ * - the user's English reports (the current English objects, labelled `studio.objects.english`), each opening
+ *   in Studio, where the object lives; not shown when there are none, an inline Try again when they fail to load;
  * - one action, `exam.passport.practise`, which switches Exam to Chat mode, where practice happens.
  * It reads the same data Studio's section read; nothing new is asked of the server.
  * ❌ Former (KAZI-1171): `StudioPassport` in Studio, whose action linked to the English space.
@@ -39,6 +45,7 @@ export function ExamPassportPanel({
         </p>
       ) : null}
       {authenticated ? <EnglishAbilitySection /> : null}
+      {authenticated ? <EnglishReports /> : null}
       <button
         type="button"
         onClick={onPractise}
@@ -48,5 +55,63 @@ export function ExamPassportPanel({
         {t('practise')}
       </button>
     </div>
+  );
+}
+
+/** The user's English reports, read-only (Exam 0.17 "Passport mode": not shown when there are none). */
+function EnglishReports() {
+  const locale = useLocale();
+  const tObjects = useTranslations('studio.objects');
+  const tCommon = useTranslations('common');
+  const { items, isLoading, error, refresh } = useWorkspaceAssets(
+    { scope: WORKSPACE_ASSET_HUB_SCOPE, category: 'english', includeHistory: false },
+    true
+  );
+  const reports = items.filter((item) => item.is_current);
+
+  if (isLoading) {
+    return (
+      <div data-testid="exam-passport-reports-loading" aria-hidden className="flex flex-col gap-2">
+        <div className="h-4 w-24 animate-pulse rounded bg-workspace-border" />
+        <div className="h-10 animate-pulse rounded-xl bg-workspace-border" />
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <p data-testid="exam-passport-reports-error" className="text-sm text-workspace-secondary">
+        {/* The raw message, as Studio's English grid shows it (CareerAssetSubcategory). */}
+        <span className="mr-2">{error}</span>
+        <button
+          type="button"
+          onClick={() => void refresh()}
+          className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {tCommon('tryAgain')}
+        </button>
+      </p>
+    );
+  }
+  if (reports.length === 0) return null;
+  return (
+    <section data-testid="exam-passport-reports" className="flex flex-col gap-2">
+      <h2 className="text-sm font-semibold text-workspace-text">{tObjects('english')}</h2>
+      <ul className="flex flex-col gap-2">
+        {reports.map((asset) => (
+          <li key={asset.asset_id}>
+            <Link
+              href={buildClinicHubHref(locale, asset.asset_id)}
+              data-testid="exam-passport-report"
+              className="block rounded-xl border border-workspace-border px-3 py-2 text-sm text-workspace-text hover:bg-workspace-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              {asset.display_name}
+              {asset.subtitle ? (
+                <span className="block text-xs text-workspace-secondary">{asset.subtitle}</span>
+              ) : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
