@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useState, type ReactNode } from 'react';
 import { Archive, ChevronDown, FileText, Loader2, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -19,13 +18,6 @@ import {
 } from '@/lib/workspace-assets-constants';
 import { cn } from '@/lib/utils';
 import type { WorkspaceAsset, WorkspaceAssetCategory } from '@/types/workspace-asset';
-
-// KAZI-1171: the passport section pulls in the English profile and ability code, so it loads as its own chunk.
-// ❌ Former: Studio also rendered inside the panel beside the chat (a budgeted chunk). ✅ KAZI-1584 (D64): gone.
-const StudioPassport = dynamic(
-  () => import('@/components/workspace/studio-passport').then((m) => m.StudioPassport),
-  { ssr: false, loading: () => null }
-);
 
 /** The Studio page's object grid: a grid of icons, four columns, five from `sm`. */
 export const HUB_ASSET_GRID_CLASS = 'grid grid-cols-4 gap-1 sm:grid-cols-5';
@@ -114,9 +106,10 @@ export function WorkspaceAssetRailHub({
       ) : null}
 
       {/* KAZI-1171 (Owen 2026-10-26): sections always in this order. KAZI-1560: job history and
-          resumes are gone. */}
-      <StudioSection title={tStudio('sections.passport')} className="pt-2 pr-10">
-        <StudioPassport locale={locale} authenticated={authReady && authenticated} />
+          resumes are gone. KAZI-1695 (kazispace-ui Studio 0.8, D67): the English passport moved to Exam's third
+          tab, 「能力护照」; the first section is English, the objects made in English practice.
+          ❌ Former: `studio.sections.passport` with the passport (`StudioPassport`) above the grid. */}
+      <StudioSection title={tObjects('english')} className="pt-2 pr-10">
         {showEnglish ? (
           <div className={HUB_ASSET_GRID_CLASS}>
             <CareerAssetSubcategory

@@ -57,6 +57,13 @@ import { WorkspaceShellProvider } from '@/lib/workspace-shell-context';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 
+// KAZI-1695: Passport mode pulls in the English profile and ability code (as Studio's section did, KAZI-1171),
+// so it loads as its own chunk, only when the tab is chosen.
+const ExamPassportPanel = dynamic(
+  () => import('@/components/exam/exam-passport-panel').then((m) => m.ExamPassportPanel),
+  { ssr: false, loading: () => null }
+);
+
 interface SessionNavShellProps {
   locale: string;
   children: React.ReactNode;
@@ -398,7 +405,6 @@ function SessionNavShellLayout({
   // Exam's Chat / Form switch covers every conversation in Exam (kazispace-ui D38, Exam 0.2).
   // Form replaces the conversation and the space list while it shows; both stay mounted.
   const [examMode, setExamMode] = useExamMode();
-  const examForm = onChatTopLevel && examMode === 'form';
   // KAZI-1588 (kazispace-ui Navigation 3.2.3, D38): the space list is shown only beside Exam's Chat mode. Form mode,
   // Radio, Scenes, Messages and Me (Studio included) show none. `panelOpen` is kept as it was, so coming back to
   // Chat shows the list again. ❌ Former: once opened it stayed beside every destination.
@@ -526,7 +532,8 @@ const examPanelId = (mode: ExamMode) => `exam-mode-panel-${mode}`;
  * whatever was left open.
  */
 export function spaceListShown(onExamTopLevel: boolean, examMode: ExamMode | null): boolean {
-  return onExamTopLevel && examMode !== 'form';
+  // Only beside Chat: Level Sprint and (since Exam 0.17, KAZI-1695) Ability passport replace the list.
+  return onExamTopLevel && (examMode === null || examMode === 'chat');
 }
 
 function WorkspaceCenterColumn({
@@ -554,7 +561,9 @@ function WorkspaceCenterColumn({
   children: React.ReactNode;
 }) {
   const tExamMode = useTranslations('exam.mode');
-  const formTitle = tExamMode('form');
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  // Every mode but Chat replaces the conversation (Level Sprint, and since Exam 0.17 Ability passport, D67).
+  const examPage = examMode === 'form' || examMode === 'passport' ? examMode : null;
 
   return (
     <div className="relative flex min-w-0 flex-1 min-h-0 flex-col">
@@ -581,8 +590,9 @@ function WorkspaceCenterColumn({
               spaceId={contextHeaderSpaceId}
               onOpenMobilePanel={showConversationListButton ? onOpenMobilePanel : undefined}
               mobilePanelLabel={mobilePanelLabel}
-              // KAZI-1510 (Owen: "标题可以固定"): Form mode shows the Form tab's name, not the last chat's name.
-              fixedTitle={examMode === 'form' ? formTitle : null}
+              // KAZI-1510 (Owen: "标题可以固定"): Form mode shows the Form tab's name, not the last chat's name;
+              // Passport mode its own tab's name (kazispace-ui Exam 0.17, same rule).
+              fixedTitle={examPage ? tExamMode(examPage) : null}
             />
           ) : null}
           {examMode ? (
@@ -596,8 +606,8 @@ function WorkspaceCenterColumn({
               id={examMode ? examPanelId('chat') : undefined}
               role={examMode ? 'tabpanel' : undefined}
               aria-labelledby={examMode ? 'exam-mode-tab-chat' : undefined}
-              hidden={examMode === 'form'}
-              className={cn('min-h-0 flex-1 overflow-hidden', examMode === 'form' && 'hidden')}
+              hidden={examPage !== null}
+              className={cn('min-h-0 flex-1 overflow-hidden', examPage !== null && 'hidden')}
             >
               {children}
             </div>
@@ -611,6 +621,19 @@ function WorkspaceCenterColumn({
                 className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
               >
                 <ExamFormPanel locale={locale} />
+              </div>
+            ) : null}
+            {examMode === 'passport' ? (
+              // Passport mode (KAZI-1695; kazispace-ui Exam 0.17 "Passport mode", D67): the English passport, moved
+              // here from Studio. Its one action switches to Chat, where practice happens.
+              <div
+                id={examPanelId('passport')}
+                role="tabpanel"
+                aria-labelledby="exam-mode-tab-passport"
+                data-testid="exam-passport-panel"
+                className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
+              >
+                <ExamPassportPanel authenticated={isLoggedIn} onPractise={() => onExamModeChange('chat')} />
               </div>
             ) : null}
           </main>

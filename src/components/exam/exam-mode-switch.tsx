@@ -7,8 +7,8 @@ import { EXAM_MODES, type ExamMode } from '@/lib/exam-mode';
 import { cn } from '@/lib/utils';
 
 /**
- * Exam's Chat / Form switch (kazispace-ui Exam 0.1.1, "Modes" and "Accessibility"; D36).
- * Unlike the tab bar, this really is a set of tabs on one screen: a tab list of two tabs,
+ * Exam's mode switch (kazispace-ui Exam 0.1.1, "Modes" and "Accessibility"; D36): Chat, Level Sprint and,
+ * since Exam 0.17 (D67, KAZI-1695), Ability passport. Unlike the tab bar, this really is a set of tabs on one screen: a tab list of three tabs,
  * each controlling the panel below, arrow keys moving between them. The only row of tabs
  * inside a destination; it stays under the header while the content scrolls.
  *
@@ -25,12 +25,15 @@ export function ExamModeSwitch({
   panelId: (mode: ExamMode) => string;
 }) {
   const t = useTranslations('exam');
-  const refs = useRef<Record<ExamMode, HTMLButtonElement | null>>({ chat: null, form: null });
+  const refs = useRef<Record<ExamMode, HTMLButtonElement | null>>({ chat: null, form: null, passport: null });
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const next = EXAM_MODES[(EXAM_MODES.indexOf(mode) + 1) % EXAM_MODES.length];
+    // Three tabs since Exam 0.17: the arrow's direction matters (in RTL the row is mirrored, so is the arrow).
+    const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+    const step = (event.key === 'ArrowRight') !== rtl ? 1 : -1;
+    const next = EXAM_MODES[(EXAM_MODES.indexOf(mode) + step + EXAM_MODES.length) % EXAM_MODES.length];
     onChange(next);
     refs.current[next]?.focus();
   };

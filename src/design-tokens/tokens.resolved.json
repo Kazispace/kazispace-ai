@@ -87,6 +87,10 @@
     "type": "color",
     "value": "#059669"
   },
+  "color.green.700": {
+    "type": "color",
+    "value": "#047857"
+  },
   "color.red.50": {
     "type": "color",
     "value": "#FEF2F2"
@@ -98,6 +102,10 @@
   "color.red.600": {
     "type": "color",
     "value": "#DC2626"
+  },
+  "color.red.700": {
+    "type": "color",
+    "value": "#B91C1C"
   },
   "color.amber.50": {
     "type": "color",
@@ -453,6 +461,26 @@
     "type": "color",
     "value": "#059669",
     "ref": "{color.green.600}"
+  },
+  "color.exam.history-text": {
+    "type": "color",
+    "value": "#1D4ED8",
+    "ref": "{color.blue.700}"
+  },
+  "color.exam.history-row-bg": {
+    "type": "color",
+    "value": "#EFF6FF",
+    "ref": "{color.blue.50}"
+  },
+  "color.exam.score-good": {
+    "type": "color",
+    "value": "#047857",
+    "ref": "{color.green.700}"
+  },
+  "color.exam.score-low": {
+    "type": "color",
+    "value": "#B91C1C",
+    "ref": "{color.red.700}"
   },
   "color.radio.bg-top": {
     "type": "color",

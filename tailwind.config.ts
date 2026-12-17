@@ -144,6 +144,16 @@ const config: Config = {
           'recording-ring': t('color.radio.recording-ring'),
           now: t('color.radio.now-playing'),
         },
+        /**
+         * KAZI-1695 (kazispace-ui Exam 0.17.2, Form mode "Past sets"): dark blue heading and set names, a light
+         * blue box per row, the correct count green or red against `min(3, total)`.
+         */
+        exam: {
+          'history-text': t('color.exam.history-text'),
+          'history-row-bg': t('color.exam.history-row-bg'),
+          'score-good': t('color.exam.score-good'),
+          'score-low': t('color.exam.score-low'),
+        },
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
