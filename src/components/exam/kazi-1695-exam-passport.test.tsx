@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
   profile: null as null | { display_level: number },
   status: 'empty' as string,
-  abilityProps: [] as Array<{ spaceId?: string }>,
+  abilityProps: [] as Array<{ spaceId?: string; variant?: string }>,
   assets: {
     items: [] as Array<{ asset_id: string; display_name: string; subtitle?: string | null; is_current: boolean }>,
     isLoading: false,
@@ -53,7 +53,7 @@ vi.mock('@/components/english/epp-passport-home', () => ({
   ),
 }));
 vi.mock('@/components/spaces/panels/english-ability-section', () => ({
-  EnglishAbilitySection: (props: { spaceId?: string }) => {
+  EnglishAbilitySection: (props: { spaceId?: string; variant?: string }) => {
     state.abilityProps.push(props);
     return <div data-testid="ability" />;
   },
@@ -94,6 +94,8 @@ describe('Exam passport mode', () => {
     expect(container.querySelector('[data-testid="ability"]')).not.toBeNull();
     // Read-only: no space to send 「练这个」 into.
     expect(state.abilityProps.at(-1)?.spaceId).toBeUndefined();
+    // Compact (Exam 0.17.3): what that variant shows is pinned in kazi-1695-ability-passport-variant.test.tsx.
+    expect(state.abilityProps.at(-1)?.variant).toBe('passport');
     expect(container.textContent).not.toContain('exam.passport.empty');
   });
 
@@ -145,6 +147,8 @@ describe('Exam passport mode', () => {
 
     state.assets = { ...state.assets, error: 'boom' };
     render();
+    // The server's raw message is not shown (review R1 on #380).
+    expect(container.textContent).not.toContain('boom');
     const retry = container.querySelector('[data-testid="exam-passport-reports-error"] button') as HTMLButtonElement;
     expect(retry.textContent).toBe('common.tryAgain');
     act(() => retry.click());

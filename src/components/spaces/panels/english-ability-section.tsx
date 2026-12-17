@@ -32,6 +32,13 @@ interface EnglishAbilitySectionProps {
    * section is read-only there — no practice buttons, no refresh on a Space's grading.
    */
   spaceId?: string;
+  /**
+   * KAZI-1695 (kazispace-ui Exam 0.17.3, "Ability"): `passport` is Exam's Passport mode, read-only and compact —
+   * overall, writing and speaking (current, latest, dimensions), the weakest points (name · mastery · attempts).
+   * No trend, no "last N" range, no trend line and no skill-area prefix; Try again is `common.tryAgain`.
+   * The English Space's panel (`panel`, the default) keeps all of them.
+   */
+  variant?: 'panel' | 'passport';
 }
 
 /**
@@ -40,9 +47,11 @@ interface EnglishAbilitySectionProps {
  * passive — it mounts only when the user opens the panel, never auto-opens after
  * grading, never writes into the chat. Gate off / no route ⇒ renders nothing.
  */
-export function EnglishAbilitySection({ spaceId }: EnglishAbilitySectionProps) {
+export function EnglishAbilitySection({ spaceId, variant = 'panel' }: EnglishAbilitySectionProps) {
   const t = useTranslations('english.ability');
   const tStates = useTranslations('states');
+  const tCommon = useTranslations('common');
+  const compact = variant === 'passport';
   const refreshKey = useSpaceStore((s) =>
     spaceId ? latestGradingMessageId(s.getSpaceSlice(spaceId).messages) : null
   );
@@ -68,22 +77,30 @@ export function EnglishAbilitySection({ spaceId }: EnglishAbilitySectionProps) {
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <p className="text-sm text-red-600">{t('error')}</p>
           <Button size="sm" variant="outline" onClick={() => void refetch()}>
-            {tStates('retry')}
+            {compact ? tCommon('tryAgain') : tStates('retry')}
           </Button>
         </div>
       ) : null}
 
-      {state.kind === 'ready' ? <AbilityBody ability={state.ability} spaceId={spaceId} /> : null}
+      {state.kind === 'ready' ? <AbilityBody ability={state.ability} spaceId={spaceId} compact={compact} /> : null}
     </section>
   );
 }
 
-function AbilityBody({ ability, spaceId }: { ability: EnglishAbility; spaceId?: string }) {
+function AbilityBody({
+  ability,
+  spaceId,
+  compact,
+}: {
+  ability: EnglishAbility;
+  spaceId?: string;
+  compact: boolean;
+}) {
   const t = useTranslations('english.ability');
   const hasAny = MODALITY_ORDER.some((m) => ability.modalities[m]);
   // KAZI-1083: mastery comes from practice evidence, not scores — a grammar-only learner has
   // weak tags and no score yet, so the block shows in the score cold start too.
-  const weak = <WeakTags weak={ability.weak_tags} spaceId={spaceId} />;
+  const weak = <WeakTags weak={ability.weak_tags} spaceId={spaceId} compact={compact} />;
 
   if (ability.overall == null && !hasAny) {
     // Cold start (AC-P3): copy only — ⛔ no placement-test entry.
@@ -105,7 +122,7 @@ function AbilityBody({ ability, spaceId }: { ability: EnglishAbility; spaceId?: 
         </span>
       </div>
       {MODALITY_ORDER.map((m) => (
-        <ModalityCard key={m} id={m} modality={ability.modalities[m] ?? null} />
+        <ModalityCard key={m} id={m} modality={ability.modalities[m] ?? null} compact={compact} />
       ))}
       {weak}
     </div>
@@ -121,9 +138,11 @@ function AbilityBody({ ability, spaceId }: { ability: EnglishAbility; spaceId?: 
 function WeakTags({
   weak,
   spaceId,
+  compact,
 }: {
   weak: EnglishAbilityWeakTag[] | null | undefined;
   spaceId?: string;
+  compact: boolean;
 }) {
   const t = useTranslations('english.ability.weak');
   const locale = useLocale();
@@ -148,7 +167,7 @@ function WeakTags({
           {weak.map((w) => {
             const name = localizedText(w.label, locale) || w.tag;
             const percent = masteryPercent(w.p_mastery);
-            const area = tArea.has(w.skill_area) ? tArea(w.skill_area) : null;
+            const area = !compact && tArea.has(w.skill_area) ? tArea(w.skill_area) : null;
             return (
               <li key={w.tag} className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between gap-3">
@@ -195,9 +214,11 @@ function WeakTags({
 function ModalityCard({
   id,
   modality,
+  compact,
 }: {
   id: EnglishAbilityModalityId;
   modality: EnglishAbilityModality | null;
+  compact: boolean;
 }) {
   const t = useTranslations('english.ability');
   const tEnvelope = useTranslations('english.envelope');
@@ -215,7 +236,7 @@ function ModalityCard({
     );
   }
 
-  const trend = trendLabel(tEnvelope, modality.trend);
+  const trend = compact ? null : trendLabel(tEnvelope, modality.trend);
   const latest = latestPoint(modality);
 
   return (
@@ -234,7 +255,7 @@ function ModalityCard({
             <dd className="font-medium text-gray-800">{trend}</dd>
           </div>
         ) : null}
-        {showsWindow(modality) ? (
+        {!compact && showsWindow(modality) ? (
           <div className="flex justify-between gap-2">
             <dt>{tEnvelope('progressWindow', { count: modality.window.n })}</dt>
             <dd className="font-medium tabular-nums text-gray-800">
@@ -274,7 +295,7 @@ function ModalityCard({
         </div>
       ) : null}
 
-      <Sparkline modality={modality} label={t('trendLine', { name })} />
+      {compact ? null : <Sparkline modality={modality} label={t('trendLine', { name })} />}
     </section>
   );
 }

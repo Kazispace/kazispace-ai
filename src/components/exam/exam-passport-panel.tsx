@@ -16,9 +16,10 @@ import { WORKSPACE_ASSET_HUB_SCOPE } from '@/lib/workspace-assets-constants';
  *
  * The English passport moved here from Studio, which no longer shows it. Same readings, read-only, same order:
  * - the passport level and its dimensions, when the user has one (else `exam.passport.empty`);
- * - the ability measured from practice: no 「练这个」 here, practice buttons stay in Chat and Level Sprint;
+ * - the ability measured from practice, compact and read-only (`variant="passport"`, Exam 0.17.3 "Ability"): no
+ *   「练这个」, trend, "last N" range, trend line or skill-area prefix; practice buttons stay in Chat and Level Sprint;
  * - the user's English reports (the current English objects, labelled `studio.objects.english`), each opening
- *   in Studio, where the object lives; not shown when there are none, an inline Try again when they fail to load;
+ *   in Studio, where the object lives; not shown when there are none, Try again in their place when they fail to load;
  * - one action, `exam.passport.practise`, which switches Exam to Chat mode, where practice happens.
  * It reads the same data Studio's section read; nothing new is asked of the server.
  * ❌ Former (KAZI-1171): `StudioPassport` in Studio, whose action linked to the English space.
@@ -44,7 +45,7 @@ export function ExamPassportPanel({
           {t('empty')}
         </p>
       ) : null}
-      {authenticated ? <EnglishAbilitySection /> : null}
+      {authenticated ? <EnglishAbilitySection variant="passport" /> : null}
       {authenticated ? <EnglishReports /> : null}
       <button
         type="button"
@@ -80,8 +81,7 @@ function EnglishReports() {
   if (error) {
     return (
       <p data-testid="exam-passport-reports-error" className="text-sm text-workspace-secondary">
-        {/* The raw message, as Studio's English grid shows it (CareerAssetSubcategory). */}
-        <span className="mr-2">{error}</span>
+        {/* Only Try again in the part's place (Exam 0.17 "States"); the server's raw message is not shown. */}
         <button
           type="button"
           onClick={() => void refresh()}
