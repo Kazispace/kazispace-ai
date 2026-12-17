@@ -183,7 +183,7 @@
 		"proAnnualName": "PRO 年度版",
 		"savePercentage": "节省 40%",
 		"billedAnnually": "按年计费",
-		"proFeature1": "无限次微练习",
+		"proFeature1": "无限次等级速炼",
 		"proFeature2": "针对你的考试的适应性练习",
 		"proFeature3": "写作和口语即时反馈",
 		"proFeature4": "持续更新的英语护照",
@@ -673,7 +673,7 @@
 			"description": "挑你觉得最难的一项，做一组短练习。"
 		},
 		"continue_practice": {
-			"title": "继续今天的微练习",
+			"title": "继续今天的等级速炼",
 			"description": "花几分钟，保持练习节奏。"
 		},
 		"return_to_practice": {
@@ -857,7 +857,6 @@
 			"draftReplaced": "已替换你之前输入的内容"
 		},
 		"sections": {
-			"passport": "英语护照",
 			"radio": "个人电台",
 			"classroom": "我的教室"
 		},
@@ -870,10 +869,6 @@
 			"generationFailed": "生成失败",
 			"signInRequired": "登录后查看你做出的内容"
 		},
-		"passport": {
-			"empty": "还没有英语护照等级。去英语空间练习，你的英语能力会记录在这里。",
-			"openSpace": "去英语空间练习"
-		},
 		"preview": {
 			"loading": "加载预览…",
 			"unavailable": "暂无法预览。",
@@ -884,7 +879,7 @@
 	"home": {
 		"meta": {
 			"title": "KaziSpace — 你的 AI 英语学习伙伴",
-			"description": "微练习，难度随你调整，答完马上有反馈。备考剑桥英语、雅思、高考英语、四六级和考研英语。"
+			"description": "等级速炼，难度随你调整，答完马上有反馈。备考剑桥英语、雅思、高考英语、四六级和考研英语。"
 		},
 		"nav": {
 			"features": "产品特色",
@@ -898,7 +893,7 @@
 			"title": "每天几分钟，英语真进步",
 			"body": "你的 AI 英语学习伙伴。每次几分钟，练你最需要的。",
 			"imageAlt": "虚拟英语老师在手机上陪学习者练习",
-			"eyebrow": "微练习"
+			"eyebrow": "等级速炼"
 		},
 		"exams": {
 			"title": "支持的考试",
@@ -911,7 +906,7 @@
 		"features": {
 			"title": "产品特色",
 			"micro": {
-				"title": "微练习",
+				"title": "等级速炼",
 				"body": "几分钟一组，随时练"
 			},
 			"adaptive": {
@@ -967,7 +962,7 @@
 			"scan": "扫码打开"
 		},
 		"closing": {
-			"title": "从今天的微练习开始"
+			"title": "从今天的等级速炼开始"
 		},
 		"footer": {
 			"company": "公司",
@@ -1263,7 +1258,8 @@
 		"modes": "考试模式",
 		"mode": {
 			"chat": "对话",
-			"form": "微练习"
+			"form": "等级速炼",
+			"passport": "能力护照"
 		},
 		"form": {
 			"examsHeading": "考试",
@@ -1296,6 +1292,10 @@
 				"writing": "写作",
 				"speaking": "口语"
 			}
+		},
+		"passport": {
+			"empty": "还没有英语护照等级。在对话或等级速炼里练习，你的英语能力会记录在这里。",
+			"practise": "去对话里练习"
 		}
 	},
 	"messages": {

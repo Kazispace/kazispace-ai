@@ -54,13 +54,6 @@ vi.mock('@/lib/store', () => ({
   useUIStore: (select: (s: { showToast: typeof api.toast; requestComposerInsert: typeof api.insert }) => unknown) =>
     select({ showToast: api.toast, requestComposerInsert: api.insert }),
 }));
-// The passport section is loaded with next/dynamic (its own chunk); here it renders at once.
-vi.mock('next/dynamic', () => ({
-  default: () =>
-    function StudioPassportStub({ authenticated }: { authenticated: boolean }) {
-      return <div data-testid="studio-passport">{authenticated ? 'passport:in' : 'passport:out'}</div>;
-    },
-}));
 vi.mock('@/hooks/use-studio-get-started', () => ({
   useStudioGetStarted: () => state.start,
 }));
@@ -146,7 +139,8 @@ afterEach(() => {
   container.remove();
 });
 
-const SECTIONS = ['studio.sections.passport', 'studio.sections.classroom'];
+// KAZI-1695 (Studio 0.8): the passport moved to Exam ▸ Ability passport; Studio keeps English objects and My classroom.
+const SECTIONS = ['studio.objects.english', 'studio.sections.classroom'];
 const section = (key: string) =>
   Array.from(container.querySelectorAll('section')).find(
     (el) => el.querySelector(':scope > h2')?.textContent === key
@@ -161,8 +155,8 @@ describe('Studio', () => {
     };
     render();
     expect(headings()).toEqual(SECTIONS);
-    expect(section('studio.sections.passport')?.textContent).toContain('passport:in');
-    expect(section('studio.sections.passport')?.textContent).toContain('English report');
+    expect(container.querySelector('[data-testid="studio-passport"]')).toBeNull();
+    expect(section('studio.objects.english')?.textContent).toContain('English report');
     expect(container.textContent).not.toContain('Mock interview');
     expect(container.textContent).not.toContain('Data analyst — English');
   });
@@ -181,19 +175,18 @@ describe('Studio', () => {
   it('keeps a kind that only has older versions', () => {
     state.data = { english: { items: [], count: 0, history: 2 } };
     render();
-    expect(section('studio.sections.passport')?.textContent).toContain('studio.objects.english');
+    expect(section('studio.objects.english')).toBeTruthy();
   });
 
   it('keeps the lists while loading or signed out, so their own state shows', () => {
     state.loading = true;
     render();
-    expect(section('studio.sections.passport')?.textContent).toContain('studio.objects.english');
+    expect(section('studio.objects.english')).toBeTruthy();
 
     state.loading = false;
     state.authenticated = false;
     render();
     expect(container.textContent).toContain('studio.objects.signInRequired');
-    expect(section('studio.sections.passport')?.textContent).toContain('passport:out');
   });
 
   // ❌ Former (KAZI-1171): Job history linked the job recommendations. ✅ KAZI-1560: no job search.
@@ -359,17 +352,18 @@ describe('Studio', () => {
 
 // KAZI-1485 (Owen 2026-11-26, kazispace-ui D36, Studio 0.5): the Studio page has two sections,
 // English passport and My classroom. ❌ Former: the side rail (the default) added the radio. ✅ KAZI-1584 (D64): the
-// side rail is gone, so the hub is the Studio page only.
+// side rail is gone, so the hub is the Studio page only. ✅ KAZI-1695 (Studio 0.8): the passport moved to
+// Exam ▸ Ability passport, so the first section is English objects.
 describe('the Studio page (D36)', () => {
-  it('shows only English passport and My classroom, in that order', () => {
+  it('shows only English objects and My classroom, in that order (KAZI-1695: no passport)', () => {
     state.data = {
       resume: { items: [asset('resume', 'Data analyst — English')], count: 1, history: 0 },
       english: { items: [asset('english', 'English report')], count: 1, history: 0 },
       interview: { items: [asset('interview', 'Mock interview')], count: 1, history: 0 },
     };
     render();
-    expect(headings()).toEqual(['studio.sections.passport', 'studio.sections.classroom']);
-    expect(section('studio.sections.passport')?.textContent).toContain('English report');
+    expect(headings()).toEqual(SECTIONS);
+    expect(section('studio.objects.english')?.textContent).toContain('English report');
     expect(container.textContent).not.toContain('Data analyst — English');
     expect(container.textContent).not.toContain('Mock interview');
     expect(container.querySelector('[data-testid="studio-classroom"]')?.textContent).toBe('studio.comingSoon');

@@ -75,13 +75,40 @@ function Harness() {
 const render = () => act(() => root.render(<Harness />));
 
 describe('Exam modes', () => {
-  it('starts in Chat, a tab list of Chat then Form', () => {
+  it('starts in Chat, a tab list of Chat, Level Sprint, then Ability passport (KAZI-1695, D67)', () => {
     render();
     const tabs = Array.from(host.querySelectorAll('[role="tab"]'));
     expect(host.querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe('exam.modes');
-    expect(tabs.map((t) => t.textContent)).toEqual(['exam.mode.chat', 'exam.mode.form']);
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false']);
-    expect(tabs.map((t) => t.getAttribute('aria-controls'))).toEqual(['p-chat', 'p-form']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['exam.mode.chat', 'exam.mode.form', 'exam.mode.passport']);
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+    expect(tabs.map((t) => t.getAttribute('aria-controls'))).toEqual(['p-chat', 'p-form', 'p-passport']);
+  });
+
+  it('remembers Passport mode too, and an unknown stored value means Chat', () => {
+    render();
+    act(() => q('exam-mode-passport')!.click());
+    expect(localStorage.getItem(EXAM_MODE_STORAGE_KEY)).toBe('passport');
+    act(() => root.unmount());
+    root = createRoot(host);
+    render();
+    expect(q('mode')?.textContent).toBe('passport');
+    act(() => root.unmount());
+    localStorage.setItem(EXAM_MODE_STORAGE_KEY, 'radio');
+    root = createRoot(host);
+    render();
+    expect(q('mode')?.textContent).toBe('chat');
+  });
+
+  it('ArrowLeft goes back, ArrowRight forward, wrapping at the ends', () => {
+    render();
+    act(() => {
+      q('exam-mode-chat')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    });
+    expect(q('exam-mode-passport')?.getAttribute('aria-selected')).toBe('true');
+    act(() => {
+      q('exam-mode-passport')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    });
+    expect(q('exam-mode-form')?.getAttribute('aria-selected')).toBe('true');
   });
 
   it('remembers the mode used last', () => {

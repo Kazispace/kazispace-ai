@@ -87,7 +87,7 @@ describe('the Studio asset hub', () => {
         </QueryClientProvider>
       );
     });
-    expect(headings()).toEqual(['studio.sections.passport', 'studio.sections.classroom']);
+    expect(headings()).toEqual(['studio.objects.english', 'studio.sections.classroom']);
     const text = host.textContent ?? '';
     expect(text).not.toContain('studio.sections.jobHistory');
     expect(text).not.toContain('studio.viewJobs');

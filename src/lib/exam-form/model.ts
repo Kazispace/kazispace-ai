@@ -102,6 +102,18 @@ export function formResultLabel(result: FormResult | null | undefined): string |
   return `${result.score.toFixed(2)} / ${max}`;
 }
 
+/**
+ * Past sets' score colour (KAZI-1695, kazispace-ui Exam 0.17.2): the correct count is green at 3 or more, red below;
+ * in a set of fewer than 3 questions a full score is green, so the threshold is `min(3, total)` ("Keep min 3 rule",
+ * the person directing the session, 2026-12-17). Only `kind` `score` is coloured: `null` for writing and speaking.
+ */
+export const GOOD_SCORE_MIN = 3;
+
+export function scoreTone(result: FormResult | null | undefined): 'good' | 'low' | null {
+  if (!result || result.kind !== 'score') return null;
+  return result.correct >= Math.min(GOOD_SCORE_MIN, result.total) ? 'good' : 'low';
+}
+
 /** First level, in the server's order; the Cambridge levels are one group where the first of them appears. */
 export interface ExamGroup {
   id: string;

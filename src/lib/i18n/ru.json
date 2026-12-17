@@ -170,7 +170,7 @@
 		"proAnnualName": "PRO Ежегодно",
 		"savePercentage": "Скидка 40%",
 		"billedAnnually": "Списание раз в год",
-		"proFeature1": "Неограниченная микропрактика",
+		"proFeature1": "Безлимитный Level Sprint",
 		"proFeature2": "Адаптивная практика под ваш экзамен",
 		"proFeature3": "Мгновенная обратная связь по письму и устной речи",
 		"proFeature4": "Ваш английский паспорт, всегда актуальный",
@@ -451,7 +451,7 @@
 			"description": "Выберите самый трудный для вас навык и выполните короткий набор."
 		},
 		"continue_practice": {
-			"title": "Продолжите сегодняшнюю микропрактику",
+			"title": "Continue today's Level Sprint",
 			"description": "Несколько минут — и ритм сохранён."
 		},
 		"return_to_practice": {
@@ -665,7 +665,7 @@
 	"home": {
 		"meta": {
 			"title": "KaziSpace — ваш AI-партнёр для изучения английского",
-			"description": "Микропрактика, которая подстраивается под вас, с мгновенной обратной связью. Для Cambridge English, IELTS, гаокао, CET-4 и CET-6 и вступительного экзамена в магистратуру Китая."
+			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
 		},
 		"nav": {
 			"features": "Возможности",
@@ -679,7 +679,7 @@
 			"title": "Несколько минут в день. Настоящий прогресс в английском.",
 			"body": "Ваш AI-партнёр для изучения английского. Несколько минут — и именно то, что вам нужно.",
 			"imageAlt": "Виртуальный преподаватель английского помогает учащемуся заниматься в телефоне",
-			"eyebrow": "Микропрактика"
+			"eyebrow": "Level Sprint"
 		},
 		"exams": {
 			"title": "Экзамены",
@@ -692,7 +692,7 @@
 		"features": {
 			"title": "Почему это работает",
 			"micro": {
-				"title": "Микропрактика",
+				"title": "Level Sprint",
 				"body": "Несколько минут, в любое время."
 			},
 			"adaptive": {
@@ -748,7 +748,7 @@
 			"scan": "Отсканируйте, чтобы открыть"
 		},
 		"closing": {
-			"title": "Начните сегодняшнюю микропрактику"
+			"title": "Start today's Level Sprint"
 		},
 		"footer": {
 			"company": "Компания",
@@ -764,7 +764,12 @@
 		"modes": "Режим экзамена",
 		"mode": {
 			"chat": "Чат",
-			"form": "Микропрактика"
+			"form": "Level Sprint",
+			"passport": "Ability passport"
+		},
+		"passport": {
+			"empty": "No English passport level yet. Practise in Chat or Level Sprint and your ability is recorded here.",
+			"practise": "Practise in Chat"
 		}
 	},
 	"messages": {

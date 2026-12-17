@@ -149,7 +149,7 @@
 		"proAnnualName": "Yillik PRO",
 		"savePercentage": "Tejamkorlik 40%",
 		"billedAnnually": "Yiliga bir marta yechish",
-		"proFeature1": "Cheksiz mikromashq",
+		"proFeature1": "Cheksiz Level Sprint",
 		"proFeature2": "Imtihoningiz uchun moslashuvchan mashq",
 		"proFeature3": "Yozuv va nutq bo'yicha darhol fikr-mulohaza",
 		"proFeature4": "Doim yangilanib turadigan ingliz tili pasportingiz",
@@ -380,7 +380,7 @@
 			"description": "O'zingizga eng qiyin ko'nikmani tanlang va qisqa to'plamni bajaring."
 		},
 		"continue_practice": {
-			"title": "Bugungi mikromashqni davom ettiring",
+			"title": "Continue today's Level Sprint",
 			"description": "Bir necha daqiqa — va mashq ritmi saqlanadi."
 		},
 		"return_to_practice": {
@@ -557,7 +557,7 @@
 	"home": {
 		"meta": {
 			"title": "KaziSpace — ingliz tilini o'rganishda AI hamrohingiz",
-			"description": "Sizga moslashadigan mikromashqlar va darhol fikr-mulohaza. Cambridge English, IELTS, Gaokao, CET-4 va CET-6 hamda Xitoy magistraturasiga kirish imtihoniga tayyorgarlik."
+			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
 		},
 		"nav": {
 			"features": "Imkoniyatlar",
@@ -571,7 +571,7 @@
 			"title": "Kuniga bir necha daqiqa. Ingliz tilida haqiqiy o'sish.",
 			"body": "Ingliz tilini o'rganishda AI hamrohingiz. Bir necha daqiqadan, eng kerakli mavzuda.",
 			"imageAlt": "Virtual ingliz tili o'qituvchisi telefonda o'quvchiga mashq qilishda yordam bermoqda",
-			"eyebrow": "Mikromashq"
+			"eyebrow": "Level Sprint"
 		},
 		"exams": {
 			"title": "Imtihonlar",
@@ -584,7 +584,7 @@
 		"features": {
 			"title": "Nega samarali",
 			"micro": {
-				"title": "Mikromashq",
+				"title": "Level Sprint",
 				"body": "Bir to'plamga bir necha daqiqa, istalgan vaqtda."
 			},
 			"adaptive": {
@@ -640,7 +640,7 @@
 			"scan": "Ochish uchun skanerlang"
 		},
 		"closing": {
-			"title": "Bugungi mikromashqni boshlang"
+			"title": "Start today's Level Sprint"
 		},
 		"footer": {
 			"company": "Kompaniya",
@@ -656,7 +656,12 @@
 		"modes": "Imtihon rejimi",
 		"mode": {
 			"chat": "Chat",
-			"form": "Mikromashq"
+			"form": "Level Sprint",
+			"passport": "Ability passport"
+		},
+		"passport": {
+			"empty": "No English passport level yet. Practise in Chat or Level Sprint and your ability is recorded here.",
+			"practise": "Practise in Chat"
 		}
 	},
 	"messages": {

@@ -1,8 +1,9 @@
 /**
  * @vitest-environment jsdom
  *
- * KAZI-1171 — Studio「英语护照」: the passport card when the user has one, the ability from
- * practice (read-only), and one link to the English Space. ⛔ No link to `/english`.
+ * KAZI-1695 — Exam's third tab, 「能力护照」 / "Ability passport" (kazispace-ui Exam 0.17 "Passport mode", D67).
+ * The English passport moved here from Studio (❌ Former: `StudioPassport`, KAZI-1171). Same readings, read-only;
+ * one action, which switches Exam to Chat (practice buttons stay in Chat and Level Sprint).
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -16,13 +17,6 @@ const state = vi.hoisted(() => ({
 
 vi.mock('next-intl', () => ({
   useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
-}));
-vi.mock('next/link', () => ({
-  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
 }));
 vi.mock('@/lib/constants', async (orig) => ({
   ...(await orig<typeof import('@/lib/constants')>()),
@@ -43,10 +37,11 @@ vi.mock('@/components/spaces/panels/english-ability-section', () => ({
   },
 }));
 
-import { StudioPassport } from '@/components/workspace/studio-passport';
+import { ExamPassportPanel } from '@/components/exam/exam-passport-panel';
 
 let container: HTMLDivElement;
 let root: Root;
+const onPractise = vi.fn();
 
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -56,6 +51,7 @@ beforeEach(() => {
   state.profile = null;
   state.status = 'empty';
   state.abilityProps = [];
+  onPractise.mockReset();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -63,33 +59,34 @@ afterEach(() => {
 });
 
 const render = (authenticated = true) =>
-  act(() => root.render(<StudioPassport locale="zh" authenticated={authenticated} />));
+  act(() => root.render(<ExamPassportPanel authenticated={authenticated} onPractise={onPractise} />));
 
-describe('Studio passport', () => {
+describe('Exam passport mode', () => {
   it('shows the passport card and the read-only ability when the user has a passport', () => {
     state.profile = { display_level: 3 };
     state.status = 'ready';
     render();
     expect(container.querySelector('[data-testid="passport-card"]')?.textContent).toBe('L3');
     expect(container.querySelector('[data-testid="ability"]')).not.toBeNull();
-    // Read-only: no Space to send 「练这个」 into.
+    // Read-only: no space to send 「练这个」 into.
     expect(state.abilityProps.at(-1)?.spaceId).toBeUndefined();
-    expect(container.textContent).not.toContain('studio.passport.empty');
+    expect(container.textContent).not.toContain('exam.passport.empty');
   });
 
-  it('says there is no level yet when the user has none', () => {
+  it('says there is no level yet when the user has none, with the ability still shown', () => {
     render();
     expect(container.querySelector('[data-testid="passport-card"]')).toBeNull();
-    expect(container.textContent).toContain('studio.passport.empty');
+    expect(container.textContent).toContain('exam.passport.empty');
+    expect(container.querySelector('[data-testid="ability"]')).not.toBeNull();
   });
 
-  it('links the English Space, never /english', () => {
-    vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
+  it('its one action switches to Chat, and links nowhere', () => {
     render();
-    vi.unstubAllEnvs();
-    const link = container.querySelector('[data-testid="studio-passport-open-space"]');
-    expect(link?.getAttribute('href')).toBe('/zh/spaces?template=ielts_prep');
-    expect(container.innerHTML).not.toMatch(/\/english\b/);
+    const button = container.querySelector('[data-testid="exam-passport-practise"]') as HTMLButtonElement;
+    expect(button.textContent).toBe('exam.passport.practise');
+    expect(container.querySelector('a')).toBeNull();
+    act(() => button.click());
+    expect(onPractise).toHaveBeenCalledTimes(1);
   });
 
   it('does not ask for the ability signed out', () => {

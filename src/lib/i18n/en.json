@@ -183,7 +183,7 @@
 		"proAnnualName": "PRO Annual",
 		"savePercentage": "Save 40%",
 		"billedAnnually": "Billed annually",
-		"proFeature1": "Unlimited micro practice",
+		"proFeature1": "Unlimited Level Sprint",
 		"proFeature2": "Adaptive practice for your exam",
 		"proFeature3": "Instant feedback on writing and speaking",
 		"proFeature4": "Your English passport, kept up to date",
@@ -680,7 +680,7 @@
 			"description": "Choose the skill you find hardest and do a short set."
 		},
 		"continue_practice": {
-			"title": "Continue today's micro practice",
+			"title": "Continue today's Level Sprint",
 			"description": "A few minutes keeps your rhythm going."
 		},
 		"return_to_practice": {
@@ -951,7 +951,6 @@
 			"draftReplaced": "Your draft was replaced"
 		},
 		"sections": {
-			"passport": "English passport",
 			"radio": "Personal radio",
 			"classroom": "My classroom"
 		},
@@ -964,10 +963,6 @@
 			"generationFailed": "Generation failed",
 			"signInRequired": "Sign in to see what you've made."
 		},
-		"passport": {
-			"empty": "No English passport level yet. Practise in your English space and your ability is recorded here.",
-			"openSpace": "Practise in my English space"
-		},
 		"preview": {
 			"loading": "Loading preview…",
 			"unavailable": "There's no preview for this.",
@@ -978,7 +973,7 @@
 	"home": {
 		"meta": {
 			"title": "KaziSpace — your AI partner for learning English",
-			"description": "Micro practice that adapts to you, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
 		},
 		"nav": {
 			"features": "Features",
@@ -992,7 +987,7 @@
 			"title": "A few minutes a day. Real progress in English.",
 			"body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
 			"imageAlt": "A virtual English tutor helping a learner practise on their phone",
-			"eyebrow": "Micro practice"
+			"eyebrow": "Level Sprint"
 		},
 		"exams": {
 			"title": "Exams",
@@ -1005,7 +1000,7 @@
 		"features": {
 			"title": "Why it works",
 			"micro": {
-				"title": "Micro practice",
+				"title": "Level Sprint",
 				"body": "Minutes a set, any time."
 			},
 			"adaptive": {
@@ -1061,7 +1056,7 @@
 			"scan": "Scan to open"
 		},
 		"closing": {
-			"title": "Start today's micro practice"
+			"title": "Start today's Level Sprint"
 		},
 		"footer": {
 			"company": "Company",
@@ -1357,7 +1352,8 @@
 		"modes": "Exam mode",
 		"mode": {
 			"chat": "Chat",
-			"form": "Micro practice"
+			"form": "Level Sprint",
+			"passport": "Ability passport"
 		},
 		"form": {
 			"examsHeading": "Exams",
@@ -1390,6 +1386,10 @@
 				"writing": "Writing",
 				"speaking": "Speaking"
 			}
+		},
+		"passport": {
+			"empty": "No English passport level yet. Practise in Chat or Level Sprint and your ability is recorded here.",
+			"practise": "Practise in Chat"
 		}
 	},
 	"messages": {

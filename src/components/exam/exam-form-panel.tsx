@@ -17,12 +17,14 @@ import {
   isAnswerForm,
   presetTurn,
   formResultLabel,
+  scoreTone,
   problemTypesFor,
   shownExams,
   readCurrentSet,
   setName,
   writeCurrentSet,
   type CurrentSet,
+  type FormResult,
   type ProblemType,
 } from '@/lib/exam-form/model';
 import { createSpace, deleteSpace, getSpace, sendSpaceTurn } from '@/lib/spaces-api';
@@ -289,23 +291,22 @@ function FormHome({
 
       {history.length > 0 ? (
         <section aria-label={t('historyHeading')} data-testid="exam-form-history">
-          <h2 className="mb-2 text-sm font-semibold text-workspace-text">{t('historyHeading')}</h2>
-          <ul className="divide-y divide-workspace-border rounded-xl bg-white shadow-sm">
+          {/* KAZI-1695 (kazispace-ui Exam 0.17.2, "Past sets" look): heading and set names in one dark blue, each row
+              a light blue box; the correct count green or red against min(3, total), " / total" in the primary text
+              colour; a writing or speaking score is not coloured. */}
+          <h2 className="mb-2 text-sm font-semibold text-exam-history-text">{t('historyHeading')}</h2>
+          <ul className="flex flex-col gap-2">
             {history.map((s) => (
               <li key={s.id}>
                 <button
                   type="button"
                   onClick={() => onOpenHistory(s)}
-                  className="w-full px-4 py-3 text-left text-sm text-workspace-text hover:bg-workspace-hover"
+                  className="w-full rounded-xl bg-exam-history-row-bg px-4 py-3 text-left text-sm text-exam-history-text hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   data-testid="exam-form-history-row"
                 >
                   <span className="flex items-center justify-between gap-3">
                     <span>{s.name}</span>
-                    {formResultLabel(s.form_result) ? (
-                      <span className="shrink-0 tabular-nums text-workspace-secondary" data-testid="exam-form-history-score">
-                        {formResultLabel(s.form_result)}
-                      </span>
-                    ) : null}
+                    <HistoryScore result={s.form_result} />
                   </span>
                 </button>
               </li>
@@ -314,6 +315,31 @@ function FormHome({
         </section>
       ) : null}
     </div>
+  );
+}
+
+function HistoryScore({ result }: { result: FormResult | null }) {
+  const label = formResultLabel(result);
+  if (!result || !label) return null;
+  const tone = scoreTone(result);
+  if (result.kind !== 'score' || !tone) {
+    return (
+      <span className="shrink-0 tabular-nums text-workspace-text" data-testid="exam-form-history-score">
+        {label}
+      </span>
+    );
+  }
+  return (
+    <span className="shrink-0 tabular-nums text-workspace-text" data-testid="exam-form-history-score">
+      <span
+        data-testid="exam-form-history-correct"
+        data-tone={tone}
+        className={cn('font-semibold', tone === 'good' ? 'text-exam-score-good' : 'text-exam-score-low')}
+      >
+        {result.correct}
+      </span>
+      {` / ${result.total}`}
+    </span>
   );
 }
 

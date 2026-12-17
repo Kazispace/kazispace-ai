@@ -1,17 +1,22 @@
 /**
- * Exam's two modes (kazispace-ui Exam 0.1.1, D36; KAZI-1485): Chat is the English Space's
- * conversation, Form picks questions on a page. Chat the first time; after that, the mode the
- * user used last. Remembered per browser only: a lost value just means Chat again.
+ * Exam's modes (kazispace-ui Exam 0.1.1, D36; KAZI-1485): Chat is the English Space's
+ * conversation, Form (「等级速炼」 / Level Sprint, D66) picks questions on a page, and since Exam 0.17
+ * (D67, KAZI-1695) Passport (「能力护照」) shows the English passport, moved here from Studio.
+ * Chat the first time; after that, the mode the user used last. Remembered per browser only:
+ * a lost or unknown value just means Chat again.
  */
-export type ExamMode = 'chat' | 'form';
+export type ExamMode = 'chat' | 'form' | 'passport';
 
-export const EXAM_MODES: readonly ExamMode[] = ['chat', 'form'] as const;
+export const EXAM_MODES: readonly ExamMode[] = ['chat', 'form', 'passport'] as const;
+
+const isExamMode = (v: unknown): v is ExamMode => typeof v === 'string' && (EXAM_MODES as readonly string[]).includes(v);
 export const EXAM_MODE_STORAGE_KEY = 'kazi.exam.mode';
 
 export function readExamMode(): ExamMode {
   if (typeof window === 'undefined') return 'chat';
   try {
-    return window.localStorage.getItem(EXAM_MODE_STORAGE_KEY) === 'form' ? 'form' : 'chat';
+    const stored = window.localStorage.getItem(EXAM_MODE_STORAGE_KEY);
+    return isExamMode(stored) ? stored : 'chat';
   } catch {
     return 'chat';
   }
