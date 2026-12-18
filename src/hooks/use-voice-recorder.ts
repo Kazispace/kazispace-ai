@@ -3,11 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { micErrorKind, pickRecordingMime } from '@/lib/radio/voice';
 
 /**
- * Why the recorder could not start.
- * - `microphone_denied`: the user or the system refused the microphone.
- * - `recording_unsupported`: the microphone was granted, but this browser could not record (KAZI-1713).
- */
-/**
  * KAZI-1713: three different problems, three different words.
  * - `microphone_denied`: the person (or a site setting) refused the microphone.
  * - `microphone_unavailable`: allowed, but there is no microphone or another app holds it.
