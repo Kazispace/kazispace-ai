@@ -39,6 +39,8 @@ export interface RadioCaseSummary {
 export interface RadioCaseSeries {
   series_id: string;
   title: string;
+  /** The series' cover image, shown on each of its cases; `null` or missing ⇒ the story fallback cover. */
+  cover_url?: string | null;
   cases: RadioCaseSummary[];
 }
 

@@ -150,7 +150,16 @@ describe('a mystery case in the player', () => {
     await mount();
     expect(m.getCase).toHaveBeenCalledWith('home_01', null);
     expect(q('radio-title')?.textContent).toBe('The missing cake');
-    expect(q('radio-case-series')?.textContent).toContain('Small cases at home');
+    // The header of the other players: cover, title, and under it the series and the case's number.
+    expect(q('radio-now-playing-detail')?.textContent).toContain('Small cases at home');
+    expect(q('radio-now-playing-detail')?.textContent).toContain('radio.cases.caseNumber');
+    expect(q('radio-now-playing')?.querySelector('[data-kind="story"]')).not.toBeNull();
+    // Header, level switch, AI label, captions: in that order, the first three outside the scrolling part.
+    const order = ['radio-title', 'radio-case-levels', 'radio-aigc-label', 'radio-captions'].map((id) => q(id));
+    for (let i = 0; i + 1 < order.length; i++) {
+      if (order[i] && order[i + 1]) expect(order[i]!.compareDocumentPosition(order[i + 1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(q('radio-case-levels')).not.toBeNull();
     expect(qa('radio-case-levels').length).toBe(1);
     expect(q('radio-case-level-A2')?.getAttribute('aria-checked')).toBe('true');
     expect(q('radio-case-level-A1')?.getAttribute('aria-checked')).toBe('false');
@@ -394,6 +403,28 @@ describe('the wait after a line, and a line with no voice', () => {
 });
 
 describe('the AI label on a case', () => {
+  it("the header shows the series' cover from the radio home, with the AI badge where the region labels", async () => {
+    m.home.mockResolvedValue(
+      ok({
+        ...HOME,
+        availability: { ...HOME.availability, aigc_label: true },
+        case_series: [{ series_id: 'home', title: 'x', cover_url: 'https://e/series.png', cases: [] }],
+      })
+    );
+    await mount();
+    const head = q('radio-now-playing');
+    expect(head?.querySelector('img')?.getAttribute('src')).toBe('https://e/series.png');
+    expect(head?.querySelector('[data-testid="radio-cover-ai"]')).not.toBeNull();
+  });
+
+  it('no series cover on the home: the story fallback, no image and no badge', async () => {
+    await mount();
+    const head = q('radio-now-playing');
+    expect(head?.querySelector('img')).toBeNull();
+    expect(head?.querySelector('[data-kind="story"]')).not.toBeNull();
+    expect(head?.querySelector('[data-testid="radio-cover-ai"]')).toBeNull();
+  });
+
   it('where the home says to label: the line under the header, and the rhythm once before the first voiced line', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, availability: { ...HOME.availability, aigc_label: true } }));
     await mount();

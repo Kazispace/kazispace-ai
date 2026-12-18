@@ -351,7 +351,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
       {home.storylines ? <SerialSection locale={locale} storylines={home.storylines} started={home.continue_storylines ?? []} badge={badge} /> : null}
 
       {/* Mystery cases (KAZI-1705): only while the server lists some (`null` or empty: no section). */}
-      {home.case_series?.length ? <CaseSection locale={locale} series={home.case_series} /> : null}
+      {home.case_series?.length ? <CaseSection locale={locale} series={home.case_series} badge={badge} /> : null}
 
       {/* Mystery-case trial (KAZI-1686): pages outside the player, only where the build names their address. */}
       {trialUrl ? (
@@ -533,35 +533,40 @@ export function caseStatus(c: Pick<RadioCaseSummary, 'outcome' | 'in_progress'>)
 }
 
 /** Mystery cases on the radio home (KAZI-1705): by series, a card per case with its levels and where the listener is. */
-function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeries[] }) {
+function CaseSection({ locale, series, badge }: { locale: string; series: RadioCaseSeries[]; badge: CoverBadge }) {
   const t = useTranslations('radio');
   return (
     <Section title={t('cases.section')} testId="radio-home-cases">
       {series.map((s) => (
-        <div key={s.series_id} data-testid="radio-case-series-group" className="flex flex-col gap-2">
+        <div key={s.series_id} data-testid="radio-case-series-group" className="flex flex-col gap-3">
           <h3 className="text-sm font-medium text-radio-secondary">{s.title}</h3>
           {s.cases.map((c) => {
             const status = caseStatus(c);
             return (
+              // The card of the other sections: cover first, then the title and its tags. The whole card is the link.
               <Link
                 key={c.case_id}
                 href={radioCaseHref(locale, c.case_id)}
                 data-testid="radio-case-card"
                 data-status={status}
-                className="flex flex-col gap-2 rounded-xl bg-radio-surface p-4 hover:text-radio-progress"
+                className="flex gap-3 rounded-xl bg-radio-surface p-4 hover:text-radio-progress"
               >
-                <span className="text-xs text-radio-muted" data-testid="radio-case-number">
-                  {t('cases.caseNumber', { episode: c.episode })}
-                </span>
-                <span className="text-base font-semibold text-radio-text">{c.title}</span>
-                <span className="flex flex-wrap items-center gap-1">
-                  {c.levels.map((level) => (
-                    <Tag key={level}>{level}</Tag>
-                  ))}
-                  <span className="ml-1 text-xs text-radio-secondary" data-testid="radio-case-status">
-                    {t(`cases.status.${status}`)}
-                  </span>
-                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-radio-muted" data-testid="radio-case-number">
+                    {t('cases.caseNumber', { episode: c.episode })}
+                  </p>
+                  <h4 className="text-base font-semibold text-radio-text">{c.title}</h4>
+                  <p className="mt-2 flex flex-wrap gap-1">
+                    {c.levels.map((level) => (
+                      <Tag key={level}>{level}</Tag>
+                    ))}
+                    <span className="contents" data-testid="radio-case-status">
+                      <Tag>{t(`cases.status.${status}`)}</Tag>
+                    </span>
+                  </p>
+                </div>
+                {/* Its series' cover (one per series); none yet ⇒ the story fallback, which has no AI badge. */}
+                <RadioCover kind="story" size={64} src={s.cover_url ?? null} {...badge} className="order-first" />
               </Link>
             );
           })}

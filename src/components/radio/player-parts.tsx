@@ -386,6 +386,7 @@ export function PlayerShell({
   aigcLabel,
   nowPlaying,
   cover,
+  subhead,
 }: {
   back: React.ReactNode;
   title: string;
@@ -405,6 +406,8 @@ export function PlayerShell({
   nowPlaying?: ({ kind: RadioCoverKind; detail?: string | null } & ShellCover) | null;
   /** KAZI-1513: a cover beside the title on a screen that is not playing (a serial story's page). */
   cover?: ({ kind: RadioCoverKind } & ShellCover) | null;
+  /** A row that stays under the header and above the AI label, outside the scrolling part (a case's level switch). */
+  subhead?: React.ReactNode;
 }) {
   const head = nowPlaying ?? cover ?? null;
   return (
@@ -436,6 +439,7 @@ export function PlayerShell({
         </div>
         {action}
       </div>
+      {subhead ? <div className="mx-auto w-full max-w-content px-4 pb-2">{subhead}</div> : null}
       {aigcLabel ? (
         <p className="mx-auto w-full max-w-content px-4 pb-2 text-xs text-radio-muted" data-testid="radio-aigc-label">
           {aigcLabel}
