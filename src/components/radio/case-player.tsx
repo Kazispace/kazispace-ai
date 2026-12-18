@@ -179,6 +179,13 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
     [refresh]
   );
 
+  // The cards and the ending show under the captions: bring them into view when they appear.
+  const asked = useRef<HTMLDivElement | null>(null);
+  const askedKey = place && (place.phase === 'choosing' || place.phase === 'ended') ? `${loadKey}:${place.entry}:${place.phase}` : null;
+  useEffect(() => {
+    if (askedKey && typeof asked.current?.scrollIntoView === 'function') asked.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [askedKey]);
+
   const back = <BackLink tone="radio" href={radioHomeHref(locale)} label={tStudio('sections.radio')} />;
   const homeLink = (
     <Link href={radioHomeHref(locale)} className="rounded-lg border border-radio-surface-raised px-4 py-2 text-sm" data-testid="radio-case-home">
@@ -247,6 +254,36 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
       back={back}
       aigcLabel={aigcLabel}
       title={c.title}
+      // Header, level switch, AI label: in that order, and none of them scrolls away with the captions.
+      nowPlaying={{
+        kind: 'story',
+        src: null,
+        detail: [c.series_title, t('cases.caseNumber', { episode: c.episode })].filter(Boolean).join(' · '),
+      }}
+      subhead={
+        c.levels.length > 0 ? (
+            <div role="radiogroup" aria-label={t('cases.level')} className="flex flex-wrap gap-2" data-testid="radio-case-levels">
+              {c.levels.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  role="radio"
+                  aria-checked={level === c.level}
+                  aria-busy={switching === level}
+                  onClick={() => pickLevel(level)}
+                  data-testid={`radio-case-level-${level}`}
+                  className={
+                    level === c.level
+                      ? 'min-h-9 rounded-full bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-3 text-sm text-white ring-2 ring-radio-ring'
+                      : 'min-h-9 rounded-full border border-radio-surface-raised bg-radio-surface px-3 text-sm text-radio-text'
+                  }
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+        ) : null
+      }
       footer={
         <PlayerControls
           playing={player.playing}
@@ -260,35 +297,6 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
         />
       }
     >
-      <div className="mb-3 flex flex-col gap-2">
-        <p className="text-xs text-radio-muted" data-testid="radio-case-series">
-          {c.series_title ? `${c.series_title} · ` : ''}
-          {t('cases.caseNumber', { episode: c.episode })}
-        </p>
-        {c.levels.length > 0 ? (
-          <div role="radiogroup" aria-label={t('cases.level')} className="flex flex-wrap gap-2" data-testid="radio-case-levels">
-            {c.levels.map((level) => (
-              <button
-                key={level}
-                type="button"
-                role="radio"
-                aria-checked={level === c.level}
-                aria-busy={switching === level}
-                onClick={() => pickLevel(level)}
-                data-testid={`radio-case-level-${level}`}
-                className={
-                  level === c.level
-                    ? 'min-h-9 rounded-full bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-3 text-sm text-white ring-2 ring-radio-ring'
-                    : 'min-h-9 rounded-full border border-radio-surface-raised bg-radio-surface px-3 text-sm text-radio-text'
-                }
-              >
-                {level}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-
       {!place && c.resume ? (
         <div role="group" aria-label={t('cases.resume.question')} className="flex flex-col gap-3 rounded-xl bg-radio-surface p-4" data-testid="radio-case-resume">
           <p className="text-sm text-radio-text">{t('cases.resume.question')}</p>
@@ -317,6 +325,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
 
       {choosing ? (
         <div
+          ref={asked}
           className={cn('mt-4 flex flex-col gap-2', accusing ? 'rounded-xl border-2 border-radio-ring p-3' : null)}
           data-testid="radio-choices"
           data-kind={choosing.type}
@@ -347,7 +356,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
       ) : null}
 
       {ended ? (
-        <div className="mt-6 flex flex-col items-center gap-3 rounded-xl bg-radio-surface p-4 text-center" data-testid="radio-case-ending" data-ending={ended.ending ?? 'none'}>
+        <div ref={asked} className="mt-6 flex flex-col items-center gap-3 rounded-xl bg-radio-surface p-4 text-center" data-testid="radio-case-ending" data-ending={ended.ending ?? 'none'}>
           {ended.ending ? <p className="text-base font-semibold text-radio-text">{t(`cases.ending.${ended.ending}`)}</p> : null}
           <div className="flex flex-wrap justify-center gap-3">
             <button

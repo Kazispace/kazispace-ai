@@ -150,7 +150,16 @@ describe('a mystery case in the player', () => {
     await mount();
     expect(m.getCase).toHaveBeenCalledWith('home_01', null);
     expect(q('radio-title')?.textContent).toBe('The missing cake');
-    expect(q('radio-case-series')?.textContent).toContain('Small cases at home');
+    // The header of the other players: cover, title, and under it the series and the case's number.
+    expect(q('radio-now-playing-detail')?.textContent).toContain('Small cases at home');
+    expect(q('radio-now-playing-detail')?.textContent).toContain('radio.cases.caseNumber');
+    expect(q('radio-now-playing')?.querySelector('[data-kind="story"]')).not.toBeNull();
+    // Header, level switch, AI label, captions: in that order, the first three outside the scrolling part.
+    const order = ['radio-title', 'radio-case-levels', 'radio-aigc-label', 'radio-captions'].map((id) => q(id));
+    for (let i = 0; i + 1 < order.length; i++) {
+      if (order[i] && order[i + 1]) expect(order[i]!.compareDocumentPosition(order[i + 1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(q('radio-case-levels')).not.toBeNull();
     expect(qa('radio-case-levels').length).toBe(1);
     expect(q('radio-case-level-A2')?.getAttribute('aria-checked')).toBe('true');
     expect(q('radio-case-level-A1')?.getAttribute('aria-checked')).toBe('false');

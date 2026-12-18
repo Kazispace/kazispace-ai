@@ -538,30 +538,35 @@ function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeri
   return (
     <Section title={t('cases.section')} testId="radio-home-cases">
       {series.map((s) => (
-        <div key={s.series_id} data-testid="radio-case-series-group" className="flex flex-col gap-2">
+        <div key={s.series_id} data-testid="radio-case-series-group" className="flex flex-col gap-3">
           <h3 className="text-sm font-medium text-radio-secondary">{s.title}</h3>
           {s.cases.map((c) => {
             const status = caseStatus(c);
             return (
+              // The card of the other sections: cover first, then the title and its tags. The whole card is the link.
               <Link
                 key={c.case_id}
                 href={radioCaseHref(locale, c.case_id)}
                 data-testid="radio-case-card"
                 data-status={status}
-                className="flex flex-col gap-2 rounded-xl bg-radio-surface p-4 hover:text-radio-progress"
+                className="flex gap-3 rounded-xl bg-radio-surface p-4 hover:text-radio-progress"
               >
-                <span className="text-xs text-radio-muted" data-testid="radio-case-number">
-                  {t('cases.caseNumber', { episode: c.episode })}
-                </span>
-                <span className="text-base font-semibold text-radio-text">{c.title}</span>
-                <span className="flex flex-wrap items-center gap-1">
-                  {c.levels.map((level) => (
-                    <Tag key={level}>{level}</Tag>
-                  ))}
-                  <span className="ml-1 text-xs text-radio-secondary" data-testid="radio-case-status">
-                    {t(`cases.status.${status}`)}
-                  </span>
-                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-radio-muted" data-testid="radio-case-number">
+                    {t('cases.caseNumber', { episode: c.episode })}
+                  </p>
+                  <h4 className="text-base font-semibold text-radio-text">{c.title}</h4>
+                  <p className="mt-2 flex flex-wrap gap-1">
+                    {c.levels.map((level) => (
+                      <Tag key={level}>{level}</Tag>
+                    ))}
+                    <span className="contents" data-testid="radio-case-status">
+                      <Tag>{t(`cases.status.${status}`)}</Tag>
+                    </span>
+                  </p>
+                </div>
+                {/* A case has no cover image yet: the story fallback, so no AI badge. */}
+                <RadioCover kind="story" size={64} src={null} className="order-first" />
               </Link>
             );
           })}

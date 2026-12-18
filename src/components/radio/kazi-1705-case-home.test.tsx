@@ -120,6 +120,8 @@ describe('mystery cases on the radio home', () => {
     expect(groups.map((g) => g.querySelectorAll('[data-testid="radio-case-card"]').length)).toEqual([3, 2]);
     const cards = qa('radio-case-card');
     expect(cards[0].querySelector('[data-testid="radio-case-number"]')?.textContent).toContain('radio.cases.caseNumber');
+    // Every card has the story fallback cover, as the cards of the other sections have theirs.
+    for (const card of cards) expect(card.querySelector('[data-kind="story"]')).not.toBeNull();
     expect(cards.map((c) => c.getAttribute('href'))).toEqual([
       '/zh/radio/case/home_01',
       '/zh/radio/case/home_02',
