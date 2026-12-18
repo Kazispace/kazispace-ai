@@ -124,7 +124,15 @@ export function VoiceRecordButton({
     if (blob) onRecordComplete(blob);
   }, [isRecording, stopRecording, onRecordComplete]);
 
-  if (error === 'microphone_denied') {
+  if (error) {
+    // KAZI-1713: refused, no / busy microphone, and "this browser cannot record" are different problems; say which one.
+    const label = t(
+      error === 'microphone_denied'
+        ? 'voiceMicDenied'
+        : error === 'microphone_unavailable'
+          ? 'voiceMicUnavailable'
+          : 'voiceRecordingUnsupported',
+    );
     return (
       <button
         type="button"
@@ -133,7 +141,9 @@ export function VoiceRecordButton({
           'shrink-0 rounded-full bg-red-50 text-red-400',
           compact ? 'h-7 w-7' : 'h-8 w-8'
         )}
-        aria-label="Microphone access denied"
+        aria-label={label}
+        title={label}
+        data-error={error}
       >
         <Mic className="mx-auto h-4 w-4" />
       </button>
