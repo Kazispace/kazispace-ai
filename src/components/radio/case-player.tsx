@@ -257,7 +257,10 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
       // Header, level switch, AI label: in that order, and none of them scrolls away with the captions.
       nowPlaying={{
         kind: 'story',
-        src: null,
+        // The series' cover, from the radio home's rows (one per series); the badge follows the audio label's rule.
+        src: home?.case_series?.find((x) => x.series_id === c.series_id)?.cover_url ?? null,
+        aiBadge: mustLabel,
+        aiBadgeLabel: t('player.aigcCover'),
         detail: [c.series_title, t('cases.caseNumber', { episode: c.episode })].filter(Boolean).join(' · '),
       }}
       subhead={

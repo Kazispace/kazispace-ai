@@ -351,7 +351,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
       {home.storylines ? <SerialSection locale={locale} storylines={home.storylines} started={home.continue_storylines ?? []} badge={badge} /> : null}
 
       {/* Mystery cases (KAZI-1705): only while the server lists some (`null` or empty: no section). */}
-      {home.case_series?.length ? <CaseSection locale={locale} series={home.case_series} /> : null}
+      {home.case_series?.length ? <CaseSection locale={locale} series={home.case_series} badge={badge} /> : null}
 
       {/* Mystery-case trial (KAZI-1686): pages outside the player, only where the build names their address. */}
       {trialUrl ? (
@@ -533,7 +533,7 @@ export function caseStatus(c: Pick<RadioCaseSummary, 'outcome' | 'in_progress'>)
 }
 
 /** Mystery cases on the radio home (KAZI-1705): by series, a card per case with its levels and where the listener is. */
-function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeries[] }) {
+function CaseSection({ locale, series, badge }: { locale: string; series: RadioCaseSeries[]; badge: CoverBadge }) {
   const t = useTranslations('radio');
   return (
     <Section title={t('cases.section')} testId="radio-home-cases">
@@ -565,8 +565,8 @@ function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeri
                     </span>
                   </p>
                 </div>
-                {/* A case has no cover image yet: the story fallback, so no AI badge. */}
-                <RadioCover kind="story" size={64} src={null} className="order-first" />
+                {/* Its series' cover (one per series); none yet ⇒ the story fallback, which has no AI badge. */}
+                <RadioCover kind="story" size={64} src={s.cover_url ?? null} {...badge} className="order-first" />
               </Link>
             );
           })}

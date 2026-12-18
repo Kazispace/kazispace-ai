@@ -403,6 +403,28 @@ describe('the wait after a line, and a line with no voice', () => {
 });
 
 describe('the AI label on a case', () => {
+  it("the header shows the series' cover from the radio home, with the AI badge where the region labels", async () => {
+    m.home.mockResolvedValue(
+      ok({
+        ...HOME,
+        availability: { ...HOME.availability, aigc_label: true },
+        case_series: [{ series_id: 'home', title: 'x', cover_url: 'https://e/series.png', cases: [] }],
+      })
+    );
+    await mount();
+    const head = q('radio-now-playing');
+    expect(head?.querySelector('img')?.getAttribute('src')).toBe('https://e/series.png');
+    expect(head?.querySelector('[data-testid="radio-cover-ai"]')).not.toBeNull();
+  });
+
+  it('no series cover on the home: the story fallback, no image and no badge', async () => {
+    await mount();
+    const head = q('radio-now-playing');
+    expect(head?.querySelector('img')).toBeNull();
+    expect(head?.querySelector('[data-kind="story"]')).not.toBeNull();
+    expect(head?.querySelector('[data-testid="radio-cover-ai"]')).toBeNull();
+  });
+
   it('where the home says to label: the line under the header, and the rhythm once before the first voiced line', async () => {
     m.home.mockResolvedValue(ok({ ...HOME, availability: { ...HOME.availability, aigc_label: true } }));
     await mount();

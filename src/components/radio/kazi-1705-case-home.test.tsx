@@ -111,6 +111,21 @@ describe('mystery cases on the radio home', () => {
     }
   );
 
+  it("each card shows its series' cover, with the AI badge where the region labels; no image yet ⇒ the fallback, no badge", async () => {
+    const withCover = [{ ...SERIES[0], cover_url: 'https://e/home.png' }, SERIES[1]];
+    m.home.mockResolvedValue({ success: true, data: { ...HOME, availability: { ...HOME.availability, aigc_label: true }, case_series: withCover } });
+    await mountHome();
+    const groups = qa('radio-case-series-group');
+    const first = Array.from(groups[0].querySelectorAll('[data-testid="radio-case-card"]'));
+    expect(first.map((c) => c.querySelector('img')?.getAttribute('src'))).toEqual(['https://e/home.png', 'https://e/home.png', 'https://e/home.png']);
+    for (const c of first) expect(c.querySelector('[data-testid="radio-cover-ai"]')).not.toBeNull();
+    for (const c of Array.from(groups[1].querySelectorAll('[data-testid="radio-case-card"]'))) {
+      expect(c.querySelector('img')).toBeNull();
+      expect(c.querySelector('[data-kind="story"]')).not.toBeNull();
+      expect(c.querySelector('[data-testid="radio-cover-ai"]')).toBeNull();
+    }
+  });
+
   it('a section by series, a card per case linking to its player, in the order given', async () => {
     m.home.mockResolvedValue({ success: true, data: { ...HOME, case_series: SERIES } });
     await mountHome();
