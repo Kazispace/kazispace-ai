@@ -125,9 +125,14 @@ export function VoiceRecordButton({
   }, [isRecording, stopRecording, onRecordComplete]);
 
   if (error) {
-    // KAZI-1713: "denied" and "this browser cannot record" are different problems; say which one.
-    const label =
-      error === 'microphone_denied' ? 'Microphone access denied' : 'Voice recording is not supported in this browser';
+    // KAZI-1713: refused, no / busy microphone, and "this browser cannot record" are different problems; say which one.
+    const label = t(
+      error === 'microphone_denied'
+        ? 'voiceMicDenied'
+        : error === 'microphone_unavailable'
+          ? 'voiceMicUnavailable'
+          : 'voiceRecordingUnsupported',
+    );
     return (
       <button
         type="button"

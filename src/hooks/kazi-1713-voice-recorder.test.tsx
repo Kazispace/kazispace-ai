@@ -10,7 +10,11 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { NextIntlClientProvider } from 'next-intl';
+import { VoiceRecordButton } from '@/components/chat/voice-record-button';
 import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
+import en from '@/lib/i18n/en.json';
+import zh from '@/lib/i18n/zh.json';
 import { regionAwareApiClient } from '@/lib/region';
 import { transcribeVoice } from '@/lib/voice-input-api';
 
@@ -44,7 +48,11 @@ class FakeRecorder {
   }
 }
 
+let contextState: 'running' | 'suspended' = 'running';
+const resume = vi.fn(() => Promise.resolve());
 class FakeContext {
+  state = contextState;
+  resume = resume;
   createAnalyser() {
     return { fftSize: 256, getByteTimeDomainData(buf: Uint8Array) { buf.fill(128); } };
   }
@@ -87,6 +95,8 @@ beforeEach(async () => {
   supports = (m) => m === 'audio/mp4';
   throwsOnType = true;
   builtWith = [];
+  contextState = 'running';
+  resume.mockClear();
   stopTrack.mockReset();
   getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] });
   vi.stubGlobal('MediaRecorder', FakeRecorder);
@@ -156,6 +166,15 @@ describe('errors say which problem it is', () => {
     expect(api.isRecording).toBe(false);
   });
 
+  it.each(['NotFoundError', 'NotReadableError'])(
+    'no microphone / another app holds it (%s) ⇒ microphone_unavailable, ⛔ "not supported"',
+    async (name) => {
+      getUserMedia.mockRejectedValue(new DOMException('no', name));
+      await act(async () => void (await api.startRecording()));
+      expect(api.error).toBe('microphone_unavailable');
+    },
+  );
+
   it('granted but this browser cannot record ⇒ recording_unsupported, ⛔ "denied"', async () => {
     vi.stubGlobal(
       'MediaRecorder',
@@ -169,5 +188,49 @@ describe('errors say which problem it is', () => {
     await act(async () => void (await api.startRecording()));
     expect(api.error).toBe('recording_unsupported');
     expect(stopTrack).toHaveBeenCalled();
+  });
+});
+
+describe('level meter on iOS', () => {
+  it('a context that starts suspended (made after the await, outside the tap) is resumed', async () => {
+    contextState = 'suspended';
+    await recordOnce();
+    expect(resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('a running context is left alone', async () => {
+    await recordOnce();
+    expect(resume).not.toHaveBeenCalled();
+  });
+});
+
+describe('the button says which problem it is, in the page language', () => {
+  async function labelAfterFailure(locale: 'en' | 'zh', err: DOMException): Promise<string | null> {
+    getUserMedia.mockRejectedValue(err);
+    const box = document.createElement('div');
+    const r = createRoot(box);
+    await act(async () =>
+      r.render(
+        <NextIntlClientProvider locale={locale} messages={locale === 'en' ? en : zh} timeZone="UTC">
+          <VoiceRecordButton onRecordComplete={() => undefined} />
+        </NextIntlClientProvider>,
+      ),
+    );
+    await act(async () => {
+      box.querySelector('button')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    });
+    const label = box.querySelector('button[data-error]')?.getAttribute('aria-label') ?? null;
+    act(() => r.unmount());
+    return label;
+  }
+
+  it.each([
+    ['en', 'NotAllowedError', 'Microphone access denied'],
+    ['en', 'NotReadableError', en.spaces.voiceMicUnavailable],
+    ['en', 'TypeError', 'Voice recording is not supported in this browser'],
+    ['zh', 'NotAllowedError', '麦克风权限被拒绝'],
+    ['zh', 'NotFoundError', zh.spaces.voiceMicUnavailable],
+  ] as const)('%s · %s ⇒ %s', async (locale, name, expected) => {
+    expect(await labelAfterFailure(locale, new DOMException('x', name))).toBe(expected);
   });
 });

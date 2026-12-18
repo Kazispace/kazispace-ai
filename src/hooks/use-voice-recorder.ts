@@ -7,7 +7,21 @@ import { micErrorKind, pickRecordingMime } from '@/lib/radio/voice';
  * - `microphone_denied`: the user or the system refused the microphone.
  * - `recording_unsupported`: the microphone was granted, but this browser could not record (KAZI-1713).
  */
-export type VoiceRecorderError = 'microphone_denied' | 'recording_unsupported';
+/**
+ * KAZI-1713: three different problems, three different words.
+ * - `microphone_denied`: the person (or a site setting) refused the microphone.
+ * - `microphone_unavailable`: allowed, but there is no microphone or another app holds it.
+ * - `recording_unsupported`: this browser cannot record at all (no getUserMedia / MediaRecorder).
+ */
+export type VoiceRecorderError = 'microphone_denied' | 'microphone_unavailable' | 'recording_unsupported';
+
+const DEVICE_ERRORS = new Set(['NotFoundError', 'NotReadableError', 'OverconstrainedError', 'AbortError']);
+
+function getUserMediaError(err: unknown): VoiceRecorderError {
+  if (micErrorKind(err) === 'blocked') return 'microphone_denied';
+  const name = (err as { name?: string } | null)?.name;
+  return name && DEVICE_ERRORS.has(name) ? 'microphone_unavailable' : 'recording_unsupported';
+}
 
 export interface VoiceRecorderState {
   isRecording: boolean;
@@ -82,7 +96,7 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
-      setError(micErrorKind(err) === 'blocked' ? 'microphone_denied' : 'recording_unsupported');
+      setError(getUserMediaError(err));
       cleanup();
       return;
     }
@@ -142,6 +156,8 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
       if (Ctx) {
         const audioCtx = new Ctx();
         audioCtxRef.current = audioCtx;
+        // iOS starts a context made outside the tap (we are past an await) as `suspended`: the meter would sit at 0.
+        if (audioCtx.state === 'suspended') void audioCtx.resume?.()?.catch(() => undefined);
         const source = audioCtx.createMediaStreamSource(stream);
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
