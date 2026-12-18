@@ -5,6 +5,7 @@
  * value; these types copy it by hand because `src/types/api.generated.ts` is generated from an
  * older backend snapshot that has no radio paths yet).
  */
+import type { RadioCaseSeries } from '@/lib/radio/case-api';
 
 export type RadioBand = 'A2' | 'B1' | 'B2' | 'C1';
 export const RADIO_BANDS: readonly RadioBand[] = ['A2', 'B1', 'B2', 'C1'] as const;
@@ -131,6 +132,8 @@ export interface RadioHome {
   storylines?: RadioStorylineSummary[] | null;
   /** The story lines the listener has started, most recently played first. */
   continue_storylines?: RadioStorylineSummary[] | null;
+  /** KAZI-1705: mystery cases by series. `null`, absent or empty: no section. */
+  case_series?: RadioCaseSeries[] | null;
 }
 
 /** Serial stories (KAZI-1455; contract: paths under `/api/v1/radio/storylines/`). */

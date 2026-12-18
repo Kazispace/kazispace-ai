@@ -50,6 +50,11 @@ export function radioEpisodeHref(locale: string, storylineId: string, programId:
   return `${radioStorylineHref(locale, storylineId)}/${encodeURIComponent(programId)}`;
 }
 
+/** A mystery case in the player (KAZI-1705). Back returns to the radio home. */
+export function radioCaseHref(locale: string, caseId: string): string {
+  return `/${locale}/${RADIO_SEGMENT}/case/${encodeURIComponent(caseId)}`;
+}
+
 /**
  * The Live screen (KAZI-1287; live-room.md, Screens and back). Opened only by Start on the radio
  * home, which hands it the session; back returns to the radio home and ends the session.

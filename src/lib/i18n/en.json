@@ -1318,6 +1318,30 @@
 			"title": "Four short cases you solve by listening",
 			"body": "Home, dorm, workshop, office. Pick the level closest to yours. Opens in a new window; the pages are large, so Wi-Fi is best."
 		},
+		"cases": {
+			"section": "Mystery cases",
+			"caseNumber": "Case {episode}",
+			"status": {
+				"new": "Not heard",
+				"inProgress": "In progress",
+				"solved": "Solved",
+				"unsolved": "Not solved"
+			},
+			"level": "Level",
+			"unavailable": "This case isn't available right now.",
+			"resume": {
+				"question": "You were partway through this case.",
+				"continue": "Keep listening",
+				"restart": "From the start"
+			},
+			"accuse": "Who did it?",
+			"ending": {
+				"solved": "Case solved",
+				"half": "Right person, but you missed how it was done",
+				"wrong": "Wrong person"
+			},
+			"again": "Listen again"
+		},
 		"serial": {
 			"section": "Serial stories",
 			"empty": "No serial stories yet.",
