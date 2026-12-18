@@ -536,7 +536,7 @@ export function caseStatus(c: Pick<RadioCaseSummary, 'outcome' | 'in_progress'>)
 function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeries[] }) {
   const t = useTranslations('radio');
   return (
-    <Section title={t('case.section')} testId="radio-home-cases">
+    <Section title={t('cases.section')} testId="radio-home-cases">
       {series.map((s) => (
         <div key={s.series_id} data-testid="radio-case-series-group" className="flex flex-col gap-2">
           <h3 className="text-sm font-medium text-radio-secondary">{s.title}</h3>
@@ -550,13 +550,16 @@ function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeri
                 data-status={status}
                 className="flex flex-col gap-2 rounded-xl bg-radio-surface p-4 hover:text-radio-progress"
               >
+                <span className="text-xs text-radio-muted" data-testid="radio-case-number">
+                  {t('cases.caseNumber', { episode: c.episode })}
+                </span>
                 <span className="text-base font-semibold text-radio-text">{c.title}</span>
                 <span className="flex flex-wrap items-center gap-1">
                   {c.levels.map((level) => (
                     <Tag key={level}>{level}</Tag>
                   ))}
                   <span className="ml-1 text-xs text-radio-secondary" data-testid="radio-case-status">
-                    {t(`case.status.${status}`)}
+                    {t(`cases.status.${status}`)}
                   </span>
                 </span>
               </Link>

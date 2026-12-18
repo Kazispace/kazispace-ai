@@ -43,6 +43,7 @@ vi.mock('@/lib/radio/case-api', async (orig) => ({
   putRadioCaseProgress: m.progress,
 }));
 
+import { useUIStore } from '@/lib/store';
 import { CasePlayerScreen } from '@/components/radio/case-player';
 import { AIGC_MORSE_URL } from '@/lib/radio/aigc-morse';
 import { caseLine, radioCase } from '@/lib/radio/kazi-1705-case-fixture';
@@ -178,7 +179,9 @@ describe('a mystery case in the player', () => {
     expect(q('radio-choices')).toBeNull(); // n2's line is still being spoken
     await endSentence();
     expect(q('radio-choices')?.getAttribute('data-kind')).toBe('choice');
-    expect(qa('radio-choice').map((b) => b.textContent)).toEqual(['Look in the kitchen', 'Ask the neighbour']);
+    // Lettered A, B, C … in the order sent; a choice has no heading of its own (only the accusation asks).
+    expect(qa('radio-choice').map((b) => b.textContent)).toEqual(['ALook in the kitchen', 'BAsk the neighbour']);
+    expect(q('radio-case-question')).toBeNull();
     // Waiting for the listener: nothing else has started.
     expect(FakeAudio.played).toEqual(['https://e/1.mp3', 'https://e/2.mp3', 'https://e/3.mp3']);
   });
@@ -199,14 +202,14 @@ describe('a mystery case in the player', () => {
     expect(q('radio-choices')).toBeNull(); // n5's line first
     await endSentence();
     expect(q('radio-choices')?.getAttribute('data-kind')).toBe('accuse');
-    expect(q('radio-case-question')?.textContent).toBe('radio.case.accuseTitle');
+    expect(q('radio-case-question')?.textContent).toBe('radio.cases.accuse');
     expect(q('radio-case-ending')).toBeNull();
     await click(qa('radio-choice')[0]); // the brother
     expect(audio().src).toBe('https://e/7.mp3');
     expect(q('radio-case-ending')).toBeNull(); // the reveal is still being spoken
     await endSentence();
     expect(q('radio-case-ending')?.getAttribute('data-ending')).toBe('solved');
-    expect(q('radio-case-ending')?.textContent).toContain('radio.case.ending.solved');
+    expect(q('radio-case-ending')?.textContent).toContain('radio.cases.ending.solved');
     expect(q('radio-case-home')?.getAttribute('href')).toBe('/zh/radio');
   });
 
@@ -221,7 +224,7 @@ describe('a mystery case in the player', () => {
     await click(qa('radio-choice')[card]);
     await endSentence();
     expect(q('radio-case-ending')?.getAttribute('data-ending')).toBe(ending);
-    expect(q('radio-case-ending')?.textContent).toContain(`radio.case.ending.${ending}`);
+    expect(q('radio-case-ending')?.textContent).toContain(`radio.cases.ending.${ending}`);
   });
 
   it('"listen again" starts from the first node and writes that', async () => {
@@ -330,6 +333,33 @@ describe('speed in a case', () => {
   });
 });
 
+describe('a level switch that is refused', () => {
+  it.each([
+    [409, 'case_unavailable', 'radio.cases.unavailable'],
+    [422, 'invalid_request', 'radio.cases.unavailable'],
+    [503, undefined, 'radio.offline'],
+  ])('%i: the level that is playing stays, and a toast says so', async (status, errorCode, said) => {
+    const toast = vi.spyOn(useUIStore.getState(), 'showToast');
+    useUIStore.setState({ showToast: toast as never });
+    await mount();
+    await endSentence(); // on line 2 of n1
+    const before = puts().length;
+    m.getCase.mockResolvedValue({ success: false, status, errorCode, error: 'x' });
+    await click(q('radio-case-level-A1'));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(m.getCase).toHaveBeenLastCalledWith('home_01', 'A1');
+    expect(toast).toHaveBeenCalledWith(said);
+    expect(q('radio-case-missing')).toBeNull();
+    expect(q('radio-case-level-A2')?.getAttribute('aria-checked')).toBe('true');
+    expect(audio().src).toBe('https://e/2.mp3'); // still where it was
+    expect(activeText()).toBe('MiaLine 2.');
+    expect(puts().length).toBe(before);
+    expect(m.replace).not.toHaveBeenCalled();
+  });
+});
+
 describe('the wait after a line, and a line with no voice', () => {
   it('pause_ms is waited out, divided by the speed, before the next line', async () => {
     const c = radioCase();
@@ -399,8 +429,8 @@ describe('a case with a stored place', () => {
     m.getCase.mockResolvedValue(ok(radioCase({ resume: RESUME })));
     await mount();
     expect(q('radio-case-resume')).not.toBeNull();
-    expect(q('radio-case-continue')?.textContent).toBe('radio.case.continue');
-    expect(q('radio-case-start-over')?.textContent).toBe('radio.case.startOver');
+    expect(q('radio-case-continue')?.textContent).toBe('radio.cases.resume.continue');
+    expect(q('radio-case-start-over')?.textContent).toBe('radio.cases.resume.restart');
     expect(FakeAudio.played).toEqual([]);
     expect(m.progress).not.toHaveBeenCalled();
     expect(q('radio-captions')).toBeNull();
@@ -442,7 +472,7 @@ describe('a case that cannot be played', () => {
   ])('%i %s: "not available" with a link back to the radio home', async (status, errorCode) => {
     m.getCase.mockResolvedValue({ success: false, status, errorCode, error: 'x' });
     await mount();
-    expect(q('radio-case-missing')?.textContent).toContain('radio.case.unavailable');
+    expect(q('radio-case-missing')?.textContent).toContain('radio.cases.unavailable');
     expect(q('radio-case-home')?.getAttribute('href')).toBe('/zh/radio');
     expect(m.replace).not.toHaveBeenCalled();
     expect(m.progress).not.toHaveBeenCalled();

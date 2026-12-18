@@ -114,11 +114,12 @@ describe('mystery cases on the radio home', () => {
   it('a section by series, a card per case linking to its player, in the order given', async () => {
     m.home.mockResolvedValue({ success: true, data: { ...HOME, case_series: SERIES } });
     await mountHome();
-    expect(q('radio-home-cases')?.querySelector('h2')?.textContent).toBe('radio.case.section');
+    expect(q('radio-home-cases')?.querySelector('h2')?.textContent).toBe('radio.cases.section');
     const groups = qa('radio-case-series-group');
     expect(groups.map((g) => g.querySelector('h3')?.textContent)).toEqual(['At home', 'In the dorm']);
     expect(groups.map((g) => g.querySelectorAll('[data-testid="radio-case-card"]').length)).toEqual([3, 2]);
     const cards = qa('radio-case-card');
+    expect(cards[0].querySelector('[data-testid="radio-case-number"]')?.textContent).toContain('radio.cases.caseNumber');
     expect(cards.map((c) => c.getAttribute('href'))).toEqual([
       '/zh/radio/case/home_01',
       '/zh/radio/case/home_02',
@@ -136,11 +137,11 @@ describe('mystery cases on the radio home', () => {
     m.home.mockResolvedValue({ success: true, data: { ...HOME, case_series: SERIES } });
     await mountHome();
     expect(qa('radio-case-status').map((s) => s.textContent)).toEqual([
-      'radio.case.status.new',
-      'radio.case.status.inProgress',
-      'radio.case.status.solved',
-      'radio.case.status.unsolved',
-      'radio.case.status.unsolved',
+      'radio.cases.status.new',
+      'radio.cases.status.inProgress',
+      'radio.cases.status.solved',
+      'radio.cases.status.unsolved',
+      'radio.cases.status.unsolved',
     ]);
   });
 

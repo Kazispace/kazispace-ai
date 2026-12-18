@@ -31,12 +31,18 @@ import {
 import { isRadioLocale, radioHomeHref } from '@/lib/radio/routes';
 import { clampSpeed } from '@/lib/radio/settings';
 import { cn } from '@/lib/utils';
+import { useUIStore } from '@/lib/store';
 
 type Load =
   | { state: 'loading' }
   | { state: 'ready'; data: RadioCase; key: number }
   | { state: 'missing' }
   | { state: 'error' };
+
+/** The letter on a card: A, B, C … in the order sent. */
+export function caseChoiceLetter(index: number): string {
+  return String.fromCharCode(65 + (index % 26));
+}
 
 /** A case line as the sentence player plays it: the narrator has no name shown. */
 export function casePlayable(line: RadioCaseLine): PlayableSentence {
@@ -53,8 +59,8 @@ export function casePlayable(line: RadioCaseLine): PlayableSentence {
 /**
  * A mystery case in the player (KAZI-1705).
  *
- * - The whole case graph comes in one answer, at one level. The level chips ask for another level: the case is
- *   fetched again and starts from the top.
+ * - The whole case graph comes in one answer, at one level. The level chips ask for another level: it is read
+ *   while this one keeps playing, then starts from the top. A refused level changes nothing and shows a toast.
  * - One node at a time goes to the sentence player. A scene goes on by itself; a choice or an accusation shows
  *   its cards once its lines have been heard and waits for a pick; a reveal ends the case.
  * - Speed starts at the answer's `rate` each time a case is loaded. The slider changes this page only: nothing
@@ -81,8 +87,10 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
 
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  // The level asked for with the chips; null ⇒ the server's choice.
-  const [askedLevel, setAskedLevel] = useState<string | null>(null);
+  // The level being read after a tap on a chip; the level that is playing stays until the answer comes.
+  const [switching, setSwitching] = useState<string | null>(null);
+  const switchSeq = useRef(0);
+  const showToast = useUIStore((st) => st.showToast);
   // Where the listener is; null while nothing has started (loading, or the continue / start over question).
   const [place, setPlace] = useState<CaseState | null>(null);
   const [speed, setSpeed] = useState<PlayerSpeed>(1);
@@ -97,7 +105,9 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
     let live = true;
     setLoad({ state: 'loading' });
     setPlace(null);
-    void getRadioCase(caseId, askedLevel).then((res) => {
+    switchSeq.current += 1; // an answer to an earlier level tap is for a page that is gone
+    setSwitching(null);
+    void getRadioCase(caseId, null).then((res) => {
       if (!live) return;
       if (res.success && res.data) {
         const data = res.data;
@@ -105,8 +115,8 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
         setLoad({ state: 'ready', data, key: loads.current });
         // Every load starts at this level's speed, whatever the slider was moved to before.
         setSpeed(clampSpeed(data.rate));
-        // A level picked here starts from the top; otherwise a stored place is offered first.
-        setPlace(askedLevel == null && canResumeCase(data, data.resume) ? null : startCase(data));
+        // A stored place is offered first.
+        setPlace(canResumeCase(data, data.resume) ? null : startCase(data));
         return;
       }
       // A case that is not there has a code of its own; a 404 without it is the radio switched off.
@@ -118,7 +128,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
     return () => {
       live = false;
     };
-  }, [locale, caseId, askedLevel, ready, authenticated, attempt]);
+  }, [locale, caseId, ready, authenticated, attempt]);
 
   const data = load.state === 'ready' ? load.data : null;
   const loadKey = load.state === 'ready' ? load.key : 0;
@@ -172,7 +182,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
   const back = <BackLink tone="radio" href={radioHomeHref(locale)} label={tStudio('sections.radio')} />;
   const homeLink = (
     <Link href={radioHomeHref(locale)} className="rounded-lg border border-radio-surface-raised px-4 py-2 text-sm" data-testid="radio-case-home">
-      {t('case.backHome')}
+      {t('summary.home')}
     </Link>
   );
 
@@ -191,7 +201,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
     return (
       <PlayerShell back={back} title="" aigcLabel={aigcLabel}>
         <div data-testid="radio-case-missing" className="flex flex-col items-start gap-3 py-6">
-          <p className="text-sm text-radio-secondary">{load.state === 'missing' ? t('case.unavailable') : t('offline')}</p>
+          <p className="text-sm text-radio-secondary">{load.state === 'missing' ? t('cases.unavailable') : t('offline')}</p>
           {load.state === 'error' ? (
             <button type="button" onClick={() => setAttempt((n) => n + 1)} className="rounded-lg border border-radio-surface-raised px-3 py-1.5 text-sm">
               {tStates('retry')}
@@ -208,10 +218,27 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
   const choosing = place?.phase === 'choosing' && node?.choices?.length ? node : null;
   const accusing = choosing?.type === 'accuse';
   const ended = place && place.phase === 'ended' ? place : null;
+  // Another level: read it while this one keeps playing. It starts from the top at its own speed; a level that
+  // is refused (not there, not recorded) changes nothing here and says so in a toast.
   const pickLevel = (level: string) => {
-    if (level === c.level) return;
-    player.pause();
-    setAskedLevel(level);
+    if (level === c.level || switching) return;
+    switchSeq.current += 1;
+    const seq = switchSeq.current;
+    setSwitching(level);
+    void getRadioCase(caseId, level).then((res) => {
+      if (seq !== switchSeq.current) return;
+      setSwitching(null);
+      if (res.success && res.data) {
+        const next = res.data;
+        loads.current += 1;
+        setLoad({ state: 'ready', data: next, key: loads.current });
+        setSpeed(clampSpeed(next.rate));
+        setPlace(startCase(next));
+        return;
+      }
+      const refused = res.status === 404 || res.status === 409 || res.status === 422;
+      showToast(t(refused ? 'cases.unavailable' : 'offline'));
+    });
   };
   const begin = (from: CaseState) => setPlace(from);
 
@@ -236,16 +263,17 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
       <div className="mb-3 flex flex-col gap-2">
         <p className="text-xs text-radio-muted" data-testid="radio-case-series">
           {c.series_title ? `${c.series_title} · ` : ''}
-          {t('case.episode', { n: c.episode })}
+          {t('cases.caseNumber', { episode: c.episode })}
         </p>
         {c.levels.length > 0 ? (
-          <div role="radiogroup" aria-label={t('case.level')} className="flex flex-wrap gap-2" data-testid="radio-case-levels">
+          <div role="radiogroup" aria-label={t('cases.level')} className="flex flex-wrap gap-2" data-testid="radio-case-levels">
             {c.levels.map((level) => (
               <button
                 key={level}
                 type="button"
                 role="radio"
                 aria-checked={level === c.level}
+                aria-busy={switching === level}
                 onClick={() => pickLevel(level)}
                 data-testid={`radio-case-level-${level}`}
                 className={
@@ -262,8 +290,8 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
       </div>
 
       {!place && c.resume ? (
-        <div role="group" aria-label={t('case.resumeQuestion')} className="flex flex-col gap-3 rounded-xl bg-radio-surface p-4" data-testid="radio-case-resume">
-          <p className="text-sm text-radio-text">{t('case.resumeQuestion')}</p>
+        <div role="group" aria-label={t('cases.resume.question')} className="flex flex-col gap-3 rounded-xl bg-radio-surface p-4" data-testid="radio-case-resume">
+          <p className="text-sm text-radio-text">{t('cases.resume.question')}</p>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
@@ -271,7 +299,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
               data-testid="radio-case-continue"
               className="min-h-9 rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-4 text-sm text-white ring-2 ring-radio-ring"
             >
-              {t('case.continue')}
+              {t('cases.resume.continue')}
             </button>
             <button
               type="button"
@@ -279,7 +307,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
               data-testid="radio-case-start-over"
               className="min-h-9 rounded-lg border border-radio-surface-raised px-4 text-sm text-radio-text"
             >
-              {t('case.startOver')}
+              {t('cases.resume.restart')}
             </button>
           </div>
         </div>
@@ -293,10 +321,12 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
           data-testid="radio-choices"
           data-kind={choosing.type}
         >
-          <h2 className={cn('text-radio-text', accusing ? 'text-base font-semibold' : 'text-sm text-radio-secondary')} data-testid="radio-case-question">
-            {t(accusing ? 'case.accuseTitle' : 'case.chooseTitle')}
-          </h2>
-          {choosing.choices!.map((choice) => (
+          {accusing ? (
+            <h2 className="text-base font-semibold text-radio-text" data-testid="radio-case-question">
+              {t('cases.accuse')}
+            </h2>
+          ) : null}
+          {choosing.choices!.map((choice, i) => (
             <button
               key={choice.choice_id}
               type="button"
@@ -307,7 +337,10 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
                 accusing ? 'border-radio-surface-raised bg-radio-surface-raised font-medium' : 'border-transparent bg-radio-surface'
               )}
             >
-              {choice.label}
+              <span aria-hidden="true" className="w-5 shrink-0 font-semibold text-radio-secondary" data-testid="radio-choice-letter">
+                {caseChoiceLetter(i)}
+              </span>
+              <span>{choice.label}</span>
             </button>
           ))}
         </div>
@@ -315,7 +348,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
 
       {ended ? (
         <div className="mt-6 flex flex-col items-center gap-3 rounded-xl bg-radio-surface p-4 text-center" data-testid="radio-case-ending" data-ending={ended.ending ?? 'none'}>
-          <p className="text-base font-semibold text-radio-text">{t(`case.ending.${ended.ending ?? 'none'}`)}</p>
+          {ended.ending ? <p className="text-base font-semibold text-radio-text">{t(`cases.ending.${ended.ending}`)}</p> : null}
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
@@ -323,7 +356,7 @@ export function CasePlayerScreen({ locale, caseId }: { locale: string; caseId: s
               data-testid="radio-case-again"
               className="rounded-lg bg-gradient-to-r from-radio-accent-start to-radio-accent-end px-4 py-2 text-sm text-white ring-2 ring-radio-ring"
             >
-              {t('case.again')}
+              {t('cases.again')}
             </button>
             {homeLink}
           </div>
