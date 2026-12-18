@@ -140,6 +140,11 @@ export function Captions({
               {tRadio(s.tone === 'recap' ? 'serial.recapLabel' : 'serial.commentaryLabel')}
             </span>
           ) : null}
+          {s.speaker ? (
+            <span className="mb-0.5 block text-xs font-medium text-radio-muted" data-testid="radio-sentence-speaker">
+              {s.speaker}
+            </span>
+          ) : null}
           {glossary?.length
             ? splitPhrases(s.text, glossary).map((piece, k) =>
                 piece.term ? (

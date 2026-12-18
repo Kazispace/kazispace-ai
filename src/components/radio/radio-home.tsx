@@ -20,11 +20,13 @@ import {
   startRadioStory,
   type RadioClosedReason,
 } from '@/lib/radio/api';
+import type { RadioCaseSeries, RadioCaseSummary } from '@/lib/radio/case-api';
 import { subscriptionHref } from '@/lib/top-level-nav';
 import { formatRadioDate, radioChoiceNumber, radioMinutes } from '@/lib/radio/format';
 import {
   isLiveRoomLocale,
   isRadioLocale,
+  radioCaseHref,
   radioEpisodeHref,
   radioProgramHref,
   radioSettingsHref,
@@ -348,6 +350,9 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
       {/* Serial stories (KAZI-1455): only while the server lists them (`null` = switched off: no section). */}
       {home.storylines ? <SerialSection locale={locale} storylines={home.storylines} started={home.continue_storylines ?? []} badge={badge} /> : null}
 
+      {/* Mystery cases (KAZI-1705): only while the server lists some (`null` or empty: no section). */}
+      {home.case_series?.length ? <CaseSection locale={locale} series={home.case_series} /> : null}
+
       {/* Mystery-case trial (KAZI-1686): pages outside the player, only where the build names their address. */}
       {trialUrl ? (
         <Section title={t('mysteryTrial.section')} testId="radio-home-mystery-trial">
@@ -516,6 +521,49 @@ function SerialSection({
           </div>
         ))
       )}
+    </Section>
+  );
+}
+
+/** What a case's card says about the listener: in the middle of it, solved, heard to an ending but not solved, or new. */
+export function caseStatus(c: Pick<RadioCaseSummary, 'outcome' | 'in_progress'>): 'inProgress' | 'solved' | 'unsolved' | 'new' {
+  if (c.in_progress) return 'inProgress';
+  if (c.outcome === 'solved') return 'solved';
+  return c.outcome ? 'unsolved' : 'new';
+}
+
+/** Mystery cases on the radio home (KAZI-1705): by series, a card per case with its levels and where the listener is. */
+function CaseSection({ locale, series }: { locale: string; series: RadioCaseSeries[] }) {
+  const t = useTranslations('radio');
+  return (
+    <Section title={t('case.section')} testId="radio-home-cases">
+      {series.map((s) => (
+        <div key={s.series_id} data-testid="radio-case-series-group" className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium text-radio-secondary">{s.title}</h3>
+          {s.cases.map((c) => {
+            const status = caseStatus(c);
+            return (
+              <Link
+                key={c.case_id}
+                href={radioCaseHref(locale, c.case_id)}
+                data-testid="radio-case-card"
+                data-status={status}
+                className="flex flex-col gap-2 rounded-xl bg-radio-surface p-4 hover:text-radio-progress"
+              >
+                <span className="text-base font-semibold text-radio-text">{c.title}</span>
+                <span className="flex flex-wrap items-center gap-1">
+                  {c.levels.map((level) => (
+                    <Tag key={level}>{level}</Tag>
+                  ))}
+                  <span className="ml-1 text-xs text-radio-secondary" data-testid="radio-case-status">
+                    {t(`case.status.${status}`)}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </Section>
   );
 }

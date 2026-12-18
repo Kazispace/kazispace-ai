@@ -1224,6 +1224,31 @@
 			"title": "四个小案子，听懂了就能破",
 			"body": "家里、宿舍、车间、办公室。选一个和你水平接近的级别。在新窗口打开，每页较大，建议用 Wi-Fi。"
 		},
+		"case": {
+			"section": "悬疑探案",
+			"episode": "第 {n} 案",
+			"level": "级别",
+			"status": {
+				"new": "未听",
+				"inProgress": "听到一半",
+				"solved": "已破案",
+				"unsolved": "还没破案"
+			},
+			"resumeQuestion": "这个案子你上次听到一半。",
+			"continue": "接着听",
+			"startOver": "从头听",
+			"chooseTitle": "接下来怎么办？",
+			"accuseTitle": "是谁干的？",
+			"ending": {
+				"solved": "破案了",
+				"half": "抓对了人，但没看出手法",
+				"wrong": "指错了人",
+				"none": "这个案子听完了。"
+			},
+			"again": "再听一遍",
+			"backHome": "电台首页",
+			"unavailable": "这个案子暂时听不了。"
+		},
 		"serial": {
 			"section": "连载故事",
 			"empty": "暂时还没有连载故事。",

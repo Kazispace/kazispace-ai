@@ -11,6 +11,8 @@ export interface PlayableSentence {
   pending?: boolean;
   /** KAZI-1455: a serial episode's host commentary or recap, shown apart from the story text. */
   tone?: 'commentary' | 'recap';
+  /** KAZI-1705: who says it (a character in a mystery case), shown above the text. Absent or null ⇒ no name. */
+  speaker?: string | null;
   /**
    * KAZI-1476: how long to wait after this sentence before the next one, in ms at 1.0× (a serial script's
    * `pause_ms`). Absent, null or 0 ⇒ straight on.
