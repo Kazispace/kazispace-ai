@@ -22,6 +22,8 @@ import {
 
 const api = vi.hoisted(() => ({
   exams: ['ielts', 'cet4', 'pet', 'fce'] as string[] | null,
+  /** KAZIOP-53: how many catalog loads still fail (each load already includes its one automatic retry). */
+  catalogFailures: 0,
   types: null as Record<string, string[]> | null,
   sets: [] as unknown[],
   createSpace: vi.fn(),
@@ -33,7 +35,13 @@ const api = vi.hoisted(() => ({
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/exam-form/api', () => ({
-  getExamCatalog: async () => (api.exams ? { exams: api.exams, types: api.types } : null),
+  loadExamCatalog: async () => {
+    if (api.catalogFailures > 0) {
+      api.catalogFailures -= 1;
+      return { kind: 'failed', transportRetried: false, status: 503 };
+    }
+    return api.exams ? { kind: 'list', catalog: { exams: api.exams, types: api.types } } : { kind: 'none' };
+  },
   listFormSets: async () => api.sets,
 }));
 vi.mock('@/lib/spaces-api', () => ({
@@ -120,6 +128,7 @@ const q = (id: string) => host!.querySelector<HTMLElement>(`[data-testid="${id}"
 beforeEach(() => {
   clearCurrentSet();
   api.exams = ['ielts', 'cet4', 'pet', 'fce'];
+  api.catalogFailures = 0;
   api.types = null;
   api.sets = [];
   api.createSpace.mockReset().mockResolvedValue({ success: true, data: { id: 'sp_form1' } });
@@ -176,6 +185,37 @@ describe('Form mode page', () => {
     await render();
     expect(q('exam-form-no-list')?.textContent).toBe('noList');
     expect(host!.querySelectorAll('[data-testid^="exam-form-start-"]').length).toBe(0);
+  });
+
+  it('KAZIOP-53: a failed read of the exam list shows the load error with Try again, not the "no exam list" line', async () => {
+    api.catalogFailures = 1;
+    await render();
+    expect(q('exam-form-catalog-error')?.textContent).toContain('loadFailed');
+    expect(q('exam-form-catalog-retry')?.textContent).toBe('tryAgain');
+    expect(q('exam-form-no-list')).toBeNull();
+    expect(host!.querySelectorAll('[data-testid^="exam-form-start-"]').length).toBe(0);
+
+    // Try again reads it again; this time it works and the exams show.
+    await act(async () => {
+      q('exam-form-catalog-retry')!.click();
+    });
+    await settle();
+    await settle();
+    expect(q('exam-form-catalog-error')).toBeNull();
+    expect(q('exam-form-no-list')).toBeNull();
+    expect(q('exam-form-start-fce-grammar')).not.toBeNull();
+  });
+
+  it('KAZIOP-53: Try again that fails again keeps the load error', async () => {
+    api.catalogFailures = 2;
+    await render();
+    await act(async () => {
+      q('exam-form-catalog-retry')!.click();
+    });
+    await settle();
+    await settle();
+    expect(q('exam-form-catalog-error')).not.toBeNull();
+    expect(q('exam-form-no-list')).toBeNull();
   });
 
   it("lists the user's exams in the server's order with their problem types; Cambridge is one group", async () => {
