@@ -1392,6 +1392,7 @@
 			"backToList": "Back to the list",
 			"locked": "Finish or drop the set in progress to start another.",
 			"noList": "Tell the tutor which exam you are preparing for in Chat.",
+			"loadFailed": "Could not load the practice list.",
 			"startFailed": "Could not start the set. Try again.",
 			"turnFailed": "The tutor did not answer. Try again.",
 			"dropFailed": "Could not drop the set. Try again.",
