@@ -40,7 +40,7 @@ export function VoiceSettingsMenu({
   disabled,
   className,
 }: VoiceSettingsMenuProps) {
-  const t = useTranslations('spaces');
+  const t = useTranslations('voice');
   const settings = useVoiceSettings();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -77,8 +77,8 @@ export function VoiceSettingsMenu({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t('voiceSettings')}
-        title={t('voiceSettings')}
+        aria-label={t('settings')}
+        title={t('settings')}
         data-testid="voice-settings-toggle"
         className={cn(
           'flex h-8 w-5 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
@@ -92,7 +92,7 @@ export function VoiceSettingsMenu({
       {open ? (
         <div
           role="menu"
-          aria-label={t('voiceSettings')}
+          aria-label={t('settings')}
           data-testid="voice-settings-menu"
           className={cn(
             'absolute z-50 w-60 rounded-xl border border-gray-200 bg-white py-1.5 text-sm text-workspace-text shadow-lg',
@@ -102,7 +102,7 @@ export function VoiceSettingsMenu({
         >
           {showLanguage ? (
             <>
-              <p className="px-3 pb-1 pt-1 text-xs font-medium text-workspace-muted">{t('voiceLanguage')}</p>
+              <p className="px-3 pb-1 pt-1 text-xs font-medium text-workspace-muted">{t('language')}</p>
               {(['auto', ...ASR_LANGUAGES] as VoiceLanguage[]).map((code) => (
                 <button
                   key={code}
@@ -113,7 +113,7 @@ export function VoiceSettingsMenu({
                   onClick={() => pickLanguage(code)}
                   className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-gray-50"
                 >
-                  <span>{code === 'auto' ? t('voiceLanguageAuto') : ASR_LANGUAGE_NAMES[code]}</span>
+                  <span>{code === 'auto' ? t('languageAuto') : ASR_LANGUAGE_NAMES[code]}</span>
                   {settings.language === code ? <Check className="h-4 w-4 text-primary" aria-hidden /> : null}
                 </button>
               ))}
@@ -129,9 +129,9 @@ export function VoiceSettingsMenu({
             className="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left hover:bg-gray-50"
           >
             <span className="min-w-0">
-              <span className="block">{t('voiceHoldToRecord')}</span>
+              <span className="block">{t('holdToRecord')}</span>
               <span className="block text-xs text-workspace-muted">
-                {settings.holdToRecord ? t('voiceHoldToRecordOn') : t('voiceHoldToRecordOff')}
+                {settings.holdToRecord ? t('holdToRecordOn') : t('holdToRecordOff')}
               </span>
             </span>
             <span

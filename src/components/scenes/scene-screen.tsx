@@ -847,7 +847,7 @@ function SceneMicButton({
   onDone: () => void;
   labels: { talk: string; done: string; slow: string; blocked: string; unavailable: string };
 }) {
-  const tVoice = useTranslations('spaces');
+  const tVoice = useTranslations('voice');
   const { holdToRecord } = useVoiceSettings();
   const hold = useHoldPress({ recording: phase === 'recording', interrupted, onStart: onTap, onEnd: onDone });
   // KAZI-1715: the arrow for the shared mic settings sits beside the button, which stays centred. Ready and

@@ -94,7 +94,7 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
 
   // KAZI-1715: the shared mic settings. A post's recording is not transcribed, so only Hold to record applies.
   const { holdToRecord } = useVoiceSettings();
-  const tVoice = useTranslations('spaces');
+  const tVoice = useTranslations('voice');
   const hold = useHoldPress({
     recording: recording.state === 'recording',
     interrupted: false,
@@ -290,7 +290,7 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
                           data-testid="post-form-record"
                         >
                           <Mic className="mr-2 h-4 w-4" aria-hidden />
-                          {holdToRecord ? tVoice('voiceHoldToRecord') : t('community.post.form.record')}
+                          {holdToRecord ? tVoice('holdToRecord') : t('community.post.form.record')}
                         </Button>
                       ) : (
                         <Button
@@ -301,7 +301,7 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
                           data-testid="post-form-stop"
                         >
                           <Square className="mr-2 h-4 w-4" aria-hidden />
-                          {holdToRecord ? tVoice('voiceReleaseToStop') : t('community.post.form.stopRecording')}
+                          {holdToRecord ? tVoice('releaseToStop') : t('community.post.form.stopRecording')}
                           <span className="ml-2 tabular-nums" aria-live="off">
                             {recording.seconds}/{POST_RECORDING_MAX_SECONDS}
                           </span>

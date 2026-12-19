@@ -65,7 +65,7 @@ export function MicButton({
 }) {
   const t = useTranslations('radio.mic');
   const tStates = useTranslations('states');
-  const tVoice = useTranslations('spaces');
+  const tVoice = useTranslations('voice');
   const showToast = useUIStore((s) => s.showToast);
   const { holdToRecord } = useVoiceSettings();
   const holdable = holdToRecord && !!onHoldStart && !!onHoldEnd;
@@ -84,7 +84,7 @@ export function MicButton({
       if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
       if (onHoldEnd!() === 'dropped') {
         onCancel();
-        showToast(tVoice('voiceHoldHint'), 'info');
+        showToast(tVoice('holdHint'), 'info');
       }
     };
     return (

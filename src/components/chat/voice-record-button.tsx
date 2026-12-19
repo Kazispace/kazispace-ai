@@ -72,6 +72,7 @@ export function VoiceRecordButton({
   withLabel = false,
 }: VoiceRecordButtonProps) {
   const t = useTranslations('spaces');
+  const tVoice = useTranslations('voice');
   const showToast = useUIStore((s) => s.showToast);
   const { holdToRecord } = useVoiceSettings();
   const {
@@ -93,7 +94,7 @@ export function VoiceRecordButton({
   /** Tap mode: the microphone is opening (getUserMedia is async); a second tap meanwhile is ignored. */
   const openingRef = useRef(false);
 
-  const showHoldHint = useCallback(() => showToast(t('voiceHoldHint'), 'info'), [showToast, t]);
+  const showHoldHint = useCallback(() => showToast(tVoice('holdHint'), 'info'), [showToast, tVoice]);
 
   const send = useCallback(async () => {
     const blob = await stopRecording();
@@ -208,7 +209,7 @@ export function VoiceRecordButton({
     })();
   }, [duration, isRecording, stopRecording, onRecordComplete, showToast, t]);
 
-  const label = holdToRecord ? t('holdToTalk') : t('voiceTapToRecord');
+  const label = holdToRecord ? tVoice('holdToTalk') : tVoice('tapToRecord');
   const settings = <VoiceSettingsMenu disabled={disabled || isRecording} />;
 
   if (error) {
@@ -257,9 +258,9 @@ export function VoiceRecordButton({
       <p className={cn('text-xs font-medium', isCancelling ? 'text-red-500' : 'text-primary')}>
         {holdToRecord
           ? isCancelling
-            ? t('releaseToCancel')
-            : t('releaseToSend')
-          : t('voiceTapToSend')}
+            ? tVoice('releaseToCancel')
+            : tVoice('releaseToSend')
+          : tVoice('tapToSend')}
       </p>
 
       <WaveformBars level={audioLevel} />
@@ -277,14 +278,14 @@ export function VoiceRecordButton({
               <Mic className="h-6 w-6" />
             </div>
           )}
-          <p className="text-xs text-workspace-muted">{t('slideToCancelHint')}</p>
+          <p className="text-xs text-workspace-muted">{tVoice('slideToCancel')}</p>
         </>
       ) : (
         <div className="flex items-center gap-8">
           <button
             type="button"
             onClick={cancel}
-            aria-label={t('voiceCancel')}
+            aria-label={tVoice('cancel')}
             data-testid="voice-cancel"
             className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-workspace-text"
           >
@@ -293,7 +294,7 @@ export function VoiceRecordButton({
           <button
             type="button"
             onClick={() => void send()}
-            aria-label={t('voiceSend')}
+            aria-label={tVoice('send')}
             data-testid="voice-send"
             className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white"
           >
