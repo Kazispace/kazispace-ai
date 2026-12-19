@@ -74,7 +74,7 @@ export function VoiceRecordButton({
   const t = useTranslations('spaces');
   const tVoice = useTranslations('voice');
   const showToast = useUIStore((s) => s.showToast);
-  const { holdToRecord } = useVoiceSettings();
+  const { holdToRecord: holdSetting } = useVoiceSettings();
   const {
     isRecording,
     duration,
@@ -84,6 +84,12 @@ export function VoiceRecordButton({
     stopRecording,
     cancelRecording,
   } = useVoiceRecorder();
+  // A recording keeps the mode it started in: Hold to record changed in another tab (the `storage` event) must not
+  // swap a tap recording's Send / Cancel for the hold overlay, or the other way round.
+  const [modeAtStart, setModeAtStart] = useState<boolean | null>(null);
+  if (isRecording && modeAtStart === null) setModeAtStart(holdSetting);
+  else if (!isRecording && modeAtStart !== null) setModeAtStart(null);
+  const holdToRecord = isRecording && modeAtStart !== null ? modeAtStart : holdSetting;
 
   const [isCancelling, setIsCancelling] = useState(false);
   const touchStartY = useRef(0);

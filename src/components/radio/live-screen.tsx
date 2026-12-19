@@ -7,6 +7,7 @@ import { Loader2, Mic, MicOff } from 'lucide-react';
 
 import { BlockedHelpDialog, ListeningIndicator } from '@/components/radio/voice-parts';
 import { useLiveMic } from '@/hooks/use-live-mic';
+import { useUIStore } from '@/lib/store';
 import { useSentencePlayer, type PlayableSentence, type PlayerSpeed } from '@/hooks/use-sentence-player';
 import { getLiveTurn, getLiveUpgrade, isRadioAudienceCode, postLiveClose, sendLiveEnd } from '@/lib/radio/live-api';
 import { AIGC_MORSE_URL } from '@/lib/radio/aigc-morse';
@@ -637,6 +638,15 @@ function LiveSessionView({
     setPhase('recording');
   }, [sessionId]);
 
+  /** KAZI-1715, Hold to record: a press too short to be speech drops the recording; nothing was sent. */
+  const cancelMic = useCallback((): boolean => {
+    if (!micRef.current.cancel()) return false;
+    upload.current?.stop();
+    upload.current = null;
+    setPhase('talk');
+    return true;
+  }, []);
+
   const tapMic = useCallback(async () => {
     if (phaseRef.current !== 'talk' || over.current || markerActiveRef.current) return;
     if (micBlock === 'blocked') {
@@ -917,6 +927,7 @@ function LiveSessionView({
                 slow={slow}
                 onTap={() => void tapMic()}
                 onDone={() => micRef.current.done()}
+                onCancel={cancelMic}
                 interrupted={consentOpen || helpOpen}
                 labels={{ talk: t('mic.talk'), done: t('mic.done'), slow: tStates('slow'), blocked: tMic('blockedHelp.title'), unavailable: t('unavailable') }}
               />
@@ -1002,11 +1013,14 @@ function LiveMicButton({
   slow,
   onTap,
   onDone,
+  onCancel,
   labels,
   interrupted = false,
 }: {
   /** KAZI-1715: the "explain first" card or the help took over the press (Hold to record). */
   interrupted?: boolean;
+  /** KAZI-1715, Hold to record: a press too short to be speech. `true` ⇒ dropped, nothing sent. */
+  onCancel: () => boolean;
   phase: Phase;
   open: boolean;
   block: MicBlock;
@@ -1017,7 +1031,16 @@ function LiveMicButton({
 }) {
   const tVoice = useTranslations('voice');
   const { holdToRecord } = useVoiceSettings();
-  const hold = useHoldPress({ recording: phase === 'recording', interrupted, onStart: onTap, onEnd: onDone });
+  const showToast = useUIStore((s) => s.showToast);
+  const hold = useHoldPress({
+    recording: phase === 'recording',
+    interrupted,
+    onStart: onTap,
+    onEnd: onDone,
+    onShort: () => {
+      if (onCancel()) showToast(tVoice('holdHint'), 'info');
+    },
+  });
   // KAZI-1715: the arrow for the shared mic settings sits beside the button, which stays centred. Ready and
   // recording render the same <button> in the same place, so a held finger is never on a replaced element.
   const withSettings = (button: React.ReactNode, settingsDisabled = false) => (

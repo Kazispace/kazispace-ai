@@ -44,6 +44,7 @@ export function VoiceSettingsMenu({
   const settings = useVoiceSettings();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const showLanguage = transcribes && languageChoiceAvailable();
 
   useEffect(() => {
@@ -52,7 +53,10 @@ export function VoiceSettingsMenu({
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      // mic-settings.md: Escape closes it and returns focus to the arrow.
+      toggleRef.current?.focus();
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('touchstart', onDown);
@@ -72,6 +76,7 @@ export function VoiceSettingsMenu({
   return (
     <div ref={rootRef} className={cn('relative shrink-0', className)}>
       <button
+        ref={toggleRef}
         type="button"
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
@@ -81,7 +86,10 @@ export function VoiceSettingsMenu({
         title={t('settings')}
         data-testid="voice-settings-toggle"
         className={cn(
-          'flex h-8 w-5 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+          'relative flex h-8 w-5 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+          // mic-settings.md: a 44 × 44px tap area around the small arrow. It grows away from the microphone (4px into
+          // the gap on its left, 20px to its right), so it never takes a press meant for the microphone button.
+          "before:absolute before:-inset-y-1.5 before:-left-1 before:-right-5 before:content-['']",
           tone === 'inverse'
             ? 'text-white/80 hover:bg-white/10 hover:text-white'
             : 'text-workspace-text hover:bg-workspace-hover'

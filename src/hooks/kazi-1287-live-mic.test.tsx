@@ -188,6 +188,29 @@ describe('Recording', () => {
     expect(api.state).toBe('idle');
   });
 
+  it('KAZI-1715 cancel (a hold too short to be speech): nothing delivered, the microphone goes off', async () => {
+    await act(async () => void (await api.open()));
+    await advance(300);
+    let dropped = false;
+    await act(async () => void (dropped = api.cancel()));
+    expect(dropped).toBe(true);
+    await advance(1_000);
+    expect(pieces).toEqual([]);
+    expect(finals).toEqual([]);
+    expect(stopTrack).toHaveBeenCalled();
+    expect(api.state).toBe('idle');
+  });
+
+  it('KAZI-1715 cancel after a piece has gone: cannot take it back, so the rest is sent as Done', async () => {
+    await act(async () => void (await api.open()));
+    await advance(25_000);
+    expect(pieces).toHaveLength(1);
+    let dropped = true;
+    await act(async () => void (dropped = api.cancel()));
+    expect(dropped).toBe(false);
+    expect(finals).toHaveLength(1);
+  });
+
   it('leaving while recording: the microphone goes off and nothing is delivered', async () => {
     await act(async () => void (await api.open()));
     await advance(3_000);

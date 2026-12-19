@@ -154,6 +154,21 @@ describe('the arrow beside the mic', () => {
     await act(async () => void fire(document.body, 'mousedown'));
     expect(q('voice-settings-menu')).toBeNull();
   });
+
+  it('Escape returns focus to the arrow (mic-settings.md)', async () => {
+    await show(<VoiceSettingsMenu />);
+    await click(q('voice-settings-toggle')!);
+    (q('voice-hold-to-record') as HTMLElement).focus();
+    await act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    expect(document.activeElement).toBe(q('voice-settings-toggle'));
+  });
+
+  it('the arrow has a 44 × 44px tap area that grows away from the microphone', async () => {
+    await show(<VoiceSettingsMenu />);
+    const cls = q('voice-settings-toggle')!.className;
+    // h-8 (32) + 2 × 1.5 (6) = 44 tall; w-5 (20) + left 1 (4) + right 5 (20) = 44 wide.
+    for (const c of ['h-8', 'w-5', 'before:-inset-y-1.5', 'before:-left-1', 'before:-right-5']) expect(cls).toContain(c);
+  });
 });
 
 // ── chat composer / exam speaking question ─────────────────────────────────────────────────────────────────────
@@ -174,6 +189,19 @@ describe('chat / exam mic, Hold to record off (default): tap, tap', () => {
     await click(q('voice-send')!);
     expect(onRecordComplete).toHaveBeenCalledTimes(1);
     expect(overlay()).toBeNull();
+  });
+
+  it('Hold to record turned on in another tab mid-recording: this recording keeps its Send / Cancel', async () => {
+    await show(<VoiceRecordButton onRecordComplete={onRecordComplete} />);
+    await click(mic());
+    expect(q('voice-send')).not.toBeNull();
+    await act(async () => void setVoiceSettings({ holdToRecord: true }));
+    expect(q('voice-send')).not.toBeNull();
+    now += 2000;
+    await click(q('voice-send')!);
+    expect(onRecordComplete).toHaveBeenCalledTimes(1);
+    // The next recording uses the new setting.
+    expect(q('voice-mic')!.getAttribute('data-mode')).toBe('hold');
   });
 
   it('a second tap on the mic also sends', async () => {
@@ -353,9 +381,11 @@ describe('radio mic', () => {
 });
 
 // ── Live room / Scenes press hook ──────────────────────────────────────────────────────────────────────────────
-describe('useHoldPress (Live room, Scenes)', () => {
+describe('useHoldPress (Live room, Scenes, post voice)', () => {
   const onStart = vi.fn();
   const onEnd = vi.fn();
+  const onShort = vi.fn();
+  let now = 1_000_000;
   let setRecording!: (v: boolean) => void;
   let setInterrupted!: (v: boolean) => void;
   function Harness() {
@@ -363,30 +393,60 @@ describe('useHoldPress (Live room, Scenes)', () => {
     const [interrupted, si] = useState(false);
     setRecording = sr;
     setInterrupted = si;
-    const hold = useHoldPress({ recording, interrupted, onStart, onEnd });
+    const hold = useHoldPress({ recording, interrupted, onStart, onEnd, onShort });
     return <button type="button" data-testid="hold" {...hold} />;
   }
   beforeEach(() => {
     onStart.mockReset();
     onEnd.mockReset();
+    onShort.mockReset();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
   });
+  afterEach(() => vi.restoreAllMocks());
+  const held = (ms: number) => {
+    now += ms;
+  };
 
   it('press starts; release while recording ends', async () => {
     await show(<Harness />);
     await act(async () => void pointer(q('hold')!, 'pointerdown'));
     expect(onStart).toHaveBeenCalledTimes(1);
     await act(async () => setRecording(true));
+    held(MIN_HOLD_MS);
     await act(async () => void pointer(q('hold')!, 'pointerup'));
     expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
+  it('a release under half a second is not speech: onShort, never onEnd (mic-settings.md "sends nothing")', async () => {
+    await show(<Harness />);
+    await act(async () => void pointer(q('hold')!, 'pointerdown'));
+    await act(async () => setRecording(true));
+    held(MIN_HOLD_MS - 1);
+    await act(async () => void pointer(q('hold')!, 'pointerup'));
+    expect(onShort).toHaveBeenCalledTimes(1);
+    expect(onEnd).not.toHaveBeenCalled();
   });
 
   it('released before the microphone opened ⇒ it ends as soon as it opens', async () => {
     await show(<Harness />);
     await act(async () => void pointer(q('hold')!, 'pointerdown'));
+    held(MIN_HOLD_MS);
     await act(async () => void pointer(q('hold')!, 'pointerup'));
     expect(onEnd).not.toHaveBeenCalled();
     await act(async () => setRecording(true));
     expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
+  it('…and a short press released before it opened is dropped as soon as it opens', async () => {
+    await show(<Harness />);
+    await act(async () => void pointer(q('hold')!, 'pointerdown'));
+    held(100);
+    await act(async () => void pointer(q('hold')!, 'pointerup'));
+    await act(async () => setRecording(true));
+    expect(onShort).toHaveBeenCalledTimes(1);
+    expect(onEnd).not.toHaveBeenCalled();
   });
 
   it('…unless something took over first (explain-first card, blocked-microphone help)', async () => {
@@ -396,5 +456,6 @@ describe('useHoldPress (Live room, Scenes)', () => {
     await act(async () => setInterrupted(true));
     await act(async () => setRecording(true));
     expect(onEnd).not.toHaveBeenCalled();
+    expect(onShort).not.toHaveBeenCalled();
   });
 });

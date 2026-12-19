@@ -28,6 +28,7 @@ import type { CommunityGroup } from '@/types/messages';
 import { screenshotIds, screenshotList, screenshotsUploading, type Screenshot } from '@/lib/messages/screenshots';
 import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
 import { useHoldPress } from '@/components/voice/use-hold-press';
+import { useUIStore } from '@/lib/store';
 import { useVoiceSettings } from '@/lib/voice/settings';
 import { cn } from '@/lib/utils';
 
@@ -95,11 +96,17 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
   // KAZI-1715: the shared mic settings. A post's recording is not transcribed, so only Hold to record applies.
   const { holdToRecord } = useVoiceSettings();
   const tVoice = useTranslations('voice');
+  const showToast = useUIStore((s) => s.showToast);
   const hold = useHoldPress({
     recording: recording.state === 'recording',
     interrupted: false,
     onStart: () => void recorder.start(),
     onEnd: () => recorder.stop(),
+    // A press too short to be speech: nothing is kept (mic-settings.md).
+    onShort: () => {
+      recorder.remove();
+      showToast(tVoice('holdHint'), 'info');
+    },
   });
 
   const back = groupId != null ? groupHref(locale, groupId) : messagesHref(locale);

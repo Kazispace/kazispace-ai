@@ -19,6 +19,7 @@ const m = vi.hoisted(() => ({
   push: vi.fn(),
   micOpen: vi.fn(),
   micDone: vi.fn(),
+  micCancel: vi.fn(),
   events: vi.fn(),
 }));
 const tg = vi.hoisted(() => ({ on: false, back: { show: vi.fn(), hide: vi.fn(), onClick: vi.fn(), offClick: vi.fn() } }));
@@ -53,11 +54,13 @@ vi.mock('@/hooks/use-live-mic', () => ({
   useLiveMic: (o: { onPiece: typeof mic.onPiece; onFinal: typeof mic.onFinal }) => {
     mic.onPiece = o.onPiece;
     mic.onFinal = o.onFinal;
-    return { state: mic.state, level: 0, secondsLeft: mic.secondsLeft, open: m.micOpen, done: m.micDone };
+    return { state: mic.state, level: 0, secondsLeft: mic.secondsLeft, open: m.micOpen, done: m.micDone, cancel: m.micCancel };
   },
 }));
 
 import { LiveScreen } from '@/components/radio/live-screen';
+import { setVoiceSettings, VOICE_SETTINGS_KEY } from '@/lib/voice/settings';
+import { useUIStore } from '@/lib/store';
 import type { LiveSession } from '@/types/radio-live';
 import { LIVE_MIC_CONSENT_KEY, resetLiveSessionForTest, setStartedLiveSession } from '@/lib/radio/live-session';
 
@@ -785,3 +788,45 @@ describe('The audible AI marker (KAZI-1242; content compliance §6.3, D20 = E1)'
     root = createRoot(container);
   });
 });
+
+// KAZI-1715 (kazispace-ui mic-settings.md): with Hold to record on, a press under half a second is not speech.
+describe('Hold to record: a press too short to be speech', () => {
+  const press = (type: string) =>
+    act(async () => void q('radio-live-mic')!.dispatchEvent(new MouseEvent(type, { bubbles: true })));
+
+  it('drops the recording: nothing is uploaded, the microphone is ready again, the hold hint shows', async () => {
+    let now = 5_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    setVoiceSettings({ holdToRecord: true });
+    useUIStore.setState({ toast: null } as never);
+    m.micCancel.mockReturnValue(true);
+    await mount();
+    await press('pointerdown');
+    await settle();
+    expect(phase()).toBe('recording');
+    now += 200;
+    await press('pointerup');
+    await settle();
+    expect(m.micCancel).toHaveBeenCalledTimes(1);
+    expect(m.micDone).not.toHaveBeenCalled();
+    expect(m.chunk).not.toHaveBeenCalled();
+    expect(phase()).toBe('talk');
+    expect(useUIStore.getState().toast?.message).toBe('voice.holdHint');
+    window.localStorage.removeItem(VOICE_SETTINGS_KEY);
+  });
+
+  it('a press held long enough ends as Done', async () => {
+    let now = 5_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    setVoiceSettings({ holdToRecord: true });
+    await mount();
+    await press('pointerdown');
+    await settle();
+    now += 1_500;
+    await press('pointerup');
+    expect(m.micDone).toHaveBeenCalledTimes(1);
+    expect(m.micCancel).not.toHaveBeenCalled();
+    window.localStorage.removeItem(VOICE_SETTINGS_KEY);
+  });
+});
+

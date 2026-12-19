@@ -177,6 +177,47 @@ describe('useRadioMic, Hold to record', () => {
     expect(tracks.every((t) => t.stopped)).toBe(true);
   });
 
+  // The listen window (the microphone already open, waiting for a choice): the player's press does holdStart, then
+  // its tap (`record()`). It must not be taken for the window running out, nor for a pause.
+  it('listen window, held: neither the window running out nor a pause ends it; the release sends', async () => {
+    await act(async () => {
+      await mic.open({ windowMs: 3000 });
+    });
+    expect(state()).toBe('window');
+    await act(async () => {
+      mic.holdStart();
+      mic.record();
+    });
+    expect(state()).toBe('recording');
+    await tick(3000 + SILENCE_AFTER_SPEECH_MS + 1000);
+    expect(recorded).toEqual([]);
+    expect(silences).toBe(0);
+    let r: string | undefined;
+    await act(async () => {
+      r = mic.holdEnd();
+    });
+    expect(r).toBe('sent');
+    expect(recorded).toHaveLength(1);
+  });
+
+  it(`listen window, released under ${MIN_HOLD_MS} ms ⇒ dropped, nothing sent`, async () => {
+    await act(async () => {
+      await mic.open({ windowMs: 3000 });
+    });
+    await act(async () => {
+      mic.holdStart();
+      mic.record();
+    });
+    await tick(MIN_HOLD_MS - 200);
+    let r: string | undefined;
+    await act(async () => {
+      r = mic.holdEnd();
+    });
+    expect(r).toBe('dropped');
+    expect(recorded).toEqual([]);
+    expect(state()).toBe('idle');
+  });
+
   it('tap mode is unchanged: without holdStart the pause still ends it', async () => {
     await act(async () => {
       await mic.open();
