@@ -9,6 +9,8 @@ export const RECORD_MAX_MS = 20_000;
 export const AUDIO_MAX_BYTES = 1024 * 1024;
 /** Recording ends by itself after this much quiet once speech has been heard. */
 export const SILENCE_AFTER_SPEECH_MS = 1_200;
+/** KAZI-1715, Hold to record: a press shorter than this is a tap, and nothing is sent. */
+export const MIN_HOLD_MS = 500;
 /** RMS level (0..1) above which the input counts as speech. */
 export const SPEECH_LEVEL = 0.04;
 /** How often the level meter is read. */

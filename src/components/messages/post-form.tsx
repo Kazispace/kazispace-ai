@@ -26,6 +26,11 @@ import { NO_RECORDING, createRecorder, recordingType, type Recording } from '@/l
 import { groupHref, messagesHref } from '@/lib/messages/routes';
 import type { CommunityGroup } from '@/types/messages';
 import { screenshotIds, screenshotList, screenshotsUploading, type Screenshot } from '@/lib/messages/screenshots';
+import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
+import { useHoldPress } from '@/components/voice/use-hold-press';
+import { useUIStore } from '@/lib/store';
+import { useVoiceSettings } from '@/lib/voice/settings';
+import { cn } from '@/lib/utils';
 
 /** The counter is announced once this few characters are left. */
 const COUNTER_NEAR = 100;
@@ -87,6 +92,22 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
       ),
     []
   );
+
+  // KAZI-1715: the shared mic settings. A post's recording is not transcribed, so only Hold to record applies.
+  const { holdToRecord } = useVoiceSettings();
+  const tVoice = useTranslations('voice');
+  const showToast = useUIStore((s) => s.showToast);
+  const hold = useHoldPress({
+    recording: recording.state === 'recording',
+    interrupted: false,
+    onStart: () => void recorder.start(),
+    onEnd: () => recorder.stop(),
+    // A press too short to be speech: nothing is kept (mic-settings.md).
+    onShort: () => {
+      recorder.remove();
+      showToast(tVoice('holdHint'), 'info');
+    },
+  });
 
   const back = groupId != null ? groupHref(locale, groupId) : messagesHref(locale);
   const enabled = ready && authenticated;
@@ -263,19 +284,38 @@ export function PostForm({ locale, groupId }: { locale: string; groupId: number 
               </div>
               {canRecord ? (
                 <div data-testid="post-form-recording" data-state={recording.state}>
-                  {recording.state === 'idle' ? (
-                    <Button type="button" variant="outline" className="min-h-11" disabled={hasPictures || sending} onClick={() => void recorder.start()} data-testid="post-form-record">
-                      <Mic className="mr-2 h-4 w-4" aria-hidden />
-                      {t('community.post.form.record')}
-                    </Button>
-                  ) : recording.state === 'recording' ? (
-                    <Button type="button" variant="outline" className="min-h-11" onClick={() => recorder.stop()} data-testid="post-form-stop">
-                      <Square className="mr-2 h-4 w-4" aria-hidden />
-                      {t('community.post.form.stopRecording')}
-                      <span className="ml-2 tabular-nums" aria-live="off">
-                        {recording.seconds}/{POST_RECORDING_MAX_SECONDS}
-                      </span>
-                    </Button>
+                  {recording.state === 'idle' || recording.state === 'recording' ? (
+                    // KAZI-1715: Record and Stop are one button in one place, so a held finger stays on it.
+                    <div className="flex items-center gap-1">
+                      {recording.state === 'idle' ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className={cn('min-h-11', holdToRecord && 'select-none touch-none')}
+                          disabled={hasPictures || sending}
+                          {...(holdToRecord ? hold : { onClick: () => void recorder.start() })}
+                          data-testid="post-form-record"
+                        >
+                          <Mic className="mr-2 h-4 w-4" aria-hidden />
+                          {holdToRecord ? tVoice('holdToRecord') : t('community.post.form.record')}
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className={cn('min-h-11', holdToRecord && 'select-none touch-none')}
+                          {...(holdToRecord ? hold : { onClick: () => recorder.stop() })}
+                          data-testid="post-form-stop"
+                        >
+                          <Square className="mr-2 h-4 w-4" aria-hidden />
+                          {holdToRecord ? tVoice('releaseToStop') : t('community.post.form.stopRecording')}
+                          <span className="ml-2 tabular-nums" aria-live="off">
+                            {recording.seconds}/{POST_RECORDING_MAX_SECONDS}
+                          </span>
+                        </Button>
+                      )}
+                      <VoiceSettingsMenu transcribes={false} placement="down" disabled={recording.state === 'recording'} />
+                    </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
                       {recording.preview ? <audio controls src={recording.preview} className="h-11 max-w-full" data-testid="post-form-playback" /> : null}

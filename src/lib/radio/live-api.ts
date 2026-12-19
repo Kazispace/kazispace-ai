@@ -18,6 +18,7 @@ import type {
   LiveTurn,
   LiveUpgrade,
 } from '@/types/radio-live';
+import { appendAsrLanguage } from '@/lib/voice/settings';
 
 const BASE = '/api/v1/radio/live';
 
@@ -102,6 +103,7 @@ export function postLiveChunk({
   form.append('audio', audio, recordingFileName(mime || audio.type));
   form.append('duration_ms', String(Math.max(1, Math.round(durationMs))));
   form.append('meta', JSON.stringify(final ? { final: true } : {}));
+  appendAsrLanguage(form); // KAZI-1715: the language chosen in the mic settings (nothing for Auto)
   return apiRequest<LiveTurn | { received: number }>(
     `${sessionPath(sessionId)}/turns/${encodeURIComponent(turnId)}/chunks/${seq}`,
     { method: 'POST', body: form }

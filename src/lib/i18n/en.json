@@ -424,6 +424,7 @@
 		"voiceMicDenied": "Microphone access denied",
 		"voiceMicUnavailable": "Microphone unavailable — check that one is connected and not in use by another app",
 		"voiceRecordingUnsupported": "Voice recording is not supported in this browser",
+		"voiceHoldHint": "Hold to talk, release to send",
 		"recording": "Recording…",
 		"releaseToSend": "Release to send",
 		"releaseToCancel": "Release to cancel",
@@ -1863,5 +1864,23 @@
 			"failed": "Failed",
 			"refunded": "Refunded"
 		}
+	},
+	"voice": {
+		"settings": "Microphone settings",
+		"language": "Recognition language",
+		"languageAuto": "Auto-detect",
+		"holdToRecord": "Hold to record",
+		"holdToRecordOn": "Press and hold, release to send",
+		"holdToRecordOff": "Tap to start, tap again to send",
+		"tapToRecord": "Tap to record",
+		"tapToSend": "Tap to send",
+		"holdToTalk": "Hold to talk",
+		"releaseToSend": "Release to send",
+		"releaseToCancel": "Release to cancel",
+		"releaseToStop": "Release to stop",
+		"slideToCancel": "Slide up to cancel",
+		"holdHint": "Hold to talk, release to send",
+		"cancel": "Cancel",
+		"send": "Send"
 	}
 }

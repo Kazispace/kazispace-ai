@@ -658,6 +658,8 @@ export function ProgramPlayerScreen({
                 onTap={() => void onMicTap()}
                 disabled={player.prerolling}
                 onDone={mic.done}
+                onHoldStart={mic.holdStart}
+                onHoldEnd={mic.holdEnd}
                 onCancel={() => {
                   mic.cancel();
                   carryOn();

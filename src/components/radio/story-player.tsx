@@ -1098,6 +1098,8 @@ export function StoryPlayerScreen({ locale, saveId, from }: { locale: string; sa
                 onTap={() => void onMicTap()}
                 disabled={player.prerolling}
                 onDone={mic.done}
+                onHoldStart={mic.holdStart}
+                onHoldEnd={mic.holdEnd}
                 onCancel={onMicCancel}
               />
             ) : null}

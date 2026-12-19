@@ -424,6 +424,7 @@
 		"voiceMicDenied": "麦克风权限被拒绝",
 		"voiceMicUnavailable": "麦克风不可用——请确认已连接且未被其他应用占用",
 		"voiceRecordingUnsupported": "此浏览器不支持录音",
+		"voiceHoldHint": "按住说话，松手发送",
 		"recording": "录音中…",
 		"releaseToSend": "松手发送",
 		"releaseToCancel": "松手取消",
@@ -1769,5 +1770,23 @@
 			"failed": "失败",
 			"refunded": "已退款"
 		}
+	},
+	"voice": {
+		"settings": "麦克风设置",
+		"language": "识别语言",
+		"languageAuto": "自动识别",
+		"holdToRecord": "按住录音",
+		"holdToRecordOn": "按住说话，松手发送",
+		"holdToRecordOff": "点一下开始，再点一下发送",
+		"tapToRecord": "点击录音",
+		"tapToSend": "点击发送",
+		"holdToTalk": "按住说话",
+		"releaseToSend": "松手发送",
+		"releaseToCancel": "松手取消",
+		"releaseToStop": "松手停止",
+		"slideToCancel": "上滑取消",
+		"holdHint": "按住说话，松手发送",
+		"cancel": "取消",
+		"send": "发送"
 	}
 }

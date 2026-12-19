@@ -751,8 +751,8 @@ function AudioForm({ form, disabled, onSubmit }: { form: EtForm; disabled: boole
           </span>
         ) : (
           <>
-            <VoiceRecordButton onRecordComplete={handleSendAudio} disabled={disabled} />
-            <span className="text-sm text-workspace-muted">{t('record')}</span>
+            {/* KAZI-1715: mic + words | arrow (language, Hold to record). The words follow the setting. */}
+            <VoiceRecordButton onRecordComplete={handleSendAudio} disabled={disabled} withLabel />
           </>
         )}
       </div>
