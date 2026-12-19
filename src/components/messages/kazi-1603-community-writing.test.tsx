@@ -67,6 +67,7 @@ import { createRecorder, NO_RECORDING, type Recording } from '@/lib/messages/rec
 import { useCommunityStore } from '@/lib/messages/community-store';
 import { useMessagesStore } from '@/lib/messages/store';
 import { useUIStore } from '@/lib/store';
+import { setVoiceSettings, VOICE_SETTINGS_KEY } from '@/lib/voice/settings';
 import type {
   CommunityComment,
   CommunityGroup,
@@ -454,6 +455,32 @@ describe('a recording', () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     Reflect.deleteProperty(navigator, 'mediaDevices');
+  });
+
+  // KAZI-1715 (kazispace-ui mic-settings.md): Hold to record on, a press under half a second is not speech.
+  it('Hold to record: a press too short to be speech keeps nothing and shows the hold hint', async () => {
+    let now = 5_000_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    setVoiceSettings({ holdToRecord: true });
+    try {
+      api.getGroup.mockResolvedValue(ok(group(7, { name: 'KBTU', membership: 'active' })));
+      await render(<PostFormPage params={{ locale: 'en', id: '7' }} />);
+      const press = (id: string, type: string) =>
+        act(async () => void q(id)!.dispatchEvent(new MouseEvent(type, { bubbles: true })));
+      await press('post-form-record', 'pointerdown');
+      await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+      expect(q('post-form-stop')).toBeTruthy();
+      now += 200;
+      await press('post-form-stop', 'pointerup');
+      await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+      expect(q('post-form-record')).toBeTruthy();
+      expect(q('post-form-playback')).toBeNull();
+      expect(api.uploadScreenshot).not.toHaveBeenCalled();
+      expect(useUIStore.getState().toast?.message).toBe('voice.holdHint');
+    } finally {
+      clock.mockRestore();
+      window.localStorage.removeItem(VOICE_SETTINGS_KEY);
+    }
   });
 
   it('is uploaded when it ends, in a type the server takes; removing it deletes the file', async () => {

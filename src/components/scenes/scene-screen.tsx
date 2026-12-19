@@ -8,6 +8,7 @@ import { Check, ChevronRight, Lightbulb, Loader2, MessagesSquare, Mic, MicOff } 
 import { BlockedHelpDialog, ListeningIndicator } from '@/components/radio/voice-parts';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import { useLiveMic } from '@/hooks/use-live-mic';
+import { useUIStore } from '@/lib/store';
 import { useSentencePlayer, type PlayableSentence } from '@/hooks/use-sentence-player';
 import { newRadioRequestId } from '@/lib/radio/api';
 import { LIVE_NOTICE_MS, newLiveTurnId } from '@/lib/radio/live-recording';
@@ -48,6 +49,9 @@ import type {
   ScenarioOpeningSegment,
   ScenarioTurn,
 } from '@/types/scenario';
+import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
+import { useHoldPress } from '@/components/voice/use-hold-press';
+import { useVoiceSettings } from '@/lib/voice/settings';
 
 /** `GET …/closing` answered `pending` with no `retry_after_ms`, or `GET …/progress` failed: ask again after this. */
 export const SCENE_POLL_MS = 1_000;
@@ -452,6 +456,15 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     setPhase('recording');
   }, [sessionId]);
 
+  /** KAZI-1715, Hold to record: a press too short to be speech drops the recording; nothing was sent. */
+  const cancelMic = useCallback((): boolean => {
+    if (!micRef.current.cancel()) return false;
+    upload.current?.stop();
+    upload.current = null;
+    setPhase('talk');
+    return true;
+  }, []);
+
   const tapMic = useCallback(async () => {
     if (phaseRef.current !== 'talk' || over.current) return;
     if (micBlock === 'blocked') {
@@ -753,6 +766,8 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               slow={slow}
               onTap={() => void tapMic()}
               onDone={() => micRef.current.done()}
+              onCancel={cancelMic}
+              interrupted={consentOpen || helpOpen}
               labels={{ talk: t('mic.talk'), done: t('mic.done'), slow: tStates('slow'), blocked: tMic('blockedHelp.title'), unavailable: t('unavailable') }}
             />
             {phase === 'recording' && mic.secondsLeft !== null ? (
@@ -830,8 +845,14 @@ function SceneMicButton({
   slow,
   onTap,
   onDone,
+  onCancel,
   labels,
+  interrupted = false,
 }: {
+  /** KAZI-1715: the "explain first" card or the help took over the press (Hold to record). */
+  interrupted?: boolean;
+  /** KAZI-1715, Hold to record: a press too short to be speech. `true` ⇒ dropped, nothing sent. */
+  onCancel: () => boolean;
   phase: Phase;
   open: boolean;
   block: MicBlock;
@@ -840,12 +861,39 @@ function SceneMicButton({
   onDone: () => void;
   labels: { talk: string; done: string; slow: string; blocked: string; unavailable: string };
 }) {
+  const tVoice = useTranslations('voice');
+  const { holdToRecord } = useVoiceSettings();
+  const showToast = useUIStore((s) => s.showToast);
+  const hold = useHoldPress({
+    recording: phase === 'recording',
+    interrupted,
+    onStart: onTap,
+    onEnd: onDone,
+    onShort: () => {
+      if (onCancel()) showToast(tVoice('holdHint'), 'info');
+    },
+  });
+  // KAZI-1715: the arrow for the shared mic settings sits beside the button, which stays centred. Ready and
+  // recording render the same <button> in the same place, so a held finger is never on a replaced element.
+  const withSettings = (button: React.ReactNode, settingsDisabled = false) => (
+    <div className="flex items-center gap-1" data-mode={holdToRecord ? 'hold' : 'tap'}>
+      <span className="w-5" aria-hidden />
+      {button}
+      <VoiceSettingsMenu tone="inverse" align="end" disabled={settingsDisabled} />
+    </div>
+  );
   const ring = 'inline-flex min-h-16 min-w-16 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium';
   if (phase === 'recording') {
-    return (
-      <button type="button" onClick={onDone} data-testid="scene-mic" data-state="recording" className={cn(ring, 'bg-radio-recording text-radio-on-accent ring-2 ring-radio-recording-ring')}>
-        {labels.done}
-      </button>
+    return withSettings(
+      <button
+        type="button"
+        {...(holdToRecord ? hold : { onClick: onDone })}
+        data-testid="scene-mic" data-state="recording"
+        className={cn(ring, 'bg-radio-recording text-radio-on-accent ring-2 ring-radio-recording-ring', holdToRecord && 'select-none touch-none')}
+      >
+        {holdToRecord ? tVoice('releaseToSend') : labels.done}
+      </button>,
+      true
     );
   }
   if (phase === 'waiting') {
@@ -863,7 +911,7 @@ function SceneMicButton({
     );
   }
   if (block) {
-    return (
+    return withSettings(
       <button
         type="button"
         onClick={onTap}
@@ -877,17 +925,17 @@ function SceneMicButton({
       </button>
     );
   }
-  return (
+  return withSettings(
     <button
       type="button"
-      onClick={onTap}
+      {...(holdToRecord ? hold : { onClick: onTap })}
       disabled={!open}
       data-testid="scene-mic"
       data-state={open ? 'ready' : 'off'}
-      className={cn(ring, 'bg-gradient-to-r from-radio-accent-start to-radio-accent-end text-white ring-2 ring-radio-ring disabled:opacity-40')}
+      className={cn(ring, 'bg-gradient-to-r from-radio-accent-start to-radio-accent-end text-white ring-2 ring-radio-ring disabled:opacity-40', holdToRecord && 'select-none touch-none')}
     >
       <Mic className="h-6 w-6" aria-hidden />
-      {labels.talk}
+      {holdToRecord ? tVoice('holdToTalk') : labels.talk}
     </button>
   );
 }

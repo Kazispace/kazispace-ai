@@ -26,7 +26,7 @@ export interface VoiceRecorderState {
 }
 
 interface UseVoiceRecorderReturn extends VoiceRecorderState {
-  startRecording: () => Promise<void>;
+  startRecording: () => Promise<boolean>;
   stopRecording: () => Promise<Blob | null>;
   cancelRecording: () => void;
 }
@@ -85,7 +85,7 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
     tick();
   }, []);
 
-  const startRecording = useCallback(async () => {
+  const startRecording = useCallback(async (): Promise<boolean> => {
     setError(null);
     let stream: MediaStream;
     try {
@@ -93,7 +93,7 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
     } catch (err) {
       setError(getUserMediaError(err));
       cleanup();
-      return;
+      return false;
     }
     streamRef.current = stream;
 
@@ -110,7 +110,7 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
     } catch {
       setError('recording_unsupported');
       cleanup();
-      return;
+      return false;
     }
 
     chunksRef.current = [];
@@ -133,7 +133,7 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
     } catch {
       setError('recording_unsupported');
       cleanup();
-      return;
+      return false;
     }
 
     setIsRecording(true);
@@ -163,6 +163,7 @@ export function useVoiceRecorder(): UseVoiceRecorderReturn {
     } catch {
       analyserRef.current = null;
     }
+    return true;
   }, [cleanup, monitorAudioLevel]);
 
   const stopRecording = useCallback(async (): Promise<Blob | null> => {

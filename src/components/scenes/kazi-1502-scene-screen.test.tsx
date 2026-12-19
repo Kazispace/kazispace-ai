@@ -22,7 +22,7 @@ const m = vi.hoisted(() => ({
   review: vi.fn(),
   events: vi.fn(),
   consented: vi.fn(),
-  mic: { onFinal: null as null | ((seq: number, audio: Blob, ms: number, mime: string) => void), open: vi.fn(), done: vi.fn(), state: 'idle' },
+  mic: { onFinal: null as null | ((seq: number, audio: Blob, ms: number, mime: string) => void), open: vi.fn(), done: vi.fn(), cancel: vi.fn(), state: 'idle' },
   player: { onDone: null as null | (() => void), lines: [] as { text: string }[], pause: vi.fn(), playing: true },
   answers: [] as unknown[],
   uploads: [] as { opts: Record<string, unknown>; finishes: number; stopped: boolean }[],
@@ -53,7 +53,7 @@ vi.mock('@/lib/scenario/api', async (orig) => ({
 vi.mock('@/hooks/use-live-mic', () => ({
   useLiveMic: ({ onFinal }: { onFinal: typeof m.mic.onFinal }) => {
     m.mic.onFinal = onFinal;
-    return { state: m.mic.state, level: 0, secondsLeft: null, open: m.mic.open, done: m.mic.done };
+    return { state: m.mic.state, level: 0, secondsLeft: null, open: m.mic.open, done: m.mic.done, cancel: m.mic.cancel };
   },
 }));
 vi.mock('@/hooks/use-sentence-player', () => ({
@@ -91,6 +91,8 @@ vi.mock('@/lib/telegram', () => ({ isTelegramWebApp: () => false, getTelegramWeb
 
 import { SceneReview } from '@/components/scenes/scene-review';
 import { SceneScreen } from '@/components/scenes/scene-screen';
+import { useUIStore } from '@/lib/store';
+import { setVoiceSettings, VOICE_SETTINGS_KEY } from '@/lib/voice/settings';
 import { sceneReviewHref, scenesHref } from '@/lib/scenario/routes';
 import { finishedSceneFor, peekStartedScene, setFinishedScene, setStartedScene, takeStartedScene } from '@/lib/scenario/session';
 import type { ScenarioCard, ScenarioReview, ScenarioSession, ScenarioTurn } from '@/types/scenario';
@@ -173,7 +175,7 @@ beforeEach(() => {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  for (const f of [m.replace, m.push, m.sendEnd, m.postEnd, m.progress, m.closing, m.turn, m.review, m.events, m.consented, m.mic.open, m.mic.done, m.player.pause]) f.mockReset();
+  for (const f of [m.replace, m.push, m.sendEnd, m.postEnd, m.progress, m.closing, m.turn, m.review, m.events, m.consented, m.mic.open, m.mic.done, m.mic.cancel, m.player.pause]) f.mockReset();
   m.mic.open.mockResolvedValue('ok');
   m.consented.mockReturnValue(true);
   m.progress.mockResolvedValue(ok(PROGRESS));
@@ -823,3 +825,37 @@ describe('Review', () => {
     expect(lightLookClasses(container)).toEqual([]);
   });
 });
+
+// KAZI-1715 (kazispace-ui mic-settings.md): with Hold to record on, a press under half a second is not speech. It
+// must not reach the server as an empty attempt: three of those end the scene.
+describe('Hold to record: a press too short to be speech', () => {
+  const press = (type: string) =>
+    act(async () => void q('scene-mic')!.dispatchEvent(new MouseEvent(type, { bubbles: true })));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.removeItem(VOICE_SETTINGS_KEY);
+  });
+
+  it('drops the recording: no upload, back to talk, the hold hint shows', async () => {
+    let now = 5_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    setVoiceSettings({ holdToRecord: true });
+    useUIStore.setState({ toast: null } as never);
+    m.mic.cancel.mockReturnValue(true);
+    await mount();
+    await played();
+    await press('pointerdown');
+    await settle();
+    expect(phase()).toBe('recording');
+    now += 200;
+    await press('pointerup');
+    await settle();
+    expect(m.mic.cancel).toHaveBeenCalledTimes(1);
+    expect(m.mic.done).not.toHaveBeenCalled();
+    // The turn opened with the microphone is stopped and never finished: nothing reaches the server.
+    expect(m.uploads.map((u) => [u.finishes, u.stopped])).toEqual([[0, true]]);
+    expect(phase()).toBe('talk');
+    expect(useUIStore.getState().toast?.message).toBe('voice.holdHint');
+  });
+});
+

@@ -13,6 +13,7 @@ import type {
   RadioSerialMode,
   RadioStoryline,
 } from '@/types/radio';
+import { appendAsrLanguage } from '@/lib/voice/settings';
 
 const BASE = '/api/v1/radio/storylines';
 
@@ -90,6 +91,7 @@ export function askRadioEpisodeAudio(
   form.append('meta', JSON.stringify({ request_id: ask.requestId, seq: Math.max(0, ask.seq), mode: ask.mode }));
   form.append('duration_ms', String(Math.max(1, Math.min(20000, Math.round(durationMs)))));
   form.append('audio', audio, fileName);
+  appendAsrLanguage(form); // KAZI-1715: the language chosen in the mic settings (nothing for Auto)
   return apiRequest<RadioProgramAskResponse>(`${episode(storylineId, programId)}/ask/audio`, {
     method: 'POST',
     body: form,

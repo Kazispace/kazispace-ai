@@ -233,5 +233,24 @@ export function useLiveMic({
     []
   );
 
-  return { state, level, secondsLeft: left, open, done };
+  /**
+   * KAZI-1715, Hold to record: a press too short to be speech. `true` ⇒ the recording is dropped and nothing was or
+   * will be delivered; `false` ⇒ a piece had already gone, so it cannot be taken back and the rest is sent as `done()`.
+   */
+  const cancel = useCallback((): boolean => {
+    const r = recRef.current;
+    if (!r || r.ending) return false;
+    if (r.seq !== 1) {
+      finish(r);
+      return false;
+    }
+    r.ending = true;
+    r.recorder.ondataavailable = null;
+    r.recorder.onstop = null;
+    if (r.recorder.state !== 'inactive') r.recorder.stop();
+    release(r);
+    return true;
+  }, [finish, release]);
+
+  return { state, level, secondsLeft: left, open, done, cancel };
 }

@@ -217,7 +217,7 @@ describe('the button says which problem it is, in the page language', () => {
       ),
     );
     await act(async () => {
-      box.querySelector('button')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      box.querySelector('button')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); // KAZI-1715: tap mode is the default
     });
     const label = box.querySelector('button[data-error]')?.getAttribute('aria-label') ?? null;
     act(() => r.unmount());
