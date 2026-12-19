@@ -7,6 +7,7 @@ import {
   RECORD_MAX_MS,
   SILENCE_AFTER_SPEECH_MS,
   SPEECH_LEVEL,
+  MIN_HOLD_MS,
   micErrorKind,
   pickRecordingMime,
 } from '@/lib/radio/voice';
@@ -43,6 +44,10 @@ interface Session {
  * - Whenever the microphone turns off it is **released** (every track stopped), so the device's own
  *   microphone light goes out too. Unmounting releases it.
  *
+ * KAZI-1715, Hold to record: `holdStart()` when the finger goes down (then open / record as for a tap), `holdEnd()`
+ * when it lifts. While held, neither the pause after speech nor the listen window ends the recording; the release
+ * does (or 20 seconds). A release under `MIN_HOLD_MS`, or before the microphone has opened, drops it.
+ *
  * `open` answers why it could not open: `blocked` (the system refused) or `no_device` (no microphone,
  * one in use elsewhere, or no recording support: voice is unavailable for this visit).
  */
@@ -56,6 +61,11 @@ export function useRadioMic({
   const [state, setState] = useState<RadioMicState>('idle');
   const [level, setLevel] = useState(0);
   const sessionRef = useRef<Session | null>(null);
+  /** KAZI-1715: a finger is holding the microphone. */
+  const heldRef = useRef(false);
+  const heldAtRef = useRef(0);
+  /** Released before the microphone opened: drop the recording as soon as it does. */
+  const dropOnOpenRef = useRef(false);
   const onRecordedRef = useRef(onRecorded);
   const onSilenceRef = useRef(onSilence);
   onRecordedRef.current = onRecorded;
@@ -186,6 +196,7 @@ export function useRadioMic({
         }
         const elapsed = t - s.startedAt;
         if (elapsed >= RECORD_MAX_MS) return finish(s, 'send');
+        if (heldRef.current) return; // held: only the release (or the cap) ends it
         if (s.windowMs && !s.heard && elapsed >= s.windowMs) {
           return finish(s, s.analyser ? 'silence' : 'send');
         }
@@ -194,6 +205,10 @@ export function useRadioMic({
       sessionRef.current = s;
       recorder.start(250);
       setState(windowMs ? 'window' : 'recording');
+      if (dropOnOpenRef.current) {
+        dropOnOpenRef.current = false;
+        finish(s, 'cancel');
+      }
       return 'ok';
     },
     [finish]
@@ -218,6 +233,26 @@ export function useRadioMic({
     if (s) finish(s, 'cancel');
   }, [finish]);
 
+  const holdStart = useCallback(() => {
+    heldRef.current = true;
+    heldAtRef.current = Date.now();
+    dropOnOpenRef.current = false;
+  }, []);
+
+  /** `sent` ⇒ the recording goes to `onRecorded`; `dropped` ⇒ too short, or not open yet (nothing is sent). */
+  const holdEnd = useCallback((): 'sent' | 'dropped' => {
+    if (!heldRef.current) return 'dropped';
+    heldRef.current = false;
+    const s = sessionRef.current;
+    if (!s) {
+      if (state === 'starting') dropOnOpenRef.current = true;
+      return 'dropped';
+    }
+    const short = Date.now() - heldAtRef.current < MIN_HOLD_MS;
+    finish(s, short ? 'cancel' : 'send');
+    return short ? 'dropped' : 'sent';
+  }, [finish, state]);
+
   useEffect(
     () => () => {
       const s = sessionRef.current;
@@ -235,5 +270,5 @@ export function useRadioMic({
     []
   );
 
-  return { state, level, open, record, done, cancel };
+  return { state, level, open, record, done, cancel, holdStart, holdEnd };
 }

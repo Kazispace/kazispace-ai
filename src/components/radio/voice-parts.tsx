@@ -4,6 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Loader2, Mic, MicOff } from 'lucide-react';
 
+import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
+import { useUIStore } from '@/lib/store';
+import { useVoiceSettings } from '@/lib/voice/settings';
+
 import type { RadioMicState } from '@/hooks/use-radio-mic';
 import type { BlockedHelpPlatform } from '@/lib/radio/voice';
 import { RADIO_ACCENT } from '@/lib/radio/theme';
@@ -40,8 +44,14 @@ export function MicButton({
   onTap,
   onDone,
   onCancel,
+  onHoldStart,
+  onHoldEnd,
   disabled = false,
 }: {
+  /** KAZI-1715, Hold to record: the finger went down (the recorder stops ending on its own). */
+  onHoldStart?: () => void;
+  /** KAZI-1715: the finger lifted. `dropped` ⇒ too short or not open yet: nothing was sent. */
+  onHoldEnd?: () => 'sent' | 'dropped';
   /** KAZI-1242: the AI marker is playing and cannot be cut short; the button waits for it. */
   disabled?: boolean;
   state: MicButtonState;
@@ -55,9 +65,80 @@ export function MicButton({
 }) {
   const t = useTranslations('radio.mic');
   const tStates = useTranslations('states');
+  const tVoice = useTranslations('spaces');
+  const showToast = useUIStore((s) => s.showToast);
+  const { holdToRecord } = useVoiceSettings();
+  const holdable = holdToRecord && !!onHoldStart && !!onHoldEnd;
   // KAZI-1512 (Personal radio 0.35, Microphone button · Look): round, 72px, with a 2px ring so its edge reaches
   // 3:1 against the page. Tap to talk: there is no press and hold.
   const ring = 'relative inline-flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full ring-2';
+
+  // KAZI-1715, Hold to record: one tree for ready / listening / recording, so the button the finger is on is never
+  // replaced mid-press (touch events keep going to the element the touch started on). Release sends; there is no
+  // Done or Cancel to reach for while holding.
+  if (holdable && state !== 'working') {
+    const recording = state === 'recording';
+    const unavailableNow = state === 'unavailable';
+    const bars = Math.min(5, Math.round(level * 40));
+    const end = (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+      if (onHoldEnd!() === 'dropped') {
+        onCancel();
+        showToast(tVoice('voiceHoldHint'), 'info');
+      }
+    };
+    return (
+      <div className="flex flex-col items-center gap-2" data-testid="radio-mic" data-state={state} data-mode="hold">
+        {state === 'window' ? (
+          <p className="text-sm text-radio-secondary" data-testid="radio-mic-listening">
+            {t('listening', { count: choiceCount })}
+          </p>
+        ) : null}
+        <div className="flex items-center gap-1">
+          <span className="w-5" aria-hidden />
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label={tVoice('holdToTalk')}
+            data-testid="radio-mic-button"
+            onPointerDown={(e) => {
+              if (unavailableNow) return onTap(); // says why it is unavailable
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              onHoldStart!();
+              onTap();
+            }}
+            onPointerUp={unavailableNow ? undefined : end}
+            onPointerCancel={unavailableNow ? undefined : end}
+            onContextMenu={(e) => e.preventDefault()}
+            style={{ WebkitTouchCallout: 'none' }}
+            className={cn(
+              ring,
+              'select-none touch-none',
+              recording
+                ? 'flex-col gap-1 bg-radio-recording text-radio-on-accent ring-radio-recording-ring'
+                : unavailableNow
+                  ? 'bg-radio-surface-raised text-radio-muted ring-radio-surface-raised'
+                  : cn(RADIO_ACCENT, 'shadow-lg shadow-radio-accent-start/40 hover:opacity-90'),
+              'disabled:opacity-40'
+            )}
+          >
+            {unavailableNow ? <MicOff className="h-7 w-7" aria-hidden /> : <Mic className={recording ? 'h-6 w-6' : 'h-7 w-7'} aria-hidden />}
+            {recording ? (
+              <span className="flex h-3 items-end gap-0.5" aria-hidden data-testid="radio-mic-level">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <span key={i} className={cn('w-1 rounded-sm bg-radio-on-accent transition-all', i < bars ? 'h-3' : 'h-1 opacity-50')} />
+                ))}
+              </span>
+            ) : null}
+          </button>
+          <VoiceSettingsMenu tone="inverse" align="end" disabled={recording} />
+        </div>
+        <p className="text-xs text-radio-muted" data-testid="radio-mic-hint">
+          {recording ? tVoice('releaseToSend') : tVoice('holdToTalk')}
+        </p>
+      </div>
+    );
+  }
 
   if (state === 'recording') {
     const bars = Math.min(5, Math.round(level * 40));
@@ -98,7 +179,7 @@ export function MicButton({
   }
 
   const unavailable = state === 'unavailable';
-  return (
+  const button = (
     <div className="flex flex-col items-center gap-2" data-testid="radio-mic" data-state={state}>
       {state === 'window' ? (
         <p className="text-sm text-radio-secondary" data-testid="radio-mic-listening">
@@ -135,6 +216,14 @@ export function MicButton({
         ) : null}
         {unavailable ? <MicOff className="h-7 w-7" aria-hidden /> : <Mic className="h-7 w-7" aria-hidden />}
       </button>
+    </div>
+  );
+  // KAZI-1715: the arrow for the shared mic settings sits beside the round button, the button staying centred.
+  return (
+    <div className="flex items-center gap-1" data-mode="tap">
+      <span className="w-5" aria-hidden />
+      {button}
+      <VoiceSettingsMenu tone="inverse" align="end" className="self-end mb-[22px]" />
     </div>
   );
 }

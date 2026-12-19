@@ -2,6 +2,7 @@ import { getAuthToken, getDeviceId } from '@/lib/auth';
 import { getActiveLanguagePreference } from '@/lib/locale';
 import { getTmaClientHeaders } from '@/lib/telegram';
 import { regionAwareApiClient } from '@/lib/region';
+import { appendAsrLanguage } from '@/lib/voice/settings';
 import type { ApiResponse } from '@/types';
 import type { components } from '@/types/api.generated';
 
@@ -62,6 +63,8 @@ function buildVoiceForm(
   if (options?.contextModule?.trim()) {
     form.append('context_module', options.contextModule.trim());
   }
+  // KAZI-1715: the recognition language chosen in the mic settings (nothing for Auto).
+  appendAsrLanguage(form);
   // Contract (KAZI-214): prefer a clear extension, e.g. voice.webm
   form.append('file', audioBlob, `voice.${ext}`);
   return form;

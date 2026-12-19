@@ -17,6 +17,7 @@ import type {
   RadioReplay,
   RadioSaveSummary,
 } from '@/types/radio';
+import { appendAsrLanguage } from '@/lib/voice/settings';
 
 const BASE = '/api/v1/radio';
 
@@ -38,6 +39,7 @@ export function postRadioTurnAudio(
   form.append('meta', JSON.stringify(meta));
   form.append('duration_ms', String(Math.max(1, Math.min(20000, Math.round(durationMs)))));
   form.append('audio', audio, fileName);
+  appendAsrLanguage(form); // KAZI-1715: the language chosen in the mic settings (nothing for Auto)
   return apiRequest<RadioPlayerResponse>(`${BASE}/saves/${encodeURIComponent(saveId)}/turn/audio`, {
     method: 'POST',
     body: form,
@@ -72,6 +74,7 @@ export function askRadioProgramAudio(
   form.append('meta', JSON.stringify({ request_id: ask.requestId, position_ms: Math.max(0, Math.round(ask.positionMs)) }));
   form.append('duration_ms', String(Math.max(1, Math.min(20000, Math.round(durationMs)))));
   form.append('audio', audio, fileName);
+  appendAsrLanguage(form); // KAZI-1715: the language chosen in the mic settings (nothing for Auto)
   return apiRequest<RadioProgramAskResponse>(`${BASE}/programs/${encodeURIComponent(programId)}/ask/audio`, {
     method: 'POST',
     body: form,
