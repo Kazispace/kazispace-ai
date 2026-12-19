@@ -9,7 +9,7 @@ import { EtFormBlock } from '@/components/english/envelope/et-form-block';
 import { Button } from '@/components/ui/button';
 import { fetchChatHistory } from '@/lib/api-client';
 import { parseEtForm, type EtForm, type EtFormSubmit } from '@/lib/english-tutor/form';
-import { getExamCatalog, listFormSets, type ExamCatalog, type FormSetSummary } from '@/lib/exam-form/api';
+import { listFormSets, loadExamCatalog, type ExamCatalogRead, type FormSetSummary } from '@/lib/exam-form/api';
 import {
   FORM_TEMPLATE_ID,
   clearCurrentSet,
@@ -141,7 +141,9 @@ function FormHome({
   onOpenHistory: (set: SpaceSummary) => void;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const [catalog, setCatalog] = useState<ExamCatalog | null | undefined>(undefined);
+  const tCommon = useTranslations('common');
+  // `undefined` while loading; `failed` (after the one automatic retry) is not "no exam list" (KAZIOP-53).
+  const [catalog, setCatalog] = useState<ExamCatalogRead | undefined>(undefined);
   const [sets, setSets] = useState<FormSetSummary[]>([]);
   const [current, setCurrent] = useState<CurrentSet | null>(null);
   const [busy, setBusy] = useState(false);
@@ -149,7 +151,7 @@ function FormHome({
 
   const load = useCallback(async () => {
     setError(null);
-    const [list, formSets] = await Promise.all([getExamCatalog(), listFormSets()]);
+    const [list, formSets] = await Promise.all([loadExamCatalog(), listFormSets()]);
     const known = formSets ?? [];
     const saved = readCurrentSet();
     // The server decides which set is open (so it holds on every device); unreadable ⇒ this device's record.
@@ -208,7 +210,12 @@ function FormHome({
 
   const history = sets.filter((s) => s.id !== current?.spaceId);
   // Exam 0.10: only an exam whose problem-type list from the server is empty is left out.
-  const exams = catalog ? shownExams(catalog.exams, catalog.types) : null;
+  const served = catalog.kind === 'list' ? catalog.catalog : null;
+  const exams = served ? shownExams(served.exams, served.types) : null;
+  const retryCatalog = () => {
+    setCatalog(undefined);
+    void load();
+  };
 
   return (
     <div className="mx-auto w-full max-w-content space-y-6" data-testid="exam-form-home">
@@ -244,7 +251,20 @@ function FormHome({
         </section>
       ) : null}
 
-      {!exams || exams.length === 0 ? (
+      {catalog.kind === 'failed' ? (
+        // KAZIOP-53 (kazispace-ui Exam "States"): the read failed twice, so say so and offer Try again; telling the
+        // user to name an exam in Chat would read as "you have no exams".
+        <div
+          role="alert"
+          data-testid="exam-form-catalog-error"
+          className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 text-sm text-workspace-secondary shadow-sm"
+        >
+          <span>{t('loadFailed')}</span>
+          <Button size="sm" variant="outline" onClick={retryCatalog} data-testid="exam-form-catalog-retry">
+            {tCommon('tryAgain')}
+          </Button>
+        </div>
+      ) : !exams || exams.length === 0 ? (
         <p data-testid="exam-form-no-list" className="text-sm text-workspace-secondary">
           {t('noList')}
         </p>
@@ -269,7 +289,7 @@ function FormHome({
                     {t(`exams.${exam}`)}
                   </h3>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {problemTypesFor(exam, catalog?.types).map((type) => (
+                    {problemTypesFor(exam, served?.types).map((type) => (
                       <button
                         key={type}
                         type="button"

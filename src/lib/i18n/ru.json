@@ -767,6 +767,9 @@
 			"form": "Level Sprint",
 			"passport": "Ability passport"
 		},
+		"form": {
+			"loadFailed": "Не удалось загрузить список практики."
+		},
 		"passport": {
 			"empty": "No English passport level yet. Practise in Chat or Level Sprint and your ability is recorded here.",
 			"practise": "Practise in Chat"

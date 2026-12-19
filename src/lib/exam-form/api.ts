@@ -14,18 +14,60 @@ export interface ExamCatalog {
 }
 
 /**
- * `GET /api/v1/me` → the exam list and each exam's problem types. `null` when `english_exams` is missing (an
- * older server) or the read failed; the page then shows its "no exam list" state.
+ * One read of the exam list (KAZIOP-53): a failed read is not the same as "no list".
+ * - `list`: the read worked and the server sent `english_exams`.
+ * - `none`: the read worked but `english_exams` is missing (an older server): the "no exam list" state.
+ * - `failed`: the read failed (an HTTP error, a network error or a time-out). `transportRetried` is true when
+ *   the transport already tried it twice (a network error or time-out on a read, see `apiRequest`); `status` is
+ *   the HTTP status, when there was one.
+ */
+export type ExamCatalogRead =
+  | { kind: 'list'; catalog: ExamCatalog }
+  | { kind: 'none' }
+  | { kind: 'failed'; transportRetried: boolean; status?: number };
+
+/** `GET /api/v1/me` → the exam list and each exam's problem types, once, with no retry of its own. */
+export async function readExamCatalog(): Promise<ExamCatalogRead> {
+  const res = await apiRequest<Record<string, unknown>>('/api/v1/me');
+  if (!res.success || !res.data) {
+    return { kind: 'failed', transportRetried: res.errorCode === 'NETWORK_ERROR', status: res.status };
+  }
+  const raw = res.data.english_exams;
+  if (!Array.isArray(raw)) return { kind: 'none' };
+  return {
+    kind: 'list',
+    catalog: {
+      exams: raw.filter((e): e is string => typeof e === 'string' && e.length > 0),
+      types: parseServedProblemTypes(res.data.english_exam_problem_types),
+    },
+  };
+}
+
+/** The pause before the Form home page's one retry (the same pause the transport uses between read attempts). */
+export const CATALOG_RETRY_DELAY_MS = 1_000;
+
+/**
+ * The Form home page's read (KAZIOP-53, kazispace-ui Exam "States"): a failed read is tried once more on its own
+ * before the page shows its load error. A network error or time-out was already tried twice by the transport, so
+ * that counts as the one retry; an expired session (401) is not retried (the app signs the user out).
+ */
+export async function loadExamCatalog({
+  retryDelayMs = CATALOG_RETRY_DELAY_MS,
+}: { retryDelayMs?: number } = {}): Promise<ExamCatalogRead> {
+  const first = await readExamCatalog();
+  if (first.kind !== 'failed' || first.transportRetried || first.status === 401) return first;
+  if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+  return readExamCatalog();
+}
+
+/**
+ * `GET /api/v1/me` → the exam list and each exam's problem types, or `null` when there is none to use (an older
+ * server, or the read failed). For callers that only need "has the user an exam" and treat both alike; the Form
+ * home page uses `loadExamCatalog`, which tells them apart.
  */
 export async function getExamCatalog(): Promise<ExamCatalog | null> {
-  const res = await apiRequest<Record<string, unknown>>('/api/v1/me');
-  if (!res.success || !res.data) return null;
-  const raw = res.data.english_exams;
-  if (!Array.isArray(raw)) return null;
-  return {
-    exams: raw.filter((e): e is string => typeof e === 'string' && e.length > 0),
-    types: parseServedProblemTypes(res.data.english_exam_problem_types),
-  };
+  const read = await readExamCatalog();
+  return read.kind === 'list' ? read.catalog : null;
 }
 
 /** A Form mode set as listed: its summary and its result (`form_result`; `null` = not marked, or an older server). */
