@@ -751,8 +751,10 @@ function AudioForm({ form, disabled, onSubmit }: { form: EtForm; disabled: boole
           </span>
         ) : (
           <>
-            <VoiceRecordButton onRecordComplete={handleSendAudio} disabled={disabled} />
-            <span className="text-sm text-workspace-muted">{t('record')}</span>
+            {/* KAZI-1713: the voice is this form's main answer — a filled "Hold to talk" pill, not a grey icon
+                next to "Record answer" (which read as a tap, and the grey read as switched off). */}
+            <VoiceRecordButton onRecordComplete={handleSendAudio} disabled={disabled} variant="labelled" />
+            <span className="text-xs text-workspace-muted">{t('holdHint')}</span>
           </>
         )}
       </div>
