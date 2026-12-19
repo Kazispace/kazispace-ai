@@ -18,8 +18,8 @@ export interface ExamCatalog {
  * - `list`: the read worked and the server sent `english_exams`.
  * - `none`: the read worked but `english_exams` is missing (an older server): the "no exam list" state.
  * - `failed`: the read failed (an HTTP error, a network error or a time-out). `transportRetried` is true when
- *   the transport already tried it twice (a network error or time-out on a read, see `apiRequest`); `status` is
- *   the HTTP status, when there was one.
+ *   the transport already called fetch() twice (`retried`, see `apiRequest`); a body that failed after one
+ *   fetch() was tried once, so it is false. `status` is the HTTP status, when there was one.
  */
 export type ExamCatalogRead =
   | { kind: 'list'; catalog: ExamCatalog }
@@ -30,7 +30,7 @@ export type ExamCatalogRead =
 export async function readExamCatalog(): Promise<ExamCatalogRead> {
   const res = await apiRequest<Record<string, unknown>>('/api/v1/me');
   if (!res.success || !res.data) {
-    return { kind: 'failed', transportRetried: res.errorCode === 'NETWORK_ERROR', status: res.status };
+    return { kind: 'failed', transportRetried: res.retried === true, status: res.status };
   }
   const raw = res.data.english_exams;
   if (!Array.isArray(raw)) return { kind: 'none' };
@@ -48,8 +48,8 @@ export const CATALOG_RETRY_DELAY_MS = 1_000;
 
 /**
  * The Form home page's read (KAZIOP-53, kazispace-ui Exam "States"): a failed read is tried once more on its own
- * before the page shows its load error. A network error or time-out was already tried twice by the transport, so
- * that counts as the one retry; an expired session (401) is not retried (the app signs the user out).
+ * before the page shows its load error. A network error or time-out the transport already tried twice counts as
+ * the one retry (a body that failed after one fetch() does not); an expired session (401) is not retried (the app signs the user out).
  */
 export async function loadExamCatalog({
   retryDelayMs = CATALOG_RETRY_DELAY_MS,

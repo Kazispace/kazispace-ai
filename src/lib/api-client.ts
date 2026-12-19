@@ -125,12 +125,15 @@ export async function apiRequest<T>(
   headers['X-Language-Preference'] = languagePreference;
   headers['X-Locale'] = languagePreference;
 
+  // How many times fetch() was called: a failure after two calls was already retried here.
+  let fetchCalls = 0;
   try {
     // A stalled request must not keep a spinner going for minutes: reads time out and
     // get one more try; writes are never retried (an OTP request must not send twice).
     const attempts = isRead ? 2 : 1;
     let response: Response | undefined;
     for (let attempt = 1; ; attempt++) {
+      fetchCalls = attempt;
       try {
         response = await regionAwareApiClient.fetch(endpoint, {
           ...fetchOptions,
@@ -232,10 +235,13 @@ export async function apiRequest<T>(
     // showing that verbatim to users. `errorCode: 'NETWORK_ERROR'` already
     // lets callers translate properly; keep the fallback text generic too,
     // not the engine-specific exception string.
+    // A body that fails to parse (or times out mid-body) after one fetch() lands here too,
+    // tried only once: `retried` tells a caller with its own retry (KAZIOP-53) the two apart.
     return {
       success: false,
       error: 'Network error',
       errorCode: 'NETWORK_ERROR',
+      ...(fetchCalls > 1 ? { retried: true } : {}),
     };
   }
 }

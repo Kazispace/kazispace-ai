@@ -12,7 +12,9 @@ import { getExamCatalog, loadExamCatalog, readExamCatalog } from './api';
 
 const ok = (data: Record<string, unknown>) => ({ success: true, data });
 const httpError = (status: number) => ({ success: false, error: `HTTP ${status}`, status });
-const networkError = { success: false, error: 'Network error', errorCode: 'NETWORK_ERROR' };
+const networkError = { success: false, error: 'Network error', errorCode: 'NETWORK_ERROR', retried: true };
+// A response came but its body failed (bad JSON, or a time-out mid-body): one fetch(), not retried (review of #385).
+const bodyError = { success: false, error: 'Network error', errorCode: 'NETWORK_ERROR' };
 
 beforeEach(() => {
   apiRequest.mockReset();
@@ -39,6 +41,11 @@ describe('readExamCatalog', () => {
   it('a network error or time-out is a failure the transport already retried', async () => {
     apiRequest.mockResolvedValueOnce(networkError);
     expect(await readExamCatalog()).toEqual({ kind: 'failed', transportRetried: true, status: undefined });
+  });
+
+  it('a body that failed after one fetch() is a failure the transport did not retry', async () => {
+    apiRequest.mockResolvedValueOnce(bodyError);
+    expect(await readExamCatalog()).toEqual({ kind: 'failed', transportRetried: false, status: undefined });
   });
 });
 
@@ -69,6 +76,13 @@ describe('loadExamCatalog: one automatic retry', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('a body that failed after one fetch() is read once more', async () => {
+    apiRequest.mockResolvedValueOnce(bodyError).mockResolvedValueOnce(ok({ english_exams: ['fce'] }));
+    const read = await loadExamCatalog({ retryDelayMs: 0 });
+    expect(apiRequest).toHaveBeenCalledTimes(2);
+    expect(read.kind).toBe('list');
   });
 
   it('a network error or time-out is not read a third time (the transport already retried it)', async () => {

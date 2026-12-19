@@ -181,6 +181,11 @@ export interface ApiResponse<T = unknown> {
    * Prefer `parseRetryAfterSeconds` — delay-seconds or HTTP-date.
    */
   retryAfter?: number;
+  /**
+   * True on a `NETWORK_ERROR` when the transport already called fetch() twice (a read's network error or
+   * time-out). Absent when it called it once: a write, or a read whose body failed after the response came.
+   */
+  retried?: boolean;
 }
 
 export interface OtpRequestResponse {
