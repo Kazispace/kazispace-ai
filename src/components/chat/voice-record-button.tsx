@@ -170,19 +170,31 @@ export function VoiceRecordButton({
     [endPress, isCancelling],
   );
 
-  const handleMouseDown = useCallback(() => {
-    if (disabled) return;
-    void beginPress();
-  }, [disabled, beginPress]);
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      if (disabled) return;
+      touchStartY.current = e.clientY;
+      void beginPress();
+    },
+    [disabled, beginPress]
+  );
 
-  const handleMouseUp = useCallback(() => void endPress(false), [endPress]);
+  /** KAZI-1715 (executor 18394): a mouse slides up to cancel too, as the overlay's 「上滑取消」 hint says. */
+  const slidUp = (e: { clientY: number }) => e.clientY - touchStartY.current < CANCEL_THRESHOLD_Y;
+  const handleMouseUp = useCallback((e: React.MouseEvent) => void endPress(slidUp(e)), [endPress]);
 
-  // A mouse released anywhere but on the button still ends the hold (KAZI-1713 executor, 18362: it ran to the cap).
+  // A mouse released anywhere but on the button still ends the hold (KAZI-1713 executor, 18362: it ran to the cap),
+  // and a mouse dragged up while held shows "release to cancel", like a finger.
   useEffect(() => {
     if (!isRecording || !holdToRecord) return;
-    const onUp = () => void endPress(false);
+    const onMove = (e: MouseEvent) => setIsCancelling(slidUp(e));
+    const onUp = (e: MouseEvent) => void endPress(slidUp(e));
+    window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-    return () => window.removeEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
   }, [isRecording, holdToRecord, endPress]);
 
   // ---- Tap mode -----------------------------------------------------------------------------------------------

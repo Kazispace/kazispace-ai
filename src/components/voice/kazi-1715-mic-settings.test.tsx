@@ -253,6 +253,38 @@ describe('chat / exam mic, Hold to record on (KAZI-1713 iPad fixes kept)', () =>
     expect(getUserMedia).not.toHaveBeenCalled();
   });
 
+  // KAZI-1715 executor write-back 18394: on desktop a mouse slid up and released still sent the clip, while the
+  // overlay says 「上滑取消」.
+  it('mouse: drag up while held ⇒ 「松手取消」; released there ⇒ nothing sent, microphone released', async () => {
+    const at = (type: string, y: number, el: EventTarget = window) =>
+      act(async () => void el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientY: y })));
+    await show(<VoiceRecordButton onRecordComplete={onRecordComplete} />);
+    await at('mousedown', 500, mic());
+    now += MIN_HOLD_MS + 1500;
+    await at('mousemove', 480);
+    expect(overlay()!.textContent).toContain('松手发送');
+    await at('mousemove', 400);
+    expect(overlay()!.textContent).toContain('松手取消');
+    await at('mouseup', 400);
+    expect(onRecordComplete).not.toHaveBeenCalled();
+    expect(recorders[0].state).toBe('inactive');
+    expect(stopTrack).toHaveBeenCalled();
+    expect(overlay()).toBeNull();
+  });
+
+  it('mouse: dragged up then back down before release ⇒ sent', async () => {
+    const at = (type: string, y: number, el: EventTarget = window) =>
+      act(async () => void el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientY: y })));
+    await show(<VoiceRecordButton onRecordComplete={onRecordComplete} />);
+    await at('mousedown', 500, mic());
+    now += MIN_HOLD_MS + 1500;
+    await at('mousemove', 400);
+    await at('mousemove', 495);
+    expect(overlay()!.textContent).toContain('松手发送');
+    await at('mouseup', 495, mic());
+    expect(onRecordComplete).toHaveBeenCalledTimes(1);
+  });
+
   it('hold, then release ⇒ the clip is sent', async () => {
     await show(<VoiceRecordButton onRecordComplete={onRecordComplete} />);
     await act(async () => void fire(mic(), 'mousedown'));
