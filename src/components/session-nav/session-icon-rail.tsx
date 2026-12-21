@@ -10,7 +10,7 @@ import type { SessionNavPanelMode } from '@/lib/session-nav';
 import { cn } from '@/lib/utils';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import {
-  TOP_LEVEL_DESTINATIONS,
+  topLevelDestinationsFor,
   resolveTopLevelDestination,
   topLevelHref,
   type TopLevelDestination,
@@ -19,6 +19,7 @@ import { SessionIconRailCredits } from '@/components/session-nav/session-nav-pri
 import { TOP_LEVEL_ICONS } from '@/components/navigation/top-level-icons';
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { useMessagesNavUnread } from '@/components/messages/use-messages-nav-unread';
+import { radioOffered, useChinaSite } from '@/lib/china-site';
 
 interface SessionIconRailProps {
   locale: string;
@@ -51,6 +52,8 @@ export function SessionIconRail({
   const pathname = usePathname();
   const t = useTranslations('sessionNav');
   const tNav = useTranslations('nav');
+  // The China site has no Radio (KAZI-1733, D70); hidden until the site is known, so 电台 never flashes there.
+  const destinations = topLevelDestinationsFor(radioOffered(useChinaSite()));
   const activeDestination = resolveTopLevelDestination(pathname ?? '', locale);
   // Messages' unread dot (nav rail spec, States; KAZI-1603): while the three counts add up to more than zero.
   const messagesUnread = useMessagesNavUnread();
@@ -141,7 +144,7 @@ export function SessionIconRail({
 
       {/* Top-level destinations, same order as the mobile tab bar (kazispace-ui D2, D36). */}
       <div className="flex flex-col items-center gap-2">
-        {TOP_LEVEL_DESTINATIONS.map((destination) => (
+        {destinations.map((destination) => (
           <Fragment key={destination}>{destinationLink(destination)}</Fragment>
         ))}
       </div>

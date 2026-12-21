@@ -79,6 +79,12 @@
 			"security": "Аккаунт қауіпсіздігі",
 			"securityHint": "Аккаунттағы өзгерістерді біліп отыруыңыз үшін әрқашан қосулы.",
 			"note": "Өшірілген хабар түрі енді жіберілмейді. Хабарландырулар мен жазылым туралы хабарлар әрқашан жіберіледі."
+		},
+		"clearListening": {
+			"row": "Clear listening and Live data",
+			"confirm": "This deletes your stories in progress, your listening history, what Live Room kept and the related settings. Today's used limits won't reset.",
+			"cleared": "Listening and Live data cleared",
+			"failed": "Couldn't clear your listening and Live data. Try again."
 		}
 	},
 	"profile": {

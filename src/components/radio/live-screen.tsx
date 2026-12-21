@@ -26,7 +26,8 @@ import {
 } from '@/lib/radio/live-session';
 import { LiveEventQueue } from '@/lib/radio/live-events';
 import { LiveTurnUpload } from '@/lib/radio/live-uploader';
-import { isLiveRoomLocale, radioHomeHref } from '@/lib/radio/routes';
+import { useChinaSite } from '@/lib/china-site';
+import { isLiveRoomLocale, liveHomeHref } from '@/lib/radio/routes';
 import { SLOW_AFTER_MS, blockedHelpPlatform } from '@/lib/radio/voice';
 import { getTelegramWebApp, isTelegramWebApp } from '@/lib/telegram';
 import { RADIO_PAGE } from '@/lib/radio/theme';
@@ -127,7 +128,8 @@ export function cardFromUpgrade(u: LiveUpgrade | null): LiveCard | null {
 
 export function LiveScreen({ locale }: { locale: string }) {
   const router = useRouter();
-  const homeHref = radioHomeHref(locale);
+  // Scenes on the China site, which has no Radio (KAZI-1733, D70); the radio home elsewhere.
+  const homeHref = liveHomeHref(locale, useChinaSite());
   // Taken once: a reload or a second screen gets nothing and goes back to the radio home, which ends
   // the session through `open_session_id` — unless the English part was due (KAZI-1366): then the reload
   // comes back to it.
@@ -148,7 +150,7 @@ export function LiveScreen({ locale }: { locale: string }) {
 
   if (!entry) return null;
   return (
-    <LiveSessionView started={entry.started} resume={entry.resume} homeHref={homeHref} closedHref={radioHomeHref(locale)} />
+    <LiveSessionView started={entry.started} resume={entry.resume} homeHref={homeHref} closedHref={homeHref} />
   );
 }
 

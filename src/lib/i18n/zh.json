@@ -92,7 +92,13 @@
 			"securityHint": "始终开启，方便你了解账号的变动。",
 			"note": "关闭某一类后，这一类不再发送。公告和订阅相关的消息始终发送。"
 		},
-		"paymentsLabel": "支付记录"
+		"paymentsLabel": "支付记录",
+		"clearListening": {
+			"row": "清除收听与连线记录",
+			"confirm": "会删除进行中的故事、收听记录、连线记录和相关设置。今天已用的次数不会因此恢复。",
+			"cleared": "收听与连线记录已清除",
+			"failed": "没能清除收听与连线记录，请重试。"
+		}
 	},
 	"profile": {
 		"birthLabel": "出生年月",

@@ -27,6 +27,7 @@ import {
   type PlanOut,
   type ProviderOut,
 } from "@/lib/billing/checkout";
+import { useChinaSite } from "@/lib/china-site";
 
 interface SubscriptionPageProps {
   params: { locale: string };
@@ -41,6 +42,7 @@ interface SubscriptionPageProps {
 function SubscriptionBackLinkFromParams({ locale }: { locale: string }) {
   const tNav = useTranslations("nav");
   const from = useSearchParams()?.get("return");
+  const chinaSite = useChinaSite();
   const fromChat = from === "chat";
   // Chat here is the conversation that raised the prompt: the main chat, ⛔ the Space tab
   // (which opens the latest Space, not the conversation the user came from).
@@ -48,7 +50,8 @@ function SubscriptionBackLinkFromParams({ locale }: { locale: string }) {
     return <BackLink href={getSurfacePath(locale, "clinic")} label={tNav("chat")} />;
   }
   // Opened from the Radio destination's plan line (D37): back returns to Radio.
-  if (from === "radio") {
+  // ❌ Not on the China site, which has no Radio (KAZI-1733, D70): back returns to Me there.
+  if (from === "radio" && chinaSite === false) {
     return <BackLink href={topLevelHref(locale, "radio")} label={tNav("radio")} />;
   }
   if (from === "messages") {
