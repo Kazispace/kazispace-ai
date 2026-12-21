@@ -79,6 +79,12 @@
 			"security": "Безопасность аккаунта",
 			"securityHint": "Всегда включено, чтобы вы знали об изменениях в аккаунте.",
 			"note": "Отключённый тип сообщений больше не отправляется. Объявления и сообщения о подписке отправляются всегда."
+		},
+		"clearListening": {
+			"row": "Clear listening and Live data",
+			"confirm": "This deletes your stories in progress, your listening history, what Live Room kept and the related settings. Today's used limits won't reset.",
+			"cleared": "Listening and Live data cleared",
+			"failed": "Couldn't clear your listening and Live data. Try again."
 		}
 	},
 	"profile": {

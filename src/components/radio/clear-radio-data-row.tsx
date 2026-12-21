@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { Card, CardContent } from '@/components/ui/card';
+import { useChinaSite } from '@/lib/china-site';
 import { getRadioHome, radioAccessOf } from '@/lib/radio/api';
 import { dropRadioEvents } from '@/lib/radio/events';
 import { deleteRadioMemory } from '@/lib/radio/player-api';
@@ -26,10 +27,15 @@ export const CLEAR_BUSY_LIMIT = 5;
  * The row never opens a radio screen and says nothing about who the radio is for. Tapping it opens the same
  * dialog as radio settings; while clearing, the dialog cannot be dismissed. `204` ⇒ closed + `radio.settings.cleared`;
  * busy ⇒ sent again; `404` ⇒ closed and the row disappears, no toast; anything else ⇒ `radio.settings.clearFailed`.
+ *
+ * On the China site (KAZI-1733, D70) the row, the dialog's text and the toasts are `mine.clearListening.*`
+ * (清除收听与连线记录): no radio wording there. The action and Cancel are unchanged.
  */
 export function ClearRadioDataRow({ authenticated }: { authenticated: boolean }) {
   const tMine = useTranslations('mine');
   const t = useTranslations('radio');
+  // The China site has no Radio (KAZI-1733, D70): the row, its dialog and its toasts say nothing about it.
+  const cn = useChinaSite() !== false;
   const showToast = useUIStore((s) => s.showToast);
   const [shown, setShown] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -57,7 +63,7 @@ export function ClearRadioDataRow({ authenticated }: { authenticated: boolean })
         clearSavedSpeed(); // the account's speed is gone; a device copy would bring it back
         setClearing(false);
         setConfirming(false);
-        showToast(t('settings.cleared'));
+        showToast(cn ? tMine('clearListening.cleared') : t('settings.cleared'));
         return;
       }
       if (res.status === 503 && res.errorCode === 'busy' && n < CLEAR_BUSY_LIMIT) {
@@ -67,7 +73,7 @@ export function ClearRadioDataRow({ authenticated }: { authenticated: boolean })
       setClearing(false);
       setConfirming(false);
       if (res.status === 404) setShown(false);
-      else showToast(t('settings.clearFailed'));
+      else showToast(cn ? tMine('clearListening.failed') : t('settings.clearFailed'));
       return;
     }
   };
@@ -78,7 +84,7 @@ export function ClearRadioDataRow({ authenticated }: { authenticated: boolean })
       <button type="button" onClick={() => setConfirming(true)} className="block w-full text-left" data-testid="me-clear-radio-data">
         <Card className="cursor-pointer transition-colors hover:border-red-300">
           <CardContent className="p-4">
-            <span className="font-medium text-red-600">{tMine('clearRadioData')}</span>
+            <span className="font-medium text-red-600">{cn ? tMine('clearListening.row') : tMine('clearRadioData')}</span>
           </CardContent>
         </Card>
       </button>
@@ -93,7 +99,7 @@ export function ClearRadioDataRow({ authenticated }: { authenticated: boolean })
             onClick={(e) => e.stopPropagation()}
           >
             <p id="me-clear-radio-text" className="text-sm text-workspace-text">
-              {t('settings.clearMemoryConfirm')}
+              {cn ? tMine('clearListening.confirm') : t('settings.clearMemoryConfirm')}
             </p>
             <div className="mt-4 flex gap-2">
               <button

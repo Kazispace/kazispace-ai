@@ -59,6 +59,15 @@ export function radioCaseHref(locale: string, caseId: string): string {
  * The Live screen (KAZI-1287; live-room.md, Screens and back). Opened only by Start on the radio
  * home, which hands it the session; back returns to the radio home and ends the session.
  */
+/**
+ * Where Live Room's card is, and so where its screens go back to (KAZI-1733; live-room.md, "On the China
+ * site"; D70): Scenes on the China site, which has no Radio; the radio home elsewhere. `chinaSite` is
+ * `useChinaSite()`, and null (not known yet) counts as the China site.
+ */
+export function liveHomeHref(locale: string, chinaSite: boolean | null): string {
+  return chinaSite === false ? radioHomeHref(locale) : `/${locale}/scenes`;
+}
+
 export function radioLiveHref(locale: string): string {
   return `${radioHomeHref(locale)}/live`;
 }

@@ -47,6 +47,17 @@ export function retiredCareerRedirectPath(locale: string, path: string): string 
 }
 
 /**
+ * KAZI-1733 (kazispace-ui D70; Navigation, "The China site"): the China site does not offer the
+ * personal radio. Every radio address opens Exam there (until the Listening destination ships),
+ * before the login gate, except Live Room's two screens: Live Room stays, with its card on Scenes.
+ */
+export function chinaSiteRadioRedirectPath(locale: string, path: string): string | null {
+  const inRadio = path === "/radio" || path.startsWith("/radio/");
+  const live = path === "/radio/live" || path === "/radio/live/choose";
+  return inRadio && !live ? topLevelHref(locale, "exam") : null;
+}
+
+/**
  * KAZI-1245 (kazispace-ui D30): the public homepage at the locale root is the only
  * signed-out page; there is no guest chat, so `chat` is not public.
  */
@@ -135,6 +146,11 @@ export default function middleware(request: NextRequest) {
   const englishRedirect = removedEnglishRedirectPath(locale, path);
   if (englishRedirect) {
     return NextResponse.redirect(new URL(englishRedirect, request.url), 307);
+  }
+
+  const radioRedirect = isCnSite ? chinaSiteRadioRedirectPath(locale, path) : null;
+  if (radioRedirect) {
+    return noStoreRedirect(new URL(radioRedirect, request.url));
   }
 
   const careerRedirect = retiredCareerRedirectPath(locale, path);

@@ -24,7 +24,8 @@ import {
   type LiveSectionAccess,
 } from '@/lib/radio/live-api';
 import { setStartedLiveSession, unlockLiveAudio } from '@/lib/radio/live-session';
-import { isLiveRoomLocale, radioHomeHref, radioLiveHref, radioLivePickerHref } from '@/lib/radio/routes';
+import { useChinaSite } from '@/lib/china-site';
+import { isLiveRoomLocale, liveHomeHref, radioLiveHref, radioLivePickerHref } from '@/lib/radio/routes';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { LiveHome, LiveHost, LiveTopic } from '@/types/radio-live';
@@ -192,7 +193,11 @@ type Pending = { requestId: string; host: string; topicId: string };
 export function LivePicker({ locale }: { locale: string }) {
   const t = useTranslations('radio.live');
   const tStudio = useTranslations('studio');
+  const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
+  // Back to where Live Room's card is: Scenes on the China site (KAZI-1733, D70), else the radio home.
+  const chinaSite = useChinaSite();
+  const homeHref = liveHomeHref(locale, chinaSite);
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
@@ -214,7 +219,7 @@ export function LivePicker({ locale }: { locale: string }) {
   // (D36/D37), which the home must now show instead of what it had before the picker opened.
   const goHome = () => {
     void queryClient.invalidateQueries({ queryKey: RADIO_HOME_KEY });
-    routerRef.current.replace(radioHomeHref(locale));
+    routerRef.current.replace(homeHref);
   };
   const goHomeRef = useRef(goHome);
   goHomeRef.current = goHome;
@@ -312,7 +317,9 @@ export function LivePicker({ locale }: { locale: string }) {
     void start(true);
   }
 
-  const back = <BackLink tone="radio" href={radioHomeHref(locale)} label={tStudio('sections.radio')} />;
+  const back = (
+    <BackLink tone="radio" href={homeHref} label={chinaSite === false ? tStudio('sections.radio') : tNav('scenes')} />
+  );
   const ready2 = !leave && access === 'shown' && home;
   const anyTopic = ready2 ? anyTopicIn(home) : false;
 

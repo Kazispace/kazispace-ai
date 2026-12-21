@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { useUIStore } from '@/lib/store';
 import {
-  TOP_LEVEL_DESTINATIONS,
+  topLevelDestinationsFor,
   isTopLevelScreen,
   resolveTopLevelDestination,
   topLevelHref,
@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { TOP_LEVEL_ICONS } from '@/components/navigation/top-level-icons';
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { useMessagesNavUnread } from '@/components/messages/use-messages-nav-unread';
+import { radioOffered, useChinaSite } from '@/lib/china-site';
 
 
 function isTextEntry(target: EventTarget | null): boolean {
@@ -50,12 +51,15 @@ function useTextEntryFocused(): boolean {
 }
 
 /**
- * Mobile top-level navigation: Exam · Radio · Scenes · Messages · Me (KAZI-1485; kazispace-ui
+ * Mobile top-level navigation: Exam · Radio · Scenes · Messages · Me, without Radio on the China site
+ * (KAZI-1733, D70) (KAZI-1485; kazispace-ui
  * decisions D2, D36, component spec "Tab bar" 0.7). Below 768px only; desktop uses the icon rail.
  */
 export function BottomTabBar({ locale }: { locale: string }) {
   const pathname = usePathname() ?? '';
   const t = useTranslations('nav');
+  // The China site has no Radio (KAZI-1733, D70); hidden until the site is known, so 电台 never flashes there.
+  const destinations = topLevelDestinationsFor(radioOffered(useChinaSite()));
   const keyboardOpen = useTextEntryFocused();
   const isTelegramMiniApp = useUIStore((s) => s.isTelegramMiniApp);
   const active = resolveTopLevelDestination(pathname, locale);
@@ -76,7 +80,7 @@ export function BottomTabBar({ locale }: { locale: string }) {
           spec, "Accessibility"). Tab roles would announce "tab 1 of 5" and promise
           arrow-key movement that links do not have. */}
       <ul className="flex h-14">
-        {TOP_LEVEL_DESTINATIONS.map((destination) => {
+        {destinations.map((destination) => {
           const Icon = TOP_LEVEL_ICONS[destination];
           const selected = destination === active;
           const unread = destination === 'messages' && messagesUnread;

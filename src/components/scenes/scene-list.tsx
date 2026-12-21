@@ -8,6 +8,9 @@ import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { isScenarioLocale, sceneCardHref, sceneCustomHref, sceneRecordsHref } from '@/lib/scenario/routes';
 import { RadioCover } from '@/components/radio/radio-cover';
+import { LiveSection } from '@/components/radio/live-section';
+import { useChinaSite } from '@/lib/china-site';
+import { isLiveRoomLocale } from '@/lib/radio/routes';
 import { ResultBadge, badgeKey } from '@/components/scenes/result-badge';
 import type { ScenarioHomeCard, ScenarioLastResult } from '@/types/scenario';
 import { RADIO_PAGE } from '@/lib/radio/theme';
@@ -19,6 +22,10 @@ import { cn } from '@/lib/utils';
  * placeholder the destination has had since KAZI-1485 stays: `studio.comingSoon`, nothing to tap.
  *
  * The app draws exactly the cards the server sends, in its order.
+ *
+ * On the China site, which has no Radio (KAZI-1733; kazispace-ui D70, live-room.md "On the China site"),
+ * Live Room's card is at the top of Scenes, above the list. It follows Live Room's own rules (Chinese
+ * interface, on and available here), so it can show while the list is a placeholder.
  */
 export function SceneList({ locale }: { locale: string }) {
   const tNav = useTranslations('nav');
@@ -33,6 +40,7 @@ export function SceneList({ locale }: { locale: string }) {
   const placeholder = !offered || access === 'placeholder';
   // "Scenes" as the destination's name while it is a placeholder; the spec's own title once it has a list.
   const title = placeholder ? tNav('scenes') : t('title');
+  const liveCard = useChinaSite() === true && isLiveRoomLocale(locale) && ready && authenticated;
 
   return (
     <div className={cn('h-full overflow-y-auto', RADIO_PAGE)} data-testid="scenes-page">
@@ -41,6 +49,7 @@ export function SceneList({ locale }: { locale: string }) {
           <h1 className="text-xl font-semibold text-radio-text">{title}</h1>
           {placeholder ? null : <p className="mt-1 text-sm text-radio-secondary">{t('subtitle')}</p>}
         </div>
+        {liveCard ? <LiveSection locale={locale} /> : null}
         {placeholder ? (
           <p data-testid="scenes-coming-soon" className="text-sm text-radio-muted">
             {tStudio('comingSoon')}

@@ -26,6 +26,15 @@ export const TOP_LEVEL_DESTINATIONS: readonly TopLevelDestination[] = [
   'me',
 ] as const;
 
+/**
+ * The destinations a site offers (KAZI-1733; kazispace-ui D70): the China site has no Radio, so it
+ * has four, Exam · Scenes · Messages · Me. `radioOffered` comes from `useChinaSite` (null, not yet
+ * known, counts as not offered).
+ */
+export function topLevelDestinationsFor(radioOffered: boolean): readonly TopLevelDestination[] {
+  return radioOffered ? TOP_LEVEL_DESTINATIONS : TOP_LEVEL_DESTINATIONS.filter((d) => d !== 'radio');
+}
+
 export { SCENES_SEGMENT };
 export const MESSAGES_SEGMENT = 'messages';
 

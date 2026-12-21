@@ -1,0 +1,158 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * KAZI-1733 (kazispace-ui D70; Navigation, "The China site"; live-room.md, "On the China site"): the China
+ * site (the web app on the China domain) does not offer the personal radio. Four destinations, every radio
+ * address opens Exam, Live Room's card is on Scenes and its screens go back there, and Me's clearing row says
+ * nothing about the radio. The international site keeps the radio as it was.
+ */
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextRequest } from 'next/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { PREVIEW_SITE_KEY, radioOffered, useChinaSite } from '@/lib/china-site';
+import { TOP_LEVEL_DESTINATIONS, topLevelDestinationsFor } from '@/lib/top-level-nav';
+import { liveHomeHref } from '@/lib/radio/routes';
+
+const pathnameRef = vi.hoisted(() => ({ value: '/zh/scenes' }));
+vi.mock('next/navigation', () => ({ usePathname: () => pathnameRef.value }));
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => `nav.${key}` }));
+vi.mock('@/lib/perf/nav-intent', () => ({ markNavIntent: () => {} }));
+vi.mock('@/lib/store', () => ({
+  useUIStore: (select: (s: { isTelegramMiniApp: boolean }) => unknown) => select({ isTelegramMiniApp: false }),
+}));
+
+import { BottomTabBar } from '@/components/navigation/bottom-tab-bar';
+
+async function redirectOf(url: string): Promise<{ status: number; location: string | null }> {
+  const { default: middleware } = await import('@/middleware');
+  // The middleware reads the site from the Host header, as behind the CDN.
+  const res = middleware(new NextRequest(url, { headers: { host: new URL(url).host } }));
+  const location = res.headers.get('location');
+  return { status: res.status, location: location ? new URL(location).pathname : null };
+}
+
+function setSearch(search: string) {
+  window.history.replaceState(null, '', `/zh/scenes${search}`);
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  window.sessionStorage.clear();
+  setSearch('');
+});
+
+describe('which destinations a site has', () => {
+  it('four on the China site, and while the site is not known yet; five where the radio is offered', () => {
+    expect(topLevelDestinationsFor(false)).toEqual(['exam', 'scenes', 'messages', 'me']);
+    expect(topLevelDestinationsFor(radioOffered(true))).toEqual(['exam', 'scenes', 'messages', 'me']);
+    // Not known (the server render and hydration): hidden, so 电台 never flashes on the China site.
+    expect(topLevelDestinationsFor(radioOffered(null))).toEqual(['exam', 'scenes', 'messages', 'me']);
+    expect(topLevelDestinationsFor(radioOffered(false))).toEqual(TOP_LEVEL_DESTINATIONS);
+  });
+
+  it('Live Room goes back to Scenes on the China site and while not known; to the radio home elsewhere', () => {
+    expect(liveHomeHref('zh', true)).toBe('/zh/scenes');
+    expect(liveHomeHref('zh', null)).toBe('/zh/scenes');
+    expect(liveHomeHref('zh', false)).toBe('/zh/radio');
+  });
+});
+
+describe('the China site in the browser', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  function Probe() {
+    const cn = useChinaSite();
+    return <span data-cn={String(cn)} />;
+  }
+  const probe = () => container.querySelector('[data-cn]')?.getAttribute('data-cn');
+  const tabs = () => Array.from(container.querySelectorAll('nav[data-testid="bottom-tab-bar"] a')).map((a) => a.textContent);
+
+  it('a preview host is the international site, and the China site with ?site=cn, kept for the tab', () => {
+    act(() => root.render(<Probe />));
+    expect(probe()).toBe('false');
+    setSearch('?site=cn');
+    act(() => root.render(<Probe key="2" />));
+    expect(probe()).toBe('true');
+    // Navigating drops the parameter; the tab remembers it.
+    setSearch('');
+    act(() => root.render(<Probe key="3" />));
+    expect(probe()).toBe('true');
+    expect(window.sessionStorage.getItem(PREVIEW_SITE_KEY)).toBe('cn');
+    setSearch('?site=intl');
+    act(() => root.render(<Probe key="4" />));
+    expect(probe()).toBe('false');
+  });
+
+  it('the tab bar: Exam · Scenes · Messages · Me, no Radio', () => {
+    vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
+    setSearch('?site=cn');
+    act(() => root.render(<BottomTabBar locale="zh" />));
+    expect(tabs()).toEqual(['nav.exam', 'nav.scenes', 'nav.messages', 'nav.me']);
+  });
+
+  it('the international site keeps Radio', () => {
+    vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
+    act(() => root.render(<BottomTabBar locale="zh" />));
+    expect(tabs()).toEqual(['nav.exam', 'nav.radio', 'nav.scenes', 'nav.messages', 'nav.me']);
+  });
+});
+
+describe('radio addresses on the China site', () => {
+  it.each([
+    '/zh/radio',
+    '/zh/radio/story/s1',
+    '/zh/radio/settings',
+    '/zh/radio/replay/s1',
+    '/zh/radio/program/p1',
+    '/zh/radio/serial/l1/p1',
+    '/zh/radio/case/c1',
+  ])('%s opens Exam, before the login gate', async (path) => {
+    vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
+    expect(await redirectOf(`https://www.kazispace.cn${path}`)).toEqual({ status: 307, location: '/zh/spaces' });
+  });
+
+  it("Live Room's two screens stay (signed out: the login gate, not Exam)", async () => {
+    for (const path of ['/zh/radio/live', '/zh/radio/live/choose']) {
+      const { location } = await redirectOf(`https://www.kazispace.cn${path}`);
+      expect(location, path).toBe('/zh/login');
+    }
+  });
+
+  it('the international site keeps every radio address (signed out: the login gate)', async () => {
+    const { location } = await redirectOf('https://www.kazispace.ai/zh/radio/story/s1');
+    expect(location).toBe('/zh/login');
+  });
+
+  it('a preview host follows ?site=cn', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'false');
+    expect((await redirectOf('http://localhost:3000/zh/radio?site=cn')).location).toBe('/zh/chat');
+    expect((await redirectOf('http://localhost:3000/zh/radio')).location).toBe('/zh/login');
+  });
+});
+
+describe("Me's clearing row copy", () => {
+  it('exists in every locale, and the Chinese says nothing about 电台', async () => {
+    for (const locale of ['en', 'ru', 'kk', 'uz', 'zh']) {
+      const messages = (await import(`@/lib/i18n/${locale}.json`)).default as {
+        mine: { clearListening: Record<string, string> };
+      };
+      for (const key of ['row', 'confirm', 'cleared', 'failed']) {
+        const value = messages.mine.clearListening[key];
+        expect(value, `${locale} mine.clearListening.${key}`).toBeTruthy();
+        expect(value).not.toContain('电台');
+      }
+    }
+  });
+});
