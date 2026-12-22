@@ -154,7 +154,11 @@ export function SceneCustom({ locale }: { locale: string }) {
         </div>
       </header>
       <div className="mx-auto w-full max-w-content flex-1 space-y-6 overflow-y-auto px-4 pb-8 pt-2">
-        <h1 className="text-xl font-semibold text-radio-text">{t('custom.open')}</h1>
+        {/* KAZI-1744 (0.15): the same line as on the scene list's card, under the title. */}
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold text-radio-text">{t('custom.open')}</h1>
+          <p data-testid="scene-custom-pitch" className="text-sm text-radio-secondary">{t('custom.pitch')}</p>
+        </div>
         {leave ? null : !open || (!catalog && !catalogError) ? (
           <div aria-busy="true" data-testid="scene-custom-loading" className="space-y-3">
             <div className="h-24 animate-pulse rounded-xl bg-radio-surface" />

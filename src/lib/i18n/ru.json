@@ -1104,6 +1104,8 @@
 		},
 		"custom": {
 			"open": "Make your own scene",
+			"pitch": "Say where you are and what you need to do, and AI writes a conversation for you to practise.",
+			"example": "For example: buying cold medicine at a pharmacy · telling your landlord the hot water is off",
 			"mine": "My scenes",
 			"where": "Where are you?",
 			"what": "What do you want to do there?",
