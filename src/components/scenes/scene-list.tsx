@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, WandSparkles } from 'lucide-react';
 
 import { useScenesHome } from '@/components/scenes/use-scenes-home';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -104,16 +104,29 @@ export function SceneList({ locale }: { locale: string }) {
             <p className="inline-flex rounded-full bg-radio-surface px-3 py-1 text-xs text-radio-secondary" data-testid="scenes-left">
               {home.sessions_left_today > 0 ? t('left', { n: home.sessions_left_today }) : t('noneLeft')}
             </p>
-            {/* Custom scenes (0.11): the way in, above the scene cards; only when the server says it is open. */}
+            {/* Custom scenes (0.11): the way in, above the scene cards; only when the server says it is open.
+                KAZI-1744 (0.15): a card that says what it is for: icon, title, pitch, example, chevron. Its accessible
+                name is the title and the pitch. */}
             {home.custom?.enabled ? (
               <Link
                 href={sceneCustomHref(locale)}
                 data-testid="scenes-custom-open"
-                className="flex min-h-11 items-center gap-3 rounded-xl bg-radio-surface px-4 py-3 text-sm font-medium text-radio-text hover:ring-1 hover:ring-radio-muted"
+                aria-label={`${t('custom.open')} ${t('custom.pitch')}`}
+                className="flex items-center gap-4 rounded-xl bg-radio-surface p-4 hover:ring-1 hover:ring-radio-muted"
               >
-                <Plus className="h-4 w-4 shrink-0 text-radio-secondary" aria-hidden />
-                <span className="flex-1">{t('custom.open')}</span>
-                <ChevronRight className="h-4 w-4 text-radio-muted" aria-hidden />
+                <span
+                  data-testid="scenes-custom-icon"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-radio-surface-raised"
+                  aria-hidden
+                >
+                  <WandSparkles className="h-6 w-6 text-radio-ring" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-base font-semibold text-radio-text">{t('custom.open')}</span>
+                  <span className="text-sm text-radio-secondary">{t('custom.pitch')}</span>
+                  <span className="text-xs text-radio-muted">{t('custom.example')}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-radio-muted" aria-hidden />
               </Link>
             ) : null}
             <ul className="space-y-3">

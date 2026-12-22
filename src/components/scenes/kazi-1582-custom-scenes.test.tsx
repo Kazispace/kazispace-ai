@@ -158,7 +158,16 @@ describe('On the scene list', () => {
   it('open: the way in above the cards, and "My scenes" under them', async () => {
     await render(<SceneList locale="zh" />);
     expect(q('scenes-custom-open')?.getAttribute('href')).toBe(sceneCustomHref('zh'));
-    expect(q('scenes-custom-open')?.textContent).toBe('scenes.custom.open');
+    // KAZI-1744 (0.15): a card that says what it is for: an icon, the title, the pitch and the example, named by title + pitch.
+    const open = q('scenes-custom-open');
+    expect(Array.from(open?.querySelectorAll('span > span') ?? [], (e) => e.textContent)).toEqual([
+      'scenes.custom.open',
+      'scenes.custom.pitch',
+      'scenes.custom.example',
+    ]);
+    expect(open?.getAttribute('aria-label')).toBe('scenes.custom.open scenes.custom.pitch');
+    expect(q('scenes-custom-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('scenes-custom-icon')?.querySelector('svg')?.getAttribute('class')).toContain('lucide-wand-sparkles');
     const mine = q('scenes-custom-mine');
     expect(mine?.querySelector('h2')?.textContent).toBe('scenes.custom.mine');
     expect(mine?.querySelector('[data-testid="scene-card"]')?.getAttribute('href')).toBe(sceneCardHref('zh', MINE.key));
@@ -222,6 +231,8 @@ describe('Grade', () => {
 describe('Making a scene', () => {
   it('each step is shown after the one before', async () => {
     await mountMake();
+    // KAZI-1744 (0.15): the pitch under the title, the same line as on the scene list's card.
+    expect(q('scene-custom-pitch')?.textContent).toBe('scenes.custom.pitch');
     expect(qa('scene-custom-scene')).toHaveLength(2);
     expect(q('scene-custom-step2')).toBeNull();
     await click(qa('scene-custom-scene')[0]);
