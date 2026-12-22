@@ -186,8 +186,14 @@ export async function Homepage({
         <section id="modes" className="scroll-mt-20">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
             <h2 className="text-2xl font-semibold">{t(site === 'cn' ? 'modes.titleThree' : 'modes.title')}</h2>
-            {/* Two by two on a phone, one row on desktop (four tiles, or three on the China site). */}
-            <ul className={cn('grid grid-cols-2 gap-3 md:gap-6', modes.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4')}>
+            {/* Two by two on a phone, one row on desktop. Three tiles (China site) sit two then one on a phone,
+                the third across the whole row (Homepage 0.8). */}
+            <ul
+              className={cn(
+                'grid grid-cols-2 gap-3 md:gap-6',
+                modes.length === 3 ? '[&>li:last-child]:col-span-2 md:grid-cols-3 md:[&>li:last-child]:col-span-1' : 'md:grid-cols-4',
+              )}
+            >
               {modes.map(({ id, Icon }) => (
                 <HomeTile key={id} Icon={Icon} title={t(`modes.${id}.title`)} body={t(`modes.${id}.body`)} stacked />
               ))}

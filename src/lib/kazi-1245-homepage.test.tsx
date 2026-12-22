@@ -302,6 +302,9 @@ describe('KAZI-1245 the page', () => {
       'home.modes.buddy.title',
       'home.modes.scenes.title',
     ]);
+    // On a phone the third tile takes the whole second row (Homepage 0.8).
+    expect(out).toContain('[&amp;&gt;li:last-child]:col-span-2');
+    expect(await html('intl')).not.toContain('col-span-2');
   });
 
   it('the exam chips follow the site (Homepage 0.5, Per site)', async () => {
