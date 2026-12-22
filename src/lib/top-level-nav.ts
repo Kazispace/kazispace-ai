@@ -38,6 +38,17 @@ export function topLevelDestinationsFor(radioOffered: boolean): readonly TopLeve
 export { SCENES_SEGMENT };
 export const MESSAGES_SEGMENT = 'messages';
 
+/**
+ * KAZI-1733 (kazispace-ui D72 (4)): where an old radio address lands on the China site until the Listening
+ * destination ships there: a blank screen that says only `studio.comingSoon`, with the tab bar and no
+ * destination current.
+ */
+export const COMING_SOON_SEGMENT = 'coming-soon';
+
+export function comingSoonHref(locale: string): string {
+  return `/${locale}/${COMING_SOON_SEGMENT}`;
+}
+
 export function topLevelHref(locale: string, destination: TopLevelDestination): string {
   switch (destination) {
     case 'exam':
@@ -105,8 +116,10 @@ function isStudioPath(segments: string[]): boolean {
 export function resolveTopLevelDestination(
   pathname: string,
   locale: string
-): TopLevelDestination {
+): TopLevelDestination | null {
   const segments = pathSegments(pathname, locale);
+  // The coming-soon screen belongs to no destination (D72 (4)): nothing is current.
+  if (segments[0] === COMING_SOON_SEGMENT) return null;
   if (isStudioPath(segments)) return 'me';
   if (segments[0] === RADIO_SEGMENT) return 'radio';
   if (segments[0] === SCENES_SEGMENT) return 'scenes';

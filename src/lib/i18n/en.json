@@ -94,10 +94,10 @@
 		},
 		"paymentsLabel": "Payments",
 		"clearListening": {
-			"row": "Clear listening and Live data",
-			"confirm": "This deletes your stories in progress, your listening history, what Live Room kept and the related settings. Today's used limits won't reset.",
-			"cleared": "Listening and Live data cleared",
-			"failed": "Couldn't clear your listening and Live data. Try again."
+			"row": "Clear Buddy Dialogue data",
+			"confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
+			"cleared": "Buddy Dialogue data cleared",
+			"failed": "Couldn't clear your Buddy Dialogue data. Try again."
 		}
 	},
 	"profile": {
@@ -1039,6 +1039,7 @@
 		},
 		"modes": {
 			"title": "Four ways to practise",
+			"titleThree": "Three ways to practise",
 			"exam": {
 				"title": "Exam practice",
 				"body": "Real question types, marked like the exam."
@@ -1046,6 +1047,10 @@
 			"live": {
 				"title": "Call the host",
 				"body": "Speak live with a radio host."
+			},
+			"buddy": {
+				"title": "Buddy Dialogue",
+				"body": "Speak live with an AI buddy."
 			},
 			"stories": {
 				"title": "Easy stories",
@@ -1380,6 +1385,48 @@
 		"planRequired": {
 			"body": "Personal radio is part of a paid plan. Upgrade to listen to interactive English stories and programs.",
 			"action": "Upgrade plan"
+		}
+	},
+	"buddy": {
+		"section": "Buddy Dialogue",
+		"subtitle": "Tell your AI buddy about your day in Chinese or English, and leave with one English sentence of your own.",
+		"left": "{n, plural, one {# session left today} other {# sessions left today}}",
+		"noneLeft": "You've used today's sessions. Come back tomorrow.",
+		"question": "Tonight's question",
+		"start": "Start talking",
+		"choose": "Choose a topic",
+		"empty": "No topics tonight.",
+		"unavailable": "Buddy Dialogue isn't available right now. Please try again later.",
+		"sessionEnded": "This session has ended.",
+		"disclaimer": {
+			"title": "Before you start",
+			"what": "Welcome to Buddy Dialogue. This is English speaking practice: tell your AI buddy about your day in Chinese or English, and it will help you turn it into a natural English sentence.",
+			"not": "Your buddy is an AI, not a doctor or any other professional. This is not a medical service, and nothing said here replaces seeing a doctor or getting professional help. You can end at any time.",
+			"help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
+			"agree": "I understand, start",
+			"later": "Not now"
+		},
+		"aiLabel": "AI buddy",
+		"end": "End",
+		"mic": {
+			"talk": "Tap to talk",
+			"done": "Done",
+			"remaining": "{s}s left"
+		},
+		"replay": "Replay",
+		"slower": "Slower",
+		"yourSentence": "Your sentence",
+		"resumeEnglish": "Hear your English sentence",
+		"card": {
+			"title": "Tonight's sentence",
+			"note": "This card isn't saved."
+		},
+		"done": "Done",
+		"consent": {
+			"title": "Turn on the microphone",
+			"body": "Buddy Dialogue works by voice: tap the microphone and talk to your AI buddy. Your recording is only turned into text so your buddy can answer you. The audio isn't saved, and the text is deleted within a day.",
+			"allow": "Turn on microphone",
+			"later": "Not now"
 		}
 	},
 	"exam": {

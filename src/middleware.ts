@@ -10,7 +10,7 @@ import {
 } from "./lib/constants";
 import { siteForRequest } from "./lib/homepage-site";
 import { isRetiredAppPath } from "./lib/english-only";
-import { topLevelHref } from "./lib/top-level-nav";
+import { comingSoonHref, topLevelHref } from "./lib/top-level-nav";
 
 const intlMiddleware = createMiddleware({
   locales: [...SUPPORTED_LOCALES],
@@ -47,14 +47,16 @@ export function retiredCareerRedirectPath(locale: string, path: string): string 
 }
 
 /**
- * KAZI-1733 (kazispace-ui D70; Navigation, "The China site"): the China site does not offer the
- * personal radio. Every radio address opens Exam there (until the Listening destination ships),
- * before the login gate, except Live Room's two screens: Live Room stays, with its card on Scenes.
+ * KAZI-1733 (kazispace-ui D70, D72 (4); Navigation, "The China site"): the China site does not offer the
+ * personal radio. Until the Listening destination ships there, every radio address opens the blank
+ * coming-soon screen, before the login gate, and the old address is replaced (a redirect), except
+ * Live Room's two screens: Live Room stays as Buddy Dialogue, with its card on Scenes.
+ * ❌ Former (D70): every radio address opened Exam.
  */
 export function chinaSiteRadioRedirectPath(locale: string, path: string): string | null {
   const inRadio = path === "/radio" || path.startsWith("/radio/");
   const live = path === "/radio/live" || path === "/radio/live/choose";
-  return inRadio && !live ? topLevelHref(locale, "exam") : null;
+  return inRadio && !live ? comingSoonHref(locale) : null;
 }
 
 /**
@@ -150,7 +152,10 @@ export default function middleware(request: NextRequest) {
 
   const radioRedirect = isCnSite ? chinaSiteRadioRedirectPath(locale, path) : null;
   if (radioRedirect) {
-    return noStoreRedirect(new URL(radioRedirect, request.url));
+    const url = new URL(radioRedirect, request.url);
+    // A preview host is the China site only with ?site=cn: keep it, so the screen it lands on is drawn as the China site.
+    if (siteParam) url.searchParams.set("site", siteParam);
+    return noStoreRedirect(url);
   }
 
   const careerRedirect = retiredCareerRedirectPath(locale, path);

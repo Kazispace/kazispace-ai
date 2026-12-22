@@ -81,10 +81,10 @@
 			"note": "Өшірілген хабар түрі енді жіберілмейді. Хабарландырулар мен жазылым туралы хабарлар әрқашан жіберіледі."
 		},
 		"clearListening": {
-			"row": "Clear listening and Live data",
-			"confirm": "This deletes your stories in progress, your listening history, what Live Room kept and the related settings. Today's used limits won't reset.",
-			"cleared": "Listening and Live data cleared",
-			"failed": "Couldn't clear your listening and Live data. Try again."
+			"row": "Clear Buddy Dialogue data",
+			"confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
+			"cleared": "Buddy Dialogue data cleared",
+			"failed": "Couldn't clear your Buddy Dialogue data. Try again."
 		}
 	},
 	"profile": {
@@ -650,6 +650,7 @@
 		},
 		"modes": {
 			"title": "Жаттығудың төрт түрі",
+			"titleThree": "Three ways to practise",
 			"exam": {
 				"title": "Емтиханға жаттығу",
 				"body": "Нақты тапсырма түрлері, емтихандағыдай бағаланады."
@@ -657,6 +658,10 @@
 			"live": {
 				"title": "Жүргізушімен байланыс",
 				"body": "Радио жүргізушісімен тікелей эфирде сөйлесіңіз."
+			},
+			"buddy": {
+				"title": "Buddy Dialogue",
+				"body": "Speak live with an AI buddy."
 			},
 			"stories": {
 				"title": "Жеңіл әңгімелер",

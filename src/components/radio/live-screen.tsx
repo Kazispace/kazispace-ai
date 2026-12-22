@@ -27,6 +27,7 @@ import {
 import { LiveEventQueue } from '@/lib/radio/live-events';
 import { LiveTurnUpload } from '@/lib/radio/live-uploader';
 import { useChinaSite } from '@/lib/china-site';
+import { useLiveTranslations } from '@/lib/radio/live-copy';
 import { isLiveRoomLocale, liveHomeHref } from '@/lib/radio/routes';
 import { SLOW_AFTER_MS, blockedHelpPlatform } from '@/lib/radio/voice';
 import { getTelegramWebApp, isTelegramWebApp } from '@/lib/telegram';
@@ -166,7 +167,7 @@ function LiveSessionView({
   homeHref: string;
   closedHref: string;
 }) {
-  const t = useTranslations('radio.live');
+  const t = useLiveTranslations();
   const tMic = useTranslations('radio.mic');
   const tNotice = useTranslations('radio.notice');
   const tStates = useTranslations('states');
@@ -1111,7 +1112,7 @@ function LiveMicButton({
  * buttons of equal weight. It takes focus, and gives it back to the microphone button when it closes.
  */
 function LiveConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: () => void }) {
-  const t = useTranslations('radio.live.consent');
+  const t = useLiveTranslations('consent');
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -1143,7 +1144,7 @@ function LiveConsentCard({ onAllow, onLater }: { onAllow: () => void; onLater: (
 
 /** The end card (live-room.md, Closing and the end card): shown once, not saved; `null` ⇒ Done only. */
 function EndCard({ card, onDone }: { card: LiveCard | null; onDone: () => void }) {
-  const t = useTranslations('radio.live');
+  const t = useLiveTranslations();
   return (
     <div className="mx-auto flex max-w-content flex-col gap-3" data-testid="radio-live-card">
       {card ? (

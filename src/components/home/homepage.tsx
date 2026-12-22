@@ -19,6 +19,7 @@ import {
 import { HomeCtas } from '@/components/home/home-ctas';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
+import { cn } from '@/lib/utils';
 
 /**
  * KAZI-1245: the public homepage (kazispace-ui Homepage pattern, decision D30); KAZI-1562 redraws
@@ -62,12 +63,21 @@ export async function Homepage({
     { id: 'memory', Icon: Brain },
     { id: 'react', Icon: RefreshCw },
   ] as const;
-  const modes = [
-    { id: 'exam', Icon: GraduationCap },
-    { id: 'live', Icon: Mic },
-    { id: 'stories', Icon: BookOpen },
-    { id: 'scenes', Icon: Drama },
-  ] as const;
+  // KAZI-1733 (Homepage 0.8; D70, D71): the China site has no personal radio, so three ways to practise there,
+  // with Live Room as Buddy Dialogue and no easy stories; the international site keeps all four.
+  const modes =
+    site === 'cn'
+      ? ([
+          { id: 'exam', Icon: GraduationCap },
+          { id: 'buddy', Icon: Mic },
+          { id: 'scenes', Icon: Drama },
+        ] as const)
+      : ([
+          { id: 'exam', Icon: GraduationCap },
+          { id: 'live', Icon: Mic },
+          { id: 'stories', Icon: BookOpen },
+          { id: 'scenes', Icon: Drama },
+        ] as const);
   const exams = examsFor(site);
   const cover = pickHomeCover();
 
@@ -175,9 +185,9 @@ export async function Homepage({
 
         <section id="modes" className="scroll-mt-20">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
-            <h2 className="text-2xl font-semibold">{t('modes.title')}</h2>
-            {/* Two by two on a phone, one row of four on desktop. */}
-            <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
+            <h2 className="text-2xl font-semibold">{t(site === 'cn' ? 'modes.titleThree' : 'modes.title')}</h2>
+            {/* Two by two on a phone, one row on desktop (four tiles, or three on the China site). */}
+            <ul className={cn('grid grid-cols-2 gap-3 md:gap-6', modes.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4')}>
               {modes.map(({ id, Icon }) => (
                 <HomeTile key={id} Icon={Icon} title={t(`modes.${id}.title`)} body={t(`modes.${id}.body`)} stacked />
               ))}

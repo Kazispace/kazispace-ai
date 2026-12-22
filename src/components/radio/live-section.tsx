@@ -25,6 +25,7 @@ import {
 } from '@/lib/radio/live-api';
 import { setStartedLiveSession, unlockLiveAudio } from '@/lib/radio/live-session';
 import { useChinaSite } from '@/lib/china-site';
+import { useLiveTranslations } from '@/lib/radio/live-copy';
 import { isLiveRoomLocale, liveHomeHref, radioLiveHref, radioLivePickerHref } from '@/lib/radio/routes';
 import { useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -98,7 +99,7 @@ function anyTopicIn(home: LiveHome): boolean {
  * does not work.
  */
 export function LiveSection({ locale }: { locale: string }) {
-  const t = useTranslations('radio.live');
+  const t = useLiveTranslations();
   const tPlayer = useTranslations('radio.player');
   const tStates = useTranslations('states');
   const ids = useId();
@@ -191,7 +192,7 @@ type Pending = { requestId: string; host: string; topicId: string };
  * follows its own rules for that answer.
  */
 export function LivePicker({ locale }: { locale: string }) {
-  const t = useTranslations('radio.live');
+  const t = useLiveTranslations();
   const tStudio = useTranslations('studio');
   const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
@@ -470,8 +471,8 @@ function DisclaimerSheet({
   onAgree: () => void;
   onLater: () => void;
 }) {
-  const t = useTranslations('radio.live.disclaimer');
-  const tLive = useTranslations('radio.live');
+  const t = useLiveTranslations('disclaimer');
+  const tLive = useLiveTranslations();
   const tStates = useTranslations('states');
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

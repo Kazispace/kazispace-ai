@@ -81,10 +81,10 @@
 			"note": "Отключённый тип сообщений больше не отправляется. Объявления и сообщения о подписке отправляются всегда."
 		},
 		"clearListening": {
-			"row": "Clear listening and Live data",
-			"confirm": "This deletes your stories in progress, your listening history, what Live Room kept and the related settings. Today's used limits won't reset.",
-			"cleared": "Listening and Live data cleared",
-			"failed": "Couldn't clear your listening and Live data. Try again."
+			"row": "Clear Buddy Dialogue data",
+			"confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
+			"cleared": "Buddy Dialogue data cleared",
+			"failed": "Couldn't clear your Buddy Dialogue data. Try again."
 		}
 	},
 	"profile": {
@@ -727,6 +727,7 @@
 		},
 		"modes": {
 			"title": "Четыре формата",
+			"titleThree": "Three ways to practise",
 			"exam": {
 				"title": "Практика экзамена",
 				"body": "Задания и оценка как на экзамене."
@@ -734,6 +735,10 @@
 			"live": {
 				"title": "Звонок ведущему",
 				"body": "Говорите в эфире с ведущим."
+			},
+			"buddy": {
+				"title": "Buddy Dialogue",
+				"body": "Speak live with an AI buddy."
 			},
 			"stories": {
 				"title": "Лёгкие истории",
