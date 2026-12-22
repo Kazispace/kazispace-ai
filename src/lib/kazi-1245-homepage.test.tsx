@@ -293,6 +293,20 @@ describe('KAZI-1245 the page', () => {
     expect(out).not.toMatch(/<textarea|composer/i);
   });
 
+  it('kazispace.cn: three ways to practise, with Buddy Dialogue and no easy stories (Homepage 0.8; D70, D71)', async () => {
+    const out = await html('cn');
+    expect(out).toContain('home.modes.titleThree');
+    expect(out).not.toContain('home.modes.title<');
+    expect(out.match(/home\.modes\.[a-z]+\.title/g)).toEqual([
+      'home.modes.exam.title',
+      'home.modes.buddy.title',
+      'home.modes.scenes.title',
+    ]);
+    // On a phone the third tile takes the whole second row (Homepage 0.8).
+    expect(out).toContain('[&amp;&gt;li:last-child]:col-span-2');
+    expect(await html('intl')).not.toContain('col-span-2');
+  });
+
   it('the exam chips follow the site (Homepage 0.5, Per site)', async () => {
     const exams = (out: string) => Array.from(out.matchAll(/data-exam="([a-z]+)"/g), (m) => m[1]);
     expect(exams(await html('intl'))).toEqual(['cambridge', 'ielts']);

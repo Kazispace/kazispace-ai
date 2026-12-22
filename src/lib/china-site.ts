@@ -39,6 +39,14 @@ export function useChinaSite(): boolean | null {
   );
 }
 
+/**
+ * The same answer outside React, for what runs in the browser after a tap or an effect (an API call). With no
+ * window (the server) there is nothing to ask, and it says the international site.
+ */
+export function chinaSiteNow(): boolean {
+  return typeof window !== 'undefined' && readSite() === 'cn';
+}
+
 /** Whether the personal radio is offered: only once the site is known to be the international one. */
 export function radioOffered(chinaSite: boolean | null): boolean {
   return chinaSite === false;

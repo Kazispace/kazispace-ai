@@ -3,8 +3,9 @@
  *
  * KAZI-1733 (kazispace-ui D70; Navigation, "The China site"; live-room.md, "On the China site"): the China
  * site (the web app on the China domain) does not offer the personal radio. Four destinations, every radio
- * address opens Exam, Live Room's card is on Scenes and its screens go back there, and Me's clearing row says
- * nothing about the radio. The international site keeps the radio as it was.
+ * address opens the blank coming-soon screen (D72 (4); ❌ former D70: Exam), Live Room's card is on Scenes and
+ * its screens go back there, and Me's clearing row says nothing about the radio. The international site keeps
+ * the radio as it was.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -102,6 +103,20 @@ describe('the China site in the browser', () => {
     expect(tabs()).toEqual(['nav.exam', 'nav.scenes', 'nav.messages', 'nav.me']);
   });
 
+  it('the coming-soon screen: the four tabs, and none of them current (D72 (4))', () => {
+    vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
+    setSearch('?site=cn');
+    pathnameRef.value = '/zh/coming-soon';
+    try {
+      act(() => root.render(<BottomTabBar locale="zh" />));
+      expect(tabs()).toEqual(['nav.exam', 'nav.scenes', 'nav.messages', 'nav.me']);
+      expect(container.querySelectorAll('[aria-current]')).toHaveLength(0);
+      expect(container.querySelector('[data-testid="tab-bar-pill"]')).toBeNull();
+    } finally {
+      pathnameRef.value = '/zh/scenes';
+    }
+  });
+
   it('the international site keeps Radio', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
     act(() => root.render(<BottomTabBar locale="zh" />));
@@ -118,9 +133,9 @@ describe('radio addresses on the China site', () => {
     '/zh/radio/program/p1',
     '/zh/radio/serial/l1/p1',
     '/zh/radio/case/c1',
-  ])('%s opens Exam, before the login gate', async (path) => {
+  ])('%s opens the coming-soon screen, before the login gate', async (path) => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
-    expect(await redirectOf(`https://www.kazispace.cn${path}`)).toEqual({ status: 307, location: '/zh/spaces' });
+    expect(await redirectOf(`https://www.kazispace.cn${path}`)).toEqual({ status: 307, location: '/zh/coming-soon' });
   });
 
   it("Live Room's two screens stay (signed out: the login gate, not Exam)", async () => {
@@ -137,7 +152,11 @@ describe('radio addresses on the China site', () => {
 
   it('a preview host follows ?site=cn', async () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'false');
-    expect((await redirectOf('http://localhost:3000/zh/radio?site=cn')).location).toBe('/zh/chat');
+    expect((await redirectOf('http://localhost:3000/zh/radio?site=cn')).location).toBe('/zh/coming-soon');
+    const { default: middleware } = await import('@/middleware');
+    const res = middleware(new NextRequest('http://localhost:3000/zh/radio/story/s1?site=cn&x=1', { headers: { host: 'localhost:3000' } }));
+    // The preview keeps ?site=cn, so the screen it lands on is drawn as the China site; nothing else is carried.
+    expect(new URL(res.headers.get('location') ?? '').search).toBe('?site=cn');
     expect((await redirectOf('http://localhost:3000/zh/radio')).location).toBe('/zh/login');
   });
 });
