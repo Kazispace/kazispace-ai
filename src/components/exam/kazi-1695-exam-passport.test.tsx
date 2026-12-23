@@ -83,7 +83,7 @@ afterEach(() => {
 });
 
 const render = (authenticated = true) =>
-  act(() => root.render(<ExamPassportPanel authenticated={authenticated} onPractise={onPractise} />));
+  act(() => root.render(<ExamPassportPanel authenticated={authenticated} onPractise={onPractise} onSprint={vi.fn()} />));
 
 describe('Exam passport mode', () => {
   it('shows the passport card and the read-only ability when the user has a passport', () => {

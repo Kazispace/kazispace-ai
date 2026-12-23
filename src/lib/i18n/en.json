@@ -819,7 +819,9 @@
 			"outOf": "/ 6",
 			"modality": {
 				"writing": "Writing",
-				"speaking": "Speaking"
+				"speaking": "Speaking",
+				"grammar": "Grammar",
+				"vocabulary": "Vocabulary"
 			},
 			"modalityEmpty": "No graded attempts yet.",
 			"latest": "Latest attempt",
@@ -842,6 +844,19 @@
 				"practice": "Practise this",
 				"practiceAria": "Practise this: {name}",
 				"empty": "Once a skill has 3 attempts, the ones to work on most will show here."
+			},
+			"trendCaption": "Overall · last 15 days",
+			"trendEmpty": "Your overall score will show here, day by day, once you have one.",
+			"objective": {
+				"practised": "{count, plural, one {# question practised} other {# questions practised}}",
+				"reference": "Few questions yet · for reference only",
+				"empty": "Answer a few more questions to see this score."
+			},
+			"change": {
+				"since": "since {date}",
+				"up": "Up {delta} since {date}",
+				"down": "Down {delta} since {date}",
+				"flat": "No change since {date}"
 			}
 		},
 		"envelope": {
@@ -1471,7 +1486,8 @@
 		},
 		"passport": {
 			"empty": "No English passport level yet. Practise in Chat or Level Sprint and your ability is recorded here.",
-			"practise": "Practise in Chat"
+			"practise": "Practise in Chat",
+			"sprint": "Go to Level Sprint"
 		}
 	},
 	"messages": {

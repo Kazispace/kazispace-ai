@@ -725,7 +725,9 @@
 			"outOf": "/ 6",
 			"modality": {
 				"writing": "写作",
-				"speaking": "口语"
+				"speaking": "口语",
+				"grammar": "语法",
+				"vocabulary": "词汇"
 			},
 			"modalityEmpty": "还没有判过分。",
 			"latest": "最近一次",
@@ -748,6 +750,19 @@
 				"practice": "练这个",
 				"practiceAria": "练这个：{name}",
 				"empty": "某个点练够 3 次后，这里会列出最需要练的点。"
+			},
+			"trendCaption": "总分 · 最近 15 天",
+			"trendEmpty": "有了总分之后，这里会按天画出它的变化。",
+			"objective": {
+				"practised": "{count, plural, other {已做 # 道}}",
+				"reference": "练习较少，仅供参考",
+				"empty": "多做几道题就能看到这项分数。"
+			},
+			"change": {
+				"since": "自 {date} 以来",
+				"up": "自 {date} 以来提升 {delta}",
+				"down": "自 {date} 以来下降 {delta}",
+				"flat": "自 {date} 以来持平"
 			}
 		},
 		"envelope": {
@@ -1377,7 +1392,8 @@
 		},
 		"passport": {
 			"empty": "还没有英语护照等级。在对话或等级速炼里练习，你的英语能力会记录在这里。",
-			"practise": "去对话里练习"
+			"practise": "去对话里练习",
+			"sprint": "去等级速炼"
 		}
 	},
 	"messages": {
