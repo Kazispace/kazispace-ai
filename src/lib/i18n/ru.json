@@ -64,6 +64,7 @@
 		"interfaceLanguageLabel": "Язык интерфейса",
 		"hapticFeedbackLabel": "Тактильная отдача",
 		"logoutLabel": "Выйти",
+		"userNo": "ID {userNo}",
 		"billingLoading": "Переход к выбору тарифа...",
 		"ledgerLoading": "Загрузка аудита кредитов...",
 		"linkedAccountsGroupTitle": "Связанные аккаунты",

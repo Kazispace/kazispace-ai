@@ -96,6 +96,16 @@ export default function MinePage({ params }: MinePageProps) {
                 <h2 className="text-base font-semibold text-white truncate leading-tight">
                   {displayName}
                 </h2>
+                {user?.userNo ? (
+                  // kazispace-ui Me 0.5 (KAZI-1750): the user number, in one piece and selectable; ⛔ never the
+                  // internal id. No number ⇒ no line.
+                  <p
+                    className="text-xs text-white/70 mt-0.5 truncate font-mono select-all"
+                    data-testid="me-user-no"
+                  >
+                    {t("userNo", { userNo: user.userNo })}
+                  </p>
+                ) : null}
                 <p className="text-xs text-white/60 mt-0.5 truncate">{t(badgeKey)}</p>
               </div>
             </div>

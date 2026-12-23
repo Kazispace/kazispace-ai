@@ -29,15 +29,25 @@ export function searchPrefsFromApi(preferences: unknown): SearchPrefs {
   };
 }
 
+/** KAZI-1750 (client contract 2.15.0): `user_no` is 10 characters, one site letter + 9 digits. */
+const USER_NO = /^[cg]\d{9}$/;
+
+/** The user number from `/me`, or `null` when it is missing or not in the contract's shape. */
+export function userNoFromApi(value: unknown): string | null {
+  return typeof value === 'string' && USER_NO.test(value) ? value : null;
+}
+
 export function mapUserFromApi(raw: Record<string, unknown>): User {
   const profile = (raw.profile ?? {}) as Record<string, unknown>;
   const userId = raw.user_id ?? raw.id ?? '';
+  const userNo = userNoFromApi(raw.user_no);
 
   return {
     id: String(userId),
-    displayName: String(
-      raw.display_name ?? profile.display_name ?? `User ${userId}`
-    ),
+    userNo,
+    // kazispace-ui Me 0.5: no name ⇒ the user number in its place; ⛔ never the internal id (it used to be
+    // `User ${userId}`). An empty name lets the screen show its own fallback.
+    displayName: String(raw.display_name ?? profile.display_name ?? userNo ?? ''),
     email: raw.email as string | undefined,
     phone: raw.phone as string | undefined,
     country: (raw.primary_country ?? profile.country) as string | undefined,
