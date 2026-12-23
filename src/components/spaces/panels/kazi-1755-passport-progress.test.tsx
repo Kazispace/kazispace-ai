@@ -198,7 +198,9 @@ describe('Overall chart (Exam 0.19)', () => {
     render(ability({ passport_overall: 4.4, objective: null, passport_trend: { days: 15, zone: 'UTC', points: points(overall, false) } }));
     const chart = q('ability-trend');
     expect(chart?.textContent).toContain('Overall · last 15 days');
-    expect(chart?.querySelector('svg')?.getAttribute('aria-label')).toBe('Overall · last 15 days');
+    // Since 0.22 the drawn chart is the Day-by-day trigger: the button carries the name, the drawing is hidden.
+    expect(chart?.querySelector('button')?.getAttribute('aria-label')).toBe('Overall: see each day');
+    expect(chart?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     const segs = chart!.querySelectorAll('[data-testid="ability-trend-series"] [data-testid="series-segment"]');
     expect(segs).toHaveLength(3); // [0..3] [6..9] [11..14] — two gaps
     const ys = Array.from(chart!.querySelectorAll('polyline')).flatMap((pl) =>
@@ -261,21 +263,26 @@ describe('Progress (Exam 0.21)', () => {
     expect(badge.querySelector('.sr-only')?.textContent).toBe('Up 0.42 since Dec 9');
   });
 
-  it('down: ▼ and the signed delta in text-secondary (never red), labelled change.down with |delta|', () => {
+  it('down (0.22): ▼ and the signed delta, semibold in text-primary (never red); since in text-secondary', () => {
     render(full({ overall: chg(-0.3, '2026-12-12') }));
     const badge = q('ability-change-overall')!;
     expect(badge.getAttribute('data-direction')).toBe('down');
-    expect(badge.className).toContain('text-workspace-secondary');
+    expect(badge.className).toContain('text-workspace-text'); // color.text.primary
+    expect(badge.className).toContain('font-semibold');
+    expect(badge.className).not.toContain('text-workspace-secondary'); // ❌ Former (0.21)
     expect(badge.className).not.toMatch(/red|error|score-low|score-good/);
+    expect(badge.querySelector('[aria-hidden="true"] span')?.className).toContain('text-workspace-secondary');
     expect(badge.querySelector('[aria-hidden="true"]')?.textContent).toBe('▼ −0.30 since Dec 12');
     expect(badge.querySelector('.sr-only')?.textContent).toBe('Down 0.30 since Dec 12');
   });
 
-  it('flat: 0.00, no arrow, text-secondary, labelled change.flat', () => {
+  it('flat (0.22): 0.00, no arrow, semibold in text-primary, labelled change.flat', () => {
     render(full({ overall: chg(0) }));
     const badge = q('ability-change-overall')!;
     expect(badge.getAttribute('data-direction')).toBe('flat');
-    expect(badge.className).toContain('text-workspace-secondary');
+    expect(badge.className).toContain('text-workspace-text');
+    expect(badge.className).toContain('font-semibold');
+    expect(badge.className).not.toContain('text-workspace-secondary');
     const visible = badge.querySelector('[aria-hidden="true"]')!.textContent!;
     expect(visible).toBe('0.00 since Dec 9');
     expect(visible).not.toMatch(/[▲▼]/);

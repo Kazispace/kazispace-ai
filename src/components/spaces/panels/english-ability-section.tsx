@@ -16,15 +16,13 @@ import {
   sparklinePath,
   trendLabel,
 } from '@/lib/english-tutor/ability-view';
+import { objectiveCount, passportDisplay } from '@/lib/english-tutor/passport-view';
 import {
-  formatShortDate,
-  objectiveCount,
-  overallSeries,
-  passportDisplay,
-  scoredDays,
-  seriesSegments,
-  type SeriesPoint,
-} from '@/lib/english-tutor/passport-view';
+  ChangeBadge,
+  OverallChart,
+  PassportSparkline,
+  type PassportSeries,
+} from '@/components/spaces/panels/passport-progress';
 import { useSpaceStore } from '@/lib/store';
 import type {
   EnglishAbility,
@@ -35,7 +33,6 @@ import type {
   EnglishPassportObjectiveCell,
   EnglishPassportObjectiveSkill,
   EnglishPassportSkill,
-  EnglishPassportTrend,
 } from '@/types/english-ability';
 
 const MODALITY_ORDER: EnglishAbilityModalityId[] = ['writing', 'speaking'];
@@ -121,8 +118,10 @@ function AbilityBody({
   const change = display === '0.21' ? (trend?.change ?? null) : null;
   const objective = display === '0.18' ? null : (ability.objective ?? {});
   const overallScore = display === '0.18' ? ability.overall : (ability.passport_overall ?? null);
-  const skillSeries = (skill: EnglishPassportSkill) =>
-    display === '0.21' && trend ? trend.points.map((p) => p.skills?.[skill] ?? null) : null;
+  const skillSeries = (skill: EnglishPassportSkill): PassportSeries | null =>
+    display === '0.21' && trend
+      ? { values: trend.points.map((p) => p.skills?.[skill] ?? null), dates: trend.points.map((p) => p.date) }
+      : null;
   const hasAny =
     MODALITY_ORDER.some((m) => ability.modalities[m]) ||
     (objective != null && OBJECTIVE_ORDER.some((s) => objective[s]));
@@ -152,7 +151,14 @@ function AbilityBody({
           <ChangeBadge change={change?.overall ?? null} testId="ability-change-overall" prominent />
         </span>
       </div>
-      {trend ? <OverallChart trend={trend} /> : null}
+      {trend ? (
+        <OverallChart
+          trend={trend}
+          name={t('overall')}
+          score={formatAbilityScore(overallScore)}
+          change={change?.overall ?? null}
+        />
+      ) : null}
       {MODALITY_ORDER.map((m) => (
         <ModalityCard
           key={m}
@@ -273,7 +279,7 @@ function ModalityCard({
   compact: boolean;
   /** KAZI-1755 (Exam 0.21 "Progress"), Passport mode only. */
   change?: EnglishPassportChange | null;
-  series?: ReadonlyArray<number | null> | null;
+  series?: PassportSeries | null;
 }) {
   const t = useTranslations('english.ability');
   const tEnvelope = useTranslations('english.envelope');
@@ -287,7 +293,7 @@ function ModalityCard({
           <span className="text-sm text-gray-400">—</span>
         </div>
         <p className="mt-1 text-xs text-gray-500">{t('modalityEmpty')}</p>
-        {series ? <PassportSparkline values={series} skill={id} label={t('trendLine', { name })} /> : null}
+        {series ? <PassportSparkline series={series} skill={id} name={name} score="—" change={change} /> : null}
       </section>
     );
   }
@@ -355,7 +361,15 @@ function ModalityCard({
       ) : null}
 
       {compact ? null : <Sparkline modality={modality} label={t('trendLine', { name })} />}
-      {compact && series ? <PassportSparkline values={series} skill={id} label={t('trendLine', { name })} /> : null}
+      {compact && series ? (
+        <PassportSparkline
+          series={series}
+          skill={id}
+          name={name}
+          score={formatAbilityScore(modality.current)}
+          change={change}
+        />
+      ) : null}
     </section>
   );
 }
@@ -394,198 +408,6 @@ function Sparkline({ modality, label }: { modality: EnglishAbilityModality; labe
 }
 
 /**
- * KAZI-1755 (Exam 0.21 "Progress") — the server's change, ⛔ never recomputed from the points. Up: ▲ +delta in
- * `color.exam.score-good` (⛔ not the success colour). Down: ▼ and the signed delta, and flat: `0.00`, both in
- * `color.text.secondary` (a dip is not a failure). Then `change.since` with `from_date`. `null` ⇒ nothing.
- */
-function ChangeBadge({
-  change,
-  testId,
-  prominent = false,
-}: {
-  change: EnglishPassportChange | null;
-  testId: string;
-  prominent?: boolean;
-}) {
-  const t = useTranslations('english.ability.change');
-  const locale = useLocale();
-  if (!change || typeof change.delta !== 'number' || !Number.isFinite(change.delta)) return null;
-  const rounded = Math.round(change.delta * 100) / 100;
-  const direction = rounded > 0 ? 'up' : rounded < 0 ? 'down' : 'flat';
-  const date = formatShortDate(change.from_date, locale);
-  const arrow = direction === 'up' ? '▲ ' : direction === 'down' ? '▼ ' : '';
-  const label = t(direction, { delta: Math.abs(rounded).toFixed(2), date });
-  return (
-    <span
-      data-testid={testId}
-      data-direction={direction}
-      className={`tabular-nums ${prominent ? 'text-sm font-semibold' : 'text-xs font-medium'} ${
-        direction === 'up' ? 'text-exam-score-good' : 'text-workspace-secondary'
-      }`}
-    >
-      <span aria-hidden="true">
-        {arrow}
-        {formatSignedDelta(rounded)}{' '}
-        <span className="font-normal text-workspace-secondary">{t('since', { date })}</span>
-      </span>
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
-
-const CHART_W = 280;
-const CHART_H = 96;
-const CHART_LEFT = 18;
-const CHART_BOTTOM = 16;
-
-/**
- * KAZI-1755 (Exam 0.19 "Overall chart") — the passport overall over the last 15 days: y 0–6, today last, a gap
- * for a `null` day (⛔ never 0). Every point `null` ⇒ `trendEmpty` in place of the chart.
- */
-function OverallChart({ trend }: { trend: EnglishPassportTrend }) {
-  const t = useTranslations('english.ability');
-  const locale = useLocale();
-  const values = overallSeries(trend);
-  if (scoredDays(values) === 0) {
-    return (
-      <p data-testid="ability-trend-empty" className="text-xs text-gray-500">
-        {t('trendEmpty')}
-      </p>
-    );
-  }
-  const plotW = CHART_W - CHART_LEFT - 6;
-  const plotH = CHART_H - CHART_BOTTOM - 6;
-  const segments = seriesSegments(values, { width: plotW, height: plotH });
-  const lastIndex = values.length - 1;
-  const first = trend.points[0]?.date;
-  const last = trend.points[lastIndex]?.date;
-  return (
-    <figure data-testid="ability-trend" className="space-y-1">
-      <figcaption className="text-xs text-gray-500">{t('trendCaption')}</figcaption>
-      <svg
-        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-        className="h-28 w-full text-kazi-navy"
-        role="img"
-        aria-label={t('trendCaption')}
-      >
-        <g transform="translate(0 6)">
-          {[0, 2, 4, 6].map((v) => {
-            const y = plotH - (v / 6) * plotH;
-            return (
-              <g key={v}>
-                <line x1={CHART_LEFT} x2={CHART_LEFT + plotW} y1={y} y2={y} stroke="#E5E7EB" strokeWidth={1} />
-                <text x={CHART_LEFT - 4} y={y + 3} textAnchor="end" fontSize={9} fill="#6B7280">
-                  {v}
-                </text>
-              </g>
-            );
-          })}
-          <g transform={`translate(${CHART_LEFT} 0)`} data-testid="ability-trend-series">
-            <SeriesMarks segments={segments} todayIndex={lastIndex} dotRadius={3} />
-          </g>
-          {first ? (
-            <text x={CHART_LEFT} y={plotH + 13} fontSize={9} fill="#6B7280">
-              {formatShortDate(first, locale)}
-            </text>
-          ) : null}
-          {last ? (
-            <text x={CHART_LEFT + plotW} y={plotH + 13} textAnchor="end" fontSize={9} fill="#6B7280">
-              {formatShortDate(last, locale)}
-            </text>
-          ) : null}
-        </g>
-      </svg>
-    </figure>
-  );
-}
-
-/** One polyline per run of scored days (a run of one is a dot); today's point, when scored, is marked. */
-function SeriesMarks({
-  segments,
-  todayIndex,
-  dotRadius,
-}: {
-  segments: SeriesPoint[][];
-  todayIndex: number;
-  dotRadius: number;
-}) {
-  const today = segments.flat().find((p) => p.index === todayIndex);
-  return (
-    <>
-      {segments.map((seg) =>
-        seg.length > 1 ? (
-          <polyline
-            key={`l${seg[0].index}`}
-            data-testid="series-segment"
-            points={seg.map((p) => `${p.x},${p.y}`).join(' ')}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : (
-          <circle
-            key={`d${seg[0].index}`}
-            data-testid="series-segment"
-            cx={seg[0].x}
-            cy={seg[0].y}
-            r={dotRadius * 0.7}
-            fill="currentColor"
-          />
-        )
-      )}
-      {today ? (
-        <circle
-          data-testid="series-today"
-          cx={today.x}
-          cy={today.y}
-          r={dotRadius}
-          fill="currentColor"
-          stroke="white"
-          strokeWidth={1.5}
-        >
-          <title>{formatAbilityScore(today.score)}</title>
-        </circle>
-      ) : null}
-    </>
-  );
-}
-
-const PSPARK_W = 240;
-const PSPARK_H = 28;
-
-/**
- * KAZI-1755 (Exam 0.21 "Progress") — a skill's 15 daily scores: no axes or labels, the shared 0–6 range, gaps for
- * `null` days, today's point marked. Fewer than two scored days ⇒ not drawn.
- */
-function PassportSparkline({
-  values,
-  skill,
-  label,
-}: {
-  values: ReadonlyArray<number | null>;
-  skill: EnglishPassportSkill;
-  label: string;
-}) {
-  if (scoredDays(values) < 2) return null;
-  const segments = seriesSegments(values, { width: PSPARK_W, height: PSPARK_H });
-  return (
-    <svg
-      data-testid={`ability-sparkline-${skill}`}
-      viewBox={`-4 -4 ${PSPARK_W + 8} ${PSPARK_H + 8}`}
-      preserveAspectRatio="none"
-      className="h-8 w-full text-kazi-navy"
-      role="img"
-      aria-label={label}
-    >
-      <SeriesMarks segments={segments} todayIndex={values.length - 1} dotRadius={3} />
-    </svg>
-  );
-}
-
-/**
  * KAZI-1755 (Exam 0.19 "Grammar and vocabulary") — score with `objective.practised` (floor of `evidence_weight`,
  * ⛔ never `evidence_n`; at most 29 with `medium`), plus `objective.reference` with `medium`; `null` ⇒ a dash and
  * `objective.empty`. No latest-attempt score and no dimensions.
@@ -599,7 +421,7 @@ function ObjectiveRow({
   id: EnglishPassportObjectiveSkill;
   cell: EnglishPassportObjectiveCell | null;
   change: EnglishPassportChange | null;
-  series: ReadonlyArray<number | null> | null;
+  series: PassportSeries | null;
 }) {
   const t = useTranslations('english.ability');
   const name = t(`modality.${id}`);
@@ -624,7 +446,15 @@ function ObjectiveRow({
       ) : (
         <p className="text-xs text-gray-500">{t('objective.empty')}</p>
       )}
-      {series ? <PassportSparkline values={series} skill={id} label={t('trendLine', { name })} /> : null}
+      {series ? (
+        <PassportSparkline
+          series={series}
+          skill={id}
+          name={name}
+          score={cell ? formatAbilityScore(cell.score) : '—'}
+          change={change}
+        />
+      ) : null}
     </section>
   );
 }

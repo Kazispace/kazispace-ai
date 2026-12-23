@@ -763,6 +763,12 @@
 				"up": "自 {date} 以来提升 {delta}",
 				"down": "自 {date} 以来下降 {delta}",
 				"flat": "自 {date} 以来持平"
+			},
+			"detail": {
+				"open": "查看{name}每天的分数",
+				"hint": "点某一天，查看当天的分数",
+				"day": "{date}：{score}",
+				"noScore": "{date}：还没有分数"
 			}
 		},
 		"envelope": {

@@ -586,6 +586,12 @@
 				"up": "Up {delta} since {date}",
 				"down": "Down {delta} since {date}",
 				"flat": "No change since {date}"
+			},
+			"detail": {
+				"open": "{name}: see each day",
+				"hint": "Tap a day to see its score",
+				"day": "{date}: {score}",
+				"noScore": "{date}: no score yet"
 			}
 		}
 	},
