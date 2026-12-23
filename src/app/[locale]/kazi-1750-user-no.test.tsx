@@ -1,8 +1,8 @@
 /**
  * @vitest-environment jsdom
  *
- * KAZI-1750 (kazispace-ui Me 0.5, client contract 2.15.0): Me shows the user number under the name; with no name the
- * number takes its place; ⛔ the internal `user_id` is never shown.
+ * KAZI-1750 (kazispace-ui Me 0.5, client contract 2.15.0): Me shows the user number under the name, once: a name that
+ * is the number, or no name, gives one line "ID {userNo}" in the name's place; ⛔ the internal `user_id` is never shown.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -129,6 +129,22 @@ describe('KAZI-1750 user number: the Me header', () => {
     expect(line?.textContent).toBe('ID c483920175');
     expect(host?.textContent).toContain('Ada Lovelace');
     expect(host?.textContent).not.toContain('82341');
+  });
+
+  it('shows the number once when the name is the number (a new account)', async () => {
+    await render(sampleUser({ displayName: 'c483920175' }));
+    const lines = host?.querySelectorAll('[data-testid="me-user-no"]') ?? [];
+    expect(lines.length).toBe(1);
+    expect(lines[0].tagName).toBe('H2');
+    expect(lines[0].textContent).toBe('ID c483920175');
+    expect(host?.textContent?.split('c483920175').length).toBe(2);
+  });
+
+  it('shows the number once when the account has no name', async () => {
+    await render(sampleUser({ displayName: '' }));
+    expect(host?.querySelector('h2')?.textContent).toBe('ID c483920175');
+    expect(host?.textContent).not.toContain('Guest User');
+    expect(host?.textContent?.split('c483920175').length).toBe(2);
   });
 
   it('leaves the line out when the account has no number', async () => {
