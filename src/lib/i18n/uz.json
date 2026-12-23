@@ -59,6 +59,7 @@
 		"interfaceLanguageLabel": "Interfeys tili",
 		"hapticFeedbackLabel": "Vibratsiyali teskari aloqa",
 		"logoutLabel": "Chiqish",
+		"userNo": "ID {userNo}",
 		"billingLoading": "Tarifni tanlashga o'tish...",
 		"ledgerLoading": "Kreditlar auditini yuklash...",
 		"profilePreferencesGroupTitle": "Profil",

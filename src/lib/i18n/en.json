@@ -76,6 +76,7 @@
 		"interfaceLanguageLabel": "Interface Language",
 		"hapticFeedbackLabel": "Haptic Feedback",
 		"logoutLabel": "Sign out",
+		"userNo": "ID {userNo}",
 		"billingLoading": "Opening subscription checkout...",
 		"ledgerLoading": "Retrieving credit audit logs...",
 		"linkedAccountsGroupTitle": "Linked accounts",

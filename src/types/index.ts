@@ -21,7 +21,10 @@ export interface SearchPrefs {
 }
 
 export interface User {
+  /** The API's internal key. ⛔ Never shown to the user (kazispace-ui Me 0.5): show `userNo`. */
   id: string;
+  /** KAZI-1750: the user number to show, `^[cg]\d{9}$` (e.g. "c483920175"); `null` = the account has none yet. */
+  userNo?: string | null;
   displayName: string;
   email?: string;
   phone?: string;

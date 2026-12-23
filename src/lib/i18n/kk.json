@@ -59,6 +59,7 @@
 		"interfaceLanguageLabel": "Интерфейс тілі",
 		"hapticFeedbackLabel": "Дірілмен кері байланыс",
 		"logoutLabel": "Шығу",
+		"userNo": "ID {userNo}",
 		"billingLoading": "Тарифті таңдауға өту...",
 		"ledgerLoading": "Кредиттер аудитін жүктеу...",
 		"profilePreferencesGroupTitle": "Профиль",

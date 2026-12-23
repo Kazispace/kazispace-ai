@@ -40,6 +40,10 @@ export default function MinePage({ params }: MinePageProps) {
 
   const displayName = user?.displayName || "Guest User";
   const displayInitial = displayName[0]?.toUpperCase() || "?";
+  // kazispace-ui Me 0.5 (KAZI-1750): the user number is shown once. A name that is the number (a new account's
+  // name) or empty ⇒ one line, "ID {userNo}", in the name's place. ⛔ Never the internal id.
+  const userNo = user?.userNo ?? null;
+  const namedNumberOnly = !!userNo && [userNo, ""].includes((user?.displayName ?? "").trim());
   const badgeKey = planBadgeKey(plan);
   const ENGLISH_LEVELS = ["beginner", "intermediate", "advanced", "fluent"];
   const englishLevelValue =
@@ -93,9 +97,29 @@ export default function MinePage({ params }: MinePageProps) {
                 {displayInitial}
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-semibold text-white truncate leading-tight">
-                  {displayName}
-                </h2>
+                {namedNumberOnly ? (
+                  <h2
+                    className="text-base font-semibold text-white truncate leading-tight font-mono select-all"
+                    data-testid="me-user-no"
+                  >
+                    {t("userNo", { userNo })}
+                  </h2>
+                ) : (
+                  <>
+                    <h2 className="text-base font-semibold text-white truncate leading-tight">
+                      {displayName}
+                    </h2>
+                    {userNo ? (
+                      // The user number, in one piece and selectable. No number ⇒ no line.
+                      <p
+                        className="text-xs text-white/70 mt-0.5 truncate font-mono select-all"
+                        data-testid="me-user-no"
+                      >
+                        {t("userNo", { userNo })}
+                      </p>
+                    ) : null}
+                  </>
+                )}
                 <p className="text-xs text-white/60 mt-0.5 truncate">{t(badgeKey)}</p>
               </div>
             </div>

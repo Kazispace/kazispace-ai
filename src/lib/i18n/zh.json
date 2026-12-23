@@ -76,6 +76,7 @@
 		"interfaceLanguageLabel": "界面语言",
 		"hapticFeedbackLabel": "触觉反馈",
 		"logoutLabel": "退出登录",
+		"userNo": "ID {userNo}",
 		"billingLoading": "正在打开订阅…",
 		"ledgerLoading": "正在加载积分记录…",
 		"linkedAccountsGroupTitle": "关联账号",
