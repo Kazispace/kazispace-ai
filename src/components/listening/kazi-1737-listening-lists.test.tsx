@@ -242,6 +242,17 @@ describe('All', () => {
     expect(q('listening-all-empty')?.textContent).toBe('listening.all.empty');
   });
 
+  it('never says a level is missing: the answer is the default or the filter level, not the picked one (#395 review)', async () => {
+    // Picked C1, the server's default B1: with no filter and with the B1 filter, cards come back at B1.
+    m.items.mockResolvedValue(page([card('a/1', { band_served: 'B1' })]));
+    await render(<AllTab locale="en" band="C1" />);
+    expect(q('listening-card-a/1')?.querySelector('[data-testid="listening-card-band"]')?.textContent).toBe('B1');
+    expect(q('listening-card-a/1')?.querySelector('[data-testid="listening-card-fallback"]')).toBeNull();
+    await act(async () => (q('listening-filter-band-B1') as HTMLButtonElement).click());
+    await flush();
+    expect(q('listening-card-a/1')?.querySelector('[data-testid="listening-card-fallback"]')).toBeNull();
+  });
+
   it('opens with the filters For you set', async () => {
     writeAllFilters({ kind: 'dictation', band: null });
     m.items.mockResolvedValue(page([]));
