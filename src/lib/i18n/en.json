@@ -99,6 +99,14 @@
 			"confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
 			"cleared": "Buddy Dialogue data cleared",
 			"failed": "Couldn't clear your Buddy Dialogue data. Try again."
+		},
+		"clearFunListening": {
+			"body": "This deletes your Easy Listening answers and history, time listened and word list. It can't be undone. Credits already used aren't returned.",
+			"cleared": "Cleared",
+			"confirm": "Clear",
+			"failed": "Couldn't clear. Try again later.",
+			"row": "Clear Easy Listening data",
+			"title": "Clear Easy Listening data?"
 		}
 	},
 	"profile": {

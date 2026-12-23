@@ -182,7 +182,16 @@ export function ListeningAnswering({
     setPhase('answering');
   };
 
-  if (wrongKind) return <RegionError testId="listening-answer-error" onRetry={onReload} />;
+  if (wrongKind)
+    return (
+      <RegionError
+        testId="listening-answer-error"
+        onRetry={() => {
+          setWrongKind(false);
+          onReload();
+        }}
+      />
+    );
 
   if (phase === 'pending') {
     return (

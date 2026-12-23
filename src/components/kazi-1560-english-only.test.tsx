@@ -53,6 +53,7 @@ vi.mock('@/hooks/use-plans', () => ({
 }));
 vi.mock('@/hooks/use-nba-action', () => ({ useNbaAction: () => nba.value }));
 vi.mock('@/components/radio/clear-radio-data-row', () => ({ ClearRadioDataRow: () => null }));
+vi.mock('@/components/listening/clear-fun-listening-row', () => ({ ClearFunListeningRow: () => null }));
 vi.mock('@/components/scenes/scene-records', () => ({ ClearSceneRecords: () => null }));
 vi.mock('@/components/locale/locale-switcher', () => ({ LocaleSwitcher: () => null }));
 vi.mock('@/lib/api-client', () => ({ getMe: () => Promise.resolve({ success: false }) }));

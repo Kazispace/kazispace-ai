@@ -593,6 +593,31 @@ describe('#396 review', () => {
     expect(plays().filter((e) => e !== morse)).toHaveLength(1);
   });
 
+  it('#398 review: Pause before the Morse loads does not skip it', async () => {
+    m.item.mockResolvedValue({ success: true, data: practice() });
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="recommended" />);
+    let reject: (e: Error) => void = () => {};
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+      () => new Promise<void>((_, rj) => (reject = rj)),
+    );
+    await click('listening-play');
+    const morse = plays()[0];
+    await click('listening-play');
+    // The pending play() is rejected by the pause: not "the Morse ended".
+    await act(async () => {
+      reject(new Error('AbortError'));
+    });
+    expect(plays().filter((e) => e !== morse)).toHaveLength(0);
+    expect(q('listening-play')?.getAttribute('aria-label')).toBe('listening.player.play');
+    await click('listening-play');
+    expect(plays().filter((e) => e === morse)).toHaveLength(2);
+    expect(plays().filter((e) => e !== morse)).toHaveLength(0);
+    await act(async () => {
+      morse.dispatchEvent(new Event('ended'));
+    });
+    expect(plays().filter((e) => e !== morse)).toHaveLength(1);
+  });
+
   it('not blocking: opened from All at the card’s level, and asked for once', async () => {
     m.item.mockResolvedValue({ success: true, data: practice({ band_served: 'B2' }) });
     await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="all" initialBand="B2" />);
