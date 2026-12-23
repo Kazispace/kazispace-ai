@@ -62,17 +62,18 @@ describe('the radio screens', () => {
     expect(radioProgramHref('zh', 'sotd_20261103')).toBe('/zh/radio/program/sotd_20261103');
   });
 
-  // KAZI-1485 (D36): the radio home is the Radio destination, with the tab bar; the player
-  // and the other radio screens are its sub-screens. ❌ Former (D28): all Studio sub-screens.
-  it('the radio home is the Radio destination and shows the tab bar', () => {
-    expect(resolveTopLevelDestination('/zh/radio', 'zh')).toBe('radio');
+  // KAZI-1485 (D36): the radio home was the Radio destination, with the tab bar; since KAZI-1737 (D72 (3)) it is
+  // Listening's Radio tab, still a top-level screen with the tab bar. The player and the other radio screens are its
+  // sub-screens and belong to Listening. ❌ Former (D28): all Studio sub-screens. ❌ Former (D36): Radio.
+  it('the radio home is Listening\'s Radio tab and shows the tab bar', () => {
+    expect(resolveTopLevelDestination('/zh/radio', 'zh')).toBe('listening');
     expect(isTopLevelScreen('/zh/radio', 'zh')).toBe(true);
   });
 
   it.each(['/zh/radio/story/sv1', '/zh/radio/program/p1', '/zh/radio/settings'])(
-    '%s belongs to Radio and hides the tab bar',
+    '%s belongs to Listening and hides the tab bar',
     (path) => {
-      expect(resolveTopLevelDestination(path, 'zh')).toBe('radio');
+      expect(resolveTopLevelDestination(path, 'zh')).toBe('listening');
       expect(isTopLevelScreen(path, 'zh')).toBe(false);
     }
   );

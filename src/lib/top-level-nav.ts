@@ -1,7 +1,12 @@
 /**
- * Top-level destinations: Exam · Radio · Scenes · Messages · Me (KAZI-1485, Owen
- * 2026-11-26; kazispace-ui decisions D36, D38). Exam opens the latest Space with the Space
- * list beside it (D38: its Chat mode is the spaces); Radio is the personal radio's home; Scenes and Messages are their own pages;
+ * Top-level destinations: Exam · Listening · Scenes · Messages · Me, on every site (KAZI-1737;
+ * kazispace-ui D72). The personal radio is Listening's Radio tab, on the international site only.
+ * ❌ Former (KAZI-1485, D36): Exam · Radio · Scenes · Messages · Me; (KAZI-1733, D70) the China site
+ * without Radio.
+ *
+ * (KAZI-1485, Owen 2026-11-26; kazispace-ui decisions D36, D38.) Exam opens the latest Space with the Space
+ * list beside it (D38: its Chat mode is the spaces); Listening opens the tab the user was on last; Scenes and
+ * Messages are their own pages;
  * Studio is no longer a destination: it is the first row of Me and keeps its address,
  * /clinic/hub, as a sub-screen of Me.
  *
@@ -13,35 +18,32 @@
 import { buildClinicHubHref } from '@/lib/hub-entry';
 import { getSurfacePath } from '@/lib/agent-transition/surfaces';
 import { isSpacesEnabled } from '@/lib/spaces/constants';
-import { RADIO_SEGMENT, radioHomeHref } from '@/lib/radio/routes';
+import { RADIO_SEGMENT } from '@/lib/radio/routes';
 import { SCENES_SEGMENT } from '@/lib/scenario/routes';
+import { LISTENING_SEGMENT, listeningHref, practiceTabOfSegment } from '@/lib/fun-listening/routes';
 
-export type TopLevelDestination = 'exam' | 'radio' | 'scenes' | 'messages' | 'me';
+export type TopLevelDestination = 'exam' | 'listening' | 'scenes' | 'messages' | 'me';
 
+/**
+ * The same five on every site (D72 (1)), so no site has six and the China site has no Radio item: its
+ * radio is a tab inside Listening, international site only. ❌ Former (KAZI-1733, D70):
+ * `topLevelDestinationsFor(radioOffered)`, four on the China site.
+ */
 export const TOP_LEVEL_DESTINATIONS: readonly TopLevelDestination[] = [
   'exam',
-  'radio',
+  'listening',
   'scenes',
   'messages',
   'me',
 ] as const;
 
-/**
- * The destinations a site offers (KAZI-1733; kazispace-ui D70): the China site has no Radio, so it
- * has four, Exam · Scenes · Messages · Me. `radioOffered` comes from `useChinaSite` (null, not yet
- * known, counts as not offered).
- */
-export function topLevelDestinationsFor(radioOffered: boolean): readonly TopLevelDestination[] {
-  return radioOffered ? TOP_LEVEL_DESTINATIONS : TOP_LEVEL_DESTINATIONS.filter((d) => d !== 'radio');
-}
-
 export { SCENES_SEGMENT };
 export const MESSAGES_SEGMENT = 'messages';
 
 /**
- * KAZI-1733 (kazispace-ui D72 (4)): where an old radio address lands on the China site until the Listening
- * destination ships there: a blank screen that says only `studio.comingSoon`, with the tab bar and no
- * destination current.
+ * KAZI-1733 (kazispace-ui D72 (4)): the blank screen that says only `studio.comingSoon`, with the tab bar and
+ * no destination current. Old China-site radio addresses landed here until Listening shipped; since KAZI-1737
+ * they open Listening (`middleware.ts`). The address stays, so a link someone kept still opens.
  */
 export const COMING_SOON_SEGMENT = 'coming-soon';
 
@@ -56,8 +58,9 @@ export function topLevelHref(locale: string, destination: TopLevelDestination): 
       // the old Space destination's resolver. With Spaces off, the main chat.
       // ❌ Former (D36): the English Space (`englishSpaceHref`).
       return isSpacesEnabled() ? `/${locale}/spaces` : getSurfacePath(locale, 'clinic');
-    case 'radio':
-      return radioHomeHref(locale);
+    case 'listening':
+      // The tab the user was on last (D72 (2)); Listening's screen decides.
+      return listeningHref(locale);
     case 'scenes':
       return `/${locale}/${SCENES_SEGMENT}`;
     case 'messages':
@@ -79,17 +82,20 @@ export function studioHref(locale: string): string {
  */
 export function subscriptionHref(
   locale: string,
-  opts: { fromChat?: boolean; fromRadio?: boolean; fromMessages?: boolean } = {}
+  opts: { fromChat?: boolean; fromRadio?: boolean; fromMessages?: boolean; fromListening?: boolean } = {}
 ): string {
-  // From the Radio destination's plan line (kazispace-ui D37), back returns to Radio.
+  // From the Radio tab's plan line (kazispace-ui D37), back returns to the Radio tab.
   // From a system message about the subscription (KAZI-1603; Messages, Opening a row), back returns to Messages.
+  // From a practice tab's plan line (KAZI-1737; easy-listening.md, Who sees it), back returns to Listening.
   const from = opts.fromChat
     ? '?return=chat'
     : opts.fromRadio
       ? '?return=radio'
       : opts.fromMessages
         ? '?return=messages'
-        : '';
+        : opts.fromListening
+          ? '?return=listening'
+          : '';
   return `/${locale}/subscription${from}`;
 }
 
@@ -121,7 +127,8 @@ export function resolveTopLevelDestination(
   // The coming-soon screen belongs to no destination (D72 (4)): nothing is current.
   if (segments[0] === COMING_SOON_SEGMENT) return null;
   if (isStudioPath(segments)) return 'me';
-  if (segments[0] === RADIO_SEGMENT) return 'radio';
+  // The radio is Listening's Radio tab (D72 (3)): its home and its sub-screens belong to Listening.
+  if (segments[0] === RADIO_SEGMENT || segments[0] === LISTENING_SEGMENT) return 'listening';
   if (segments[0] === SCENES_SEGMENT) return 'scenes';
   if (segments[0] === MESSAGES_SEGMENT) return 'messages';
   if (segments[0] && ME_SEGMENTS.includes(segments[0])) return 'me';
@@ -143,6 +150,9 @@ export function isTopLevelScreen(pathname: string, locale: string): boolean {
   const first = segments[0];
   if (isStudioPath(segments)) return false;
   if (first === RADIO_SEGMENT) return segments.length === 1;
+  // Listening (KAZI-1737; easy-listening.md, Screens and back): `/listening` and its three practice tabs are
+  // the destination; a practice, a quote, a dictation and the word list are sub-screens.
+  if (first === LISTENING_SEGMENT) return segments.length === 1 || (segments.length === 2 && practiceTabOfSegment(segments[1]) !== null);
   // Scenario English (KAZI-1502; scenario-english.md, Screens and back): the scene list is the destination;
   // the task card, the scene screen, the review and the practice records are sub-screens.
   if (first === SCENES_SEGMENT) return segments.length === 1;

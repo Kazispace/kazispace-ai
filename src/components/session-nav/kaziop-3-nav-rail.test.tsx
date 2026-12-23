@@ -5,14 +5,15 @@
  * state, and Studio was a folder. kazispace-ui D31 / component "Navigation rail": each
  * destination shows its icon on a pill with its label below, the current one on a filled
  * pill; panel tools never look like a destination; the tab bar uses the same icons.
- * KAZI-1485 (D36): five destinations, Exam · Radio · Scenes · Messages · Me.
+ * KAZI-1485 (D36): five destinations; since KAZI-1737 (D72) Exam · Listening · Scenes · Messages · Me on every
+ * site. ❌ Former (D36): Exam · Radio · Scenes · Messages · Me.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Drama, FolderOpen, GraduationCap, Inbox, LayoutGrid, Radio, User } from 'lucide-react';
+import { Drama, FolderOpen, GraduationCap, Headphones, Inbox, LayoutGrid, User } from 'lucide-react';
 
 const pathnameRef = vi.hoisted(() => ({ value: '/zh/clinic/hub' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathnameRef.value }));
@@ -61,26 +62,26 @@ describe('KAZIOP-3 navigation rail', () => {
     expect(host.querySelector('nav')?.getAttribute('aria-label')).toBe('nav.primary');
   });
 
-  it('shows a label under each destination, in D36 order', () => {
+  it('shows a label under each destination, in D72 order', () => {
     render('/zh/clinic/hub');
     const links = Array.from(host.querySelectorAll('a[data-testid^="rail-"]'));
     expect(links.map((a) => a.getAttribute('data-testid'))).toEqual([
       'rail-exam',
-      'rail-radio',
+      'rail-listening',
       'rail-scenes',
       'rail-messages',
       'rail-me',
     ]);
     expect(links.map((a) => a.textContent)).toEqual([
       'nav.exam',
-      'nav.radio',
+      'nav.listening',
       'nav.scenes',
       'nav.messages',
       'nav.me',
     ]);
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       expect.stringMatching(/^\/zh\/(spaces|chat)$/),
-      '/zh/radio',
+      '/zh/listening',
       '/zh/scenes',
       '/zh/messages',
       '/zh/mine',
@@ -89,7 +90,9 @@ describe('KAZIOP-3 navigation rail', () => {
 
   it.each([
     ['/zh/chat', 'exam'],
-    ['/zh/radio', 'radio'],
+    // The radio is Listening's Radio tab (D72 (3)).
+    ['/zh/radio', 'listening'],
+    ['/zh/listening/all', 'listening'],
     ['/zh/scenes', 'scenes'],
     ['/zh/messages', 'messages'],
     ['/zh/mine', 'me'],
@@ -115,7 +118,7 @@ describe('KAZIOP-3 navigation rail', () => {
   it('rail and tab bar share the icons: no folder, no grid', () => {
     expect(TOP_LEVEL_ICONS).toEqual({
       exam: GraduationCap,
-      radio: Radio,
+      listening: Headphones,
       scenes: Drama,
       messages: Inbox,
       me: User,

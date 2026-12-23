@@ -11,6 +11,7 @@ import { useAccountSummary, usePlans } from "@/hooks/use-plans";
 import { createOrder } from "@/lib/api-client";
 import { getSurfacePath } from "@/lib/agent-transition/surfaces";
 import { topLevelHref } from "@/lib/top-level-nav";
+import { radioHomeHref } from "@/lib/radio/routes";
 import { useUIStore } from "@/lib/store";
 import { planNameKey } from "@/components/billing/plan-name";
 import {
@@ -36,7 +37,7 @@ interface SubscriptionPageProps {
 /**
  * Back returns to the screen that opened this one (kazispace-ui page header spec,
  * "Back target"): Chat when an upgrade prompt there added `?return=chat`, Radio for
- * `?return=radio` (D37), Messages for `?return=messages` (a system message about the subscription,
+ * `?return=radio` (D37), Listening for `?return=listening` (KAZI-1737), Messages for `?return=messages` (a system message about the subscription,
  * KAZI-1603), else Me.
  */
 function SubscriptionBackLinkFromParams({ locale }: { locale: string }) {
@@ -49,10 +50,14 @@ function SubscriptionBackLinkFromParams({ locale }: { locale: string }) {
   if (fromChat) {
     return <BackLink href={getSurfacePath(locale, "clinic")} label={tNav("chat")} />;
   }
-  // Opened from the Radio destination's plan line (D37): back returns to Radio.
+  // Opened from the Radio tab's plan line (D37): back returns to the Radio tab (KAZI-1737, D72 (3)).
   // ❌ Not on the China site, which has no Radio (KAZI-1733, D70): back returns to Me there.
   if (from === "radio" && chinaSite === false) {
-    return <BackLink href={topLevelHref(locale, "radio")} label={tNav("radio")} />;
+    return <BackLink href={radioHomeHref(locale)} label={tNav("radio")} />;
+  }
+  // Opened from a practice tab's plan line (KAZI-1737; easy-listening.md, Who sees it): back returns to Listening.
+  if (from === "listening") {
+    return <BackLink href={topLevelHref(locale, "listening")} label={tNav("listening")} />;
   }
   if (from === "messages") {
     return <BackLink href={topLevelHref(locale, "messages")} label={tNav("messages")} />;

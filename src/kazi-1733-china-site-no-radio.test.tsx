@@ -2,10 +2,13 @@
  * @vitest-environment jsdom
  *
  * KAZI-1733 (kazispace-ui D70; Navigation, "The China site"; live-room.md, "On the China site"): the China
- * site (the web app on the China domain) does not offer the personal radio. Four destinations, every radio
- * address opens the blank coming-soon screen (D72 (4); ❌ former D70: Exam), Live Room's card is on Scenes and
- * its screens go back there, and Me's clearing row says nothing about the radio. The international site keeps
- * the radio as it was.
+ * site (the web app on the China domain) does not offer the personal radio. Live Room's card is on Scenes and
+ * its screens go back there, and Me's clearing row says nothing about the radio.
+ *
+ * Since KAZI-1737 (D72): five destinations on every site, Exam · Listening · Scenes · Messages · Me, with no
+ * Radio item anywhere (the radio is Listening's Radio tab, international site only), and every China-site radio
+ * address opens Listening. ❌ Former (KAZI-1733): four destinations on the China site; radio addresses opened the
+ * blank coming-soon screen (D72 (4); ❌ before that, D70: Exam).
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -13,7 +16,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PREVIEW_SITE_KEY, radioOffered, useChinaSite } from '@/lib/china-site';
-import { TOP_LEVEL_DESTINATIONS, topLevelDestinationsFor } from '@/lib/top-level-nav';
+import { TOP_LEVEL_DESTINATIONS } from '@/lib/top-level-nav';
 import { liveHomeHref } from '@/lib/radio/routes';
 
 const pathnameRef = vi.hoisted(() => ({ value: '/zh/scenes' }));
@@ -45,12 +48,12 @@ afterEach(() => {
 });
 
 describe('which destinations a site has', () => {
-  it('four on the China site, and while the site is not known yet; five where the radio is offered', () => {
-    expect(topLevelDestinationsFor(false)).toEqual(['exam', 'scenes', 'messages', 'me']);
-    expect(topLevelDestinationsFor(radioOffered(true))).toEqual(['exam', 'scenes', 'messages', 'me']);
-    // Not known (the server render and hydration): hidden, so 电台 never flashes on the China site.
-    expect(topLevelDestinationsFor(radioOffered(null))).toEqual(['exam', 'scenes', 'messages', 'me']);
-    expect(topLevelDestinationsFor(radioOffered(false))).toEqual(TOP_LEVEL_DESTINATIONS);
+  it('five on every site, with no Radio item (D72 (1))', () => {
+    expect(TOP_LEVEL_DESTINATIONS).toEqual(['exam', 'listening', 'scenes', 'messages', 'me']);
+    // The radio is offered only where the site is known to be the international one: Listening's Radio tab.
+    expect(radioOffered(true)).toBe(false);
+    expect(radioOffered(null)).toBe(false);
+    expect(radioOffered(false)).toBe(true);
   });
 
   it('Live Room goes back to Scenes on the China site and while not known; to the radio home elsewhere', () => {
@@ -96,20 +99,20 @@ describe('the China site in the browser', () => {
     expect(probe()).toBe('false');
   });
 
-  it('the tab bar: Exam · Scenes · Messages · Me, no Radio', () => {
+  it('the tab bar: Exam · Listening · Scenes · Messages · Me, no Radio (D72)', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
     setSearch('?site=cn');
     act(() => root.render(<BottomTabBar locale="zh" />));
-    expect(tabs()).toEqual(['nav.exam', 'nav.scenes', 'nav.messages', 'nav.me']);
+    expect(tabs()).toEqual(['nav.exam', 'nav.listening', 'nav.scenes', 'nav.messages', 'nav.me']);
   });
 
-  it('the coming-soon screen: the four tabs, and none of them current (D72 (4))', () => {
+  it('the coming-soon screen, if an old link still reaches it: the five tabs, and none of them current (D72 (4))', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
     setSearch('?site=cn');
     pathnameRef.value = '/zh/coming-soon';
     try {
       act(() => root.render(<BottomTabBar locale="zh" />));
-      expect(tabs()).toEqual(['nav.exam', 'nav.scenes', 'nav.messages', 'nav.me']);
+      expect(tabs()).toEqual(['nav.exam', 'nav.listening', 'nav.scenes', 'nav.messages', 'nav.me']);
       expect(container.querySelectorAll('[aria-current]')).toHaveLength(0);
       expect(container.querySelector('[data-testid="tab-bar-pill"]')).toBeNull();
     } finally {
@@ -117,10 +120,10 @@ describe('the China site in the browser', () => {
     }
   });
 
-  it('the international site keeps Radio', () => {
+  it('the international site has the same five: the radio moved into Listening (D72 (1), (3))', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
     act(() => root.render(<BottomTabBar locale="zh" />));
-    expect(tabs()).toEqual(['nav.exam', 'nav.radio', 'nav.scenes', 'nav.messages', 'nav.me']);
+    expect(tabs()).toEqual(['nav.exam', 'nav.listening', 'nav.scenes', 'nav.messages', 'nav.me']);
   });
 });
 
@@ -133,9 +136,9 @@ describe('radio addresses on the China site', () => {
     '/zh/radio/program/p1',
     '/zh/radio/serial/l1/p1',
     '/zh/radio/case/c1',
-  ])('%s opens the coming-soon screen, before the login gate', async (path) => {
+  ])('%s opens Listening, before the login gate (D72 (4))', async (path) => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
-    expect(await redirectOf(`https://www.kazispace.cn${path}`)).toEqual({ status: 307, location: '/zh/coming-soon' });
+    expect(await redirectOf(`https://www.kazispace.cn${path}`)).toEqual({ status: 307, location: '/zh/listening' });
   });
 
   it("Live Room's two screens stay (signed out: the login gate, not Exam)", async () => {
@@ -152,7 +155,7 @@ describe('radio addresses on the China site', () => {
 
   it('a preview host follows ?site=cn', async () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'false');
-    expect((await redirectOf('http://localhost:3000/zh/radio?site=cn')).location).toBe('/zh/coming-soon');
+    expect((await redirectOf('http://localhost:3000/zh/radio?site=cn')).location).toBe('/zh/listening');
     const { default: middleware } = await import('@/middleware');
     const res = middleware(new NextRequest('http://localhost:3000/zh/radio/story/s1?site=cn&x=1', { headers: { host: 'localhost:3000' } }));
     // The preview keeps ?site=cn, so the screen it lands on is drawn as the China site; nothing else is carried.
