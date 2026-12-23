@@ -44,7 +44,12 @@ export function PracticeCard({
   const t = useTranslations('listening');
   const fellBack = item.kind !== 'dictation' && band != null && item.band_served !== band;
   return (
-    <Link href={listeningItemHref(locale, item.item_id, from)} className={CARD} data-testid={`listening-card-${item.item_id}`}>
+    <Link
+      // In All the card's level is the list's, not the user's: the page opens at the level the card shows.
+      href={listeningItemHref(locale, item.item_id, from, from === 'all' && item.kind !== 'dictation' ? item.band_served : null)}
+      className={CARD}
+      data-testid={`listening-card-${item.item_id}`}
+    >
       <p className="text-sm font-medium text-radio-text">{itemTitle(item, locale)}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-radio-muted">
         {showKind ? <span>{t(`kind.${LISTENING_KIND_KEY[item.kind]}`)}</span> : null}
