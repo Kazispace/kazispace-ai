@@ -95,3 +95,8 @@ export function isFunListeningLocale(locale: string | null | undefined): boolean
   const tag = (locale ?? '').trim().toLowerCase().replace('_', '-');
   return tag === 'zh' || tag.startsWith('zh-') || tag === 'en' || tag.startsWith('en-');
 }
+
+/** The word list, opened from the word count on History; Back returns to History. */
+export function listeningWordsHref(locale: string): string {
+  return `${listeningHref(locale)}/words`;
+}
