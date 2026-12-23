@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Check, Loader2, X } from 'lucide-react';
 
+import { RegionError } from '@/components/listening/listening-screen';
 import type { ListeningAudio } from '@/components/listening/use-listening-audio';
 import {
   PENDING_RECHECK_MS,
@@ -82,6 +83,9 @@ export function ListeningAnswering({
   const [texts, setTexts] = useState<Record<number, string>>({});
   const [checkedOnce, setCheckedOnce] = useState(Boolean(item.last_attempt));
   const [failed, setFailed] = useState(false);
+  // A 14-to-17 pause's message, shown where Check answers is (Who sees it: Age rules).
+  const [pausedMessage, setPausedMessage] = useState<string | null>(null);
+  const [wrongKind, setWrongKind] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   // Kept after a failure, so the resend uses the same id and nothing is charged twice.
   const pendingId = useRef<string | null>(null);
@@ -91,6 +95,19 @@ export function ListeningAnswering({
     const timer = setTimeout(onReload, PENDING_RECHECK_MS);
     return () => clearTimeout(timer);
   }, [phase, onReload]);
+
+  // The page asked again (Earlier result): once the practice is no longer being finished, show its result.
+  // The page is not remounted for this, so the audio keeps playing.
+  useEffect(() => {
+    if (phase !== 'pending' || item.attempt_pending) return;
+    if (item.last_attempt) {
+      setResult(item.last_attempt);
+      setCheckedOnce(true);
+      setPhase('result');
+    } else {
+      setPhase('answering');
+    }
+  }, [phase, item.attempt_pending, item.last_attempt]);
 
   const allAnswered = dictation
     ? item.blanks.length > 0 && item.blanks.every((b) => (texts[b.blank] ?? '').trim() !== '')
@@ -117,6 +134,7 @@ export function ListeningAnswering({
     const id = pendingId.current ?? newAttemptId();
     pendingId.current = id;
     setFailed(false);
+    setPausedMessage(null);
     setPhase('checking');
     const outcome = await checkAnswers(id, send);
     if (outcome.kind === 'result') {
@@ -129,6 +147,14 @@ export function ListeningAnswering({
       setPhase('gaveUp');
     } else if (outcome.kind === 'gone') {
       onGone();
+    } else if (outcome.kind === 'paused') {
+      pendingId.current = outcome.attemptId;
+      setPausedMessage(outcome.message ?? tStates('notSent'));
+      setPhase('answering');
+    } else if (outcome.kind === 'wrongKind') {
+      pendingId.current = null;
+      setWrongKind(true);
+      setPhase('answering');
     } else if (outcome.kind === 'incomplete') {
       pendingId.current = null;
       setPhase('answering');
@@ -155,6 +181,8 @@ export function ListeningAnswering({
     setResult(null);
     setPhase('answering');
   };
+
+  if (wrongKind) return <RegionError testId="listening-answer-error" onRetry={onReload} />;
 
   if (phase === 'pending') {
     return (
@@ -264,6 +292,11 @@ export function ListeningAnswering({
           {failed ? (
             <p className="text-xs text-radio-muted" data-testid="listening-not-sent">
               {tStates('notSent')}
+            </p>
+          ) : null}
+          {pausedMessage ? (
+            <p className="text-xs text-radio-secondary" role="status" data-testid="listening-check-paused">
+              {pausedMessage}
             </p>
           ) : null}
         </div>

@@ -50,6 +50,10 @@ export const FL_CODE_ANSWERS_INCOMPLETE = 'fl_answers_incomplete';
 export const FL_CODE_VOCAB_FULL = 'fl_vocab_full';
 /** `422`: a kind the list does not know (an app bug). */
 export const FL_CODE_INVALID_KIND = 'fl_invalid_kind';
+/** `422`: the attempt id is not a lower-case UUID (an app fault: one new id, sent once more). */
+export const FL_CODE_ATTEMPT_ID_INVALID = 'fl_attempt_id_invalid';
+/** `422`: answers sent to the wrong endpoint for the item's kind (an app bug: logged, the region error). */
+export const FL_CODE_WRONG_KIND = 'fl_wrong_kind';
 
 /**
  * What a practice tab makes of `GET home` (easy-listening.md, Who sees it):

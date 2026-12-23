@@ -57,7 +57,11 @@ export function isAdapted(attribution: FunListeningAttribution): boolean {
   return attribution.form === 'adapted';
 }
 
-/** A practice, dictation or quote page. `from` is the tab Back returns to (Screens and back). */
-export function listeningItemHref(locale: string, itemId: string, from: ListeningPracticeTab): string {
-  return `${listeningHref(locale)}/item/${itemPath(itemId)}?from=${from}`;
+/**
+ * A practice, dictation or quote page. `from` is the tab Back returns to (Screens and back). `band`, when
+ * given, is the level the card showed, so the page opens at it (All: the list's level is not the user's).
+ */
+export function listeningItemHref(locale: string, itemId: string, from: ListeningPracticeTab, band?: string | null): string {
+  const level = band ? `&band=${encodeURIComponent(band)}` : '';
+  return `${listeningHref(locale)}/item/${itemPath(itemId)}?from=${from}${level}`;
 }

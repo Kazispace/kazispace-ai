@@ -17,30 +17,44 @@ import { useListeningAudio } from '@/components/listening/use-listening-audio';
 import { useListeningHome } from '@/components/listening/use-listening-home';
 import { PlayerShell } from '@/components/radio/player-parts';
 import { useAuthReady } from '@/hooks/use-auth-ready';
-import { FL_CODE_ITEM_NOT_FOUND, getFunListeningItem } from '@/lib/fun-listening/api';
+import { FL_CODE_ITEM_NOT_FOUND, funListeningPauseOf, getFunListeningItem } from '@/lib/fun-listening/api';
 import { attributionText, isAdapted, itemTitle, releaseDateLabel } from '@/lib/fun-listening/format';
 import { listeningTabHref, readListeningBand, writeListeningBand, type ListeningPracticeTab } from '@/lib/fun-listening/routes';
 import { AIGC_MORSE_URL } from '@/lib/radio/aigc-morse';
 import { useUIStore } from '@/lib/store';
 import type { FunListeningBand, FunListeningItemDetail } from '@/types/fun-listening';
 
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; item: FunListeningItemDetail };
+type Load =
+  | { state: 'loading' }
+  | { state: 'error' }
+  /** `403 fl_rest_time` / `fl_daily_time_used` (ages 14 to 17): the answer's message, where the practice would be. */
+  | { state: 'paused'; message: string | null }
+  | { state: 'ready'; item: FunListeningItemDetail };
 
-export function ListeningItemPage({ locale, itemId, from }: { locale: string; itemId: string; from: ListeningPracticeTab }) {
+export function ListeningItemPage({
+  locale,
+  itemId,
+  from,
+  initialBand = null,
+}: {
+  locale: string;
+  itemId: string;
+  from: ListeningPracticeTab;
+  /** The level the card that opened the page showed (All), so the page opens at the level the card said. */
+  initialBand?: FunListeningBand | null;
+}) {
   const t = useTranslations('listening');
   const router = useRouter();
   const showToast = useUIStore((s) => s.showToast);
   const { ready, authenticated } = useAuthReady();
   const home = useListeningHome(locale);
   const backHref = listeningTabHref(locale, from);
-  const [band, setBand] = useState<FunListeningBand | null>(null);
+  // The level: the card's, else the one picked on this device, else the home's default; a dictation or a
+  // quote has its own. Worked out before the first request, so the practice is asked for once.
+  const [chosen, setChosen] = useState<FunListeningBand | null>(() => initialBand ?? readListeningBand());
+  const band: FunListeningBand | null = chosen ?? home.home?.default_band ?? null;
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
-
-  // The level: the one picked on this device, else the home's default; a dictation or a quote has its own.
-  useEffect(() => {
-    setBand(readListeningBand() ?? home.home?.default_band ?? null);
-  }, [home.home?.default_band]);
 
   // Held in a ref: the fetch below must not run again because a translator or router identity changed.
   const goneRef = useRef(() => {});
@@ -58,6 +72,7 @@ export function ListeningItemPage({ locale, itemId, from }: { locale: string; it
       if (!live) return;
       if (res.success && res.data) setLoad({ state: 'ready', item: res.data });
       else if (res.errorCode === FL_CODE_ITEM_NOT_FOUND) gone();
+      else if (funListeningPauseOf(res)) setLoad({ state: 'paused', message: res.error ?? null });
       else setLoad({ state: 'error' });
     });
     return () => {
@@ -69,7 +84,15 @@ export function ListeningItemPage({ locale, itemId, from }: { locale: string; it
   if (load.state !== 'ready') {
     return (
       <PlayerShell back={back} title="">
-        {load.state === 'loading' ? <LoadingBlocks /> : <RegionError testId="listening-item-error" onRetry={() => setAttempt((n) => n + 1)} />}
+        {load.state === 'loading' ? (
+          <LoadingBlocks />
+        ) : load.state === 'paused' ? (
+          <p className="px-4 py-6 text-sm text-radio-secondary" role="status" data-testid="listening-item-paused">
+            {load.message}
+          </p>
+        ) : (
+          <RegionError testId="listening-item-error" onRetry={() => setAttempt((n) => n + 1)} />
+        )}
       </PlayerShell>
     );
   }
@@ -85,7 +108,7 @@ export function ListeningItemPage({ locale, itemId, from }: { locale: string; it
       labelled={labelled}
       onBand={(b) => {
         writeListeningBand(b);
-        setBand(b);
+        setChosen(b);
         setLoad({ state: 'loading' });
       }}
       onGone={gone}
@@ -117,12 +140,18 @@ function ItemBody({
   const [showChinese, setShowChinese] = useState(false);
   const quote = item.kind === 'daily_quote';
   const dictation = item.kind === 'dictation';
+  // An expired audio link: the practice is asked for again for a fresh one, without reloading the page.
+  const refresh = useCallback(async () => {
+    const res = await getFunListeningItem(item.item_id, dictation ? null : item.band_served);
+    return res.success ? res.data?.audio_url ?? null : null;
+  }, [item.item_id, item.band_served, dictation]);
   const audio = useListeningAudio({
     src: item.audio_url ?? null,
     itemId: item.item_id,
     band: dictation ? null : item.band_served,
     preroll: labelled ? AIGC_MORSE_URL : null,
     durationHintMs: item.duration_ms,
+    refresh,
   });
   const title = quote ? `${t('kind.quote')} · ${releaseDateLabel(item.release_date, locale)}` : itemTitle(item, locale);
   const levelButton =
@@ -135,11 +164,16 @@ function ItemBody({
   return (
     <PlayerShell back={back} title={title} action={levelButton} aigcLabel={labelled ? t('player.aigcLabel') : null}>
       <div data-testid="listening-item" data-kind={item.kind}>
-        {item.audio_url ? (
+        {item.audio_url && !audio.failed ? (
           <ListeningPlayer audio={audio} speeds={dictation ? DICTATION_SPEEDS : PRACTICE_SPEEDS} largeBack={dictation} />
         ) : (
           <RegionError testId="listening-audio-error" onRetry={onReload} />
         )}
+        {audio.refusal ? (
+          <p className="py-2 text-sm text-radio-secondary" role="status" data-testid="listening-play-paused">
+            {audio.refusal}
+          </p>
+        ) : null}
         {quote && item.quote ? (
           <section className="py-2" data-testid="listening-quote">
             {item.quote.en ? <p className="text-base font-medium text-radio-text">{item.quote.en}</p> : null}
