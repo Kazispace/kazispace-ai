@@ -16,15 +16,27 @@ import {
   sparklinePath,
   trendLabel,
 } from '@/lib/english-tutor/ability-view';
+import { objectiveCount, passportDisplay } from '@/lib/english-tutor/passport-view';
+import {
+  ChangeBadge,
+  OverallChart,
+  PassportSparkline,
+  type PassportSeries,
+} from '@/components/spaces/panels/passport-progress';
 import { useSpaceStore } from '@/lib/store';
 import type {
   EnglishAbility,
   EnglishAbilityModality,
   EnglishAbilityModalityId,
   EnglishAbilityWeakTag,
+  EnglishPassportChange,
+  EnglishPassportObjectiveCell,
+  EnglishPassportObjectiveSkill,
+  EnglishPassportSkill,
 } from '@/types/english-ability';
 
 const MODALITY_ORDER: EnglishAbilityModalityId[] = ['writing', 'speaking'];
+const OBJECTIVE_ORDER: EnglishPassportObjectiveSkill[] = ['grammar', 'vocabulary'];
 
 interface EnglishAbilitySectionProps {
   /**
@@ -37,6 +49,9 @@ interface EnglishAbilitySectionProps {
    * overall, writing and speaking (current, latest, dimensions), the weakest points (name · mastery · attempts).
    * No trend, no "last N" range, no trend line and no skill-area prefix; Try again is `common.tryAgain`.
    * The English Space's panel (`panel`, the default) keeps all of them.
+   * KAZI-1755 (Exam 0.19 / 0.21): `passport` also shows the passport overall with its 15-day chart, grammar and
+   * vocabulary rows, and the server's change plus a sparkline per row — each only when the server sends it
+   * (see `passportDisplay`). The panel variant reads none of the new fields.
    */
   variant?: 'panel' | 'passport';
 }
@@ -97,12 +112,24 @@ function AbilityBody({
   compact: boolean;
 }) {
   const t = useTranslations('english.ability');
-  const hasAny = MODALITY_ORDER.some((m) => ability.modalities[m]);
+  // KAZI-1755: the English Space's panel stays on the 0.18 reading of the response, whatever the server sends.
+  const display = compact ? passportDisplay(ability) : '0.18';
+  const trend = display === '0.18' ? null : (ability.passport_trend ?? null);
+  const change = display === '0.21' ? (trend?.change ?? null) : null;
+  const objective = display === '0.18' ? null : (ability.objective ?? {});
+  const overallScore = display === '0.18' ? ability.overall : (ability.passport_overall ?? null);
+  const skillSeries = (skill: EnglishPassportSkill): PassportSeries | null =>
+    display === '0.21' && trend
+      ? { values: trend.points.map((p) => p.skills?.[skill] ?? null), dates: trend.points.map((p) => p.date) }
+      : null;
+  const hasAny =
+    MODALITY_ORDER.some((m) => ability.modalities[m]) ||
+    (objective != null && OBJECTIVE_ORDER.some((s) => objective[s]));
   // KAZI-1083: mastery comes from practice evidence, not scores — a grammar-only learner has
   // weak tags and no score yet, so the block shows in the score cold start too.
   const weak = <WeakTags weak={ability.weak_tags} spaceId={spaceId} compact={compact} />;
 
-  if (ability.overall == null && !hasAny) {
+  if (overallScore == null && !hasAny) {
     // Cold start (AC-P3): copy only — ⛔ no placement-test entry.
     return (
       <>
@@ -114,16 +141,45 @@ function AbilityBody({
 
   return (
     <div className="space-y-4 p-4">
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="text-sm text-gray-600">{t('overall')}</span>
-        <span className="text-2xl font-semibold tabular-nums text-kazi-navy">
-          {formatAbilityScore(ability.overall)}
-          <span className="ml-1 text-xs font-normal text-gray-500">{t('outOf')}</span>
+        <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+          <span data-testid="ability-overall" className="text-2xl font-semibold tabular-nums text-kazi-navy">
+            {formatAbilityScore(overallScore)}
+            <span className="ml-1 text-xs font-normal text-gray-500">{t('outOf')}</span>
+          </span>
+          <ChangeBadge change={change?.overall ?? null} testId="ability-change-overall" prominent />
         </span>
       </div>
+      {trend ? (
+        <OverallChart
+          trend={trend}
+          name={t('overall')}
+          score={formatAbilityScore(overallScore)}
+          change={change?.overall ?? null}
+        />
+      ) : null}
       {MODALITY_ORDER.map((m) => (
-        <ModalityCard key={m} id={m} modality={ability.modalities[m] ?? null} compact={compact} />
+        <ModalityCard
+          key={m}
+          id={m}
+          modality={ability.modalities[m] ?? null}
+          compact={compact}
+          change={change?.[m] ?? null}
+          series={skillSeries(m)}
+        />
       ))}
+      {objective
+        ? OBJECTIVE_ORDER.map((s) => (
+            <ObjectiveRow
+              key={s}
+              id={s}
+              cell={objective[s] ?? null}
+              change={change?.[s] ?? null}
+              series={skillSeries(s)}
+            />
+          ))
+        : null}
       {weak}
     </div>
   );
@@ -215,10 +271,15 @@ function ModalityCard({
   id,
   modality,
   compact,
+  change = null,
+  series = null,
 }: {
   id: EnglishAbilityModalityId;
   modality: EnglishAbilityModality | null;
   compact: boolean;
+  /** KAZI-1755 (Exam 0.21 "Progress"), Passport mode only. */
+  change?: EnglishPassportChange | null;
+  series?: PassportSeries | null;
 }) {
   const t = useTranslations('english.ability');
   const tEnvelope = useTranslations('english.envelope');
@@ -226,12 +287,13 @@ function ModalityCard({
 
   if (!modality) {
     return (
-      <section className="rounded-lg border border-gray-200 p-3">
+      <section data-testid={`ability-row-${id}`} className="rounded-lg border border-gray-200 p-3">
         <div className="flex items-baseline justify-between">
           <h3 className="text-sm font-medium text-gray-800">{name}</h3>
           <span className="text-sm text-gray-400">—</span>
         </div>
         <p className="mt-1 text-xs text-gray-500">{t('modalityEmpty')}</p>
+        {series ? <PassportSparkline series={series} skill={id} name={name} score="—" change={change} /> : null}
       </section>
     );
   }
@@ -240,11 +302,14 @@ function ModalityCard({
   const latest = latestPoint(modality);
 
   return (
-    <section className="space-y-2 rounded-lg border border-gray-200 p-3">
-      <div className="flex items-baseline justify-between gap-2">
+    <section data-testid={`ability-row-${id}`} className="space-y-2 rounded-lg border border-gray-200 p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium text-gray-800">{name}</h3>
-        <span className="text-lg font-semibold tabular-nums text-gray-900">
-          {formatAbilityScore(modality.current)}
+        <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+          <span className="text-lg font-semibold tabular-nums text-gray-900">
+            {formatAbilityScore(modality.current)}
+          </span>
+          <ChangeBadge change={change} testId={`ability-change-${id}`} />
         </span>
       </div>
 
@@ -296,6 +361,15 @@ function ModalityCard({
       ) : null}
 
       {compact ? null : <Sparkline modality={modality} label={t('trendLine', { name })} />}
+      {compact && series ? (
+        <PassportSparkline
+          series={series}
+          skill={id}
+          name={name}
+          score={formatAbilityScore(modality.current)}
+          change={change}
+        />
+      ) : null}
     </section>
   );
 }
@@ -330,5 +404,57 @@ function Sparkline({ modality, label }: { modality: EnglishAbilityModality; labe
       ))}
       <circle cx={last.x} cy={last.y} r={4} fill="currentColor" stroke="white" strokeWidth={2} />
     </svg>
+  );
+}
+
+/**
+ * KAZI-1755 (Exam 0.19 "Grammar and vocabulary") — score with `objective.practised` (floor of `evidence_weight`,
+ * ⛔ never `evidence_n`; at most 29 with `medium`), plus `objective.reference` with `medium`; `null` ⇒ a dash and
+ * `objective.empty`. No latest-attempt score and no dimensions.
+ */
+function ObjectiveRow({
+  id,
+  cell,
+  change,
+  series,
+}: {
+  id: EnglishPassportObjectiveSkill;
+  cell: EnglishPassportObjectiveCell | null;
+  change: EnglishPassportChange | null;
+  series: PassportSeries | null;
+}) {
+  const t = useTranslations('english.ability');
+  const name = t(`modality.${id}`);
+  return (
+    <section data-testid={`ability-row-${id}`} className="space-y-1 rounded-lg border border-gray-200 p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-medium text-gray-800">{name}</h3>
+        {cell ? (
+          <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+            <span className="text-lg font-semibold tabular-nums text-gray-900">{formatAbilityScore(cell.score)}</span>
+            <ChangeBadge change={change} testId={`ability-change-${id}`} />
+          </span>
+        ) : (
+          <span className="text-sm text-gray-400">—</span>
+        )}
+      </div>
+      {cell ? (
+        <p className="text-xs text-gray-500" data-testid={`ability-objective-${id}`}>
+          {t('objective.practised', { count: objectiveCount(cell) })}
+          {cell.confidence === 'medium' ? ` · ${t('objective.reference')}` : ''}
+        </p>
+      ) : (
+        <p className="text-xs text-gray-500">{t('objective.empty')}</p>
+      )}
+      {series ? (
+        <PassportSparkline
+          series={series}
+          skill={id}
+          name={name}
+          score={cell ? formatAbilityScore(cell.score) : '—'}
+          change={change}
+        />
+      ) : null}
+    </section>
   );
 }

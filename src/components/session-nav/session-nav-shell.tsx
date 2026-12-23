@@ -536,7 +536,8 @@ export function spaceListShown(onExamTopLevel: boolean, examMode: ExamMode | nul
   return onExamTopLevel && (examMode === null || examMode === 'chat');
 }
 
-function WorkspaceCenterColumn({
+/** Exported for tests (KAZI-1755: Passport mode's two actions switch Exam's mode). */
+export function WorkspaceCenterColumn({
   locale,
   showContextHeader,
   showConversationListButton,
@@ -625,7 +626,7 @@ function WorkspaceCenterColumn({
             ) : null}
             {examMode === 'passport' ? (
               // Passport mode (KAZI-1695; kazispace-ui Exam 0.17 "Passport mode", D67): the English passport, moved
-              // here from Studio. Its one action switches to Chat, where practice happens.
+              // here from Studio. Its two actions switch to Chat and, since Exam 0.19 (KAZI-1755), to Form (Level Sprint).
               <div
                 id={examPanelId('passport')}
                 role="tabpanel"
@@ -633,7 +634,11 @@ function WorkspaceCenterColumn({
                 data-testid="exam-passport-panel"
                 className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
               >
-                <ExamPassportPanel authenticated={isLoggedIn} onPractise={() => onExamModeChange('chat')} />
+                <ExamPassportPanel
+                  authenticated={isLoggedIn}
+                  onPractise={() => onExamModeChange('chat')}
+                  onSprint={() => onExamModeChange('form')}
+                />
               </div>
             ) : null}
           </main>

@@ -20,16 +20,20 @@ import { WORKSPACE_ASSET_HUB_SCOPE } from '@/lib/workspace-assets-constants';
  *   「练这个」, trend, "last N" range, trend line or skill-area prefix; practice buttons stay in Chat and Level Sprint;
  * - the user's English reports (the current English objects, labelled `studio.objects.english`), each opening
  *   in Studio, where the object lives; not shown when there are none, Try again in their place when they fail to load;
- * - one action, `exam.passport.practise`, which switches Exam to Chat mode, where practice happens.
+ * - two actions side by side: `exam.passport.practise` switches Exam to Chat mode, and `exam.passport.sprint`
+ *   (Exam 0.19, KAZI-1755) switches to Form mode (Level Sprint); both are tab switches.
  * It reads the same data Studio's section read; nothing new is asked of the server.
  * ❌ Former (KAZI-1171): `StudioPassport` in Studio, whose action linked to the English space.
  */
 export function ExamPassportPanel({
   authenticated,
   onPractise,
+  onSprint,
 }: {
   authenticated: boolean;
   onPractise: () => void;
+  /** KAZI-1755 (Exam 0.19 "Action"): switches Exam to Form mode (Level Sprint). */
+  onSprint: () => void;
 }) {
   const t = useTranslations('exam.passport');
   const { profile, profileStatus } = useEnglishProfile({
@@ -47,14 +51,24 @@ export function ExamPassportPanel({
       ) : null}
       {authenticated ? <EnglishAbilitySection variant="passport" /> : null}
       {authenticated ? <EnglishReports /> : null}
-      <button
-        type="button"
-        onClick={onPractise}
-        data-testid="exam-passport-practise"
-        className="self-start rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-      >
-        {t('practise')}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onPractise}
+          data-testid="exam-passport-practise"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {t('practise')}
+        </button>
+        <button
+          type="button"
+          onClick={onSprint}
+          data-testid="exam-passport-sprint"
+          className="rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {t('sprint')}
+        </button>
+      </div>
     </div>
   );
 }

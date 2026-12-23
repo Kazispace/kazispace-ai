@@ -66,4 +66,54 @@ export interface EnglishAbility {
   /** `null` = not given (switch off / read failed / incomplete); `[]` = no tag has 3 attempts yet. */
   weak_tags?: EnglishAbilityWeakTag[] | null;
   updated_at: string | null;
+  /**
+   * KAZI-1748 / KAZI-1751 (kazispace-ui Exam 0.19 / 0.21, Passport mode "Ability"). All three are `null` when the
+   * server has the switch off, could not read them, or predates them (older servers omit them).
+   */
+  objective?: EnglishPassportObjective | null;
+  /** The passport overall: writing and speaking currents plus `high`-confidence grammar and vocabulary. */
+  passport_overall?: number | null;
+  passport_trend?: EnglishPassportTrend | null;
+}
+
+export type EnglishPassportObjectiveSkill = 'grammar' | 'vocabulary';
+export type EnglishPassportSkill = 'writing' | 'speaking' | EnglishPassportObjectiveSkill;
+
+/** One grammar or vocabulary cell; `null` = under 10 weighted questions. */
+export interface EnglishPassportObjectiveCell {
+  score: number;
+  confidence: 'high' | 'medium';
+  /** Answer units — ⛔ never shown (the thresholds count weight). */
+  evidence_n: number;
+  /** Weighted question count, two decimals; the count shown is its floor (capped at 29 with `medium`). */
+  evidence_weight: number;
+}
+
+export type EnglishPassportObjective = Partial<
+  Record<EnglishPassportObjectiveSkill, EnglishPassportObjectiveCell | null>
+>;
+
+export interface EnglishPassportTrendPoint {
+  /** `YYYY-MM-DD` in the user's time zone. */
+  date: string;
+  overall: number | null;
+  /** Since 0.21 (KAZI-1751); absent from servers before that release. */
+  skills?: Partial<Record<EnglishPassportSkill, number | null>> | null;
+}
+
+/** The server's own change; clients show it, ⛔ never recompute it from the points. */
+export interface EnglishPassportChange {
+  from_date: string;
+  from: number;
+  to: number;
+  delta: number;
+}
+
+export interface EnglishPassportTrend {
+  days: number;
+  zone: string;
+  /** 15 days, oldest first, today last. */
+  points: EnglishPassportTrendPoint[];
+  /** Since 0.21 (KAZI-1751); absent from servers before that release. */
+  change?: Partial<Record<'overall' | EnglishPassportSkill, EnglishPassportChange | null>> | null;
 }

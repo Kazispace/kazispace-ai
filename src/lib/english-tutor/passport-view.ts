@@ -1,0 +1,94 @@
+/**
+ * KAZI-1755 — pure helpers for the ability in Exam's Passport mode (kazispace-ui Exam 0.21, "Passport mode" →
+ * "Ability": "When the new data is missing", "Overall chart", "Grammar and vocabulary", "Progress").
+ */
+import type {
+  EnglishAbility,
+  EnglishPassportObjectiveCell,
+  EnglishPassportTrend,
+} from '@/types/english-ability';
+
+/** The 0–6 range shared by the overall chart and every sparkline. */
+export const PASSPORT_SCALE_MAX = 6;
+/** With `confidence: medium`, the count shown is at most this (the server may round 29.996 to 30.0). */
+export const MEDIUM_COUNT_CAP = 29;
+
+/**
+ * Which spec version the response can be shown as:
+ * - `0.18`: `passport_trend` null / missing — score is `overall`, no chart, no grammar / vocabulary rows;
+ * - `0.19`: trend present but no `change`, or its points carry no `skills` — chart and grammar / vocabulary rows,
+ *   no change and no sparklines;
+ * - `0.21`: all of it.
+ */
+export type PassportDisplay = '0.18' | '0.19' | '0.21';
+
+export function passportDisplay(ability: EnglishAbility): PassportDisplay {
+  const trend = ability.passport_trend;
+  if (!trend || !Array.isArray(trend.points)) return '0.18';
+  const hasSkills =
+    trend.points.length > 0 && trend.points.every((p) => p.skills != null && typeof p.skills === 'object');
+  return trend.change != null && hasSkills ? '0.21' : '0.19';
+}
+
+/** The count next to a grammar / vocabulary score: floor(`evidence_weight`), ⛔ never `evidence_n`; ≤ 29 when medium. */
+export function objectiveCount(cell: EnglishPassportObjectiveCell): number {
+  const w = typeof cell.evidence_weight === 'number' && Number.isFinite(cell.evidence_weight) ? cell.evidence_weight : 0;
+  const n = Math.max(0, Math.floor(w));
+  return cell.confidence === 'medium' ? Math.min(n, MEDIUM_COUNT_CAP) : n;
+}
+
+export interface SeriesPoint {
+  /** Day slot, 0 = oldest; the last slot is today. */
+  index: number;
+  x: number;
+  y: number;
+  score: number;
+}
+
+/**
+ * Line segments for a daily series on a fixed 0–6 scale. Every day keeps its slot on the x axis, and a `null` day
+ * breaks the line (a gap, ⛔ never drawn as 0). A run of one scored day is a one-point segment (drawn as a dot).
+ */
+export function seriesSegments(
+  values: ReadonlyArray<number | null | undefined>,
+  { width, height, max = PASSPORT_SCALE_MAX }: { width: number; height: number; max?: number }
+): SeriesPoint[][] {
+  const step = values.length > 1 ? width / (values.length - 1) : 0;
+  const segments: SeriesPoint[][] = [];
+  let run: SeriesPoint[] = [];
+  values.forEach((v, index) => {
+    if (typeof v !== 'number' || !Number.isFinite(v)) {
+      if (run.length) segments.push(run);
+      run = [];
+      return;
+    }
+    run.push({
+      index,
+      x: values.length > 1 ? index * step : width / 2,
+      y: height - (Math.min(Math.max(v, 0), max) / max) * height,
+      score: v,
+    });
+  });
+  if (run.length) segments.push(run);
+  return segments;
+}
+
+export function scoredDays(values: ReadonlyArray<number | null | undefined>): number {
+  return values.filter((v) => typeof v === 'number' && Number.isFinite(v)).length;
+}
+
+export function overallSeries(trend: EnglishPassportTrend): Array<number | null> {
+  return trend.points.map((p) => (typeof p.overall === 'number' ? p.overall : null));
+}
+
+/** `YYYY-MM-DD` as a short date in the UI language; the raw string when it does not parse. */
+export function formatShortDate(isoDate: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate ?? '');
+  if (!m) return isoDate ?? '';
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  try {
+    return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+  } catch {
+    return isoDate;
+  }
+}
