@@ -41,6 +41,7 @@ vi.mock('@/lib/fun-listening/api', async (orig) => ({
 }));
 
 import { ListeningScreen } from '@/components/listening/listening-screen';
+import { AUTH_SESSION_CLEARED_EVENT } from '@/lib/auth-session-events';
 import { forgetListeningHome } from '@/components/listening/use-listening-home';
 import { funListeningAccessOf, itemPath } from '@/lib/fun-listening/api';
 import {
@@ -192,6 +193,35 @@ describe('which tab opens from the tab bar (Row of tabs)', () => {
     await render(<ListeningScreen locale="en" tab={null} />);
     expect(m.replace).toHaveBeenCalledWith('/en/radio');
     expect(window.localStorage.getItem(LISTENING_TAB_STORAGE_KEY)).toBe('all');
+  });
+
+  it('switched off, then the radio page, then launch: For you, not Radio (#394 review)', async () => {
+    // Off, nothing remembered: Listening opens Radio.
+    m.home.mockResolvedValue(OFF);
+    await render(<ListeningScreen locale="en" tab={null} />);
+    expect(m.replace).toHaveBeenCalledWith('/en/radio');
+    // The radio page renders Listening on its Radio tab; while off, Radio is not remembered.
+    await render(<ListeningScreen key="radio" locale="en" tab="radio">{() => <p />}</ListeningScreen>);
+    expect(window.localStorage.getItem(LISTENING_TAB_STORAGE_KEY)).toBeNull();
+    // Launch: Listening opens For you.
+    forgetListeningHome();
+    m.replace.mockReset();
+    m.home.mockResolvedValue(OK);
+    await render(<ListeningScreen key="on" locale="en" tab={null} />);
+    expect(m.replace).toHaveBeenCalledWith('/en/listening/for-you');
+  });
+
+  it('signing out forgets GET home: the next account asks again', async () => {
+    m.home.mockResolvedValue(OK);
+    await render(<ListeningScreen locale="en" tab="all" />);
+    expect(m.home).toHaveBeenCalledTimes(1);
+    act(() => {
+      window.dispatchEvent(new CustomEvent(AUTH_SESSION_CLEARED_EVENT));
+    });
+    m.home.mockResolvedValue({ success: false, status: 403, errorCode: 'fl_paid_required' });
+    await render(<ListeningScreen key="next" locale="en" tab="all" />);
+    expect(m.home).toHaveBeenCalledTimes(2);
+    expect(q('listening-plan-required')).not.toBeNull();
   });
 
   it('while GET home is on its way: no tab selected and loading blocks, never For you first', async () => {
