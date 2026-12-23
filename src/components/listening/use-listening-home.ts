@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { AUTH_SESSION_CLEARED_EVENT } from '@/lib/auth-session-events';
 import {
   funListeningAccessOf,
   getFunListeningHome,
@@ -36,6 +37,12 @@ const CACHE_MS = 5 * 60 * 1000;
 /** For tests and for Me's clear row: forget the kept answer. */
 export function forgetListeningHome(): void {
   cached = null;
+}
+
+// Signing out forgets the answer: the next account on this page must not see the previous one's tabs,
+// plan line, age message or default level.
+if (typeof window !== 'undefined') {
+  window.addEventListener(AUTH_SESSION_CLEARED_EVENT, forgetListeningHome);
 }
 
 function stateOf(res: ApiResponse<FunListeningHome>, retry: () => void): ListeningHomeState {

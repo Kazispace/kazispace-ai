@@ -33,7 +33,12 @@ type List = {
 
 const EMPTY: List = { state: 'loading', items: [], next: null, more: 'idle' };
 
-export function AllTab({ locale, band }: { locale: string; band: FunListeningBand | null }) {
+/**
+ * `band` is the level the user picked. All draws no "No C1 level" note: `GET items` serves the server's
+ * `default_band` (no filter) or the filter's level, never the picked one, so its answer cannot tell whether
+ * the picked level is missing (#395 review).
+ */
+export function AllTab({ locale }: { locale: string; band: FunListeningBand | null }) {
   const t = useTranslations('listening');
   const tStates = useTranslations('states');
   const [filters, setFilters] = useState<ListeningAllFilters>(() => readAllFilters());
@@ -120,7 +125,7 @@ export function AllTab({ locale, band }: { locale: string; band: FunListeningBan
       ) : (
         <div className="flex flex-col gap-3">
           {list.items.map((item) => (
-            <PracticeCard key={item.item_id} locale={locale} item={item} band={band} from="all" showKind showDone />
+            <PracticeCard key={item.item_id} locale={locale} item={item} band={null} from="all" showKind showDone />
           ))}
           {list.more === 'error' ? (
             <button
