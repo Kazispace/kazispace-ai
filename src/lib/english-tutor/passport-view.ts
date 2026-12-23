@@ -92,3 +92,36 @@ export function formatShortDate(isoDate: string, locale: string): string {
     return isoDate;
   }
 }
+
+/**
+ * KAZI-1755 (kazispace-ui Exam 0.23, "Weakest points") — one colour for a point's percentage and its bar, by the
+ * percentage shown: below 40 `color.exam.score-low`, 40–69 `color.feedback.warning`, 70 and above
+ * `color.exam.score-good`.
+ */
+export type MasteryTone = 'low' | 'mid' | 'good';
+
+export function masteryTone(percent: number): MasteryTone {
+  if (percent < 40) return 'low';
+  if (percent < 70) return 'mid';
+  return 'good';
+}
+
+export const MASTERY_TONE_CLASS: Record<MasteryTone, { text: string; bg: string }> = {
+  low: { text: 'text-exam-score-low', bg: 'bg-exam-score-low' },
+  mid: { text: 'text-feedback-warning', bg: 'bg-feedback-warning' },
+  good: { text: 'text-exam-score-good', bg: 'bg-exam-score-good' },
+};
+
+/** The overall score Passport mode shows: `overall` in the 0.18 display, else `passport_overall`. */
+export function passportOverallScore(ability: EnglishAbility): number | null {
+  const v = passportDisplay(ability) === '0.18' ? ability.overall : ability.passport_overall;
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+/**
+ * KAZI-1755 (kazispace-ui Exam 0.23, "Type"), Passport mode only: two semibold heading levels. Section =
+ * `text.style.heading` (16px / 600 / 1.25); row = `text.style.label-lg` in semibold (14px / 600 / 1.25), for the row
+ * names and their scores. The repo has no text-style utilities, so these are the Tailwind equivalents of the tokens.
+ */
+export const PASSPORT_SECTION_HEADING = 'text-base font-semibold leading-tight';
+export const PASSPORT_ROW_LABEL = 'text-sm font-semibold leading-tight';

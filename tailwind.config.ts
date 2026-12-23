@@ -68,6 +68,8 @@ const config: Config = {
         },
         /** The unread dot (KAZI-1603; kazispace-ui Messages, Unread; tab bar, States). */
         'feedback-error': t('color.feedback.error'),
+        /** KAZI-1755 (kazispace-ui Exam 0.23, Weakest points): a mastery from 40% to 69%. */
+        'feedback-warning': t('color.feedback.warning'),
         'clinic-bubble': t('color.chat.assistant-bg'),
         'agent-bubble': t('color.chat.specialist-bg'),
         /** User-sent message (Clinic) — cool tint, aligns with UX blue user bubble guidance */

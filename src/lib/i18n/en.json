@@ -1493,7 +1493,7 @@
 			}
 		},
 		"passport": {
-			"empty": "No English passport level yet. Practise in Chat or Level Sprint and your ability is recorded here.",
+			"empty": "No passport level yet. Practise once and it starts here.",
 			"practise": "Practise in Chat",
 			"sprint": "Go to Level Sprint"
 		}
