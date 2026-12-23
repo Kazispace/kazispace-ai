@@ -16,7 +16,14 @@ import {
   sparklinePath,
   trendLabel,
 } from '@/lib/english-tutor/ability-view';
-import { objectiveCount, passportDisplay } from '@/lib/english-tutor/passport-view';
+import {
+  MASTERY_TONE_CLASS,
+  PASSPORT_ROW_LABEL,
+  PASSPORT_SECTION_HEADING,
+  masteryTone,
+  objectiveCount,
+  passportDisplay,
+} from '@/lib/english-tutor/passport-view';
 import {
   ChangeBadge,
   OverallChart,
@@ -37,6 +44,7 @@ import type {
 
 const MODALITY_ORDER: EnglishAbilityModalityId[] = ['writing', 'speaking'];
 const OBJECTIVE_ORDER: EnglishPassportObjectiveSkill[] = ['grammar', 'vocabulary'];
+
 
 interface EnglishAbilitySectionProps {
   /**
@@ -82,7 +90,10 @@ export function EnglishAbilitySection({ spaceId, variant = 'panel' }: EnglishAbi
       className="shrink-0 border-b border-gray-200/80"
     >
       <div className="px-4 pt-3">
-        <h3 id="english-ability-heading" className="text-sm font-semibold text-kazi-navy">
+        <h3
+          id="english-ability-heading"
+          className={`${compact ? PASSPORT_SECTION_HEADING : 'text-sm font-semibold'} text-kazi-navy`}
+        >
           {t('title')}
         </h3>
         <p className="text-xs text-gray-500">{t('hint')}</p>
@@ -142,7 +153,12 @@ function AbilityBody({
   return (
     <div className="space-y-4 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="text-sm text-gray-600">{t('overall')}</span>
+        <span
+          data-testid="ability-overall-label"
+          className={compact ? `${PASSPORT_ROW_LABEL} text-gray-800` : 'text-sm text-gray-600'}
+        >
+          {t('overall')}
+        </span>
         <span className="flex flex-wrap items-baseline justify-end gap-x-2">
           <span data-testid="ability-overall" className="text-2xl font-semibold tabular-nums text-kazi-navy">
             {formatAbilityScore(overallScore)}
@@ -211,7 +227,10 @@ function WeakTags({
   return (
     <section aria-labelledby="english-weak-heading" className="space-y-2">
       <div>
-        <h3 id="english-weak-heading" className="text-sm font-medium text-gray-800">
+        <h3
+          id="english-weak-heading"
+          className={`${compact ? PASSPORT_SECTION_HEADING : 'text-sm font-medium'} text-gray-800`}
+        >
           {t('title')}
         </h3>
         <p className="text-xs text-gray-500">{t('hint')}</p>
@@ -223,6 +242,18 @@ function WeakTags({
           {weak.map((w) => {
             const name = localizedText(w.label, locale) || w.tag;
             const percent = masteryPercent(w.p_mastery);
+            if (compact) {
+              return (
+                <WeakPoint
+                  key={w.tag}
+                  name={name}
+                  percent={percent}
+                  mastery={t('mastery', { percent })}
+                  evidence={t('evidence', { count: w.obs_count })}
+                  colon={locale.startsWith('zh') ? '：' : ': '}
+                />
+              );
+            }
             const area = !compact && tArea.has(w.skill_area) ? tArea(w.skill_area) : null;
             return (
               <li key={w.tag} className="rounded-lg border border-gray-200 p-3">
@@ -267,6 +298,49 @@ function WeakTags({
   );
 }
 
+/**
+ * KAZI-1755 (kazispace-ui Exam 0.23, "Weakest points"), Passport mode: the name (`body-sm`) and the bare percentage
+ * (`heading`, tabular) on one line; a full-width 6px rounded bar (track `color.border.default`, fill at least 6px)
+ * and the evidence caption under it. Percentage and fill share the mastery's colour (`masteryTone`). The bar and
+ * the visible text are hidden from assistive technology; the point's accessible name is name, mastery and evidence.
+ */
+function WeakPoint({
+  name,
+  percent,
+  mastery,
+  evidence,
+  colon,
+}: {
+  name: string;
+  percent: number;
+  mastery: string;
+  evidence: string;
+  colon: string;
+}) {
+  const tone = MASTERY_TONE_CLASS[masteryTone(percent)];
+  return (
+    <li data-testid="weak-point" data-tone={masteryTone(percent)} className="rounded-lg border border-gray-200 p-3">
+      <span className="sr-only" data-testid="weak-point-name">{`${name}${colon}${mastery} · ${evidence}`}</span>
+      <div aria-hidden="true">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="min-w-0 text-sm text-gray-800">{name}</p>
+          <p data-testid="weak-point-percent" className={`${PASSPORT_SECTION_HEADING} shrink-0 tabular-nums ${tone.text}`}>
+            {percent}%
+          </p>
+        </div>
+        <div data-testid="weak-point-bar" className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-workspace-border">
+          <div
+            data-testid="weak-point-fill"
+            className={`h-full min-w-[6px] rounded-full ${tone.bg}`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <p className="mt-1 text-xs text-workspace-secondary">{evidence}</p>
+      </div>
+    </li>
+  );
+}
+
 function ModalityCard({
   id,
   modality,
@@ -289,7 +363,9 @@ function ModalityCard({
     return (
       <section data-testid={`ability-row-${id}`} className="rounded-lg border border-gray-200 p-3">
         <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-medium text-gray-800">{name}</h3>
+          <h3 className={compact ? `${PASSPORT_ROW_LABEL} text-gray-800` : 'text-sm font-medium text-gray-800'}>
+            {name}
+          </h3>
           <span className="text-sm text-gray-400">—</span>
         </div>
         <p className="mt-1 text-xs text-gray-500">{t('modalityEmpty')}</p>
@@ -304,9 +380,18 @@ function ModalityCard({
   return (
     <section data-testid={`ability-row-${id}`} className="space-y-2 rounded-lg border border-gray-200 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium text-gray-800">{name}</h3>
+        <h3 className={compact ? `${PASSPORT_ROW_LABEL} text-gray-800` : 'text-sm font-medium text-gray-800'}>
+          {name}
+        </h3>
         <span className="flex flex-wrap items-baseline justify-end gap-x-2">
-          <span className="text-lg font-semibold tabular-nums text-gray-900">
+          <span
+            data-testid={`ability-score-${id}`}
+            className={
+              compact
+                ? `${PASSPORT_ROW_LABEL} tabular-nums text-gray-900`
+                : 'text-lg font-semibold tabular-nums text-gray-900'
+            }
+          >
             {formatAbilityScore(modality.current)}
           </span>
           <ChangeBadge change={change} testId={`ability-change-${id}`} />
@@ -428,10 +513,12 @@ function ObjectiveRow({
   return (
     <section data-testid={`ability-row-${id}`} className="space-y-1 rounded-lg border border-gray-200 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium text-gray-800">{name}</h3>
+        <h3 className={`${PASSPORT_ROW_LABEL} text-gray-800`}>{name}</h3>
         {cell ? (
           <span className="flex flex-wrap items-baseline justify-end gap-x-2">
-            <span className="text-lg font-semibold tabular-nums text-gray-900">{formatAbilityScore(cell.score)}</span>
+            <span data-testid={`ability-score-${id}`} className={`${PASSPORT_ROW_LABEL} tabular-nums text-gray-900`}>
+              {formatAbilityScore(cell.score)}
+            </span>
             <ChangeBadge change={change} testId={`ability-change-${id}`} />
           </span>
         ) : (
