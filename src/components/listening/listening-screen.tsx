@@ -57,11 +57,14 @@ export function ListeningScreen({
     setBand(readListeningBand() ?? home.home?.default_band ?? null);
   }, [home.home?.default_band]);
 
-  // A tab opened by its address is remembered; the Radio tab only where it exists.
+  // A tab opened by its address is remembered; the Radio tab only where it exists, and only once `GET home`
+  // has answered that Easy Listening is not switched off: while it is off, Listening opens Radio anyway, and
+  // remembering Radio then would keep the user off For you after launch ("The international exception").
   useEffect(() => {
-    if (tab === 'radio' && chinaSite !== false) return;
-    if (tab) writeListeningTab(tab);
-  }, [tab, chinaSite]);
+    if (!tab) return;
+    if (tab === 'radio' && (chinaSite !== false || home.access === null || home.off)) return;
+    writeListeningTab(tab);
+  }, [tab, chinaSite, home.access, home.off]);
 
   // Opened without a tab: choose one (Row of tabs).
   useEffect(() => {
