@@ -180,6 +180,52 @@ describe('Day by day (Exam 0.22)', () => {
     expect(selectedLine()).toBe('Dec 20: 3.58');
   });
 
+  it('on a touch screen, dragging a finger across the chart selects the day under it', () => {
+    render();
+    act(() => q('ability-trend-open')!.click());
+    const columns = q('day-detail-columns')!;
+    expect(columns.style.touchAction).toBe('pan-y');
+    // 15 columns of 20px from x = 100.
+    columns.getBoundingClientRect = () =>
+      ({ left: 100, right: 400, width: 300, top: 0, bottom: 200, height: 200, x: 100, y: 0, toJSON: () => ({}) }) as DOMRect;
+    // jsdom has no PointerEvent: a MouseEvent with pointerType carries what React reads.
+    const pointer = (type: string, clientX: number, pointerType = 'touch') => {
+      const e = new MouseEvent(type, { bubbles: true, clientX });
+      Object.defineProperty(e, 'pointerType', { value: pointerType });
+      act(() => {
+        columns.dispatchEvent(e);
+      });
+    };
+    pointer('pointerdown', 185); // column 4
+    expect(selectedLine()).toBe('Dec 13: 3.20');
+    pointer('pointermove', 205); // column 5
+    expect(selectedLine()).toBe('Dec 14: 3.26');
+    pointer('pointermove', 150); // column 2, a null day
+    expect(selectedLine()).toBe('Dec 11: no score yet');
+    pointer('pointermove', 9999); // clamped to today
+    expect(selectedLine()).toBe('Dec 23: 3.71');
+    pointer('pointermove', -50); // clamped to the first day
+    expect(selectedLine()).toBe('Dec 9: 3.01');
+    expect(q('day-detail-column-0')!.getAttribute('aria-checked')).toBe('true');
+    // A mouse moving over the chart selects nothing; it clicks a column instead.
+    pointer('pointermove', 205, 'mouse');
+    expect(selectedLine()).toBe('Dec 9: 3.01');
+  });
+
+  it('Esc closes it, and focus is back on the opener', () => {
+    render();
+    const opener = q('ability-trend-open')!;
+    act(() => opener.focus());
+    act(() => opener.click());
+    expect(dialog()).not.toBeNull();
+    expect(document.activeElement).not.toBe(opener);
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("a skill's sparkline opens it with that skill's points, as sent", () => {
     render();
     const opener = q('ability-sparkline-writing-open')!;

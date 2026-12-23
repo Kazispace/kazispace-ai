@@ -5,7 +5,7 @@
  * "Ability" → "Overall chart", "Progress" and "Day by day"): the server's change, the overall chart, the per-skill
  * sparklines, and the day-by-day dialog either of them opens.
  */
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -376,6 +376,16 @@ function DayByDayDialog({
     }
   };
 
+  // Exam 0.22 "Choosing a day": on a touch screen, dragging a finger across the chart selects the day under it.
+  // Touch and pen only; a mouse click goes to the column button, as before.
+  const onPointerSelect = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!(rect.width > 0) || count === 0) return;
+    const i = Math.min(Math.max(Math.floor(((e.clientX - rect.left) / rect.width) * count), 0), count - 1);
+    setSelected(i);
+  };
+
   if (typeof document === 'undefined') return null;
   const first = series.dates[0];
   const last = series.dates[count - 1];
@@ -472,8 +482,15 @@ function DayByDayDialog({
             aria-label={name}
             data-testid="day-detail-columns"
             onKeyDown={onKeyDown}
+            onPointerDown={onPointerSelect}
+            onPointerMove={onPointerSelect}
             className="absolute inset-y-0 flex"
-            style={{ left: `${(DETAIL_LEFT / DETAIL_W) * 100}%`, width: `${(plotW / DETAIL_W) * 100}%` }}
+            style={{
+              left: `${(DETAIL_LEFT / DETAIL_W) * 100}%`,
+              width: `${(plotW / DETAIL_W) * 100}%`,
+              // A vertical drag still scrolls the sheet; a horizontal one picks days.
+              touchAction: 'pan-y',
+            }}
           >
             {series.values.map((_, i) => (
               <button
