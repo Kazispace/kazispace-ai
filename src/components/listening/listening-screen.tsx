@@ -299,7 +299,8 @@ function ListeningTabRow({ locale, tabs, current }: { locale: string; tabs: read
   );
 }
 
-function LoadingBlocks() {
+/** Skeleton blocks in `color.radio.surface` (Look: Loading). */
+export function LoadingBlocks() {
   return (
     <div aria-busy="true" data-testid="listening-loading" className="flex flex-col gap-3 px-4 py-4">
       {[0, 1, 2].map((i) => (
@@ -316,7 +317,6 @@ function LoadingBlocks() {
 function PracticeTabContent({ locale, home, children }: { locale: string; home: ListeningHomeState; children: ReactNode }) {
   const t = useTranslations('listening');
   const tStudio = useTranslations('studio');
-  const tStates = useTranslations('states');
   if (home.access === null) return <LoadingBlocks />;
   if (home.access === 'off') {
     return (
@@ -346,19 +346,22 @@ function PracticeTabContent({ locale, home, children }: { locale: string; home: 
       </p>
     );
   }
-  if (home.access === 'error') {
-    return (
-      // States' one-region error: inline in the content area with `states.retry` (Who sees it).
-      <div data-testid="listening-error" className="flex flex-col items-start gap-2 px-4 py-6">
-        <button
-          type="button"
-          onClick={home.retry}
-          className="min-h-11 rounded-lg border border-radio-muted px-3 text-sm text-radio-text"
-        >
-          {tStates('retry')}
-        </button>
-      </div>
-    );
-  }
+  if (home.access === 'error') return <RegionError testId="listening-error" onRetry={home.retry} />;
   return <>{children}</>;
+}
+
+/** States' one-region error: inline in the content area, with `states.retry`. */
+export function RegionError({ testId, onRetry }: { testId: string; onRetry: () => void }) {
+  const tStates = useTranslations('states');
+  return (
+    <div data-testid={testId} className="flex flex-col items-start gap-2 px-4 py-6">
+      <button
+        type="button"
+        onClick={onRetry}
+        className="min-h-11 rounded-lg border border-radio-muted px-3 text-sm text-radio-text"
+      >
+        {tStates('retry')}
+      </button>
+    </div>
+  );
 }
