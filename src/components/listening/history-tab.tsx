@@ -197,7 +197,8 @@ function HistoryRow({ locale, row }: { locale: string; row: FunListeningHistoryR
   }
   return (
     <Link
-      href={listeningItemHref(locale, row.item_id, 'history')}
+      // The level the row was done at (none for a dictation), so the page opens on that result.
+      href={listeningItemHref(locale, row.item_id, 'history', row.kind === 'dictation' || row.band === '-' ? null : row.band)}
       className={`${ROW} hover:bg-radio-surface-raised`}
       data-testid={`listening-history-row-${row.attempt_id}`}
     >

@@ -132,7 +132,9 @@ describe('History', () => {
     await render(<HistoryTab locale="zh" labelled />);
     const first = q('listening-history-row-a1');
     expect(first?.tagName).toBe('A');
-    expect(first?.getAttribute('href')).toBe('/zh/listening/item/2026-12-23/sd-01?from=history');
+    expect(first?.getAttribute('href')).toBe('/zh/listening/item/2026-12-23/sd-01?from=history&band=B1');
+    // A dictation's row carries no level.
+    expect(q('listening-history-row-a3')?.getAttribute('href')).toBe('/zh/listening/item/2026-12-23/sd-01?from=history');
     expect(first?.textContent).toContain('点咖啡');
     expect(first?.textContent).toContain('listening.history.score:{"correct":1,"total":2}');
     const gone = q('listening-history-row-a2');
@@ -204,6 +206,94 @@ describe('History', () => {
     });
     expect(m.event).toHaveBeenCalledWith(expect.objectContaining({ item_id: '2026-12-23/sd-01', kind: 'finished' }));
     expect(q('listening-replay-progress')?.textContent).toBe('listening.history.replayProgress:{"current":2,"total":2}');
+  });
+});
+
+describe('#397 review', () => {
+  const plays = () => vi.mocked(HTMLMediaElement.prototype.play).mock.contexts as HTMLAudioElement[];
+  const itemOk = (id: string, kind = 'scene_dialogue') =>
+    ok({ item_id: id, kind, band_served: kind === 'dictation' ? '-' : 'B1', audio_url: `https://cdn/${id}.mp3` });
+  async function startReplay(rows: FunListeningHistoryRow[], labelled: boolean) {
+    m.stats.mockResolvedValue(ok(stats()));
+    m.history.mockResolvedValue(ok({ items: rows, next_cursor: null }));
+    m.event.mockResolvedValue({ success: true });
+    await render(<HistoryTab locale="en" labelled={labelled} />);
+    await act(async () => {
+      q('listening-replay-all')?.click();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+  }
+  const kinds = () => m.event.mock.calls.map((c) => c[0].kind);
+
+  it('P2-1: progress every 15 seconds and at the end of each practice, then finished', async () => {
+    m.item.mockImplementation((id: string) => Promise.resolve(itemOk(id)));
+    await startReplay([row(), row({ attempt_id: 'b', item_id: 'b/1' })], false);
+    const el = plays()[plays().length - 1];
+    for (let s = 0; s <= 16; s += 1) {
+      el.currentTime = s;
+      await act(async () => {
+        el.ontimeupdate?.(new Event('timeupdate'));
+      });
+    }
+    expect(kinds()).toEqual(['replay', 'progress']);
+    await act(async () => {
+      el.onended?.(new Event('ended'));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(kinds().slice(0, 4)).toEqual(['replay', 'progress', 'progress', 'finished']);
+  });
+
+  it('P2-3: Pause during the Morse pauses it; Play resumes the Morse, never the practice', async () => {
+    m.item.mockImplementation((id: string) => Promise.resolve(itemOk(id)));
+    await startReplay([row()], true);
+    const morse = plays()[0];
+    expect(morse.src).toContain('/audio/aigc-ai-morse.wav');
+    await act(async () => {
+      q('listening-replay-toggle')?.click();
+    });
+    expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts).toContain(morse);
+    await act(async () => {
+      q('listening-replay-toggle')?.click();
+    });
+    expect(plays().filter((e) => e !== morse)).toHaveLength(0);
+    await act(async () => {
+      morse.onended?.(new Event('ended'));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(plays().filter((e) => e !== morse)).toHaveLength(1);
+    expect(kinds()).toContain('replay');
+  });
+
+  it('P2-4: a 14-to-17 pause stops with its message; another failure shows the region error; gone is skipped', async () => {
+    m.item.mockResolvedValue({ success: false, status: 403, errorCode: 'fl_rest_time', error: 'Rest time' });
+    await startReplay([row()], false);
+    expect(q('listening-replay-paused')?.textContent).toBe('Rest time');
+    act(() => root.unmount());
+    root = createRoot(host);
+    m.item.mockReset();
+    m.item
+      .mockResolvedValueOnce({ success: false, status: 409, errorCode: 'fl_item_not_found' })
+      .mockResolvedValueOnce({ success: false, errorCode: 'NETWORK_ERROR' });
+    await startReplay([row(), row({ attempt_id: 'b', item_id: 'b/1' })], false);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(m.item).toHaveBeenCalledTimes(2);
+    expect(q('listening-replay-error')).not.toBeNull();
+  });
+
+  it('not blocking: no AI label while a dictation plays; the count is the list as it was at the start', async () => {
+    m.item.mockImplementation((id: string) => Promise.resolve(itemOk(id, 'dictation')));
+    await startReplay([row({ kind: 'dictation', band: '-' })], true);
+    expect(q('listening-replay-aigc')).toBeNull();
+    expect(plays().some((e) => e.src.includes('aigc-ai-morse'))).toBe(false);
+    expect(q('listening-replay-progress')?.textContent).toBe('listening.history.replayProgress:{"current":1,"total":1}');
   });
 });
 
