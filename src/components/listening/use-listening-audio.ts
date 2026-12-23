@@ -70,6 +70,9 @@ export function useListeningAudio({
   const morse = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [prerolling, setPrerolling] = useState(false);
+  // Read inside element handlers, which keep their first closure.
+  const prerollingRef = useRef(false);
+  prerollingRef.current = prerolling;
   const [morsePlaying, setMorsePlaying] = useState(false);
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(durationHintMs);
@@ -189,7 +192,8 @@ export function useListeningAudio({
     const onError = () => {
       setPlaying(false);
       if (refreshing.current) return;
-      const resume = wanted.current;
+      // While the Morse plays, the audio waits for it to end: a new link must not start it.
+      const resume = wanted.current && !prerollingRef.current;
       const fresh = latestSrc.current;
       if (fresh && fresh !== el.src && !refreshedOnce.current) {
         refreshedOnce.current = true;
@@ -294,7 +298,12 @@ export function useListeningAudio({
     };
     m.addEventListener('ended', done);
     m.addEventListener('error', done);
-    void m.play()?.catch(done);
+    // A Pause (or a refusal) before the Morse loads rejects this play(): that is not
+    // "the Morse ended". The Morse stays pending, and the next Play starts it again.
+    void m.play()?.catch(() => {
+      if (wanted.current) done();
+      else setMorsePlaying(false);
+    });
   }, [preroll, prerolling, send, startMain]);
 
   const pause = useCallback(() => {
