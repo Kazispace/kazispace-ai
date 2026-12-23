@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { markNavIntent } from '@/lib/perf/nav-intent';
 import { useUIStore } from '@/lib/store';
 import {
-  topLevelDestinationsFor,
+  TOP_LEVEL_DESTINATIONS,
   isTopLevelScreen,
   resolveTopLevelDestination,
   topLevelHref,
@@ -17,7 +17,6 @@ import { cn } from '@/lib/utils';
 import { TOP_LEVEL_ICONS } from '@/components/navigation/top-level-icons';
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { useMessagesNavUnread } from '@/components/messages/use-messages-nav-unread';
-import { radioOffered, useChinaSite } from '@/lib/china-site';
 
 
 function isTextEntry(target: EventTarget | null): boolean {
@@ -51,15 +50,16 @@ function useTextEntryFocused(): boolean {
 }
 
 /**
- * Mobile top-level navigation: Exam · Radio · Scenes · Messages · Me, without Radio on the China site
- * (KAZI-1733, D70) (KAZI-1485; kazispace-ui
+ * Mobile top-level navigation: Exam · Listening · Scenes · Messages · Me on every site (KAZI-1737, D72;
+ * ❌ former Exam · Radio · Scenes · Messages · Me, without Radio on the China site, KAZI-1733, D70) (KAZI-1485; kazispace-ui
  * decisions D2, D36, component spec "Tab bar" 0.7). Below 768px only; desktop uses the icon rail.
  */
 export function BottomTabBar({ locale }: { locale: string }) {
   const pathname = usePathname() ?? '';
   const t = useTranslations('nav');
-  // The China site has no Radio (KAZI-1733, D70); hidden until the site is known, so 电台 never flashes there.
-  const destinations = topLevelDestinationsFor(radioOffered(useChinaSite()));
+  // The same five on every site (KAZI-1737, D72): the radio is a tab inside Listening, so 电台 is never here.
+  // ❌ Former (KAZI-1733, D70): four on the China site, hidden until the site was known.
+  const destinations = TOP_LEVEL_DESTINATIONS;
   const keyboardOpen = useTextEntryFocused();
   const isTelegramMiniApp = useUIStore((s) => s.isTelegramMiniApp);
   const active = resolveTopLevelDestination(pathname, locale);

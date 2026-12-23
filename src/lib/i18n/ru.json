@@ -219,7 +219,8 @@
 		"radio": "Радио",
 		"scenes": "Ситуации",
 		"messages": "Входящие",
-		"messagesUnread": "Входящие, есть непрочитанные"
+		"messagesUnread": "Входящие, есть непрочитанные",
+		"listening": "Listening"
 	},
 	"chat": {
 		"deepSearch": "Глубокий поиск",
@@ -1187,5 +1188,104 @@
 		"cancel": "Cancel",
 		"close": "Close",
 		"tryAgain": "Попробовать снова"
+	},
+	"listening": {
+		"title": "Easy Listening",
+		"tab": {
+			"recommended": "For you",
+			"all": "All",
+			"radio": "Radio",
+			"history": "History"
+		},
+		"aiContent": "AI-generated, reviewed by people",
+		"all": {
+			"empty": "Nothing matches these filters."
+		},
+		"attemptPending": "Finishing your last attempt…",
+		"attribution": {
+			"adapted": "Adapted from"
+		},
+		"bandFallback": "No {band} level for this one",
+		"captions": {
+			"chinese": "Chinese",
+			"hide": "Hide captions",
+			"show": "Captions"
+		},
+		"charge": {
+			"used": "Used 1 credit. {n, plural, one {# credit} other {# credits}} left."
+		},
+		"dictation": {
+			"blank": "Blank {n}",
+			"expected": "Should be: {text}"
+		},
+		"done": "Done",
+		"feedback": {
+			"aiLabel": "AI-generated",
+			"buy": "Buy credits",
+			"gaveUp": "Your feedback is still being written. Open this practice again later to see it.",
+			"insufficient": "Not enough credits for personal feedback this time.",
+			"loading": "Writing your feedback…"
+		},
+		"filter": {
+			"all": "All"
+		},
+		"firstChargeNote": "Listening is free. When personal feedback is written for you, checking your answers uses 1 credit.",
+		"firstChargeOk": "Got it",
+		"history": {
+			"empty": "Practice you finish will appear here.",
+			"replayAll": "Play my practice in a row",
+			"replayProgress": "{current} of {total}",
+			"score": "{correct} of {total} right",
+			"withdrawn": "No longer available"
+		},
+		"itemGone": "This practice is no longer available.",
+		"kind": {
+			"dictation": "Dictation",
+			"explainer": "Everyday science",
+			"quote": "Quote of the day",
+			"scene": "Everyday conversation"
+		},
+		"listenFirst": "Listen first, then answer",
+		"planRequired": {
+			"action": "See plans",
+			"body": "Easy Listening: listen, practise, and get instant feedback. Available with a plan."
+		},
+		"player": {
+			"aigcLabel": "This audio is AI-generated",
+			"back5": "Back 5 seconds",
+			"pause": "Pause",
+			"play": "Play",
+			"speed": "Speed {rate}"
+		},
+		"recommended": {
+			"done": "You've done everything here.",
+			"goAll": "See all practice"
+		},
+		"replayLine": "Replay this line",
+		"result": {
+			"correct": "Correct",
+			"wrong": "Wrong"
+		},
+		"retry": "Try again",
+		"source": "Source: {title} ({source})",
+		"stats": {
+			"dictation": "Dictation right: {percent}%",
+			"minutes": "{n, plural, one {# minute} other {# minutes}} listened",
+			"questions": "Questions right: {percent}%",
+			"streak": "{n, plural, one {# day} other {# days}} in a row",
+			"words": "{n, plural, one {# saved word} other {# saved words}}"
+		},
+		"submit": "Check answers",
+		"words": {
+			"add": "Add to word list",
+			"added": "In your word list",
+			"empty": "No saved words yet. Add words from a practice page.",
+			"full": "Your word list is full. Remove some words first.",
+			"remove": "Remove from word list",
+			"removeFailed": "Couldn't remove it. Try again.",
+			"removed": "Removed",
+			"title": "Word list"
+		},
+		"retryCharged": "Try again (1 credit)"
 	}
 }

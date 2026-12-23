@@ -232,7 +232,8 @@
 		"radio": "电台",
 		"scenes": "场景",
 		"messages": "消息",
-		"messagesUnread": "消息，有未读消息"
+		"messagesUnread": "消息，有未读消息",
+		"listening": "轻松听力"
 	},
 	"sessionNav": {
 		"iconRail": "会话导航",
@@ -1867,5 +1868,104 @@
 		"holdHint": "按住说话，松手发送",
 		"cancel": "取消",
 		"send": "发送"
+	},
+	"listening": {
+		"title": "轻松听力",
+		"tab": {
+			"recommended": "推荐练习",
+			"all": "所有练习",
+			"radio": "电台",
+			"history": "历史记录"
+		},
+		"aiContent": "内容由 AI 生成，经人工审核",
+		"all": {
+			"empty": "没有符合筛选条件的练习"
+		},
+		"attemptPending": "上一次作答正在收尾",
+		"attribution": {
+			"adapted": "改写自"
+		},
+		"bandFallback": "本栏目没有 {band} 档",
+		"captions": {
+			"chinese": "中文",
+			"hide": "收起字幕",
+			"show": "字幕"
+		},
+		"charge": {
+			"used": "本次练习使用 1 积分，{n, plural, other {剩余 # 积分}}"
+		},
+		"dictation": {
+			"blank": "第 {n} 空",
+			"expected": "应为：{text}"
+		},
+		"done": "已完成",
+		"feedback": {
+			"aiLabel": "AI 生成",
+			"buy": "购买积分",
+			"gaveUp": "反馈还在生成，稍后重新打开本题即可看到。",
+			"insufficient": "积分不足，本次没有生成个性化反馈",
+			"loading": "正在生成反馈…"
+		},
+		"filter": {
+			"all": "全部"
+		},
+		"firstChargeNote": "听是免费的；生成个性化反馈时，每次提交答案使用 1 积分。",
+		"firstChargeOk": "知道了",
+		"history": {
+			"empty": "做过的练习会出现在这里",
+			"replayAll": "连播做过的练习",
+			"replayProgress": "第 {current} / {total} 条",
+			"score": "答对 {correct} / {total}",
+			"withdrawn": "已下架"
+		},
+		"itemGone": "这条练习已下架",
+		"kind": {
+			"dictation": "听写",
+			"explainer": "生活常识讲解",
+			"quote": "每日一句",
+			"scene": "场景对话"
+		},
+		"listenFirst": "先听一听再作答",
+		"planRequired": {
+			"action": "查看套餐",
+			"body": "轻松听力：边听边练，即时反馈。开通套餐后即可使用。"
+		},
+		"player": {
+			"aigcLabel": "本音频由人工智能生成",
+			"back5": "回退 5 秒",
+			"pause": "暂停",
+			"play": "播放",
+			"speed": "倍速 {rate}"
+		},
+		"recommended": {
+			"done": "推荐的都练完了",
+			"goAll": "去所有练习"
+		},
+		"replayLine": "重听这一句",
+		"result": {
+			"correct": "正确",
+			"wrong": "错误"
+		},
+		"retry": "再练一次",
+		"source": "来源：{title}（{source}）",
+		"stats": {
+			"dictation": "听写正确率 {percent}%",
+			"minutes": "{n, plural, other {累计听了 # 分钟}}",
+			"questions": "答题正确率 {percent}%",
+			"streak": "{n, plural, other {连续 # 天}}",
+			"words": "{n, plural, other {生词 # 个}}"
+		},
+		"submit": "提交答案",
+		"words": {
+			"add": "加入生词本",
+			"added": "已在生词本",
+			"empty": "还没有生词。在练习页可以把生词加进来。",
+			"full": "生词本满了，请先删掉一些",
+			"remove": "从生词本删除",
+			"removeFailed": "没能删除，请再试一次",
+			"removed": "已删除",
+			"title": "生词本"
+		},
+		"retryCharged": "再练一次（1 积分）"
 	}
 }

@@ -36,7 +36,7 @@ import {
 import { useUIStore } from '@/lib/store';
 import { pickRadioResume, type RadioResume } from '@/lib/radio/resume';
 import { rememberSaveStory } from '@/lib/radio/save-story';
-import { RADIO_ACCENT, RADIO_PAGE } from '@/lib/radio/theme';
+import { RADIO_ACCENT } from '@/lib/radio/theme';
 import { cn } from '@/lib/utils';
 import {
   RADIO_BANDS,
@@ -156,7 +156,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
   // No paid plan: say why and offer the plan page (kazispace-ui D37). ❌ Former: "coming soon".
   if (closedReason === 'plan') {
     return (
-      <Shell back={back} title={tStudio('sections.radio')}>
+      <Shell back={back}>
         <section data-testid="radio-plan-required" className="flex flex-col items-start gap-3 py-2">
           <p className="text-sm text-radio-secondary">{t('planRequired.body')}</p>
           <Link
@@ -172,7 +172,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
   }
   if (closedReason) {
     return (
-      <Shell back={back} title={tStudio('sections.radio')}>
+      <Shell back={back}>
         <p data-testid="radio-coming-soon" className="text-sm text-radio-muted">
           {tStudio('comingSoon')}
         </p>
@@ -182,7 +182,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
 
   if (isLoading || !ready || access === null) {
     return (
-      <Shell back={back} title={tStudio('sections.radio')}>
+      <Shell back={back}>
         <div aria-busy="true" data-testid="radio-home-loading" className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-20 animate-pulse rounded-xl bg-radio-surface-raised" />
@@ -194,7 +194,7 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
 
   if (access === 'unknown' || !home) {
     return (
-      <Shell back={back} title={tStudio('sections.radio')}>
+      <Shell back={back}>
         <div data-testid="radio-home-error" className="flex flex-col items-start gap-2 py-6">
           <p className="text-sm text-radio-secondary">{t('offline')}</p>
           <button
@@ -213,17 +213,21 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
   const canStart = home.availability.tts;
   const stories = filters.active && filters.stories ? filters.stories : home.stories;
 
-  // Radio home · Settings: a gear button in the header, named radio.settings.title.
+  // Radio home · Settings (KAZI-1737; personal-radio.md, Radio home, D72 (3)): on Listening's Radio tab the home
+  // has no header of its own, so the entry is the first line of its content, under the resume bar, at its
+  // trailing end: the gear and the visible label radio.settings.title, at least 44 × 44px, scrolling with the home.
+  // ❌ Former (KAZI-1512): a gear button in the radio home's own header, named radio.settings.title.
   const gear = (
-    <Link
-      href={radioSettingsHref(locale)}
-      aria-label={t('settings.title')}
-      title={t('settings.title')}
-      data-testid="radio-settings-open"
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-radio-secondary hover:bg-radio-surface-raised"
-    >
-      <Settings className="h-5 w-5" aria-hidden />
-    </Link>
+    <div className="flex justify-end">
+      <Link
+        href={radioSettingsHref(locale)}
+        data-testid="radio-settings-open"
+        className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg px-2 text-sm text-radio-secondary hover:bg-radio-surface-raised"
+      >
+        <Settings className="h-5 w-5" aria-hidden />
+        {t('settings.title')}
+      </Link>
+    </div>
   );
 
   // Resume bar (Personal radio 0.35): the item the listener was last in; Continue listening leaves it out.
@@ -235,7 +239,8 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
   const continueOthers = home.continue_listening.filter((save) => !(resume?.kind === 'story' && resume.key === save.save_id));
 
   return (
-    <Shell back={back} title={tStudio('sections.radio')} action={gear} resume={resume ? <ResumeBar resume={resume} locale={locale} badge={badge} /> : null}>
+    <Shell back={back} resume={resume ? <ResumeBar resume={resume} locale={locale} badge={badge} /> : null}>
+      {gear}
       {greet ? (
         <p className="text-sm text-radio-secondary" data-testid="radio-greeting">
           {t('home.greeting')}
@@ -442,28 +447,25 @@ export function RadioHomeScreen({ locale }: { locale: string }) {
   );
 }
 
+/**
+ * The radio home's frame. Since KAZI-1737 it is Listening's Radio tab (D72 (3)): Listening draws the one header
+ * (its title and the row of tabs), the page's dark look and the scrolling, so the home has no title of its own.
+ * ❌ Former (KAZI-1512): its own scrolling page with the title `studio.sections.radio` and the gear beside it.
+ */
 function Shell({
   back,
-  title,
-  action,
   resume,
   children,
 }: {
   back: React.ReactNode | null;
-  title: string;
-  action?: React.ReactNode;
-  /** KAZI-1512: the resume bar, under the header; it stays at the top while the home scrolls. */
+  /** KAZI-1512: the resume bar, under the row of tabs; it stays at the top while the home scrolls. */
   resume?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('h-full overflow-y-auto', RADIO_PAGE)} data-testid="radio-home">
+    <div className="text-radio-text" data-testid="radio-home">
       {back ? <div className="mx-auto max-w-content px-4 pt-2">{back}</div> : null}
-      <div className="mx-auto flex max-w-content flex-col gap-5 px-4 pb-10 pt-2" data-testid="radio-home-body">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-radio-text">{title}</h1>
-          {action}
-        </div>
+      <div className="mx-auto flex max-w-content flex-col gap-5 px-4 pb-10 pt-3" data-testid="radio-home-body">
         {resume}
         {children}
       </div>

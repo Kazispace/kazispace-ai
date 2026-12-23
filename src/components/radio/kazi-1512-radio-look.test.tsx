@@ -174,7 +174,9 @@ describe('covers and the page', () => {
   it('the home and the player use the Radio page gradient', async () => {
     m.home.mockResolvedValue({ success: true, data: HOME });
     await home();
-    expect(q('radio-home')?.className).toContain('from-radio-bg-top');
+    // KAZI-1737 (D72 (3), D73): the home is Listening's Radio tab, and Listening draws the gradient around it
+    // (listening-screen.tsx, RADIO_PAGE). ❌ Former: the home drew it itself.
+    expect(q('radio-home')?.className).toContain('text-radio-text');
     await act(async () => root.render(<PlayerShell back={null} title="T" nowPlaying={{ kind: 'program', detail: 'S1 · E3' }}>x</PlayerShell>));
     expect(q('radio-player')?.className).toContain(RADIO_PAGE);
     expect(q('radio-now-playing')?.querySelector('[data-testid="radio-cover"]')?.getAttribute('data-kind')).toBe('program');

@@ -10,7 +10,8 @@ import {
 } from "./lib/constants";
 import { siteForRequest } from "./lib/homepage-site";
 import { isRetiredAppPath } from "./lib/english-only";
-import { comingSoonHref, topLevelHref } from "./lib/top-level-nav";
+import { topLevelHref } from "./lib/top-level-nav";
+import { listeningHref } from "./lib/fun-listening/routes";
 
 const intlMiddleware = createMiddleware({
   locales: [...SUPPORTED_LOCALES],
@@ -47,16 +48,17 @@ export function retiredCareerRedirectPath(locale: string, path: string): string 
 }
 
 /**
- * KAZI-1733 (kazispace-ui D70, D72 (4); Navigation, "The China site"): the China site does not offer the
- * personal radio. Until the Listening destination ships there, every radio address opens the blank
- * coming-soon screen, before the login gate, and the old address is replaced (a redirect), except
- * Live Room's two screens: Live Room stays as Buddy Dialogue, with its card on Scenes.
- * ❌ Former (D70): every radio address opened Exam.
+ * KAZI-1733, KAZI-1737 (kazispace-ui D70, D72 (4); Navigation, "The China site"): the China site does not
+ * offer the personal radio. Every radio address opens Listening, as the tab bar does, before the login gate,
+ * and the old address is replaced (a redirect), except Live Room's two screens: Live Room stays as Buddy
+ * Dialogue, with its card on Scenes. No radio request is sent and no radio wording is shown on the way.
+ * ❌ Former (D70): every radio address opened Exam. ❌ Former (KAZI-1733, D72 (4) until the release that adds
+ * Listening): the blank coming-soon screen.
  */
 export function chinaSiteRadioRedirectPath(locale: string, path: string): string | null {
   const inRadio = path === "/radio" || path.startsWith("/radio/");
   const live = path === "/radio/live" || path === "/radio/live/choose";
-  return inRadio && !live ? comingSoonHref(locale) : null;
+  return inRadio && !live ? listeningHref(locale) : null;
 }
 
 /**

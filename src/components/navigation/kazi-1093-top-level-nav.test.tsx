@@ -5,7 +5,9 @@
  *
  * ❌ Former: Chat · Studio · Me, Chat opening the main chat.
  * ❌ KAZI-1171 (Owen 2026-10-26): Space · Studio · Me.
- * ✅ KAZI-1485 (Owen 2026-11-26, kazispace-ui D36, D38): Exam · Radio · Scenes · Messages · Me.
+ * ❌ KAZI-1485 (Owen 2026-11-26, kazispace-ui D36, D38): Exam · Radio · Scenes · Messages · Me.
+ * ✅ KAZI-1737 (kazispace-ui D72): Exam · Listening · Scenes · Messages · Me on every site; the radio is
+ * Listening's Radio tab.
  * Exam opens the latest Space with the Space list (`/spaces`, D38; ❌ D36: the English Space);
  * with Spaces off it falls back to the main chat. Studio is a sub-screen of Me.
  */
@@ -42,8 +44,11 @@ describe('resolveTopLevelDestination', () => {
     ['/en/chat', 'exam'],
     ['/en/spaces/abc', 'exam'],
     ['/en/clinic/hub', 'me'],
-    ['/en/radio', 'radio'],
-    ['/en/radio/story/s1', 'radio'],
+    // KAZI-1737 (D72 (3)): the radio home and its sub-screens belong to Listening.
+    ['/en/radio', 'listening'],
+    ['/en/radio/story/s1', 'listening'],
+    ['/en/listening', 'listening'],
+    ['/en/listening/all', 'listening'],
     ['/en/scenes', 'scenes'],
     ['/en/messages', 'messages'],
     ['/en/mine', 'me'],
@@ -54,12 +59,12 @@ describe('resolveTopLevelDestination', () => {
     expect(resolveTopLevelDestination(path, 'en')).toBe(expected);
   });
 
-  it('keeps the D36 order and targets', () => {
+  it('keeps the D72 order and targets', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
-    expect(TOP_LEVEL_DESTINATIONS).toEqual(['exam', 'radio', 'scenes', 'messages', 'me']);
+    expect(TOP_LEVEL_DESTINATIONS).toEqual(['exam', 'listening', 'scenes', 'messages', 'me']);
     expect(TOP_LEVEL_DESTINATIONS.map((d) => topLevelHref('ru', d))).toEqual([
       '/ru/spaces',
-      '/ru/radio',
+      '/ru/listening',
       '/ru/scenes',
       '/ru/messages',
       '/ru/mine',
@@ -79,6 +84,7 @@ describe('subscriptionHref', () => {
     expect(subscriptionHref('en')).toBe('/en/subscription');
     expect(subscriptionHref('en', { fromChat: true })).toBe('/en/subscription?return=chat');
     expect(subscriptionHref('en', { fromRadio: true })).toBe('/en/subscription?return=radio');
+    expect(subscriptionHref('en', { fromListening: true })).toBe('/en/subscription?return=listening');
     expect(isTopLevelScreen('/en/subscription', 'en')).toBe(false);
   });
 });
@@ -97,10 +103,10 @@ describe('the Me destination has one name', () => {
   });
 });
 
-describe('the five tab labels (D36)', () => {
+describe('the five tab labels (D36, D72)', () => {
   it('has every destination label, one line of 10 characters or fewer, in every locale', async () => {
-    // Owen's own tab names (KAZI-1485): 考试， 电台， 场景， 消息， 我的.
-    const zh = { exam: '考试', radio: '电台', scenes: '场景', messages: '消息', me: '我的' };
+    // Owen's own tab names (KAZI-1485): 考试， 场景， 消息， 我的; 轻松听力 (KAZI-1737, D72). ❌ Former: 电台.
+    const zh = { exam: '考试', listening: '轻松听力', scenes: '场景', messages: '消息', me: '我的' };
     for (const locale of ['en', 'ru', 'kk', 'uz', 'zh']) {
       const messages = (await import(`@/lib/i18n/${locale}.json`)).default as {
         nav: Record<string, string>;
@@ -129,6 +135,13 @@ describe('isTopLevelScreen', () => {
     ['/en/radio', true],
     ['/en/radio/story/s1', false],
     ['/en/radio/settings', false],
+    // KAZI-1737: Listening and its three practice tabs are top-level; a practice and the word list are not.
+    ['/en/listening', true],
+    ['/en/listening/for-you', true],
+    ['/en/listening/all', true],
+    ['/en/listening/history', true],
+    ['/en/listening/item/2026-12-23/sd-01', false],
+    ['/en/listening/words', false],
     ['/en/scenes', true],
     ['/en/messages', true],
     ['/en/mine', true],
@@ -160,13 +173,13 @@ describe('BottomTabBar', () => {
 
   const tabs = () => Array.from(container.querySelectorAll('nav[data-testid="bottom-tab-bar"] a'));
 
-  it('renders Exam · Radio · Scenes · Messages · Me with the current destination selected', () => {
+  it('renders Exam · Listening · Scenes · Messages · Me with the current destination selected (D72)', () => {
     vi.stubEnv('NEXT_PUBLIC_SPACES_ENABLED', 'true');
     pathnameRef.value = '/en/radio';
     act(() => root.render(<BottomTabBar locale="en" />));
     expect(tabs().map((tab) => tab.textContent)).toEqual([
       'nav.exam',
-      'nav.radio',
+      'nav.listening',
       'nav.scenes',
       'nav.messages',
       'nav.me',
@@ -182,7 +195,7 @@ describe('BottomTabBar', () => {
     expect(container.querySelector('[role="tab"], [role="tablist"], [aria-selected]')).toBeNull();
     expect(tabs().map((tab) => tab.getAttribute('href'))).toEqual([
       '/en/spaces',
-      '/en/radio',
+      '/en/listening',
       '/en/scenes',
       '/en/messages',
       '/en/mine',

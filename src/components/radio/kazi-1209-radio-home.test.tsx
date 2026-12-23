@@ -189,12 +189,18 @@ describe('Radio home', () => {
     expect(m.start.mock.calls[1][1]).not.toBe(m.start.mock.calls[0][1]);
   });
 
-  it('the header has the settings gear, named radio.settings.title', async () => {
+  // KAZI-1737 (personal-radio.md, Radio home · Settings; D72 (3)): on Listening's Radio tab the home has no header
+  // of its own; the settings entry is the first line of its content, with the gear and the visible label.
+  // ❌ Former (KAZI-1512): a gear in the home's header, named only by aria-label.
+  it('the settings entry is the first line of the content, with the visible label radio.settings.title', async () => {
     m.home.mockResolvedValue({ success: true, data: HOME });
     await home();
     const gear = q('radio-settings-open');
     expect(gear?.getAttribute('href')).toBe('/zh/radio/settings');
-    expect(gear?.getAttribute('aria-label')).toBe('radio.settings.title');
+    expect(gear?.textContent).toBe('radio.settings.title');
+    expect(gear?.className).toContain('min-h-11');
+    expect(q('radio-home')?.querySelector('h1')).toBeNull();
+    expect(q('radio-home-body')?.firstElementChild?.contains(gear!)).toBe(true);
   });
 
   it('a story just taken down: toast, and the home reloads', async () => {
