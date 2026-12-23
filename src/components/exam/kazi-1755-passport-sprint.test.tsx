@@ -23,6 +23,9 @@ vi.mock('next/dynamic', async () => {
 });
 vi.mock('@/components/spaces/panels/english-ability-section', () => ({ EnglishAbilitySection: () => null }));
 vi.mock('@/components/english/epp-passport-home', () => ({ EppPassportHome: () => null }));
+vi.mock('@/hooks/use-english-ability', () => ({
+  useEnglishAbility: () => ({ state: { kind: 'unavailable' }, refetch: vi.fn() }),
+}));
 vi.mock('@/hooks/use-english-profile', () => ({
   useEnglishProfile: () => ({ profile: null, profileStatus: 'empty' }),
 }));

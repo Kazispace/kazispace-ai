@@ -47,6 +47,10 @@ vi.mock('@/lib/constants', async (orig) => ({
 vi.mock('@/hooks/use-english-profile', () => ({
   useEnglishProfile: () => ({ profile: state.profile, profileStatus: state.status }),
 }));
+// KAZI-1755 (Exam 0.23): the panel reads the ability to decide on the empty line; here it has no score.
+vi.mock('@/hooks/use-english-ability', () => ({
+  useEnglishAbility: () => ({ state: { kind: 'unavailable' }, refetch: vi.fn() }),
+}));
 vi.mock('@/components/english/epp-passport-home', () => ({
   EppPassportHome: ({ profile }: { profile: { display_level: number } }) => (
     <div data-testid="passport-card">L{profile.display_level}</div>

@@ -5,9 +5,11 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { EppPassportHome } from '@/components/english/epp-passport-home';
 import { EnglishAbilitySection } from '@/components/spaces/panels/english-ability-section';
+import { useEnglishAbility } from '@/hooks/use-english-ability';
 import { useEnglishProfile } from '@/hooks/use-english-profile';
 import { useWorkspaceAssets } from '@/hooks/use-workspace-assets';
 import { EPP_PROFILE_ENABLED } from '@/lib/constants';
+import { PASSPORT_SECTION_HEADING, passportOverallScore } from '@/lib/english-tutor/passport-view';
 import { buildClinicHubHref } from '@/lib/hub-entry';
 import { WORKSPACE_ASSET_HUB_SCOPE } from '@/lib/workspace-assets-constants';
 
@@ -15,7 +17,8 @@ import { WORKSPACE_ASSET_HUB_SCOPE } from '@/lib/workspace-assets-constants';
  * Exam's Passport mode, 「能力护照」 / "Ability passport" (KAZI-1695; kazispace-ui Exam 0.17 "Passport mode", D67).
  *
  * The English passport moved here from Studio, which no longer shows it. Same readings, read-only, same order:
- * - the passport level and its dimensions, when the user has one (else `exam.passport.empty`);
+ * - the passport level and its dimensions, when the user has one; else `exam.passport.empty` in caption size, and
+ *   since Exam 0.23 (KAZI-1755) only when the ability has no overall score either;
  * - the ability measured from practice, compact and read-only (`variant="passport"`, Exam 0.17.3 "Ability"): no
  *   「练这个」, trend, "last N" range, trend line or skill-area prefix; practice buttons stay in Chat and Level Sprint;
  * - the user's English reports (the current English objects, labelled `studio.objects.english`), each opening
@@ -40,12 +43,18 @@ export function ExamPassportPanel({
     enabled: EPP_PROFILE_ENABLED && authenticated,
   });
   const hasPassport = profile != null && (profileStatus === 'ready' || profileStatus === 'active');
+  // KAZI-1755 (Exam 0.23): the empty line only when Ability has no overall score either. Same query as the
+  // section below (shared cache, one request). While it loads, the line waits rather than flashing.
+  const { state: abilityState } = useEnglishAbility({ enabled: authenticated, refreshKey: null });
+  const abilityPending = authenticated && abilityState.kind === 'loading';
+  const abilityHasScore = abilityState.kind === 'ready' && passportOverallScore(abilityState.ability) != null;
+  const showEmpty = !hasPassport && !abilityPending && !abilityHasScore;
 
   return (
     <div data-testid="exam-passport" className="mx-auto flex w-full max-w-content flex-col gap-3">
       {hasPassport && profile ? <EppPassportHome profile={profile} className="p-0" /> : null}
-      {!hasPassport ? (
-        <p className="text-sm text-workspace-secondary" data-testid="exam-passport-empty">
+      {showEmpty ? (
+        <p className="text-xs text-workspace-secondary" data-testid="exam-passport-empty">
           {t('empty')}
         </p>
       ) : null}
@@ -109,7 +118,10 @@ function EnglishReports() {
   if (reports.length === 0) return null;
   return (
     <section data-testid="exam-passport-reports" className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold text-workspace-text">{tObjects('english')}</h2>
+      {/* Exam 0.23 "Type": a section heading, `text.style.heading`. */}
+      <h2 data-testid="exam-passport-reports-heading" className={`${PASSPORT_SECTION_HEADING} text-workspace-text`}>
+        {tObjects('english')}
+      </h2>
       <ul className="flex flex-col gap-2">
         {reports.map((asset) => (
           <li key={asset.asset_id}>
