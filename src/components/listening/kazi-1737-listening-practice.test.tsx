@@ -50,7 +50,8 @@ import { ListeningAnswering } from '@/components/listening/listening-answering';
 import { ListeningItemPage } from '@/components/listening/listening-item-page';
 import type { ListeningAudio } from '@/components/listening/use-listening-audio';
 import { forgetListeningHome } from '@/components/listening/use-listening-home';
-import { FIRST_CHARGE_NOTE_KEY, checkAnswers, formatRemaining } from '@/lib/fun-listening/attempt';
+import { FIRST_CHARGE_NOTE_KEY, checkAnswers, formatRemaining, uuidV4FromRandom } from '@/lib/fun-listening/attempt';
+import { listeningItemHref } from '@/lib/fun-listening/format';
 import type { FunListeningAttemptResult, FunListeningItemDetail } from '@/types/fun-listening';
 
 const subtitles = [
@@ -100,6 +101,8 @@ const fakeAudio = (over: Partial<ListeningAudio> = {}): ListeningAudio => ({
   durationMs: 9000,
   speed: 1,
   heardHalf: true,
+  failed: false,
+  refusal: null,
   play: vi.fn(),
   pause: vi.fn(),
   seek: vi.fn(),
@@ -375,6 +378,7 @@ describe('the practice page', () => {
   it('back to the tab it came from; title, level, AI label, captions, words, questions, AI content', async () => {
     m.item.mockResolvedValue({ success: true, data: practice() });
     await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="all" />);
+    expect(m.item).toHaveBeenCalledTimes(1);
     expect(m.item).toHaveBeenCalledWith('2026-12-23/sd-01', 'B1');
     expect(container.querySelector('a[href="/zh/listening/all"]')).not.toBeNull();
     expect(q('radio-title')?.textContent).toBe('点咖啡');
@@ -463,5 +467,137 @@ describe('the practice page', () => {
     expect(q('listening-answering')).toBeNull();
     expect(q('listening-level-switch')).toBeNull();
     expect(q('listening-ai-content')).not.toBeNull();
+  });
+});
+
+describe('#396 review', () => {
+  const noop = () => {};
+  const plays = () => vi.mocked(HTMLMediaElement.prototype.play).mock.contexts as HTMLAudioElement[];
+  const noLabel = () =>
+    m.home.mockResolvedValue({ success: true, data: { default_band: 'B1', band_source: 'x', aigc_label: false } });
+
+  it('P2-1: once the page asks again and the check is finished, its result shows, with no remount', async () => {
+    await render(
+      <ListeningAnswering locale="zh" item={practice({ attempt_pending: true })} band="B1" audio={fakeAudio()} onGone={noop} onReload={noop} />
+    );
+    expect(q('listening-attempt-pending')).not.toBeNull();
+    await render(
+      <ListeningAnswering locale="zh" item={practice({ attempt_pending: false, last_attempt: result() })} band="B1" audio={fakeAudio()} onGone={noop} onReload={noop} />
+    );
+    expect(q('listening-attempt-pending')).toBeNull();
+    expect(q('listening-result-q1')).not.toBeNull();
+  });
+
+  it('P2-2: ages 14 to 17, the answer’s message where the action was: opening, checking, playing', async () => {
+    const pause = (code: string) => ({ success: false, status: 403, errorCode: code, error: `msg:${code}` });
+    m.item.mockResolvedValue(pause('fl_rest_time'));
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="recommended" />);
+    expect(q('listening-item-paused')?.textContent).toBe('msg:fl_rest_time');
+    expect(q('listening-item-error')).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    m.attempt.mockResolvedValue(pause('fl_daily_time_used'));
+    await render(<ListeningAnswering locale="zh" item={practice()} band="B1" audio={fakeAudio()} onGone={noop} onReload={noop} />);
+    await click('listening-option-q1-1');
+    await click('listening-option-q2-1');
+    await click('listening-submit');
+    await flush();
+    expect(q('listening-check-paused')?.textContent).toBe('msg:fl_daily_time_used');
+    expect(q('listening-not-sent')).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    noLabel();
+    forgetListeningHome();
+    m.item.mockResolvedValue({ success: true, data: practice() });
+    m.event.mockResolvedValue(pause('fl_rest_time'));
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="recommended" />);
+    await click('listening-play');
+    await flush();
+    expect(q('listening-play-paused')?.textContent).toBe('msg:fl_rest_time');
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  });
+
+  it('P2-3: an attempt id is always a lower-case UUID; invalid ⇒ one new id once; wrong kind ⇒ logged, no resend', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(uuidV4FromRandom()).toMatch(uuid);
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce({ success: false, status: 422, errorCode: 'fl_attempt_id_invalid' })
+      .mockResolvedValueOnce({ success: false, status: 422, errorCode: 'fl_attempt_id_invalid' });
+    const out = await checkAnswers('bad', send, async () => {});
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[1][0]).toMatch(uuid);
+    expect(out.kind).toBe('failed');
+    const wrong = vi.fn().mockResolvedValue({ success: false, status: 422, errorCode: 'fl_wrong_kind' });
+    expect(await checkAnswers(uuidV4FromRandom(), wrong, async () => {})).toEqual({ kind: 'wrongKind' });
+    expect(wrong).toHaveBeenCalledTimes(1);
+    m.attempt.mockResolvedValue({ success: false, status: 422, errorCode: 'fl_wrong_kind' });
+    await render(<ListeningAnswering locale="zh" item={practice()} band="B1" audio={fakeAudio()} onGone={noop} onReload={noop} />);
+    await click('listening-option-q1-1');
+    await click('listening-option-q2-1');
+    await click('listening-submit');
+    await flush();
+    expect(q('listening-answer-error')).not.toBeNull();
+  });
+
+  it('P2-4: an expired audio link: asked for once more, same position and speed; failing again ⇒ the audio error', async () => {
+    noLabel();
+    m.item
+      .mockResolvedValueOnce({ success: true, data: practice() })
+      .mockResolvedValueOnce({ success: true, data: practice({ audio_url: 'https://cdn.example/fresh.mp3' }) })
+      .mockResolvedValueOnce({ success: true, data: practice({ audio_url: null }) });
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="recommended" />);
+    await click('listening-speed-1.25');
+    await click('listening-play');
+    const el = plays()[plays().length - 1];
+    el.currentTime = 3;
+    await act(async () => {
+      el.dispatchEvent(new Event('error'));
+    });
+    await flush();
+    expect(m.item).toHaveBeenCalledTimes(2);
+    expect(el.src).toBe('https://cdn.example/fresh.mp3');
+    const before = plays().length;
+    await act(async () => {
+      el.dispatchEvent(new Event('loadedmetadata'));
+    });
+    expect(el.playbackRate).toBe(1.25);
+    expect(plays().length).toBe(before + 1);
+    expect(q('listening-audio-error')).toBeNull();
+    await act(async () => {
+      el.dispatchEvent(new Event('error'));
+    });
+    await flush();
+    expect(q('listening-audio-error')).not.toBeNull();
+  });
+
+  it('P2-5: Pause during the Morse pauses it; Play resumes it; the audio follows only after it ends', async () => {
+    m.item.mockResolvedValue({ success: true, data: practice() });
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="recommended" />);
+    await click('listening-play');
+    const morse = plays()[0];
+    expect(morse.src).toContain('/audio/aigc-ai-morse.wav');
+    await click('listening-play');
+    expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts).toContain(morse);
+    // Paused: the button offers Play again, and the audio has not started.
+    expect(q('listening-play')?.getAttribute('aria-label')).toBe('listening.player.play');
+    expect(plays().filter((e) => e !== morse)).toHaveLength(0);
+    await click('listening-play');
+    expect(plays().filter((e) => e === morse)).toHaveLength(2);
+    await act(async () => {
+      morse.dispatchEvent(new Event('ended'));
+    });
+    expect(plays().filter((e) => e !== morse)).toHaveLength(1);
+  });
+
+  it('not blocking: opened from All at the card’s level, and asked for once', async () => {
+    m.item.mockResolvedValue({ success: true, data: practice({ band_served: 'B2' }) });
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="all" initialBand="B2" />);
+    expect(m.item).toHaveBeenCalledTimes(1);
+    expect(m.item).toHaveBeenCalledWith('2026-12-23/sd-01', 'B2');
+    expect(listeningItemHref('zh', 'a/1', 'all', 'B2')).toBe('/zh/listening/item/a/1?from=all&band=B2');
   });
 });
