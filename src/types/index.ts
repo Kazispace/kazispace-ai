@@ -149,15 +149,6 @@ export interface CurrentPlan {
   upgrade_hint?: string;
 }
 
-export interface LedgerEntry {
-  id: string;
-  type: 'cv_consume' | 'interview_consume' | 'cv_recharge' | 'interview_recharge' | 'welcome_gift' | 'pro_recharge';
-  amount: number;
-  description?: string;
-  price?: number;
-  createdAt: string;
-}
-
 // Subscription types
 export interface Subscription {
   plan: 'free' | 'pro' | 'sprint';

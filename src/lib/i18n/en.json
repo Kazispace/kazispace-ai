@@ -662,11 +662,52 @@
 		"payNow": "Purchase Now"
 	},
 	"credits": {
-		"title": "Buy Credits",
-		"buyCredits": "Buy Credits",
-		"totalCredits": "Total credits",
-		"loading": "Loading...",
-		"loadError": "Could not load balance"
+		"balance": "Balance",
+		"bucket": {
+			"subscription": "From your subscription",
+			"purchased": "Bought",
+			"bonus": "Bonus"
+		},
+		"subscriptionUntil": "Subscription credits until {date}",
+		"historyLink": "Credit history",
+		"buy": "Buy credits",
+		"loadFailed": "Could not load your credits.",
+		"history": {
+			"title": "Credit history",
+			"today": "Today",
+			"yesterday": "Yesterday",
+			"balanceAfter": "Balance {amount}",
+			"order": "Order {orderId}",
+			"usageCount": "{count, plural, one {# time} other {# times}}",
+			"loadMore": "Show earlier",
+			"empty": "No credit activity yet.",
+			"loadFailed": "Could not load your credit history."
+		},
+		"entry": {
+			"subscription_credits": "Subscription credits",
+			"purchase": "Purchase",
+			"signup_gift": "Welcome credits",
+			"bonus": "Bonus",
+			"subscription_expired": "Subscription credits expired",
+			"refund_taken_back": "Refund: credits taken back",
+			"adjustment": "Adjustment"
+		},
+		"feature": {
+			"chat_turn": "AI chat",
+			"web_search": "Web search",
+			"file_parse": "Reading files",
+			"job_analysis": "Job analysis",
+			"long_review": "In-depth review",
+			"assessment_report": "English assessment report",
+			"cv_builder_generate": "CV",
+			"mock_interview_turn": "Mock interview",
+			"voice": "Voice",
+			"deep_research": "Deep research",
+			"fun_listening_attempt": "Easy Listening",
+			"audio_station": "Personal radio",
+			"other": "Other"
+		},
+		"title": "Credits"
 	},
 	"nba": {
 		"sectionTitle": "Suggested next step",

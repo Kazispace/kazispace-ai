@@ -655,11 +655,52 @@
 		"payNow": "立即购买"
 	},
 	"credits": {
-		"title": "购买积分",
-		"buyCredits": "购买积分",
-		"totalCredits": "积分总数",
-		"loading": "加载中…",
-		"loadError": "无法加载余额"
+		"balance": "积分余额",
+		"bucket": {
+			"subscription": "订阅积分",
+			"purchased": "购买的积分",
+			"bonus": "赠送积分"
+		},
+		"subscriptionUntil": "订阅积分有效期至 {date}",
+		"historyLink": "积分明细",
+		"buy": "购买积分",
+		"loadFailed": "积分加载失败。",
+		"history": {
+			"title": "积分明细",
+			"today": "今天",
+			"yesterday": "昨天",
+			"balanceAfter": "余额 {amount}",
+			"order": "订单 {orderId}",
+			"usageCount": "{count, plural, other {# 次}}",
+			"loadMore": "查看更早",
+			"empty": "还没有积分记录。",
+			"loadFailed": "积分明细加载失败。"
+		},
+		"entry": {
+			"subscription_credits": "订阅积分到账",
+			"purchase": "购买",
+			"signup_gift": "新用户赠送",
+			"bonus": "赠送",
+			"subscription_expired": "订阅积分到期清零",
+			"refund_taken_back": "退款扣回",
+			"adjustment": "调整"
+		},
+		"feature": {
+			"chat_turn": "AI 对话",
+			"web_search": "联网搜索",
+			"file_parse": "文件解析",
+			"job_analysis": "岗位分析",
+			"long_review": "深度复盘",
+			"assessment_report": "英语能力评测报告",
+			"cv_builder_generate": "简历",
+			"mock_interview_turn": "模拟面试",
+			"voice": "语音",
+			"deep_research": "深度研究",
+			"fun_listening_attempt": "轻松听力",
+			"audio_station": "个人电台",
+			"other": "其他"
+		},
+		"title": "积分"
 	},
 	"nba": {
 		"sectionTitle": "建议的下一步",
