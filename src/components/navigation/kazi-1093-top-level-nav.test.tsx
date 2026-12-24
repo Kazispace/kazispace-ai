@@ -105,8 +105,9 @@ describe('the Me destination has one name', () => {
 
 describe('the five tab labels (D36, D72)', () => {
   it('has every destination label, one line of 10 characters or fewer, in every locale', async () => {
-    // Owen's own tab names (KAZI-1485): 考试， 场景， 消息， 我的; 轻松听力 (KAZI-1737, D72). ❌ Former: 电台.
-    const zh = { exam: '考试', listening: '轻松听力', scenes: '场景', messages: '消息', me: '我的' };
+    // Owen's own tab names (KAZI-1485): 考试， 场景， 消息， 我的; 听练 (KAZI-1737, D77; the screen title stays 轻松听力).
+    // ❌ Former: 电台; then 轻松听力 (D72, until 2026-12-24).
+    const zh = { exam: '考试', listening: '听练', scenes: '场景', messages: '消息', me: '我的' };
     for (const locale of ['en', 'ru', 'kk', 'uz', 'zh']) {
       const messages = (await import(`@/lib/i18n/${locale}.json`)).default as {
         nav: Record<string, string>;
