@@ -594,7 +594,7 @@ export async function getCurrentPlan(): Promise<ApiResponse<CurrentPlan>> {
 
 /** Ledger — falls back to empty when endpoint unavailable */
 /**
- * One page of the credit history (KAZI-1768; contract 2.20.0). `tz` is the device's IANA zone; a name the server
+ * One page of the credit history (KAZI-1768; contract 2.21.0). `tz` is the device's IANA zone; a name the server
  * does not know is a 422, and then the page is asked for once more without it (the server then uses UTC).
  */
 export async function getLedgerPage(opts: {

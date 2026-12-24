@@ -1,5 +1,5 @@
 /**
- * Credit history (KAZI-1768; kazispace-ui docs/patterns/credits.md; client API contract 2.20.0,
+ * Credit history (KAZI-1768; kazispace-ui docs/patterns/credits.md; client API contract 2.21.0,
  * `GET /api/v1/billing/ledger`). Types of the response and the pure helpers the two pages use.
  */
 
