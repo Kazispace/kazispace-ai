@@ -60,6 +60,8 @@ export interface FunListeningDailyQuote {
   level?: string | null;
   quote: FunListeningQuote;
   attribution: FunListeningAttribution;
+  /** The user has played it at least once (contract 2.19.0). */
+  listened?: boolean | null;
 }
 
 /** `GET recommended`: For you. */

@@ -81,7 +81,14 @@ export function QuoteCard({ locale, quote }: { locale: string; quote: FunListeni
       className={CARD}
       data-testid={`listening-quote-${quote.item_id}`}
     >
-      {quote.quote.en ? <p className="text-sm font-medium text-radio-text">{quote.quote.en}</p> : null}
+      <div className="flex items-start gap-2">
+        {quote.quote.en ? <p className="flex-1 text-sm font-medium text-radio-text">{quote.quote.en}</p> : <span className="flex-1" />}
+        {quote.listened ? (
+          <span className="shrink-0 text-xs text-radio-muted" data-testid="listening-quote-listened">
+            {t('listened')}
+          </span>
+        ) : null}
+      </div>
       {quote.quote.zh ? <p className="mt-1 text-sm text-radio-secondary">{quote.quote.zh}</p> : null}
       <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-radio-muted">
         {source ? (

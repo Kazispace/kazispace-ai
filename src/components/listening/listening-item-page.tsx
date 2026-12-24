@@ -226,6 +226,13 @@ function ItemBody({
 /** Two lines read the same, ignoring case, spacing, curly quotes and the closing mark. */
 export function sameLine(a: string, b: string): boolean {
   const norm = (s: string) =>
-    s.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').replace(/[\s.!?;,"']+$/, '').trim();
+    s
+      .toLowerCase()
+      .replace(/[’‘]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/\s+/g, ' ')
+      // Quotation marks at either end (#400 review: a model may repeat the quote in quotation marks).
+      .replace(/^[\s"']+|[\s.!?;,"']+$/g, '')
+      .trim();
   return norm(a) === norm(b);
 }

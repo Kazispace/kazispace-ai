@@ -123,7 +123,7 @@ describe('For you', () => {
           { kind: 'life_explainer', items: [card('a/1', { kind: 'life_explainer' })] },
           { kind: 'scene_dialogue', items: [card('a/2'), card('a/3')] },
         ],
-        daily_quotes: [quote('q/1'), quote('q/2', 'adapted'), quote('q/3')],
+        daily_quotes: [quote('q/1'), { ...quote('q/2', 'adapted'), listened: true }, quote('q/3')],
       },
     });
     await render(<ForYouTab locale="en" band="B1" />);
@@ -137,6 +137,9 @@ describe('For you', () => {
     expect(q('listening-quote-q/1')?.textContent).toContain('良好的开端是成功的一半。');
     expect(q('listening-quote-q/1')?.textContent).toContain('December 23, 2026');
     expect(q('listening-quote-q/1')?.textContent).not.toContain('listening.done');
+    // the status beside every item, quotes too (KAZI-1737 comment 19014)
+    expect(q('listening-quote-q/1')?.querySelector('[data-testid="listening-quote-listened"]')).toBeNull();
+    expect(q('listening-quote-q/2')?.querySelector('[data-testid="listening-quote-listened"]')?.textContent).toBe('listening.listened');
     expect(q('listening-quote-q/2')?.querySelector('[data-testid="listening-quote-source"]')?.textContent).toBe(
       'listening.attribution.adapted Aristotle, Politics'
     );

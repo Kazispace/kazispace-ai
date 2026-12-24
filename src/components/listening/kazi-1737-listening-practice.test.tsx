@@ -485,6 +485,9 @@ describe('the practice page', () => {
           line(2, 'Well begun is half done.'),
           line(3, 'A good start makes the rest easier.'),
           line(4, 'well begun is half done'),
+          line(5, '“Well begun is half done.”'),
+          line(6, '"Well begun is half done."'),
+          line(7, '‘Well begun is half done.’'),
         ],
       }),
     });
