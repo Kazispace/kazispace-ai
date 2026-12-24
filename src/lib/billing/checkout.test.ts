@@ -130,7 +130,9 @@ describe('KAZI-1650 which methods this device offers', () => {
     expect(offeredMethods(providers, 'mobile')).toEqual([]);
     expect(offeredMethods(providers, 'wechat')).toEqual([]);
     expect(offeredMethods(providers, 'telegram')).toEqual([]);
-    expect(completableKinds('desktop')).toEqual(['native_qr']);
+    // KAZI-1756: a desktop browser also completes `redirect` (Alipay's desktop-website payment); a phone still gets neither.
+    expect(completableKinds('desktop')).toEqual(['native_qr', 'redirect']);
+    expect(completableKinds('mobile')).toEqual([]);
   });
 
   it('names the line shown in place of the button', () => {

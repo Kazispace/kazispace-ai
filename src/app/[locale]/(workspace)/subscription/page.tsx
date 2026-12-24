@@ -8,7 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountSummary, usePlans } from "@/hooks/use-plans";
+import { usePageRestored } from "@/hooks/use-page-restored";
 import { createOrder } from "@/lib/api-client";
+import { goToProviderPage } from "@/lib/billing/navigate";
 import { getSurfacePath } from "@/lib/agent-transition/surfaces";
 import { topLevelHref } from "@/lib/top-level-nav";
 import { radioHomeHref } from "@/lib/radio/routes";
@@ -18,10 +20,13 @@ import {
   deviceKind,
   formatDate,
   formatMoney,
+  methodNameKeys,
   noMethodLineKey,
   offeredMethods,
   orderErrorKind,
   orderPlans,
+  redirectUrlOf,
+  rememberRedirectOrder,
   showsListPrice,
   subscriptionEndShown,
   type OrderErrorKind,
@@ -97,6 +102,14 @@ function PlanPageBody({ locale }: { locale: string }) {
   const busyRef = useRef(false); // a second tap in the same tick sees this before the state has re-rendered
   const [choosing, setChoosing] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ planId: string | null; kind: OrderErrorKind } | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
+  // Back from the provider's page can show this page from the browser's cache, as it was left ("leaving…", Buy
+  // disabled): start again from a usable page. Buying again returns the same open order (one per plan and channel).
+  usePageRestored(() => {
+    busyRef.current = false;
+    setBusy(null);
+    setRedirecting(false);
+  });
 
   useEffect(() => {
     setDevice(deviceKind(typeof navigator !== "undefined" ? navigator.userAgent : "", isTelegramMiniApp));
@@ -106,6 +119,11 @@ function PlanPageBody({ locale }: { locale: string }) {
   const plans = useMemo(() => orderPlans(data?.plans ?? [], packFirst), [data, packFirst]);
   const sub = summary?.subscription ?? null;
   const end = subscriptionEndShown(sub, Date.now());
+
+  const methodName = (m: ProviderOut) => {
+    const key = methodNameKeys(m).find((k) => tc.has(k));
+    return key ? tc(key) : m.provider_id;
+  };
 
   const nameOf = (plan: PlanOut) => {
     const key = planNameKey(plan);
@@ -120,7 +138,18 @@ function PlanPageBody({ locale }: { locale: string }) {
     setChoosing(null);
     const res = await createOrder(plan.plan_id, method.provider_id);
     if (res.success && res.data) {
-      router.push(`/${locale}/orders/${encodeURIComponent(res.data.order_id)}`);
+      const order = res.data;
+      const url = redirectUrlOf(order);
+      if (url) {
+        // `redirect` (Alipay, KAZI-1756): remember the order for this tab, then leave in the same tab. Buy is the
+        // user's own tap, so going to the provider's page here is never a loop; only a page that opens by itself
+        // (the order page, the return page) must not send the user away.
+        rememberRedirectOrder(typeof window !== "undefined" ? window.sessionStorage : null, order.order_id);
+        setRedirecting(true);
+        goToProviderPage(url);
+        return; // the button stays disabled while the browser leaves
+      }
+      router.push(`/${locale}/orders/${encodeURIComponent(order.order_id)}`);
       return; // the button stays disabled while the next screen opens
     }
     busyRef.current = false;
@@ -233,7 +262,7 @@ function PlanPageBody({ locale }: { locale: string }) {
                               className="w-full min-h-[44px] justify-start"
                               onClick={() => void buy(plan, m)}
                             >
-                              {tc(`method.${m.kind}`)}
+                              {methodName(m)}
                             </Button>
                           ))}
                         </div>
@@ -245,11 +274,11 @@ function PlanPageBody({ locale }: { locale: string }) {
                             aria-busy={isBusy}
                             onClick={() => onBuy(plan)}
                           >
-                            {isBusy ? tc("creating") : plan.kind === "pack" ? t("buy") : t("subscribe")}
+                            {isBusy ? (redirecting ? tc("redirecting") : tc("creating")) : plan.kind === "pack" ? t("buy") : t("subscribe")}
                           </Button>
                           {methods.length === 1 ? (
                             <p className="text-xs text-gray-500 mt-1 text-center">
-                              {tc("payWith", { method: tc(`method.${methods[0].kind}`) })}
+                              {tc("payWith", { method: methodName(methods[0]) })}
                             </p>
                           ) : null}
                         </>

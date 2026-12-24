@@ -1886,6 +1886,9 @@
 	},
 	"checkout": {
 		"payTitle": "Pay for your order",
+		"payNow": "Pay now",
+		"redirecting": "Taking you to the payment page…",
+		"returnNoOrder": "We could not tell which order you were paying for. Check your payments to see its status.",
 		"qrAlt": "Payment QR code. Scan it with WeChat on your phone.",
 		"scanInstruction": "Open WeChat on your phone and scan this code to pay.",
 		"expiresIn": "Time left: {time}",
@@ -1898,7 +1901,8 @@
 		"method": {
 			"native_qr": "WeChat Pay (scan a QR code)",
 			"jsapi": "WeChat Pay",
-			"redirect": "Online payment"
+			"redirect": "Online payment",
+			"alipay": "Alipay"
 		},
 		"useMiniProgram": "To pay on a phone, open KaziSpace in the WeChat Mini Program.",
 		"useDesktop": "To pay, open KaziSpace in a desktop browser.",
