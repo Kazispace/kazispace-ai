@@ -263,11 +263,11 @@ describe('which tab opens from the tab bar (Row of tabs)', () => {
 describe('what a practice tab shows (Who sees it)', () => {
   const content = () => <p data-testid="practice-child" />;
 
-  it('open: the tab content, and the level switch with default_band', async () => {
+  it('open: the tab content; no level switch in the header (browser test 2026-12-24)', async () => {
     m.home.mockResolvedValue(OK);
     await render(<ListeningScreen locale="en" tab="recommended">{content}</ListeningScreen>);
     expect(q('practice-child')).not.toBeNull();
-    expect(q('listening-level-switch')?.textContent).toBe('B1');
+    expect(q('listening-level-switch')).toBeNull();
   });
 
   it('switched off or not in the audience: studio.comingSoon, nothing to tap; the header and tabs stay', async () => {
@@ -333,25 +333,20 @@ describe('what a practice tab shows (Who sees it)', () => {
   });
 });
 
-describe('the level switch (Header)', () => {
-  it('opens a single-choice list of the four; picking one is kept on the device', async () => {
+describe("the lists' level (no switch in the header since 2026-12-24)", () => {
+  const shown = (ctx: { band: string | null }) => <p data-testid="list-band">{ctx.band}</p>;
+
+  it('default_band when nothing was picked on a practice page', async () => {
     m.home.mockResolvedValue(OK);
-    await render(<ListeningScreen locale="en" tab="recommended">{() => null}</ListeningScreen>);
-    await act(async () => (q('listening-level-switch') as HTMLButtonElement).click());
-    const options = Array.from(container.querySelectorAll('[role="option"]'));
-    expect(options.map((o) => o.textContent)).toEqual(['A2', 'B1', 'B2', 'C1']);
-    expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false', 'false']);
-    await act(async () => (q('listening-level-C1') as HTMLElement).click());
-    expect(window.localStorage.getItem(LISTENING_BAND_STORAGE_KEY)).toBe('C1');
-    expect(q('listening-level-switch')?.textContent).toBe('C1');
-    expect(q('listening-level-list')).toBeNull();
+    await render(<ListeningScreen locale="en" tab="recommended">{shown as never}</ListeningScreen>);
+    expect(q('list-band')?.textContent).toBe('B1');
   });
 
-  it('the level picked earlier wins over default_band', async () => {
+  it('the level last picked on a practice page wins over default_band', async () => {
     window.localStorage.setItem(LISTENING_BAND_STORAGE_KEY, 'A2');
     m.home.mockResolvedValue(OK);
-    await render(<ListeningScreen locale="en" tab="all">{() => null}</ListeningScreen>);
-    expect(q('listening-level-switch')?.textContent).toBe('A2');
+    await render(<ListeningScreen locale="en" tab="all">{shown as never}</ListeningScreen>);
+    expect(q('list-band')?.textContent).toBe('A2');
   });
 });
 

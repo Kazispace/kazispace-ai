@@ -32,6 +32,8 @@ export interface FunListeningItemCard {
   duration_ms: number;
   ai_generated: boolean;
   done?: boolean | null;
+  /** The user has played it at least once (backend: any listen event). Absent from an older server. */
+  listened?: boolean | null;
 }
 
 export interface FunListeningSection {
@@ -58,6 +60,8 @@ export interface FunListeningDailyQuote {
   level?: string | null;
   quote: FunListeningQuote;
   attribution: FunListeningAttribution;
+  /** The user has played it at least once (contract 2.19.0). */
+  listened?: boolean | null;
 }
 
 /** `GET recommended`: For you. */

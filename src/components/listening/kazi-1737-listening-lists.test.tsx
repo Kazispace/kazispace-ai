@@ -123,7 +123,7 @@ describe('For you', () => {
           { kind: 'life_explainer', items: [card('a/1', { kind: 'life_explainer' })] },
           { kind: 'scene_dialogue', items: [card('a/2'), card('a/3')] },
         ],
-        daily_quotes: [quote('q/1'), quote('q/2', 'adapted'), quote('q/3')],
+        daily_quotes: [quote('q/1'), { ...quote('q/2', 'adapted'), listened: true }, quote('q/3')],
       },
     });
     await render(<ForYouTab locale="en" band="B1" />);
@@ -137,6 +137,9 @@ describe('For you', () => {
     expect(q('listening-quote-q/1')?.textContent).toContain('良好的开端是成功的一半。');
     expect(q('listening-quote-q/1')?.textContent).toContain('December 23, 2026');
     expect(q('listening-quote-q/1')?.textContent).not.toContain('listening.done');
+    // the status beside every item, quotes too (KAZI-1737 comment 19014)
+    expect(q('listening-quote-q/1')?.querySelector('[data-testid="listening-quote-listened"]')).toBeNull();
+    expect(q('listening-quote-q/2')?.querySelector('[data-testid="listening-quote-listened"]')?.textContent).toBe('listening.listened');
     expect(q('listening-quote-q/2')?.querySelector('[data-testid="listening-quote-source"]')?.textContent).toBe(
       'listening.attribution.adapted Aristotle, Politics'
     );
@@ -224,6 +227,20 @@ describe('All', () => {
     expect(q('listening-card-a/1')?.querySelector('[data-testid="listening-card-done"]')).not.toBeNull();
     expect(q('listening-card-d/1')?.querySelector('[data-testid="listening-card-done"]')).toBeNull();
     expect(q('listening-card-d/1')?.getAttribute('href')).toBe('/en/listening/item/d/1?from=all');
+  });
+
+  it('status at the right of the title: answered wins over listened; nothing when neither', async () => {
+    m.items.mockResolvedValue(
+      page([card('a/1', { done: true, listened: true }), card('a/2', { listened: true }), card('a/3')])
+    );
+    await render(<AllTab locale="en" band="B1" />);
+    const status = (id: string) => ({
+      done: q(`listening-card-${id}`)?.querySelector('[data-testid="listening-card-done"]')?.textContent ?? null,
+      listened: q(`listening-card-${id}`)?.querySelector('[data-testid="listening-card-listened"]')?.textContent ?? null,
+    });
+    expect(status('a/1')).toEqual({ done: 'listening.done', listened: null });
+    expect(status('a/2')).toEqual({ done: null, listened: 'listening.listened' });
+    expect(status('a/3')).toEqual({ done: null, listened: null });
   });
 
   it('the kind row has the three practice kinds only; choosing asks again and is kept', async () => {

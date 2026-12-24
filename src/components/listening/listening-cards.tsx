@@ -24,7 +24,8 @@ const CARD = 'block rounded-xl bg-radio-surface px-4 py-3 hover:opacity-90 focus
 /**
  * One practice. Title, then the length and the level it will play at (`band_served`); when that is not the
  * level the user picked, `listening.bandFallback` beside it. A dictation shows its own level, never the note.
- * `showKind` adds the kind (All, where cards of every kind are mixed); `showDone` adds `listening.done`.
+ * `showKind` adds the kind (All, where cards of every kind are mixed). At the right of the title, the user's own
+ * status: `listening.done` once answered, else `listening.listened` once played (browser test 2026-12-24).
  */
 export function PracticeCard({
   locale,
@@ -32,14 +33,12 @@ export function PracticeCard({
   band,
   from,
   showKind = false,
-  showDone = false,
 }: {
   locale: string;
   item: FunListeningItemCard;
   band: FunListeningBand | null;
   from: ListeningPracticeTab;
   showKind?: boolean;
-  showDone?: boolean;
 }) {
   const t = useTranslations('listening');
   const fellBack = item.kind !== 'dictation' && band != null && item.band_served !== band;
@@ -50,13 +49,23 @@ export function PracticeCard({
       className={CARD}
       data-testid={`listening-card-${item.item_id}`}
     >
-      <p className="text-sm font-medium text-radio-text">{itemTitle(item, locale)}</p>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium text-radio-text">{itemTitle(item, locale)}</p>
+        {item.done ? (
+          <span className="shrink-0 text-xs text-radio-secondary" data-testid="listening-card-done">
+            {t('done')}
+          </span>
+        ) : item.listened ? (
+          <span className="shrink-0 text-xs text-radio-muted" data-testid="listening-card-listened">
+            {t('listened')}
+          </span>
+        ) : null}
+      </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-radio-muted">
         {showKind ? <span>{t(`kind.${LISTENING_KIND_KEY[item.kind]}`)}</span> : null}
         <span>{lengthLabel(item.duration_ms, locale)}</span>
         <span data-testid="listening-card-band">{item.band_served}</span>
         {fellBack ? <span data-testid="listening-card-fallback">{t('bandFallback', { band })}</span> : null}
-        {showDone && item.done ? <span data-testid="listening-card-done">{t('done')}</span> : null}
       </p>
     </Link>
   );
@@ -72,7 +81,14 @@ export function QuoteCard({ locale, quote }: { locale: string; quote: FunListeni
       className={CARD}
       data-testid={`listening-quote-${quote.item_id}`}
     >
-      {quote.quote.en ? <p className="text-sm font-medium text-radio-text">{quote.quote.en}</p> : null}
+      <div className="flex items-start gap-2">
+        {quote.quote.en ? <p className="flex-1 text-sm font-medium text-radio-text">{quote.quote.en}</p> : <span className="flex-1" />}
+        {quote.listened ? (
+          <span className="shrink-0 text-xs text-radio-muted" data-testid="listening-quote-listened">
+            {t('listened')}
+          </span>
+        ) : null}
+      </div>
       {quote.quote.zh ? <p className="mt-1 text-sm text-radio-secondary">{quote.quote.zh}</p> : null}
       <p className="mt-2 flex flex-wrap gap-x-2 text-xs text-radio-muted">
         {source ? (

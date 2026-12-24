@@ -12,7 +12,6 @@ import {
   listeningTabsFor,
   readListeningBand,
   readListeningTab,
-  writeListeningBand,
   writeListeningTab,
   type ListeningPracticeTab,
   type ListeningTab,
@@ -52,7 +51,7 @@ export function ListeningScreen({
   const home = useListeningHome(locale);
   const [band, setBand] = useState<FunListeningBand | null>(null);
 
-  // The level: the one the user picked on this device, else the home's `default_band` (Header).
+  // The lists' level: the one last picked on a practice page on this device, else the home's `default_band`.
   useEffect(() => {
     setBand(readListeningBand() ?? home.home?.default_band ?? null);
   }, [home.home?.default_band]);
@@ -88,17 +87,10 @@ export function ListeningScreen({
   }, [tab, chinaSite, radioOffered, home.access, home.off, locale, router]);
 
   const practiceTab = tab !== null && tab !== 'radio';
-  const chooseBand = (next: FunListeningBand) => {
-    writeListeningBand(next);
-    setBand(next);
-  };
 
   return (
     <div className={cn('flex h-full flex-col', RADIO_PAGE)} data-testid="listening-screen">
-      <ListeningHeader
-        band={practiceTab && home.access === 'open' ? band : null}
-        onBand={chooseBand}
-      />
+      <ListeningHeader />
       <ListeningTabRow locale={locale} tabs={listeningTabsFor(radioOffered)} current={tab} />
       <div className="min-h-0 flex-1 overflow-y-auto" data-testid="listening-content">
         {practiceTab && home.access === 'open' && home.home?.age_gate_message ? (
@@ -127,13 +119,14 @@ export function ListeningScreen({
   );
 }
 
-function ListeningHeader({ band, onBand }: { band: FunListeningBand | null; onBand: (band: FunListeningBand) => void }) {
+/** The tabs' header: the title only. ❌ Until 2026-12-24 it also held the level switch; the user dropped it (a
+ * single practice has a level, the lists do not), so the lists use the home's `default_band`. */
+function ListeningHeader() {
   const t = useTranslations('listening');
   return (
     <header className="shrink-0 bg-radio-bar" data-testid="listening-header">
       <div className="mx-auto flex w-full max-w-content items-center justify-between gap-3 px-4 pb-3 pt-6">
         <h1 className="text-xl font-semibold text-radio-text">{t('title')}</h1>
-        {band ? <LevelSwitch band={band} onBand={onBand} /> : null}
       </div>
     </header>
   );

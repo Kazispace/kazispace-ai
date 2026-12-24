@@ -115,11 +115,14 @@ export function ListeningCaptions({
   audio,
   showChinese,
   onShowChinese,
+  hidden,
 }: {
   subtitles: FunListeningSubtitle[];
   audio: ListeningAudio;
   showChinese: boolean;
   onShowChinese: (on: boolean) => void;
+  /** Lines already shown elsewhere on the page (a daily quote's own sentence): left out of the list only. */
+  hidden?: (s: FunListeningSubtitle) => boolean;
 }) {
   const t = useTranslations('listening.captions');
   const [open, setOpen] = useState(true);
@@ -159,7 +162,7 @@ export function ListeningCaptions({
       </p>
       {open ? (
         <ol className="flex flex-col gap-1">
-          {subtitles.map((s, i) => (
+          {subtitles.map((s, i) => hidden?.(s) ? null : (
             <li key={s.index}>
               <button
                 type="button"

@@ -179,16 +179,17 @@ describe('checking rules', () => {
 describe('answering', () => {
   const noop = () => {};
 
-  it('Check answers waits for every answer and half the audio; until half, listenFirst', async () => {
+  it('Check answers waits for every answer only; before half the audio, listenFirst is a hint, not a gate', async () => {
     await render(<ListeningAnswering locale="zh" item={practice()} band="B1" audio={fakeAudio({ heardHalf: false })} onGone={noop} onReload={noop} />);
     const submit = q('listening-submit') as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     expect(q('listening-listen-first')?.textContent).toBe('listening.listenFirst');
     await click('listening-option-q1-1');
-    await click('listening-option-q2-0');
     expect(submit.disabled).toBe(true);
+    await click('listening-option-q2-0');
+    expect(submit.disabled).toBe(false);
     await render(<ListeningAnswering locale="zh" item={practice()} band="B1" audio={fakeAudio()} onGone={noop} onReload={noop} />);
-    expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(false);
+    expect(q('listening-listen-first')).toBeNull();
   });
 
   it('the first time: the credit note; confirming checks, closing does not; never again on the device', async () => {
@@ -467,6 +468,34 @@ describe('the practice page', () => {
     expect(q('listening-answering')).toBeNull();
     expect(q('listening-level-switch')).toBeNull();
     expect(q('listening-ai-content')).not.toBeNull();
+  });
+
+  it('a quote: lines that read the quote again are left out of the caption list; the explanation stays', async () => {
+    const line = (index: number, en: string) => ({ index, start_ms: index * 1000, end_ms: index * 1000 + 999, en, zh: null });
+    m.item.mockResolvedValue({
+      success: true,
+      data: practice({
+        item_id: 'q/2',
+        kind: 'daily_quote',
+        questions: [],
+        quote: { en: 'Well begun is half done.', zh: null },
+        attribution: { author: 'Aristotle', work: 'Politics', form: 'adapted' },
+        subtitles: [
+          line(1, 'Well begun is half done.'),
+          line(2, 'Well begun is half done.'),
+          line(3, 'A good start makes the rest easier.'),
+          line(4, 'well begun is half done'),
+          line(5, '“Well begun is half done.”'),
+          line(6, '"Well begun is half done."'),
+          line(7, '‘Well begun is half done.’'),
+        ],
+      }),
+    });
+    await render(<ListeningItemPage locale="en" itemId="q/2" from="recommended" />);
+    const listed = Array.from(container.querySelectorAll('[data-testid^="listening-caption-"]'))
+      .map((e) => e.getAttribute('data-testid'))
+      .filter((id) => /listening-caption-\d+$/.test(id ?? ''));
+    expect(listed).toEqual(['listening-caption-3']);
   });
 });
 
