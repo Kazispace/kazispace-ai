@@ -20,8 +20,10 @@ interface CreditsPageProps {
 const BUCKETS = ["subscription", "purchased", "bonus"] as const;
 
 /**
- * Me → Credits (KAZI-1768; kazispace-ui docs/patterns/credits.md, "Credits page"): the balance, where it came from
- * (only the parts that are not zero), the end of the current subscription period, the history and buying.
+ * Credits page (KAZI-1768; kazispace-ui docs/patterns/credits.md, "Credits page"). Opened from the balance chip
+ * in the nav (`session-nav-primary-chrome.tsx`); Me links to the history page `/ledger` instead. It shows the
+ * balance, where it came from (only the parts that are not zero), the end of the current subscription period,
+ * the history and buying.
  */
 export default function CreditsPage({ params }: CreditsPageProps) {
   const { locale } = params;
