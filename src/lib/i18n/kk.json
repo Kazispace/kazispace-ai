@@ -1184,6 +1184,7 @@
 		},
 		"dictation": {
 			"sentenceOf": "Sentence {n} of {total}",
+			"fillOne": "Fill in at least one blank to submit.",
 			"previous": "Previous sentence",
 			"playAgain": "Play again",
 			"next": "Next sentence",

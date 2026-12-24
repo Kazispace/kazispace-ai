@@ -46,6 +46,8 @@ export interface ListeningAudio {
   setSpeed: (rate: number) => void;
   /** Plays from `startMs` and stops at `endMs` (a caption tapped stops nowhere: pass null). */
   playRange: (startMs: number, endMs: number | null) => void;
+  /** True while a `playRange` with an end is under way (one sentence), false for plain playback. */
+  rangePlaying: boolean;
 }
 
 export function useListeningAudio({
@@ -85,6 +87,7 @@ export function useListeningAudio({
   const [refusal, setRefusal] = useState<string | null>(null);
   const sessionStarted = useRef(false);
   const stopAt = useRef<number | null>(null);
+  const [rangePlaying, setRangePlaying] = useState(false);
   const lastTick = useRef<number | null>(null);
   const sinceProgress = useRef(0);
   const speedRef = useRef(initialSpeed);
@@ -166,6 +169,7 @@ export function useListeningAudio({
       lastTick.current = now;
       if (stopAt.current != null && now >= stopAt.current) {
         stopAt.current = null;
+        setRangePlaying(false);
         el.pause();
       }
     };
@@ -183,6 +187,8 @@ export function useListeningAudio({
     };
     const onEnded = () => {
       setPlaying(false);
+      stopAt.current = null;
+      setRangePlaying(false);
       wanted.current = false;
       lastTick.current = null;
       send('finished');
@@ -312,6 +318,7 @@ export function useListeningAudio({
   const pause = useCallback(() => {
     wanted.current = false;
     stopAt.current = null;
+    setRangePlaying(false);
     if (prerolling && morse.current) {
       morse.current.pause();
       setMorsePlaying(false);
@@ -348,6 +355,7 @@ export function useListeningAudio({
     (startMs: number, endMs: number | null) => {
       seek(startMs);
       stopAt.current = endMs;
+      setRangePlaying(endMs != null);
       if (!prerolling) play();
     },
     [seek, play, prerolling]
@@ -368,5 +376,6 @@ export function useListeningAudio({
     back5,
     setSpeed,
     playRange,
+    rangePlaying,
   };
 }

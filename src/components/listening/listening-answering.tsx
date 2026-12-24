@@ -307,6 +307,11 @@ export function ListeningAnswering({
             {phase === 'checking' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             {t('submit')}
           </button>
+          {phase === 'answering' && dictation && !allAnswered ? (
+            <p className="text-xs text-radio-muted" data-testid="listening-fill-one">
+              {t('dictation.fillOne')}
+            </p>
+          ) : null}
           {phase === 'answering' && !halfOk ? (
             <p className="text-xs text-radio-muted" data-testid="listening-listen-first">
               {t('listenFirst')}
@@ -519,6 +524,16 @@ function DictationText({
   // The sentence being listened to: Previous / Next move it, Play again plays it, and it is highlighted.
   const [current, setCurrent] = useState(0);
   const visible = results ? lines : lines.slice(0, shown);
+  // Plain playback from the main player moves the current sentence with the audio and shows each sentence it
+  // reaches (#404 review). Not while one sentence plays (Previous / Next / Play again): `timeupdate` can stop a
+  // little past its end, which would jump the highlight to the next sentence.
+  const followed = audio.playing && !audio.rangePlaying && !results;
+  const followAt = followed ? lines.reduce((acc, s, i) => (s.start_ms <= audio.positionMs ? i : acc), 0) : null;
+  useEffect(() => {
+    if (followAt == null) return;
+    setCurrent(followAt);
+    setShown((n) => Math.max(n, followAt + 1));
+  }, [followAt]);
   const [typing, setTyping] = useState(!bank || bank.length === 0);
   const [active, setActive] = useState<number | null>(null);
   // One blank's quick check: true / false, or absent while unchecked (or changed since).

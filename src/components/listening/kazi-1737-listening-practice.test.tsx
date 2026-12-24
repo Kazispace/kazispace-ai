@@ -111,6 +111,7 @@ const fakeAudio = (over: Partial<ListeningAudio> = {}): ListeningAudio => ({
   back5: vi.fn(),
   setSpeed: vi.fn(),
   playRange: vi.fn(),
+  rangePlaying: false,
   ...over,
 });
 
@@ -434,6 +435,37 @@ describe('dictation redesign (PRD ruling 31)', () => {
     expect(q('listening-dictation-next')).not.toBeNull();
     await click('listening-dictation-play');
     expect(audio.playRange).toHaveBeenLastCalledWith(0, 2000);
+  });
+
+  it('the main player moves the sentences: each one it reaches shows and is highlighted, a blank in sentence 2 can be filled (#404 review)', async () => {
+    const noBlankFirst = practice({
+      ...ai,
+      blanks: [{ blank: 1, cue: 2, start: 13, end: 17, hint: 'l' }],
+      bank: ['late', 'lane'],
+    });
+    const props = { locale: 'zh' as const, item: noBlankFirst, band: null, onGone: () => {}, onReload: () => {} };
+    await render(<ListeningAnswering {...props} audio={fakeAudio()} />);
+    expect(q('listening-dictation-line-2')).toBeNull();
+    expect(q('listening-fill-one')?.textContent).toBe('listening.dictation.fillOne');
+    await render(<ListeningAnswering {...props} audio={fakeAudio({ playing: true, positionMs: 2500 })} />);
+    expect(q('listening-dictation-line-2')?.getAttribute('aria-current')).toBe('true');
+    expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBeNull();
+    expect(q('listening-dictation-progress')?.textContent).toBe('listening.dictation.sentenceOf:{"n":2,"total":2}');
+    await render(<ListeningAnswering {...props} audio={fakeAudio({ playing: false, positionMs: 4000 })} />);
+    expect(q('listening-dictation-line-2')).not.toBeNull();
+    await click('listening-bank-late');
+    await flush();
+    expect(q('listening-blank-1')?.textContent).toBe('late');
+    expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(false);
+    expect(q('listening-fill-one')).toBeNull();
+  });
+
+  it('one sentence playing (Previous / Next / Play again) does not move the highlight past it', async () => {
+    const props = { locale: 'zh' as const, item: ai, band: null, onGone: () => {}, onReload: () => {} };
+    await render(<ListeningAnswering {...props} audio={fakeAudio()} />);
+    await render(<ListeningAnswering {...props} audio={fakeAudio({ playing: true, rangePlaying: true, positionMs: 2050 })} />);
+    expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBe('true');
+    expect(q('listening-dictation-line-2')).toBeNull();
   });
 
   it('can be sent once one blank is filled; an empty blank goes as "" (user test 2026-12-24)', async () => {
