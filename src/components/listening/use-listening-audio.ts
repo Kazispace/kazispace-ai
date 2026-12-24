@@ -105,6 +105,7 @@ export function useListeningAudio({
   const stopForRefusal = useCallback((message: string | null) => {
     wanted.current = false;
     stopAt.current = null;
+    setRangePlaying(false);
     morse.current?.pause();
     setMorsePlaying(false);
     audio.current?.pause();
@@ -167,9 +168,11 @@ export function useListeningAudio({
         }
       }
       lastTick.current = now;
+      // `rangePlaying` is cleared on the `pause` event, not here: until that event `playing` is still true,
+      // and a render with playing && !rangePlaying would read as plain playback just past the sentence's end
+      // (#404 re-review: the highlight could jump to the next sentence when sentences touch).
       if (stopAt.current != null && now >= stopAt.current) {
         stopAt.current = null;
-        setRangePlaying(false);
         el.pause();
       }
     };
@@ -182,6 +185,7 @@ export function useListeningAudio({
     };
     const onPause = () => {
       setPlaying(false);
+      setRangePlaying(false);
       lastTick.current = null;
       send('progress');
     };

@@ -438,6 +438,7 @@ describe('dictation redesign (PRD ruling 31)', () => {
   });
 
   it('the main player moves the sentences: each one it reaches shows and is highlighted, a blank in sentence 2 can be filled (#404 review)', async () => {
+    m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: true } });
     const noBlankFirst = practice({
       ...ai,
       blanks: [{ blank: 1, cue: 2, start: 13, end: 17, hint: 'l' }],
