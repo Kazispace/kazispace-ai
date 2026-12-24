@@ -138,6 +138,13 @@ export function ReplayAll({ entries, labelled }: { entries: ReplayEntry[]; label
           }
           lastTick.current = at;
         };
+        // A failed or expired audio link must not leave the player stuck (#397 review P2-2): stop with the region
+        // error, whose Retry starts again.
+        el.onerror = () => {
+          if (token !== run.current) return;
+          stop();
+          setStopped({ kind: 'error' });
+        };
         el.onended = () => {
           if (token !== run.current) return;
           lastTick.current = null;
@@ -154,7 +161,13 @@ export function ReplayAll({ entries, labelled }: { entries: ReplayEntry[]; label
           m.onerror = () => startMain(token);
           setInMorse(true);
           setPlaying(true);
-          void m.play().catch(() => startMain(token));
+          // A Pause before the Morse loads rejects play() with AbortError: that is the user pausing the Morse, not
+          // the Morse finishing, so the practice must not start (#397 review P2-1). Play resumes the Morse.
+          void m.play().catch((e: unknown) => {
+            if (token !== run.current) return;
+            if ((e as { name?: string } | null)?.name === 'AbortError') setPlaying(false);
+            else startMain(token);
+          });
         } else {
           startMain(token);
         }
