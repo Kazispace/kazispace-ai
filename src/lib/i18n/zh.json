@@ -1949,6 +1949,8 @@
 		},
 		"dictation": {
 			"sentenceOf": "第 {n} / {total} 句",
+			"fillOne": "至少填一个空才能提交。",
+			"previous": "上一句",
 			"playAgain": "再听一遍",
 			"next": "下一句",
 			"bank": "词库",

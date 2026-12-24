@@ -115,8 +115,10 @@ export function ListeningAnswering({
     }
   }, [phase, item.attempt_pending, item.last_attempt]);
 
+  // A dictation can be checked as soon as one blank is filled: empty blanks go as "" and count as wrong
+  // (the user, 2026-12-24: 「不能随时提交答案，全部听完也不能提交答案」). Questions still need every answer.
   const allAnswered = dictation
-    ? item.blanks.length > 0 && item.blanks.every((b) => (texts[b.blank] ?? '').trim() !== '')
+    ? item.blanks.some((b) => (texts[b.blank] ?? '').trim() !== '')
     : item.questions.length > 0 && item.questions.every((q) => q.qid && choices[q.qid] != null);
   // ❌ Until 2026-12-24 the answer could be sent only after half the audio had played. The user removed that
   // gate (browser test: the button stayed grey); a hint stays until half has played.
@@ -305,6 +307,11 @@ export function ListeningAnswering({
             {phase === 'checking' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             {t('submit')}
           </button>
+          {phase === 'answering' && dictation && !allAnswered ? (
+            <p className="text-xs text-radio-muted" data-testid="listening-fill-one">
+              {t('dictation.fillOne')}
+            </p>
+          ) : null}
           {phase === 'answering' && !halfOk ? (
             <p className="text-xs text-radio-muted" data-testid="listening-listen-first">
               {t('listenFirst')}
@@ -514,7 +521,19 @@ function DictationText({
   // After checking (or an earlier result) every sentence shows.
   // `visible` already shows every line while there are results, so a fresh start is always sentence 1.
   const [shown, setShown] = useState(1);
+  // The sentence being listened to: Previous / Next move it, Play again plays it, and it is highlighted.
+  const [current, setCurrent] = useState(0);
   const visible = results ? lines : lines.slice(0, shown);
+  // Plain playback from the main player moves the current sentence with the audio and shows each sentence it
+  // reaches (#404 review). Not while one sentence plays (Previous / Next / Play again): `timeupdate` can stop a
+  // little past its end, which would jump the highlight to the next sentence.
+  const followed = audio.playing && !audio.rangePlaying && !results;
+  const followAt = followed ? lines.reduce((acc, s, i) => (s.start_ms <= audio.positionMs ? i : acc), 0) : null;
+  useEffect(() => {
+    if (followAt == null) return;
+    setCurrent(followAt);
+    setShown((n) => Math.max(n, followAt + 1));
+  }, [followAt]);
   const [typing, setTyping] = useState(!bank || bank.length === 0);
   const [active, setActive] = useState<number | null>(null);
   // One blank's quick check: true / false, or absent while unchecked (or changed since).
@@ -561,8 +580,14 @@ function DictationText({
     if (s) audio.playRange(s.start_ms, s.end_ms);
   };
   const next = () => {
-    const i = Math.min(shown, lines.length - 1);
-    setShown((n) => Math.min(n + 1, lines.length));
+    const i = Math.min(current + 1, lines.length - 1);
+    setCurrent(i);
+    setShown((n) => Math.max(n, i + 1));
+    playLine(i);
+  };
+  const previous = () => {
+    const i = Math.max(current - 1, 0);
+    setCurrent(i);
     playLine(i);
   };
   const used = new Set(Object.values(texts).map((v) => v.trim().toLowerCase()));
@@ -572,17 +597,27 @@ function DictationText({
       {results ? null : (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-radio-muted" data-testid="listening-dictation-progress">
-            {t('dictation.sentenceOf', { n: Math.min(shown, lines.length), total: lines.length })}
+            {t('dictation.sentenceOf', { n: current + 1, total: lines.length })}
           </span>
+          {current > 0 ? (
+            <button
+              type="button"
+              onClick={previous}
+              data-testid="listening-dictation-previous"
+              className="min-h-9 rounded-lg border border-radio-muted px-3 text-xs text-radio-text"
+            >
+              {t('dictation.previous')}
+            </button>
+          ) : null}
           <button
             type="button"
-            onClick={() => playLine(Math.min(shown, lines.length) - 1)}
+            onClick={() => playLine(current)}
             data-testid="listening-dictation-play"
             className="min-h-9 rounded-lg border border-radio-muted px-3 text-xs text-radio-text"
           >
             {t('dictation.playAgain')}
           </button>
-          {shown < lines.length ? (
+          {current < lines.length - 1 ? (
             <button
               type="button"
               onClick={next}
@@ -675,7 +710,15 @@ function DictationText({
         }
         if (at < s.en.length) parts.push(<span key={`t${at}`}>{s.en.slice(at)}</span>);
         return (
-          <p key={s.index} className="text-sm leading-8 text-radio-text" data-testid={`listening-dictation-line-${s.index}`}>
+          <p
+            key={s.index}
+            aria-current={!results && s.index === lines[current]?.index ? 'true' : undefined}
+            className={cn(
+              'rounded px-1 text-sm leading-8 text-radio-text',
+              !results && s.index === lines[current]?.index && 'bg-radio-surface ring-1 ring-radio-ring'
+            )}
+            data-testid={`listening-dictation-line-${s.index}`}
+          >
             {parts}
           </p>
         );
