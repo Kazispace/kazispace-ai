@@ -295,6 +295,15 @@ describe('#397 review', () => {
     expect(plays().some((e) => e.src.includes('aigc-ai-morse'))).toBe(false);
     expect(q('listening-replay-progress')?.textContent).toBe('listening.history.replayProgress:{"current":1,"total":1}');
   });
+
+  it('an AI-read dictation (ai_generated) carries the AI label and the Morse (#1414 review)', async () => {
+    m.item.mockImplementation((id: string) =>
+      Promise.resolve(ok({ item_id: id, kind: 'dictation', band_served: '-', ai_generated: true, audio_url: `https://cdn/${id}.mp3` }))
+    );
+    await startReplay([row({ kind: 'dictation', band: '-' })], true);
+    expect(q('listening-replay-aigc')).not.toBeNull();
+    expect(plays().some((e) => e.src.includes('aigc-ai-morse'))).toBe(true);
+  });
 });
 
 describe('Word list', () => {

@@ -10,7 +10,13 @@ import { useTranslations } from 'next-intl';
 
 import { BackLink } from '@/components/navigation/back-link';
 import { ListeningAnswering } from '@/components/listening/listening-answering';
-import { DICTATION_SPEEDS, ListeningCaptions, ListeningPlayer, PRACTICE_SPEEDS } from '@/components/listening/listening-player';
+import {
+  DICTATION_SPEEDS,
+  DICTATION_START_SPEED,
+  ListeningCaptions,
+  ListeningPlayer,
+  PRACTICE_SPEEDS,
+} from '@/components/listening/listening-player';
 import { LevelSwitch, LoadingBlocks, RegionError } from '@/components/listening/listening-screen';
 import { ListeningWords } from '@/components/listening/listening-words';
 import { useListeningAudio } from '@/components/listening/use-listening-audio';
@@ -96,8 +102,10 @@ export function ListeningItemPage({
       </PlayerShell>
     );
   }
-  // `aigc_label` decides; when `GET home` failed, act as if it were true. A dictation never has the label.
-  const labelled = load.item.kind !== 'dictation' && !(home.access === 'open' && home.home?.aigc_label === false);
+  // `aigc_label` decides; when `GET home` failed, act as if it were true. A dictation is labelled when it is AI-read
+  // (`ai_generated`; an older one cut from a recording is not).
+  const labelled =
+    (load.item.kind !== 'dictation' || load.item.ai_generated) && !(home.access === 'open' && home.home?.aigc_label === false);
   return (
     <ItemBody
       key={`${load.item.item_id}:${load.item.band_served}`}
@@ -152,6 +160,7 @@ function ItemBody({
     preroll: labelled ? AIGC_MORSE_URL : null,
     durationHintMs: item.duration_ms,
     refresh,
+    initialSpeed: dictation ? DICTATION_START_SPEED : 1,
   });
   const title = quote ? `${t('kind.quote')} · ${releaseDateLabel(item.release_date, locale)}` : itemTitle(item, locale);
   const levelButton =
@@ -213,7 +222,7 @@ function ItemBody({
             {t('source', { title: itemTitle(item, locale), source: provenance.source })}
           </p>
         ) : null}
-        {!dictation && item.ai_generated ? (
+        {item.ai_generated ? (
           <p className="py-3 text-xs text-radio-secondary" data-testid="listening-ai-content">
             {t('aiContent')}
           </p>

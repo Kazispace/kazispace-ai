@@ -104,6 +104,14 @@ export interface FunListeningBlank {
   cue?: number | null;
   start?: number | null;
   end?: number | null;
+  /** The answer's first letter, shown while typing (contract 2.19.0). */
+  hint?: string | null;
+}
+
+/** `POST items/{item_id}/dictation/check`: one blank right or not; free, never the answer. */
+export interface FunListeningBlankCheck {
+  blank: number;
+  correct: boolean;
 }
 
 export interface FunListeningScore {
@@ -150,6 +158,8 @@ export interface FunListeningItemDetail extends FunListeningItemCard {
   vocab: FunListeningVocab[];
   questions: FunListeningQuestion[];
   blanks: FunListeningBlank[];
+  /** Dictation: every answer plus 2-3 other words, in the order to show; null for an older recorded dictation. */
+  bank?: string[] | null;
   provenance?: Record<string, unknown> | null;
   quote?: FunListeningQuote | null;
   attribution?: FunListeningAttribution | null;

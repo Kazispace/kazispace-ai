@@ -1111,6 +1111,12 @@
 			"used": "Used 1 credit. {n, plural, one {# credit} other {# credits}} left."
 		},
 		"dictation": {
+			"sentenceOf": "Sentence {n} of {total}",
+			"playAgain": "Play again",
+			"next": "Next sentence",
+			"bank": "Word bank",
+			"typeInstead": "Type instead",
+			"useBank": "Pick from words",
 			"blank": "Blank {n}",
 			"expected": "Should be: {text}"
 		},
