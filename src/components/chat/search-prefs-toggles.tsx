@@ -6,9 +6,10 @@
  * - Deep Search: on by default. Off ⇒ searches answer short (an explicit ask still goes deep). The hint quotes
  *   only phrases on the backend's `router._EXPLICIT_RESEARCH_MARKERS` (「帮我深入研究」 / "deep research"); that list
  *   has no Russian marker, so ru quotes the English one (kazispace-ai #379 review).
- * - Answer language: EN (default) / 中. 中 forces search answers into Chinese.
+ * - ❌ Former: an EN / 中 answer-language switch sat here too. ✅ KAZI-1772 (kazispace-ui Chat reply 0.1.11): it moved
+ *   to the top of the latest look-up reply (`AnswerLanguageChoice`), which also asks again in the new language.
  *
- * Both are saved per user (`preferences.search`), so they only show when logged in.
+ * Saved per user (`preferences.search`), so it only shows when logged in.
  * A failed save puts the control back and says so.
  */
 import { useState } from "react";
@@ -19,7 +20,7 @@ import { setUserInfo } from "@/lib/auth";
 import { saveSearchPrefs, type SearchPrefsPatch } from "@/lib/search-prefs";
 import { useAuthStore, useUIStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import type { SearchAnswerLanguage, SearchPrefs } from "@/types";
+import type { SearchPrefs } from "@/types";
 
 const DEFAULT_PREFS: SearchPrefs = { deep: true, answerLanguage: null };
 
@@ -34,7 +35,6 @@ export function SearchPrefsToggles({ disabled }: { disabled?: boolean }) {
   if (!isLoggedIn || !user) return null;
 
   const prefs = user.searchPrefs ?? DEFAULT_PREFS;
-  const lang: SearchAnswerLanguage = prefs.answerLanguage ?? "en";
 
   const save = async (next: SearchPrefs, patch: SearchPrefsPatch) => {
     if (saving) return;
@@ -79,33 +79,6 @@ export function SearchPrefsToggles({ disabled }: { disabled?: boolean }) {
         {/* Icon only below `sm:` so the narrow toolbar row keeps room; `aria-label` names it. */}
         <span className="hidden sm:inline">{t("deepSearch")}</span>
       </button>
-      <div
-        role="radiogroup"
-        aria-label={t("answerLanguage")}
-        className="flex overflow-hidden rounded-full border border-gray-200 text-xs"
-      >
-        {(["en", "zh"] as const).map((code) => (
-          <button
-            key={code}
-            type="button"
-            role="radio"
-            aria-checked={lang === code}
-            disabled={locked}
-            data-testid={`search-lang-${code}`}
-            title={code === "en" ? t("answerLanguageEnHint") : t("answerLanguageZhHint")}
-            onClick={() => {
-              if (lang === code && prefs.answerLanguage) return;
-              void save({ ...prefs, answerLanguage: code }, { answer_language: code });
-            }}
-            className={cn(
-              "px-2.5 py-1 transition-colors disabled:opacity-60",
-              lang === code ? "bg-primary text-white" : "text-workspace-secondary hover:text-foreground"
-            )}
-          >
-            {code === "en" ? "EN" : "中"}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
