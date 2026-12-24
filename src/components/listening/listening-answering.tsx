@@ -91,6 +91,8 @@ export function ListeningAnswering({
   const [pausedMessage, setPausedMessage] = useState<string | null>(null);
   const [wrongKind, setWrongKind] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  // Bumped by Try again so the dictation starts over at sentence 1 with no old check marks (#402 review).
+  const [round, setRound] = useState(0);
   // Kept after a failure, so the resend uses the same id and nothing is charged twice.
   const pendingId = useRef<string | null>(null);
 
@@ -185,6 +187,7 @@ export function ListeningAnswering({
     setChoices({});
     setTexts({});
     setResult(null);
+    setRound((r) => r + 1);
     setPhase('answering');
   };
 
@@ -215,6 +218,7 @@ export function ListeningAnswering({
     <section className="flex flex-col gap-4 py-3" data-testid="listening-answering">
       {dictation ? (
         <DictationText
+          key={round}
           itemId={item.item_id}
           subtitles={item.subtitles}
           blanks={item.blanks}
@@ -508,7 +512,8 @@ function DictationText({
   const t = useTranslations('listening');
   const lines = [...subtitles].sort((a, b) => a.index - b.index);
   // After checking (or an earlier result) every sentence shows.
-  const [shown, setShown] = useState(results ? lines.length : 1);
+  // `visible` already shows every line while there are results, so a fresh start is always sentence 1.
+  const [shown, setShown] = useState(1);
   const visible = results ? lines : lines.slice(0, shown);
   const [typing, setTyping] = useState(!bank || bank.length === 0);
   const [active, setActive] = useState<number | null>(null);
@@ -683,12 +688,11 @@ function DictationText({
                 <button
                   key={w}
                   type="button"
-                  disabled={disabled || target == null}
+                  disabled={disabled || target == null || used.has(w.toLowerCase())}
                   onClick={() => pick(w)}
                   data-testid={`listening-bank-${w}`}
                   className={cn(
-                    'min-h-9 rounded-full bg-radio-surface px-3 text-sm text-radio-text disabled:opacity-50',
-                    used.has(w.toLowerCase()) && 'opacity-60'
+                    'min-h-9 rounded-full bg-radio-surface px-3 text-sm text-radio-text disabled:opacity-50'
                   )}
                 >
                   {w}

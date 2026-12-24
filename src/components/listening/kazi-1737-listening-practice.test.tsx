@@ -440,6 +440,51 @@ describe('dictation redesign (PRD ruling 31)', () => {
     ]);
   });
 
+  it('a used word is greyed out and cannot fill a second blank; unused words stay open', async () => {
+    m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: true } });
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={fakeAudio()} onGone={() => {}} onReload={() => {}} />);
+    await click('listening-bank-bus');
+    await flush();
+    await click('listening-dictation-next');
+    expect((q('listening-bank-bus') as HTMLButtonElement).disabled).toBe(true);
+    await click('listening-bank-bus');
+    expect(q('listening-blank-2')?.textContent).not.toBe('bus');
+    expect((q('listening-bank-late') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('Try again starts over at sentence 1, with Next back and no old check marks (#402 review)', async () => {
+    const audio = fakeAudio();
+    m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: true } });
+    m.dictation.mockResolvedValue({
+      success: true,
+      data: result({
+        results: [
+          { blank: 1, text: 'bus', correct: true, answer: 'bus' },
+          { blank: 2, text: 'lane', correct: false, answer: 'late' },
+        ] as never,
+        charge: { status: 'free', remaining: '3.00' },
+      }),
+    });
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={audio} onGone={() => {}} onReload={() => {}} />);
+    await click('listening-bank-bus');
+    await flush();
+    expect(q('listening-blank-ok-1')).not.toBeNull();
+    await click('listening-dictation-next');
+    await click('listening-bank-lane');
+    await flush();
+    await click('listening-submit');
+    await flush();
+    expect(q('listening-dictation-line-2')).not.toBeNull();
+    await click('listening-try-again');
+    await flush();
+    expect(q('listening-dictation-line-1')).not.toBeNull();
+    expect(q('listening-dictation-line-2')).toBeNull();
+    expect(q('listening-dictation-next')).not.toBeNull();
+    expect(q('listening-blank-ok-1')).toBeNull();
+    await click('listening-dictation-play');
+    expect(audio.playRange).toHaveBeenLastCalledWith(0, 2000);
+  });
+
   it('typing instead: the first letter is the hint, and the blank is checked when the box is left', async () => {
     m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: false } });
     await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={fakeAudio()} onGone={() => {}} onReload={() => {}} />);
