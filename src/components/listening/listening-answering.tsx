@@ -599,12 +599,15 @@ function DictationText({
           <span className="text-xs text-radio-muted" data-testid="listening-dictation-progress">
             {t('dictation.sentenceOf', { n: current + 1, total: lines.length })}
           </span>
-          {current > 0 ? (
+          {lines.length > 1 ? (
+            // Always there on a multi-sentence dictation, disabled on sentence 1, so it can be found
+            // (user, 2026-12-24: did not see Previous on the page).
             <button
               type="button"
               onClick={previous}
+              disabled={current === 0}
               data-testid="listening-dictation-previous"
-              className="min-h-9 rounded-lg border border-radio-muted px-3 text-xs text-radio-text"
+              className="min-h-9 rounded-lg border border-radio-muted px-3 text-xs text-radio-text disabled:opacity-40"
             >
               {t('dictation.previous')}
             </button>

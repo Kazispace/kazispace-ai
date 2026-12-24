@@ -325,6 +325,13 @@ describe('dictation', () => {
     provenance: { source: 'NASA', license: 'public domain' },
   });
 
+  it('a one-sentence dictation has no Previous or Next sentence', async () => {
+    await render(<ListeningAnswering locale="zh" item={dict} band={null} audio={fakeAudio()} onGone={() => {}} onReload={() => {}} />);
+    expect(q('listening-dictation-previous')).toBeNull();
+    expect(q('listening-dictation-next')).toBeNull();
+    expect(q('listening-dictation-play')).not.toBeNull();
+  });
+
   it('an input over each blank, in order; the answers go without a band; a wrong blank shows what it should be', async () => {
     m.dictation.mockResolvedValue({
       success: true,
@@ -422,11 +429,13 @@ describe('dictation redesign (PRD ruling 31)', () => {
   it('Previous goes back a sentence, plays it and highlights it (user test 2026-12-24)', async () => {
     const audio = fakeAudio();
     await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={audio} onGone={() => {}} onReload={() => {}} />);
-    expect(q('listening-dictation-previous')).toBeNull();
+    // ❌ Until 2026-12-24 evening Previous was hidden on sentence 1; now it is there, disabled.
+    expect((q('listening-dictation-previous') as HTMLButtonElement).disabled).toBe(true);
     expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBe('true');
     await click('listening-dictation-next');
     expect(q('listening-dictation-line-2')?.getAttribute('aria-current')).toBe('true');
     expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBeNull();
+    expect((q('listening-dictation-previous') as HTMLButtonElement).disabled).toBe(false);
     await click('listening-dictation-previous');
     expect(audio.playRange).toHaveBeenLastCalledWith(0, 2000);
     expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBe('true');
