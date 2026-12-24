@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   item: vi.fn(),
   attempt: vi.fn(),
   dictation: vi.fn(),
+  check: vi.fn(),
   event: vi.fn(),
   vocabAdd: vi.fn(),
   vocabDel: vi.fn(),
@@ -41,6 +42,7 @@ vi.mock('@/lib/fun-listening/api', async (orig) => ({
   getFunListeningItem: m.item,
   postFunListeningAttempt: m.attempt,
   postFunListeningDictation: m.dictation,
+  postFunListeningDictationCheck: m.check,
   postFunListeningEvent: m.event,
   postFunListeningVocab: m.vocabAdd,
   deleteFunListeningVocab: m.vocabDel,
@@ -371,7 +373,97 @@ describe('dictation', () => {
     expect(q('listening-ai-content')).toBeNull();
     expect(q('listening-level-switch')).toBeNull();
     expect(q('listening-speed-0.5')).not.toBeNull();
+    expect(q('listening-speed-1.25')).toBeNull();
+    expect(q('listening-speed-0.75')?.getAttribute('aria-pressed')).toBe('true'); // opens at 0.75×
     expect(q('listening-captions')).toBeNull();
+  });
+});
+
+describe('dictation redesign (PRD ruling 31)', () => {
+  const ai = practice({
+    item_id: 'd/2',
+    kind: 'dictation',
+    ai_generated: true,
+    questions: [],
+    subtitles: [
+      { index: 1, start_ms: 0, end_ms: 2000, en: 'I take the ___ every morning.', zh: null },
+      { index: 2, start_ms: 2000, end_ms: 4000, en: 'Today it was ____ again.', zh: null },
+    ],
+    blanks: [
+      { blank: 1, cue: 1, start: 11, end: 14, hint: 'b' },
+      { blank: 2, cue: 2, start: 13, end: 17, hint: 'l' },
+    ],
+    bank: ['late', 'bus', 'boss', 'lane'],
+    provenance: null,
+  });
+  const set = (el: HTMLInputElement, v: string) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setter.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('one sentence at a time: Next shows and plays the next one, Play again repeats the current one', async () => {
+    const audio = fakeAudio();
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={audio} onGone={() => {}} onReload={() => {}} />);
+    expect(q('listening-dictation-line-1')).not.toBeNull();
+    expect(q('listening-dictation-line-2')).toBeNull();
+    await click('listening-dictation-play');
+    expect(audio.playRange).toHaveBeenLastCalledWith(0, 2000);
+    await click('listening-dictation-next');
+    expect(q('listening-dictation-line-2')).not.toBeNull();
+    expect(audio.playRange).toHaveBeenLastCalledWith(2000, 4000);
+    expect(q('listening-dictation-next')).toBeNull();
+    expect(q('listening-dictation-progress')?.textContent).toBe('listening.dictation.sentenceOf:{"n":2,"total":2}');
+  });
+
+  it('word bank by default: a tap fills the blank, it is checked at once, and the answers can be sent', async () => {
+    m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: true } });
+    m.dictation.mockResolvedValue({ success: true, data: result({ results: [], charge: { status: 'free', remaining: '3.00' } }) });
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={fakeAudio()} onGone={() => {}} onReload={() => {}} />);
+    expect(q('listening-word-bank')).not.toBeNull();
+    await click('listening-bank-bus');
+    await flush();
+    expect(q('listening-blank-1')?.textContent).toBe('bus');
+    expect(m.check).toHaveBeenCalledWith('d/2', { blank: 1, text: 'bus' });
+    expect(q('listening-blank-ok-1')).not.toBeNull();
+    await click('listening-dictation-next');
+    m.check.mockResolvedValue({ success: true, data: { blank: 2, correct: false } });
+    await click('listening-bank-lane');
+    await flush();
+    expect(q('listening-blank-no-2')).not.toBeNull();
+    expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(false);
+    await click('listening-submit');
+    await flush();
+    expect(m.dictation.mock.calls.at(-1)![1].answers).toEqual([
+      { blank: 1, text: 'bus' },
+      { blank: 2, text: 'lane' },
+    ]);
+  });
+
+  it('typing instead: the first letter is the hint, and the blank is checked when the box is left', async () => {
+    m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: false } });
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={fakeAudio()} onGone={() => {}} onReload={() => {}} />);
+    await click('listening-dictation-mode');
+    expect(q('listening-word-bank')).toBeNull();
+    const b1 = q('listening-blank-1') as HTMLInputElement;
+    expect(b1.placeholder).toBe('b…');
+    await act(async () => set(b1, 'boss'));
+    await act(async () => {
+      b1.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    });
+    await flush();
+    expect(m.check).toHaveBeenCalledWith('d/2', { blank: 1, text: 'boss' });
+    expect(q('listening-blank-no-1')).not.toBeNull();
+    await act(async () => set(b1, 'bus'));
+    expect(q('listening-blank-no-1')).toBeNull(); // an edit clears the old check
+  });
+
+  it('an AI-read dictation carries the AI label and the AI content line', async () => {
+    m.item.mockResolvedValue({ success: true, data: ai });
+    await render(<ListeningItemPage locale="zh" itemId="d/2" from="all" />);
+    expect(q('radio-aigc-label')).not.toBeNull();
+    expect(q('listening-ai-content')).not.toBeNull();
+    expect(q('listening-source')).toBeNull();
   });
 });
 

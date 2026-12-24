@@ -19,7 +19,11 @@ import {
   markFirstChargeNoteSeen,
   newAttemptId,
 } from '@/lib/fun-listening/attempt';
-import { postFunListeningAttempt, postFunListeningDictation } from '@/lib/fun-listening/api';
+import {
+  postFunListeningAttempt,
+  postFunListeningDictation,
+  postFunListeningDictationCheck,
+} from '@/lib/fun-listening/api';
 import { RADIO_ACCENT } from '@/lib/radio/theme';
 import { subscriptionHref } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
@@ -211,8 +215,10 @@ export function ListeningAnswering({
     <section className="flex flex-col gap-4 py-3" data-testid="listening-answering">
       {dictation ? (
         <DictationText
+          itemId={item.item_id}
           subtitles={item.subtitles}
           blanks={item.blanks}
+          bank={item.bank ?? null}
           texts={texts}
           onText={(n, v) => setTexts((s) => ({ ...s, [n]: v }))}
           results={showing ? blankResults : null}
@@ -471,21 +477,28 @@ function FirstChargeDialog({ onOk, onClose }: { onOk: () => void; onClose: () =>
 }
 
 /**
- * The dictation text, sentence by sentence, with an input box over each blank's span (the server masks it
- * with `_`). Tab moves from blank to blank in order. After checking: right or wrong per blank; a wrong blank
- * shows what it should be and a note, and a tap on it plays its sentence.
+ * The dictation (redesign 2026-12-24, PRD ruling 31; kazispace-ui easy-listening.md "Dictation page"): one sentence
+ * at a time. Each sentence plays and stops at its end; "Play again" repeats it, "Next sentence" shows and plays the
+ * next. A blank is filled by tapping a word in the word bank (the default when there is one) or by typing, with the
+ * answer's first letter as a hint. Each filled blank is checked at once (free; right or wrong, never the answer).
+ * After Check answers: right or wrong per blank; a wrong blank shows what it should be and a note, and a tap on it
+ * plays its sentence.
  */
 function DictationText({
+  itemId,
   subtitles,
   blanks,
+  bank,
   texts,
   onText,
   results,
   audio,
   disabled,
 }: {
+  itemId: string;
   subtitles: FunListeningSubtitle[];
   blanks: FunListeningBlank[];
+  bank: string[] | null;
   texts: Record<number, string>;
   onText: (blank: number, value: string) => void;
   results: BlankResult[] | null;
@@ -493,35 +506,148 @@ function DictationText({
   disabled: boolean;
 }) {
   const t = useTranslations('listening');
+  const lines = [...subtitles].sort((a, b) => a.index - b.index);
+  // After checking (or an earlier result) every sentence shows.
+  const [shown, setShown] = useState(results ? lines.length : 1);
+  const visible = results ? lines : lines.slice(0, shown);
+  const [typing, setTyping] = useState(!bank || bank.length === 0);
+  const [active, setActive] = useState<number | null>(null);
+  // One blank's quick check: true / false, or absent while unchecked (or changed since).
+  const [checks, setChecks] = useState<Record<number, boolean>>({});
+  const asked = useRef<Record<number, string>>({});
+
+  const blanksOn = (cue: number) =>
+    blanks
+      .filter((b) => b.cue === cue && b.start != null && b.end != null)
+      .sort((a, b) => (a.start as number) - (b.start as number));
+  const openBlanks = visible.flatMap((s) => blanksOn(s.index)).map((b) => b.blank);
+  const firstEmpty = openBlanks.find((n) => (texts[n] ?? '').trim() === '') ?? null;
+  const target = active != null && openBlanks.includes(active) ? active : firstEmpty;
+
+  const quickCheck = (blank: number, value: string) => {
+    const text = value.trim();
+    if (!text || asked.current[blank] === text) return;
+    asked.current[blank] = text;
+    void postFunListeningDictationCheck(itemId, { blank, text }).then((res) => {
+      // A later edit wins: only keep the answer for the text still in the box.
+      if (res.success && res.data && asked.current[blank] === text) {
+        setChecks((s) => ({ ...s, [blank]: res.data!.correct }));
+      }
+    });
+  };
+  const setText = (blank: number, value: string) => {
+    onText(blank, value);
+    setChecks((s) => {
+      if (!(blank in s)) return s;
+      const next = { ...s };
+      delete next[blank];
+      return next;
+    });
+    delete asked.current[blank];
+  };
+  const pick = (word: string) => {
+    if (target == null || disabled) return;
+    setText(target, word);
+    quickCheck(target, word);
+    setActive(null);
+  };
+  const playLine = (i: number) => {
+    const s = lines[i];
+    if (s) audio.playRange(s.start_ms, s.end_ms);
+  };
+  const next = () => {
+    const i = Math.min(shown, lines.length - 1);
+    setShown((n) => Math.min(n + 1, lines.length));
+    playLine(i);
+  };
+  const used = new Set(Object.values(texts).map((v) => v.trim().toLowerCase()));
+
   return (
     <div className="flex flex-col gap-3" data-testid="listening-dictation">
-      {subtitles.map((s) => {
-        const mine = blanks
-          .filter((b) => b.cue === s.index && b.start != null && b.end != null)
-          .sort((a, b) => (a.start as number) - (b.start as number));
+      {results ? null : (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-radio-muted" data-testid="listening-dictation-progress">
+            {t('dictation.sentenceOf', { n: Math.min(shown, lines.length), total: lines.length })}
+          </span>
+          <button
+            type="button"
+            onClick={() => playLine(Math.min(shown, lines.length) - 1)}
+            data-testid="listening-dictation-play"
+            className="min-h-9 rounded-lg border border-radio-muted px-3 text-xs text-radio-text"
+          >
+            {t('dictation.playAgain')}
+          </button>
+          {shown < lines.length ? (
+            <button
+              type="button"
+              onClick={next}
+              data-testid="listening-dictation-next"
+              className={cn('min-h-9 rounded-lg px-3 text-xs font-medium', RADIO_ACCENT)}
+            >
+              {t('dictation.next')}
+            </button>
+          ) : null}
+        </div>
+      )}
+      {visible.map((s) => {
         const parts: React.ReactNode[] = [];
         let at = 0;
-        for (const b of mine) {
+        for (const b of blanksOn(s.index)) {
           const start = b.start as number;
           const end = b.end as number;
           if (start > at) parts.push(<span key={`t${at}`}>{s.en.slice(at, start)}</span>);
           const r = results?.find((x) => x.blank === b.blank);
+          const value = r ? r.text : texts[b.blank] ?? '';
+          const quick = r ? undefined : checks[b.blank];
+          const label =
+            r && !r.correct && r.expected
+              ? `${t('dictation.blank', { n: b.blank })}. ${t('dictation.expected', { text: r.expected })}`
+              : t('dictation.blank', { n: b.blank });
           parts.push(
             <span key={`b${b.blank}`} className="inline-flex flex-col align-baseline">
-              <input
-                type="text"
-                value={r ? r.text : texts[b.blank] ?? ''}
-                disabled={disabled}
-                onChange={(e) => onText(b.blank, e.target.value)}
-                aria-label={
-                  r && !r.correct && r.expected
-                    ? `${t('dictation.blank', { n: b.blank })}. ${t('dictation.expected', { text: r.expected })}`
-                    : t('dictation.blank', { n: b.blank })
-                }
-                data-testid={`listening-blank-${b.blank}`}
-                size={Math.max(3, end - start)}
-                className="mx-1 rounded border-b border-radio-muted bg-radio-surface px-1 text-radio-text"
-              />
+              <span className="inline-flex items-center">
+                {typing || r ? (
+                  <input
+                    type="text"
+                    value={value}
+                    disabled={disabled}
+                    placeholder={b.hint ? `${b.hint}…` : undefined}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    onChange={(e) => setText(b.blank, e.target.value)}
+                    onBlur={(e) => quickCheck(b.blank, e.target.value)}
+                    aria-label={label}
+                    data-testid={`listening-blank-${b.blank}`}
+                    size={Math.max(4, end - start)}
+                    className="mx-1 rounded border-b border-radio-muted bg-radio-surface px-1 text-radio-text"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      if (value) setText(b.blank, '');
+                      setActive(b.blank);
+                    }}
+                    aria-label={label}
+                    aria-pressed={target === b.blank}
+                    data-testid={`listening-blank-${b.blank}`}
+                    style={{ minWidth: `${Math.max(4, end - start)}ch` }}
+                    className={cn(
+                      'mx-1 min-h-8 rounded border-b border-radio-muted bg-radio-surface px-2 text-radio-text',
+                      target === b.blank && 'ring-2 ring-radio-ring'
+                    )}
+                  >
+                    {value || '\u00a0'}
+                  </button>
+                )}
+                {quick === true ? (
+                  <Check className="h-3 w-3" aria-label={t('result.correct')} data-testid={`listening-blank-ok-${b.blank}`} />
+                ) : quick === false ? (
+                  <X className="h-3 w-3" aria-label={t('result.wrong')} data-testid={`listening-blank-no-${b.blank}`} />
+                ) : null}
+              </span>
               {r ? (
                 <button
                   type="button"
@@ -549,6 +675,37 @@ function DictationText({
           </p>
         );
       })}
+      {results || !bank || bank.length === 0 ? null : (
+        <div className="flex flex-col gap-2">
+          {typing ? null : (
+            <div role="group" aria-label={t('dictation.bank')} className="flex flex-wrap gap-2" data-testid="listening-word-bank">
+              {bank.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  disabled={disabled || target == null}
+                  onClick={() => pick(w)}
+                  data-testid={`listening-bank-${w}`}
+                  className={cn(
+                    'min-h-9 rounded-full bg-radio-surface px-3 text-sm text-radio-text disabled:opacity-50',
+                    used.has(w.toLowerCase()) && 'opacity-60'
+                  )}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setTyping((v) => !v)}
+            data-testid="listening-dictation-mode"
+            className="self-start text-xs text-radio-secondary underline"
+          >
+            {typing ? t('dictation.useBank') : t('dictation.typeInstead')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

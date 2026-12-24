@@ -13,6 +13,7 @@ import type {
   FunListeningAttemptResult,
   FunListeningBand,
   FunListeningBlankAnswer,
+  FunListeningBlankCheck,
   FunListeningChoice,
   FunListeningEvent,
   FunListeningHistory,
@@ -142,6 +143,17 @@ export function postFunListeningDictation(
   body: { attempt_id: string; answers: FunListeningBlankAnswer[] }
 ): Promise<ApiResponse<FunListeningAttemptResult>> {
   return apiRequest<FunListeningAttemptResult>(`${BASE}/items/${itemPath(itemId)}/dictation`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+/** One dictation blank checked while answering: free, nothing stored, never the answer. */
+export function postFunListeningDictationCheck(
+  itemId: string,
+  body: { blank: number; text: string }
+): Promise<ApiResponse<FunListeningBlankCheck>> {
+  return apiRequest<FunListeningBlankCheck>(`${BASE}/items/${itemPath(itemId)}/dictation/check`, {
     method: 'POST',
     body: JSON.stringify(body),
   });

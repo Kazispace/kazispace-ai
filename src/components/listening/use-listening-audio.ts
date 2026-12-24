@@ -55,6 +55,7 @@ export function useListeningAudio({
   preroll,
   durationHintMs,
   refresh,
+  initialSpeed = 1,
 }: {
   src: string | null;
   itemId: string;
@@ -65,6 +66,8 @@ export function useListeningAudio({
   durationHintMs: number;
   /** Asks for the practice again and gives its new `audio_url`, or null. */
   refresh?: () => Promise<string | null>;
+  /** The speed the page opens at (a dictation: 0.75×); not sent as a change. */
+  initialSpeed?: number;
 }): ListeningAudio {
   const audio = useRef<HTMLAudioElement | null>(null);
   const morse = useRef<HTMLAudioElement | null>(null);
@@ -76,7 +79,7 @@ export function useListeningAudio({
   const [morsePlaying, setMorsePlaying] = useState(false);
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(durationHintMs);
-  const [speed, setSpeedState] = useState(1);
+  const [speed, setSpeedState] = useState(initialSpeed);
   const [playedMs, setPlayedMs] = useState(0);
   const [failed, setFailed] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -84,7 +87,7 @@ export function useListeningAudio({
   const stopAt = useRef<number | null>(null);
   const lastTick = useRef<number | null>(null);
   const sinceProgress = useRef(0);
-  const speedRef = useRef(1);
+  const speedRef = useRef(initialSpeed);
   /** The user wants the audio playing (Play pressed, not paused since). */
   const wanted = useRef(false);
   const refreshing = useRef(false);

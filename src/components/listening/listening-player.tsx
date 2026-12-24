@@ -13,8 +13,9 @@ import { cn } from '@/lib/utils';
 import type { FunListeningSubtitle } from '@/types/fun-listening';
 
 export const PRACTICE_SPEEDS = [0.75, 1, 1.25] as const;
-/** A dictation has one more speed, 0.5×. */
-export const DICTATION_SPEEDS = [0.5, 0.75, 1, 1.25] as const;
+/** A dictation: 0.5×, 0.75× (where it opens) and 1× (dictation redesign, 2026-12-24). */
+export const DICTATION_SPEEDS = [0.5, 0.75, 1] as const;
+export const DICTATION_START_SPEED = 0.75;
 
 function clock(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
