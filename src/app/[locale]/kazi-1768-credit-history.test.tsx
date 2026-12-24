@@ -95,6 +95,24 @@ describe('KAZI-1768 credit history (/ledger)', () => {
     expect(host.textContent).toContain('history.order(orderId=ord_9)');
   });
 
+  it('shows times in the zone the server grouped the days in, and asks later pages in it (ai#403 review)', async () => {
+    // After the retry without tz the server answers tz: "UTC"; any zone other than the device's shows the same rule.
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/New_York' ? 'Asia/Tokyo' : 'America/New_York';
+    const at = '2026-01-10T23:30:00+00:00';
+    const one = { date: '2026-01-10', entries: [{ type: 'bonus', amount: 5, balance_after: 5, at }], usage: [] };
+    getLedgerPage
+      .mockResolvedValueOnce({ success: true, data: { days: [one], next_before: '2025-12-22', tz: zone } })
+      .mockResolvedValueOnce({ success: true, data: { days: [], next_before: null, tz: zone } });
+    await render(<LedgerPage params={{ locale: 'en' }} />);
+    const want = new Intl.DateTimeFormat('en', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(new Date(at));
+    expect(q('ledger-entry')[0].textContent).toContain(want);
+    const more = Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'history.loadMore')!;
+    await act(async () => {
+      more.click();
+    });
+    expect(getLedgerPage.mock.calls[1][0]).toEqual({ tz: zone, before: '2025-12-22' });
+  });
+
   it('an entry with an order opens that order; one without is not a link', async () => {
     getLedgerPage.mockResolvedValue({ success: true, data: { days: [day('2026-01-10')], next_before: null, tz: 'UTC' } });
     await render(<LedgerPage params={{ locale: 'en' }} />);

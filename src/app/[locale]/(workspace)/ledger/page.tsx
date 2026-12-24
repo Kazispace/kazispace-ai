@@ -43,15 +43,22 @@ export default function LedgerPage({ params }: LedgerPageProps) {
   const [moreBusy, setMoreBusy] = useState(false);
   const [focusDate, setFocusDate] = useState<string | null>(null);
   const firstNew = useRef<HTMLHeadingElement | null>(null);
+  // The zone the server grouped the days in (its `tz`): the device zone, or UTC when the server did not know the
+  // device zone and the page was asked for again without it (ai#403 review). Headings and times use it, so a row
+  // always sits under its own day; later pages ask in the same zone.
+  const [zone, setZone] = useState<string | undefined>(tz);
+  const zoneRef = useRef<string | undefined>(tz);
 
   const load = useCallback(
     async (before?: string | null) => {
       if (before) setMoreBusy(true);
       else setLoading(true);
       setFailed(false);
-      const res = await getLedgerPage({ tz, before });
+      const res = await getLedgerPage({ tz: before ? zoneRef.current : tz, before });
       if (res.success && res.data) {
         const page = res.data;
+        zoneRef.current = page.tz;
+        setZone(page.tz);
         setDays((prev) => (before ? [...prev, ...page.days] : page.days));
         setNext(page.next_before);
         if (before) setFocusDate(page.days[0]?.date ?? null);
@@ -72,7 +79,7 @@ export default function LedgerPage({ params }: LedgerPageProps) {
     if (focusDate) firstNew.current?.focus();
   }, [focusDate, days]);
 
-  const today = isoDateIn(new Date(), tz);
+  const today = isoDateIn(new Date(), zone);
   const headingOf = (date: string) => {
     const h = dayHeading(date, today, locale);
     return h.kind === "today" ? t("history.today") : h.kind === "yesterday" ? t("history.yesterday") : h.text;
@@ -126,7 +133,7 @@ export default function LedgerPage({ params }: LedgerPageProps) {
                               {t(entryLabelKey(entry.type))}
                             </p>
                             <p className="text-xs text-gray-500">
-                              {formatEntryTime(entry.at, locale, tz)}
+                              {formatEntryTime(entry.at, locale, zone)}
                               {entry.order_id ? ` · ${t("history.order", { orderId: entry.order_id })}` : ""}
                             </p>
                           </div>
