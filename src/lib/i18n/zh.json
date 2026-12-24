@@ -1792,6 +1792,9 @@
 	},
 	"checkout": {
 		"payTitle": "支付订单",
+		"payNow": "立即支付",
+		"redirecting": "正在前往支付页面…",
+		"returnNoOrder": "我们无法确定你刚才支付的是哪一笔订单。请到支付记录查看状态。",
 		"qrAlt": "支付二维码，请用手机微信扫码。",
 		"scanInstruction": "请用手机微信扫描此二维码完成支付。",
 		"expiresIn": "剩余时间：{time}",
@@ -1804,7 +1807,8 @@
 		"method": {
 			"native_qr": "微信支付（扫码）",
 			"jsapi": "微信支付",
-			"redirect": "在线支付"
+			"redirect": "在线支付",
+			"alipay": "支付宝"
 		},
 		"useMiniProgram": "如需在手机上支付，请打开微信小程序中的 KaziSpace。",
 		"useDesktop": "如需支付，请在电脑浏览器中打开 KaziSpace。",

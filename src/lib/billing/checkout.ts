@@ -34,6 +34,8 @@ export interface PaymentInstructions {
   provider_id?: string | null;
   kind?: string | null;
   code_url?: string | null;
+  /** `redirect` (Alipay, client contract 2.12.0): the provider's page, opened with a full page navigation. */
+  redirect_url?: string | null;
   expires_at?: string | null;
 }
 
@@ -213,9 +215,54 @@ export function deviceKind(userAgent: string, isTelegramMiniApp: boolean): Devic
   return 'desktop';
 }
 
-/** The `kind`s of payment method this device completes. Only desktop Web completes `native_qr` in this version. */
+/**
+ * The `kind`s of payment method this device completes. Only desktop Web pays in this version: `native_qr` (a QR
+ * scanned on another device) and `redirect` (Alipay's desktop-website payment, KAZI-1756). A phone gets neither.
+ */
 export function completableKinds(device: DeviceKind): string[] {
-  return device === 'desktop' ? ['native_qr'] : [];
+  return device === 'desktop' ? ['native_qr', 'redirect'] : [];
+}
+
+/**
+ * The copy keys under `checkout` that may name a method, best first: `method.<provider_id>` when that key exists
+ * (`method.alipay`), otherwise `method.<kind>` (spec, "Copy").
+ */
+export function methodNameKeys(method: Pick<ProviderOut, 'provider_id' | 'kind'>): string[] {
+  return [`method.${method.provider_id}`, `method.${method.kind}`];
+}
+
+// ── Leaving for the provider's page (`redirect`) ──────────────────────────────────────────────
+
+/** Where the order being paid on the provider's page is remembered: this browser tab only (session storage). */
+export const REDIRECT_ORDER_KEY = 'kazi.checkout.redirectOrder';
+
+type TabStorage = Pick<Storage, 'getItem' | 'setItem'>;
+
+/** Remember the order before the tab leaves for the provider's page. Never the address, never a cookie. */
+export function rememberRedirectOrder(storage: TabStorage | null | undefined, orderId: string): void {
+  try {
+    storage?.setItem(REDIRECT_ORDER_KEY, orderId);
+  } catch {
+    /* storage refused (private mode, quota): the return page then says it cannot tell which order */
+  }
+}
+
+/** The order this tab left to pay, or null. The return page never guesses one. */
+export function recalledRedirectOrder(storage: TabStorage | null | undefined): string | null {
+  try {
+    const id = storage?.getItem(REDIRECT_ORDER_KEY);
+    return id && id.trim() ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The address to open for a `redirect` order, as the server sent it (never rebuilt or edited), or null. */
+export function redirectUrlOf(order: Pick<OrderOut, 'payment_instructions'> | null | undefined): string | null {
+  const pi = order?.payment_instructions;
+  if (!pi || pi.kind !== 'redirect') return null;
+  const url = typeof pi.redirect_url === 'string' ? pi.redirect_url.trim() : '';
+  return /^https:\/\//i.test(url) ? url : null;
 }
 
 /** The server's methods this device can complete, in the server's order (spec, "Payment methods"). */
