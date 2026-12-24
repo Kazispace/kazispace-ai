@@ -6,8 +6,9 @@
  * questions. The list is fixed when playback starts. While it plays the player shows "2 of 9"; leaving the
  * page stops it.
  *
- * Each practice is one listening session for the AI label: where the label applies (never a dictation, a
- * real recording), the Morse "AI" plays before it. Pause during the Morse pauses the Morse and Play resumes
+ * Each practice is one listening session for the AI label: where the label applies (every AI-made item, an
+ * AI-read dictation included, by `ai_generated`; not an older dictation cut from a recording), the Morse "AI"
+ * plays before it. Pause during the Morse pauses the Morse and Play resumes
  * it; the practice starts only when the Morse has ended, so it is never skipped.
  *
  * Events, as on the practice page (Data, `POST events`): `replay` when a practice starts; `progress` every
@@ -34,7 +35,7 @@ export interface ReplayEntry {
   kind: FunListeningKind | null;
 }
 
-type Now = { index: number; band: string | null; kind: FunListeningKind | null } | null;
+type Now = { index: number; band: string | null; kind: FunListeningKind | null; ai: boolean } | null;
 type Stopped = { kind: 'error' } | { kind: 'paused'; message: string | null } | null;
 
 export function ReplayAll({ entries, labelled }: { entries: ReplayEntry[]; labelled: boolean }) {
@@ -118,7 +119,13 @@ export function ReplayAll({ entries, labelled }: { entries: ReplayEntry[]; label
         const url = res.data.audio_url;
         if (!url) continue;
         const kind = res.data.kind ?? entry.kind;
-        const next: NonNullable<Now> = { index: i, band: kind === 'dictation' ? null : res.data.band_served ?? entry.band, kind };
+        const next: NonNullable<Now> = {
+          index: i,
+          band: kind === 'dictation' ? null : res.data.band_served ?? entry.band,
+          kind,
+          // By `ai_generated`, not by kind: an AI-read dictation is labelled too (#1414 review).
+          ai: res.data.ai_generated ?? kind !== 'dictation',
+        };
         setNow(next);
         nowRef.current = next;
         const el = audio.current ?? new Audio();
@@ -146,7 +153,7 @@ export function ReplayAll({ entries, labelled }: { entries: ReplayEntry[]; label
           send('finished');
           void start(i + 1);
         };
-        if (labelled && kind !== 'dictation') {
+        if (labelled && next.ai) {
           const m = morse.current ?? new Audio(AIGC_MORSE_URL);
           morse.current = m;
           m.currentTime = 0;
@@ -249,8 +256,8 @@ export function ReplayAll({ entries, labelled }: { entries: ReplayEntry[]; label
         <p className="text-sm text-radio-text" data-testid="listening-replay-progress">
           {t('history.replayProgress', { current: now.index + 1, total: queue.current.length })}
         </p>
-        {/* A dictation is a real recording: no AI label while it plays. */}
-        {labelled && now.kind !== 'dictation' ? (
+        {/* An older dictation cut from a recording is not AI: no label while it plays. */}
+        {labelled && now.ai ? (
           <p className="text-xs text-radio-muted" data-testid="listening-replay-aigc">
             {t('player.aigcLabel')}
           </p>
