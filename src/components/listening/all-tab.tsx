@@ -125,7 +125,7 @@ export function AllTab({ locale }: { locale: string; band: FunListeningBand | nu
       ) : (
         <div className="flex flex-col gap-3">
           {list.items.map((item) => (
-            <PracticeCard key={item.item_id} locale={locale} item={item} band={null} from="all" showKind showDone />
+            <PracticeCard key={item.item_id} locale={locale} item={item} band={null} from="all" showKind />
           ))}
           {list.more === 'error' ? (
             <button

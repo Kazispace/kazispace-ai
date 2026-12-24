@@ -1115,6 +1115,7 @@
 			"expected": "Should be: {text}"
 		},
 		"done": "Done",
+		"listened": "Listened",
 		"feedback": {
 			"aiLabel": "AI-generated",
 			"buy": "Buy credits",
@@ -1141,7 +1142,7 @@
 			"quote": "Quote of the day",
 			"scene": "Everyday conversation"
 		},
-		"listenFirst": "Listen first, then answer",
+		"listenFirst": "Tip: listen to the end before you answer",
 		"planRequired": {
 			"action": "See plans",
 			"body": "Easy Listening: listen, practise, and get instant feedback. Available with a plan."

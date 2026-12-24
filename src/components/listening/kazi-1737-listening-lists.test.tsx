@@ -226,6 +226,20 @@ describe('All', () => {
     expect(q('listening-card-d/1')?.getAttribute('href')).toBe('/en/listening/item/d/1?from=all');
   });
 
+  it('status at the right of the title: answered wins over listened; nothing when neither', async () => {
+    m.items.mockResolvedValue(
+      page([card('a/1', { done: true, listened: true }), card('a/2', { listened: true }), card('a/3')])
+    );
+    await render(<AllTab locale="en" band="B1" />);
+    const status = (id: string) => ({
+      done: q(`listening-card-${id}`)?.querySelector('[data-testid="listening-card-done"]')?.textContent ?? null,
+      listened: q(`listening-card-${id}`)?.querySelector('[data-testid="listening-card-listened"]')?.textContent ?? null,
+    });
+    expect(status('a/1')).toEqual({ done: 'listening.done', listened: null });
+    expect(status('a/2')).toEqual({ done: null, listened: 'listening.listened' });
+    expect(status('a/3')).toEqual({ done: null, listened: null });
+  });
+
   it('the kind row has the three practice kinds only; choosing asks again and is kept', async () => {
     m.items.mockResolvedValue(page([]));
     await render(<AllTab locale="en" band="B1" />);

@@ -181,7 +181,15 @@ function ItemBody({
           </section>
         ) : null}
         {dictation ? null : (
-          <ListeningCaptions subtitles={item.subtitles} audio={audio} showChinese={showChinese} onShowChinese={setShowChinese} />
+          <ListeningCaptions
+            subtitles={item.subtitles}
+            audio={audio}
+            showChinese={showChinese}
+            onShowChinese={setShowChinese}
+            // The quote is read more than once (slowly, then at normal speed) and already shows above: list it once,
+            // there (browser test 2026-12-24: the same sentence repeated down the page).
+            hidden={quote && item.quote?.en ? (s) => sameLine(s.en, item.quote!.en!) : undefined}
+          />
         )}
         {quote && source ? (
           <p className="py-2 text-xs text-radio-muted" data-testid="listening-quote-source">
@@ -213,4 +221,11 @@ function ItemBody({
       </div>
     </PlayerShell>
   );
+}
+
+/** Two lines read the same, ignoring case, spacing, curly quotes and the closing mark. */
+export function sameLine(a: string, b: string): boolean {
+  const norm = (s: string) =>
+    s.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').replace(/[\s.!?;,"']+$/, '').trim();
+  return norm(a) === norm(b);
 }

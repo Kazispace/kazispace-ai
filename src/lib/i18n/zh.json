@@ -1906,7 +1906,8 @@
 			"blank": "第 {n} 空",
 			"expected": "应为：{text}"
 		},
-		"done": "已完成",
+		"done": "已答题",
+		"listened": "已听过",
 		"feedback": {
 			"aiLabel": "AI 生成",
 			"buy": "购买积分",
@@ -1933,7 +1934,7 @@
 			"quote": "每日一句",
 			"scene": "场景对话"
 		},
-		"listenFirst": "先听一听再作答",
+		"listenFirst": "建议先听完再作答",
 		"planRequired": {
 			"action": "查看套餐",
 			"body": "轻松听力：边听边练，即时反馈。开通套餐后即可使用。"

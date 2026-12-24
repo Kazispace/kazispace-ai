@@ -112,8 +112,10 @@ export function ListeningAnswering({
   const allAnswered = dictation
     ? item.blanks.length > 0 && item.blanks.every((b) => (texts[b.blank] ?? '').trim() !== '')
     : item.questions.length > 0 && item.questions.every((q) => q.qid && choices[q.qid] != null);
+  // ❌ Until 2026-12-24 the answer could be sent only after half the audio had played. The user removed that
+  // gate (browser test: the button stayed grey); a hint stays until half has played.
   const halfOk = audio.heardHalf || checkedOnce;
-  const canSubmit = phase === 'answering' && allAnswered && halfOk;
+  const canSubmit = phase === 'answering' && allAnswered;
 
   const send = useCallback(
     (attemptId: string) =>
