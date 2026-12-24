@@ -37,6 +37,7 @@ import type {
   OrderOut,
   PlansResponse,
 } from '@/lib/billing/checkout';
+import type { LedgerResponse } from '@/lib/billing/ledger';
 import type {
   ApiResponse,
   OtpRequestResponse,
@@ -46,7 +47,6 @@ import type {
   CreditBalance,
   BillingSummary,
   CurrentPlan,
-  LedgerEntry,
   ChatNextAction,
   TelegramWebappResponse,
 } from '@/types';
@@ -593,22 +593,24 @@ export async function getCurrentPlan(): Promise<ApiResponse<CurrentPlan>> {
 }
 
 /** Ledger — falls back to empty when endpoint unavailable */
-export async function getLedger(
-  _filter?: 'all' | 'consumption' | 'recharge'
-): Promise<ApiResponse<{ entries: LedgerEntry[] }>> {
-  const res = await apiRequest<{ entries?: LedgerEntry[] } | LedgerEntry[]>(
-    '/api/v1/billing/ledger'
-  );
-  if (res.success && res.data) {
-    const entries = Array.isArray(res.data)
-      ? res.data
-      : (res.data.entries ?? []);
-    return { success: true, data: { entries } };
-  }
-  if (res.error?.includes('404') || res.error?.includes('Not Found')) {
-    return { success: true, data: { entries: [] } };
-  }
-  return { success: false, error: res.error, errorCode: res.errorCode };
+/**
+ * One page of the credit history (KAZI-1768; contract 2.21.0). `tz` is the device's IANA zone; a name the server
+ * does not know is a 422, and then the page is asked for once more without it (the server then uses UTC).
+ */
+export async function getLedgerPage(opts: {
+  tz?: string;
+  before?: string | null;
+}): Promise<ApiResponse<LedgerResponse>> {
+  const ask = (tz?: string) => {
+    const q = new URLSearchParams();
+    if (tz) q.set('tz', tz);
+    if (opts.before) q.set('before', opts.before);
+    const qs = q.toString();
+    return apiRequest<LedgerResponse>(`/api/v1/billing/ledger${qs ? `?${qs}` : ''}`);
+  };
+  const res = await ask(opts.tz);
+  if (!res.success && res.status === 422 && opts.tz) return ask(undefined);
+  return res;
 }
 
 // ── Plans, orders and payments (KAZI-1650; client API contract 2.7.0) ─────────────────────────

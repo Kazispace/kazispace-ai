@@ -86,7 +86,8 @@ export interface SubscriptionOut {
 }
 
 export interface AccountSummary {
-  credits: { balance: number };
+  /** The total, and where it came from (KAZI-1768: the Credits page shows the three parts). */
+  credits: { balance: number; subscription?: number; purchased?: number; bonus?: number };
   subscription: SubscriptionOut | null;
   next_period_order: { order_id: string; starts_at: string } | null;
 }
