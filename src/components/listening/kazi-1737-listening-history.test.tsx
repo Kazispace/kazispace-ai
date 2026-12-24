@@ -288,6 +288,37 @@ describe('#397 review', () => {
     expect(q('listening-replay-error')).not.toBeNull();
   });
 
+  it('#397 re-review P2-1: Pause before the Morse loads (AbortError) does not start the practice', async () => {
+    m.item.mockImplementation((id: string) => Promise.resolve(itemOk(id)));
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(() =>
+      Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+    );
+    await startReplay([row()], true);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const morse = plays()[0];
+    expect(morse.src).toContain('/audio/aigc-ai-morse.wav');
+    expect(plays().filter((e) => e !== morse)).toHaveLength(0);
+    expect(kinds()).not.toContain('replay');
+    // Play now resumes the Morse, not the practice
+    await act(async () => {
+      q('listening-replay-toggle')?.click();
+    });
+    expect(plays().filter((e) => e !== morse)).toHaveLength(0);
+  });
+
+  it('#397 re-review P2-2: a failed audio link stops with the region error instead of sticking', async () => {
+    m.item.mockImplementation((id: string) => Promise.resolve(itemOk(id)));
+    await startReplay([row(), row({ attempt_id: 'b', item_id: 'b/1' })], false);
+    const el = plays()[plays().length - 1];
+    await act(async () => {
+      el.onerror?.(new Event('error'));
+    });
+    expect(q('listening-replay-error')).not.toBeNull();
+    expect(q('listening-replay-toggle')).toBeNull();
+  });
+
   it('not blocking: no AI label while a dictation plays; the count is the list as it was at the start', async () => {
     m.item.mockImplementation((id: string) => Promise.resolve(itemOk(id, 'dictation')));
     await startReplay([row({ kind: 'dictation', band: '-' })], true);
