@@ -200,7 +200,9 @@ export function MessageBubble({
     !intent!.startsWith("REFERRAL_") &&
     !isRetiredIntent(intent) &&
     !intentCoveredByCapabilityChip;
-  const showAnswerLanguage = !isUser && showEnrichment && Boolean(onAnswerLanguage);
+  // Shown (disabled) while the text is still being revealed, so it does not push the text down when the reveal ends
+  // (Chat reply 0.1.11: "While a reply is being made … the options cannot be tapped"; wechat#70 review P3).
+  const showAnswerLanguage = !isUser && Boolean(onAnswerLanguage) && Boolean(content?.trim());
   const markdownContent =
     showCitations && content
       ? stripMarkdownSourcesSection(content)
@@ -302,7 +304,7 @@ export function MessageBubble({
               )}
             >
               {showAnswerLanguage && onAnswerLanguage ? (
-                <AnswerLanguageChoice disabled={actionsDisabled} onChoose={onAnswerLanguage} />
+                <AnswerLanguageChoice disabled={actionsDisabled || !showEnrichment} onChoose={onAnswerLanguage} />
               ) : null}
               {renderAssistantContent()}
               {showCitations && citations ? <CitationList items={citations} /> : null}

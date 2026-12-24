@@ -24,6 +24,7 @@ vi.mock('@/lib/api-client', () => ({
 }));
 
 import { ANSWER_LANGUAGE_SENTENCES } from '@/components/clinic/answer-language-choice';
+import { MessageBubble } from '@/components/clinic/message-bubble';
 import { SpaceMessageRow } from '@/components/spaces/space-message-row';
 import type { SpaceChatMessage } from '@/lib/spaces/turn';
 import { useAuthStore, useUIStore } from '@/lib/store';
@@ -199,5 +200,26 @@ describe('KAZI-1772 answer-language choice', () => {
   it('cannot be tapped while a reply is being made', () => {
     render(SEARCH_REPLY, { actionsDisabled: true });
     expect(option('zh').disabled).toBe(true);
+  });
+
+  it('is already there, disabled, while the text is still being revealed (no jump when it ends)', () => {
+    const bubble = (streamComplete: boolean) =>
+      act(() =>
+        root.render(
+          <MessageBubble
+            role="assistant"
+            content="The base opens at 7:30."
+            capabilityId="web_search"
+            locale="zh"
+            streamComplete={streamComplete}
+            onAnswerLanguage={() => undefined}
+          />
+        )
+      );
+    bubble(false);
+    expect(choice()).not.toBeNull();
+    expect(option('zh').disabled).toBe(true);
+    bubble(true);
+    expect(option('zh').disabled).toBe(false);
   });
 });
