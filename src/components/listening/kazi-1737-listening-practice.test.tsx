@@ -348,8 +348,10 @@ describe('dictation', () => {
       setter.call(el, v);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    await act(async () => set(b1, 'went'));
     expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(true);
+    // ❌ Until 2026-12-24 every blank had to be filled first; now one filled blank is enough.
+    await act(async () => set(b1, 'went'));
+    expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(false);
     await act(async () => set(q('listening-blank-2') as HTMLInputElement, 'mon'));
     await click('listening-submit');
     await flush();
@@ -414,6 +416,40 @@ describe('dictation redesign (PRD ruling 31)', () => {
     expect(audio.playRange).toHaveBeenLastCalledWith(2000, 4000);
     expect(q('listening-dictation-next')).toBeNull();
     expect(q('listening-dictation-progress')?.textContent).toBe('listening.dictation.sentenceOf:{"n":2,"total":2}');
+  });
+
+  it('Previous goes back a sentence, plays it and highlights it (user test 2026-12-24)', async () => {
+    const audio = fakeAudio();
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={audio} onGone={() => {}} onReload={() => {}} />);
+    expect(q('listening-dictation-previous')).toBeNull();
+    expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBe('true');
+    await click('listening-dictation-next');
+    expect(q('listening-dictation-line-2')?.getAttribute('aria-current')).toBe('true');
+    expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBeNull();
+    await click('listening-dictation-previous');
+    expect(audio.playRange).toHaveBeenLastCalledWith(0, 2000);
+    expect(q('listening-dictation-line-1')?.getAttribute('aria-current')).toBe('true');
+    expect(q('listening-dictation-line-2')).not.toBeNull();
+    expect(q('listening-dictation-progress')?.textContent).toBe('listening.dictation.sentenceOf:{"n":1,"total":2}');
+    expect(q('listening-dictation-next')).not.toBeNull();
+    await click('listening-dictation-play');
+    expect(audio.playRange).toHaveBeenLastCalledWith(0, 2000);
+  });
+
+  it('can be sent once one blank is filled; an empty blank goes as "" (user test 2026-12-24)', async () => {
+    m.check.mockResolvedValue({ success: true, data: { blank: 1, correct: true } });
+    m.dictation.mockResolvedValue({ success: true, data: result({ results: [], charge: { status: 'free', remaining: '3.00' } }) });
+    await render(<ListeningAnswering locale="zh" item={ai} band={null} audio={fakeAudio()} onGone={() => {}} onReload={() => {}} />);
+    expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(true);
+    await click('listening-bank-bus');
+    await flush();
+    expect((q('listening-submit') as HTMLButtonElement).disabled).toBe(false);
+    await click('listening-submit');
+    await flush();
+    expect(m.dictation.mock.calls.at(-1)![1].answers).toEqual([
+      { blank: 1, text: 'bus' },
+      { blank: 2, text: '' },
+    ]);
   });
 
   it('word bank by default: a tap fills the blank, it is checked at once, and the answers can be sent', async () => {

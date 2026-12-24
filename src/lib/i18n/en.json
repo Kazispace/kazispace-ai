@@ -2043,6 +2043,7 @@
 		},
 		"dictation": {
 			"sentenceOf": "Sentence {n} of {total}",
+			"previous": "Previous sentence",
 			"playAgain": "Play again",
 			"next": "Next sentence",
 			"bank": "Word bank",
