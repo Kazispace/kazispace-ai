@@ -7,7 +7,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { useUIStore } from '@/lib/store';
 
-const useBillingMock = vi.hoisted(() => vi.fn());
+// ❌ Former: the page read `useBilling`. ✅ KAZI-1768: it reads the billing summary (`getAccountSummary`) for the parts.
+const getAccountSummary = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -18,9 +19,14 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
 
-vi.mock('@/hooks/use-billing', () => ({
-  useBilling: () => useBillingMock(),
+vi.mock('@/lib/api-client', () => ({
+  getAccountSummary: (...a: unknown[]) => getAccountSummary(...a),
 }));
+
+const summary = (balance: number) => ({
+  success: true,
+  data: { credits: { balance }, subscription: null, next_period_order: null },
+});
 
 import CreditsPage from '@/app/[locale]/(workspace)/credits/page';
 
@@ -33,7 +39,7 @@ describe('KAZI-659 /credits page', () => {
   });
 
   beforeEach(() => {
-    useBillingMock.mockReset();
+    getAccountSummary.mockReset();
     useUIStore.setState({ isTelegramMiniApp: false });
     host = document.createElement('div');
     document.body.appendChild(host);
@@ -50,57 +56,45 @@ describe('KAZI-659 /credits page', () => {
   });
 
   it('renders the credit balances once loaded', async () => {
-    useBillingMock.mockReturnValue({
-      balance: { cvCredits: 3, interviewCredits: 5 },
-      isLoading: false,
-      error: null,
-    });
+    getAccountSummary.mockResolvedValue(summary(3));
 
     await act(async () => {
       root!.render(<CreditsPage params={{ locale: 'en' }} />);
     });
 
     expect(host?.textContent).toContain('title');
-    // KAZI-1564: one card, the whole balance (`cvCredits` is the account balance in api-mappers);
-    // the old interview-credit bucket is no longer shown on its own.
+    // KAZI-1564: the whole balance in one number; the old interview-credit bucket is not shown on its own.
     const values = Array.from(host?.querySelectorAll('.text-4xl') ?? []).map(
       (el) => el.textContent
     );
     expect(values).toEqual(['3']);
     expect(host?.textContent).not.toContain('currentBalance');
-    expect(host?.textContent).not.toContain('loadError');
+    expect(host?.textContent).not.toContain('loadFailed');
   });
 
   it('shows a loading state before mount/while billing is loading', async () => {
-    useBillingMock.mockReturnValue({ balance: null, isLoading: true, error: null });
+    getAccountSummary.mockReturnValue(new Promise(() => {}));
 
     await act(async () => {
       root!.render(<CreditsPage params={{ locale: 'en' }} />);
     });
 
-    expect(host?.textContent).toContain('loading');
+    // ❌ Former: a `loading` line. ✅ KAZI-1768: skeleton rows (kazispace-ui credits.md, Credits page states).
+    expect(host?.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
   it('shows an error state when billing fails to load, without crashing', async () => {
-    useBillingMock.mockReturnValue({
-      balance: null,
-      isLoading: false,
-      error: 'network error',
-    });
+    getAccountSummary.mockResolvedValue({ success: false, error: 'network error' });
 
     await act(async () => {
       root!.render(<CreditsPage params={{ locale: 'en' }} />);
     });
 
-    expect(host?.textContent).toContain('loadError');
+    expect(host?.textContent).toContain('loadFailed');
   });
 
   it('links "buy credits" to the subscription page', async () => {
-    useBillingMock.mockReturnValue({
-      balance: { cvCredits: 0, interviewCredits: 0 },
-      isLoading: false,
-      error: null,
-    });
+    getAccountSummary.mockResolvedValue(summary(0));
 
     await act(async () => {
       root!.render(<CreditsPage params={{ locale: 'ru' }} />);

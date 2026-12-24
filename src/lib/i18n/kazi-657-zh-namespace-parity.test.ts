@@ -20,7 +20,10 @@ function flattenKeys(obj: Record<string, unknown>, prefix = ''): string[] {
 
 function placeholders(value: unknown): string {
   if (typeof value !== 'string') return '';
-  return (value.match(/\{[^}]+\}/g) ?? []).sort().join(',');
+  // ICU argument names (`{name}`, `{count, plural, …}`), not the text of plural branches: each language lists the
+  // plural categories it needs (Chinese only `other`), so `{# times}` vs `{# 次}` is not a placeholder (KAZI-1768).
+  const names = Array.from(value.matchAll(/\{\s*([A-Za-z_][\w]*)\s*[,}]/g), (m) => m[1]);
+  return Array.from(new Set(names)).sort().join(',');
 }
 
 function getPath(obj: Record<string, unknown>, dotted: string): unknown {
