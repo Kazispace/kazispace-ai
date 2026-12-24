@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccountSummary, usePlans } from "@/hooks/use-plans";
+import { usePageRestored } from "@/hooks/use-page-restored";
 import { createOrder } from "@/lib/api-client";
 import { goToProviderPage } from "@/lib/billing/navigate";
 import { getSurfacePath } from "@/lib/agent-transition/surfaces";
@@ -102,6 +103,13 @@ function PlanPageBody({ locale }: { locale: string }) {
   const [choosing, setChoosing] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ planId: string | null; kind: OrderErrorKind } | null>(null);
   const [redirecting, setRedirecting] = useState(false);
+  // Back from the provider's page can show this page from the browser's cache, as it was left ("leaving…", Buy
+  // disabled): start again from a usable page. Buying again returns the same open order (one per plan and channel).
+  usePageRestored(() => {
+    busyRef.current = false;
+    setBusy(null);
+    setRedirecting(false);
+  });
 
   useEffect(() => {
     setDevice(deviceKind(typeof navigator !== "undefined" ? navigator.userAgent : "", isTelegramMiniApp));

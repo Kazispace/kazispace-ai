@@ -115,6 +115,14 @@ describe('KAZI-1756 Alipay redirect (Web desktop)', () => {
       (el as HTMLElement).click();
     });
   };
+  // The browser shows the page again from its back/forward cache (Back from the provider's page).
+  const restoreFromCache = async (persisted = true) => {
+    const e = new Event('pageshow');
+    Object.defineProperty(e, 'persisted', { value: persisted });
+    await act(async () => {
+      window.dispatchEvent(e);
+    });
+  };
   const button = (label: string) => Array.from(host.querySelectorAll('button')).find((b) => b.textContent === label);
 
   describe('plan page', () => {
@@ -160,6 +168,26 @@ describe('KAZI-1756 Alipay redirect (Web desktop)', () => {
       expect(document.cookie).not.toContain('ord_ali');
     });
 
+    it('review P2: Back from the provider page (restored from the cache) gives a usable Buy again', async () => {
+      createOrder.mockResolvedValue({ success: true, data: redirectOrder('awaiting_payment') });
+      await render();
+      await click(button('buy'));
+      await click(button('method.alipay'));
+      expect(text()).toContain('redirecting');
+      // A plain page show (not from the cache) changes nothing.
+      await restoreFromCache(false);
+      expect(text()).toContain('redirecting');
+      await restoreFromCache(true);
+      expect(text()).not.toContain('redirecting');
+      const buy = button('buy');
+      expect(buy?.disabled).toBe(false);
+      // Buying again works (the server answers with the same open order).
+      await click(buy);
+      await click(button('method.alipay'));
+      expect(createOrder).toHaveBeenCalledTimes(2);
+      expect(go).toHaveBeenCalledTimes(2);
+    });
+
     it('a QR order still opens the payment screen, and remembers nothing', async () => {
       createOrder.mockResolvedValue({ success: true, data: { ...redirectOrder('awaiting_payment'), order_id: 'ord_qr', payment_instructions: { kind: 'native_qr', code_url: 'weixin://x' } } });
       await render();
@@ -197,6 +225,17 @@ describe('KAZI-1756 Alipay redirect (Web desktop)', () => {
       expect(getOrder).toHaveBeenCalledWith('ord_ali');
       expect(go).toHaveBeenCalledWith(URL2);
       expect(window.sessionStorage.getItem(REDIRECT_ORDER_KEY)).toBe('ord_ali');
+    });
+
+    it('review P2: Back from the provider page after Pay now: Pay now usable again, and the state asked for', async () => {
+      setOrder('awaiting_payment');
+      getOrder.mockResolvedValue({ success: true, data: redirectOrder('awaiting_payment') });
+      await render();
+      await click(button('payNow'));
+      expect(button('payNow')?.disabled).toBe(true);
+      await restoreFromCache(true);
+      expect(button('payNow')?.disabled).toBe(false);
+      expect(refresh).toHaveBeenCalled();
     });
 
     it('Pay now on an order that moved on stays, says so and refreshes the state', async () => {
@@ -240,6 +279,15 @@ describe('KAZI-1756 Alipay redirect (Web desktop)', () => {
       expect(orderHook.ids).toContain('ord_ali');
       expect(host.querySelector('[data-testid="order-page"]')?.getAttribute('data-state')).toBe('done');
       expect(text()).toContain('doneTitle');
+      // Review P3: once final, the order is forgotten for this tab; a later visit says it cannot tell.
+      expect(window.sessionStorage.getItem(REDIRECT_ORDER_KEY)).toBeNull();
+    });
+
+    it('an order still waiting stays remembered (the page may be refreshed while the payment arrives)', async () => {
+      window.sessionStorage.setItem(REDIRECT_ORDER_KEY, 'ord_ali');
+      setOrder('awaiting_payment');
+      await render();
+      expect(window.sessionStorage.getItem(REDIRECT_ORDER_KEY)).toBe('ord_ali');
     });
 
     it('not paid yet: waiting, never paid, never sent back to the provider (a refresh cannot loop)', async () => {

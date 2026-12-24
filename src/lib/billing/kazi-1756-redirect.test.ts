@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   REDIRECT_ORDER_KEY,
+  forgetRedirectOrder,
   methodNameKeys,
   offeredMethods,
   recalledRedirectOrder,
@@ -19,7 +20,7 @@ const providers: ProviderOut[] = [
 
 function memoryStorage() {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m };
 }
 
 describe('KAZI-1756 Alipay redirect', () => {
@@ -54,6 +55,15 @@ describe('KAZI-1756 Alipay redirect', () => {
     s.m.set(REDIRECT_ORDER_KEY, '  ');
     expect(recalledRedirectOrder(s)).toBeNull();
     expect(recalledRedirectOrder(null)).toBeNull();
+  });
+
+  it('forgets only the order it is told about: a newer one remembered meanwhile stays', () => {
+    const s = memoryStorage();
+    rememberRedirectOrder(s, 'ord_new');
+    forgetRedirectOrder(s, 'ord_old');
+    expect(recalledRedirectOrder(s)).toBe('ord_new');
+    forgetRedirectOrder(s, 'ord_new');
+    expect(recalledRedirectOrder(s)).toBeNull();
   });
 
   it('storage that refuses is not an error: the return page then says it cannot tell which order', () => {

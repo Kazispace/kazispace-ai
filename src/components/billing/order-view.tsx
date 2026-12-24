@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrder } from "@/hooks/use-order";
+import { usePageRestored } from "@/hooks/use-page-restored";
 import { getOrder } from "@/lib/api-client";
 import { goToProviderPage } from "@/lib/billing/navigate";
 import { useAccountSummary, usePlans } from "@/hooks/use-plans";
@@ -22,6 +23,8 @@ import {
   formatMoney,
   parseUtc,
   redirectUrlOf,
+  forgetRedirectOrder,
+  isFinal,
   rememberRedirectOrder,
   secondsLeft,
 } from "@/lib/billing/checkout";
@@ -55,6 +58,12 @@ export function OrderView({ locale, orderId, returned = false }: OrderViewProps)
   const [cancelFailed, setCancelFailed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [payNowFailed, setPayNowFailed] = useState(false);
+  // Back from the provider's page can show this screen from the browser's cache with Pay now still disabled: make it
+  // usable again and ask the server where the order stands (it may have been paid meanwhile).
+  usePageRestored(() => {
+    setLeaving(false);
+    void refresh();
+  });
   const [announce, setAnnounce] = useState("");
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const announced = useRef<Set<number>>(new Set());
@@ -68,6 +77,14 @@ export function OrderView({ locale, orderId, returned = false }: OrderViewProps)
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [state]);
+
+  // On the return page, an order that has reached its final state is forgotten for this tab: the outcome is on screen
+  // now, and a later visit to the return page must not show this old order again (spec: the success screen once).
+  useEffect(() => {
+    if (returned && state && isFinal(state)) {
+      forgetRedirectOrder(typeof window !== "undefined" ? window.sessionStorage : null, orderId);
+    }
+  }, [returned, state, orderId]);
 
   // The result is announced when it appears, and focus moves to its title.
   useEffect(() => {

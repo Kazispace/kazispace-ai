@@ -236,7 +236,7 @@ export function methodNameKeys(method: Pick<ProviderOut, 'provider_id' | 'kind'>
 /** Where the order being paid on the provider's page is remembered: this browser tab only (session storage). */
 export const REDIRECT_ORDER_KEY = 'kazi.checkout.redirectOrder';
 
-type TabStorage = Pick<Storage, 'getItem' | 'setItem'>;
+type TabStorage = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
 
 /** Remember the order before the tab leaves for the provider's page. Never the address, never a cookie. */
 export function rememberRedirectOrder(storage: TabStorage | null | undefined, orderId: string): void {
@@ -254,6 +254,19 @@ export function recalledRedirectOrder(storage: TabStorage | null | undefined): s
     return id && id.trim() ? id : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Forget the remembered order once it has reached a final state, so a later visit to the return page in this tab (a
+ * bookmark, a typed address) says it cannot tell which order instead of showing an old one. Only that order is
+ * forgotten: a newer one remembered meanwhile stays.
+ */
+export function forgetRedirectOrder(storage: TabStorage | null | undefined, orderId: string): void {
+  try {
+    if (storage?.getItem(REDIRECT_ORDER_KEY) === orderId) storage.removeItem?.(REDIRECT_ORDER_KEY);
+  } catch {
+    /* nothing to do */
   }
 }
 
