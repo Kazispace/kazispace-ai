@@ -248,6 +248,7 @@ export async function Homepage({
                     sample: t('china.progress.sample'),
                     overall: tAbility('overall'),
                     level: (level) => tAbility('level', { level }),
+                    levelNote: tAbility('levelNote'),
                     skill: (id) => tAbility(`modality.${id}`),
                   }}
                 />
