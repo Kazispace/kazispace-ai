@@ -21,7 +21,6 @@ import {
   PASSPORT_ROW_LABEL,
   PASSPORT_SECTION_HEADING,
   masteryTone,
-  objectiveCell,
   objectiveCount,
   objectiveProgress,
   passportDisplay,
@@ -132,11 +131,7 @@ function AbilityBody({
   const display = compact ? passportDisplay(ability) : '0.18';
   const trend = display === '0.18' ? null : (ability.passport_trend ?? null);
   const change = display === '0.21' ? (trend?.change ?? null) : null;
-  // Exam 0.26: grammar and vocabulary have a score only from 30 questions; until then, their progress.
-  const objective =
-    display === '0.18'
-      ? null
-      : { grammar: objectiveCell(ability, 'grammar'), vocabulary: objectiveCell(ability, 'vocabulary') };
+  const objective = display === '0.18' ? null : (ability.objective ?? {});
   const overallScore = display === '0.18' ? ability.overall : (ability.passport_overall ?? null);
   const skillSeries = (skill: EnglishPassportSkill): PassportSeries | null =>
     display === '0.21' && trend
@@ -214,8 +209,8 @@ function AbilityBody({
             <ObjectiveRow
               key={s}
               id={s}
-              cell={objective[s]}
-              progress={objective[s] ? null : objectiveProgress(ability, s)}
+              cell={objective[s] ?? null}
+              progress={objectiveProgress(ability, s)}
               level={passportLevel(ability, s, objective[s]?.score)}
               change={change?.[s] ?? null}
               series={skillSeries(s)}
@@ -548,7 +543,8 @@ function Sparkline({ modality, label }: { modality: EnglishAbilityModality; labe
 
 /**
  * KAZI-1755 (Exam 0.19 "Grammar and vocabulary") — score with `objective.practised` (floor of `evidence_weight`,
- * ⛔ never `evidence_n`). KAZI-1779 (Exam 0.26): before 30 questions, `objective.placing` and `objective.progress`
+ * ⛔ never `evidence_n`; at most 29 with `medium`), plus `objective.reference` with `medium`. KAZI-1779 (Exam 0.26):
+ * before 10 questions, `objective.placing` and `objective.progress`
  * with no score, level, change or sparkline; no progress sent ⇒ a dash and `objective.empty`. No latest-attempt
  * score and no dimensions.
  */
@@ -592,6 +588,7 @@ function ObjectiveRow({
       {cell ? (
         <p className="text-xs text-gray-500" data-testid={`ability-objective-${id}`}>
           {t('objective.practised', { count: objectiveCount(cell) })}
+          {cell.confidence === 'medium' ? ` · ${t('objective.reference')}` : ''}
         </p>
       ) : progress ? (
         <p className="text-xs tabular-nums text-gray-500" data-testid={`ability-progress-${id}`}>

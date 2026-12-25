@@ -40,30 +40,17 @@ export function objectiveCount(cell: EnglishPassportObjectiveCell): number {
   return cell.confidence === 'medium' ? Math.min(n, MEDIUM_COUNT_CAP) : n;
 }
 
-/** Questions needed before a grammar or vocabulary score shows (Exam 0.26); only for servers that do not send it. */
-export const OBJECTIVE_NEEDED = 30;
-
 /**
- * Exam 0.26 "Grammar and vocabulary": a score shows only with `high` confidence. A `medium` cell (a server before
- * KAZI-1779) counts as no score yet.
+ * Exam 0.26 "Grammar and vocabulary": practice towards the score while there is none. Null when there is a score, or
+ * when the server sends no progress (before KAZI-1779).
  */
-export function objectiveCell(
-  ability: Pick<EnglishAbility, 'objective'>,
-  skill: EnglishPassportObjectiveSkill
-): EnglishPassportObjectiveCell | null {
-  const cell = ability.objective?.[skill];
-  return cell?.confidence === 'high' ? cell : null;
-}
-
-/** Practice towards the score while there is none; null when the server gives nothing to count. */
 export function objectiveProgress(
   ability: Pick<EnglishAbility, 'objective' | 'objective_progress'>,
   skill: EnglishPassportObjectiveSkill
 ): EnglishPassportProgress | null {
+  if (ability.objective?.[skill]) return null;
   const sent = ability.objective_progress?.[skill];
-  if (sent && Number.isFinite(sent.done) && Number.isFinite(sent.needed)) return sent;
-  const cell = ability.objective?.[skill];
-  return cell?.confidence === 'medium' ? { done: objectiveCount(cell), needed: OBJECTIVE_NEEDED } : null;
+  return sent && Number.isFinite(sent.done) && Number.isFinite(sent.needed) ? sent : null;
 }
 
 export interface SeriesPoint {

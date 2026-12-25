@@ -95,10 +95,9 @@ export interface EnglishPassportProgress {
 export type EnglishPassportObjectiveSkill = 'grammar' | 'vocabulary';
 export type EnglishPassportSkill = 'writing' | 'speaking' | EnglishPassportObjectiveSkill;
 
-/** One grammar or vocabulary cell; `null` = not enough practice yet (30 weighted questions). */
+/** One grammar or vocabulary cell; `null` = not enough practice yet (10 weighted questions). */
 export interface EnglishPassportObjectiveCell {
   score: number;
-  /** `medium` only from servers before KAZI-1779: shown as progress, never as a score. */
   confidence: 'high' | 'medium';
   /** Answer units — ⛔ never shown (the thresholds count weight). */
   evidence_n: number;
