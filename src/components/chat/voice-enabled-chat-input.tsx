@@ -29,6 +29,8 @@ interface VoiceEnabledChatInputProps {
   keepDraft?: boolean;
   variant?: 'bar' | 'card';
   toolbar?: ReactNode;
+  /** KAZI-1774: the empty input's grey suggestion; Tab fills it (see ChatInput). */
+  suggestion?: string | null;
 }
 
 /**

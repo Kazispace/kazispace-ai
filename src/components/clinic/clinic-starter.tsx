@@ -14,6 +14,7 @@ import {
   shouldHideClinicStarterForNextActions,
   writeClinicStarterCollapsed,
 } from '@/lib/clinic/starter-prompts/config';
+import type { PersonalStarterItem } from '@/lib/spaces/starter-prompts/personal';
 import type { SpaceStarterConfig } from '@/lib/spaces/starter-prompts/types';
 import { readCachedMasterSessionId } from '@/lib/master-session';
 import { useSpaceStore } from '@/lib/store';
@@ -87,6 +88,7 @@ export function ClinicStarterExampleStrip({
   disabled,
   onToggleCollapsed,
   onSendExample,
+  personal = null,
 }: {
   cfg: SpaceStarterConfig;
   panelId: string;
@@ -94,6 +96,7 @@ export function ClinicStarterExampleStrip({
   disabled?: boolean;
   onToggleCollapsed: (next: boolean) => void;
   onSendExample: (text: string) => void;
+  personal?: PersonalStarterItem[] | null;
 }) {
   return (
     <StarterExampleStrip
@@ -104,6 +107,7 @@ export function ClinicStarterExampleStrip({
       onToggleCollapsed={onToggleCollapsed}
       onSendExample={onSendExample}
       i18nNamespace="clinic"
+      personal={personal}
     />
   );
 }

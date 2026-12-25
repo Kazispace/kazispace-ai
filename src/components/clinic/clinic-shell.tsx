@@ -107,6 +107,7 @@ import { isEnglishTutorReviseAction } from "@/lib/english-tutor/custom-component
 import { subscriptionHref } from "@/lib/top-level-nav";
 import { OfflineBar } from "@/components/chat/offline-bar";
 import { useOfflineQueueFlush } from "@/hooks/use-offline-queue-flush";
+import { usePersonalStarters } from "@/lib/spaces/starter-prompts/personal";
 
 interface ClinicShellProps {
   locale: string;
@@ -495,10 +496,19 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
   );
   const hasClinicUserMessage = clinicMessages.some((m) => m.role === "user");
   const clinicStarter = useClinicStarterPromptsController(hasClinicUserMessage);
+  // KAZI-1774: this user's examples for the main chat (signed in only; static until / unless in time).
+  const clinicPersonal = usePersonalStarters(
+    null,
+    locale,
+    !isAgentMode && isLoggedIn && clinicStarter != null
+  );
+  const clinicPersonalItems =
+    clinicPersonal.status === "settled" ? clinicPersonal.items : null;
   const showClinicStarter =
     !isAgentMode &&
     Boolean(clinicStarter?.hydrated) &&
     clinicStarter != null &&
+    clinicPersonal.status === "settled" &&
     !shouldHideClinicStarterForNextActions(latestClinicNextActions);
   const clinicInputDisabled =
     isSending || isSwitching || isSwitchingSession || historyReadOnly;
@@ -1528,6 +1538,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
                 disabled={clinicInputDisabled}
                 onToggleCollapsed={clinicStarter.setExamplesCollapsed}
                 onSendExample={(text) => void handleSend(text)}
+                personal={clinicPersonalItems}
               />
             ) : null}
             <VoiceEnabledChatInput
@@ -1538,6 +1549,7 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
               keepDraft
               disabled={clinicInputDisabled}
               placeholder={inputPlaceholder}
+              suggestion={showClinicStarter ? clinicPersonalItems?.[0]?.text ?? null : null}
               showAttachButton
               showAgentButton={isLoggedIn}
               onOpenAgents={() => setSwitcherOpen(true)}

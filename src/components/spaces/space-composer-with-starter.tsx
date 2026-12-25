@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { VoiceEnabledChatInput } from '@/components/chat/voice-enabled-chat-input';
 import {
@@ -10,6 +10,7 @@ import {
 } from '@/components/spaces/starter-prompts-bar';
 import type { SpaceSendResult } from '@/hooks/use-space-turn';
 import { ENGLISH_SPACE_TEMPLATE_ID } from '@/lib/spaces/routes';
+import { usePersonalStarters } from '@/lib/spaces/starter-prompts/personal';
 import type { SpaceDetail } from '@/types/spaces';
 
 export interface SpaceComposerWithStarterProps {
@@ -45,13 +46,19 @@ export function SpaceComposerWithStarter({
     space.template_id,
     hasUserMessage
   );
+  // KAZI-1774: this user's examples for this space (static ones until / unless they arrive in time).
+  const locale = useLocale();
+  const personal = usePersonalStarters(space.id, locale, starter != null);
+  const personalItems = personal.status === 'settled' ? personal.items : null;
+  const showStrip = Boolean(starter?.hydrated) && personal.status === 'settled';
 
   return (
     <div className="bg-gray-bg px-4 pb-3 pt-2">
       <div className="mx-auto flex w-full max-w-content flex-col gap-2">
-        {starter?.hydrated ? (
+        {starter && showStrip ? (
           <StarterExampleStrip
             cfg={starter.cfg}
+            personal={personalItems}
             panelId={starter.panelId}
             collapsed={starter.examplesCollapsed}
             disabled={inputDisabled}
@@ -72,6 +79,7 @@ export function SpaceComposerWithStarter({
           }
           disabled={inputDisabled}
           placeholder={muted ? t('composerMuted') : t('composerPlaceholder')}
+          suggestion={!muted && showStrip ? personalItems?.[0]?.text ?? null : null}
           showAttachButton
           variant="card"
           toolbar={
