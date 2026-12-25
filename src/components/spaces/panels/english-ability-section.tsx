@@ -21,7 +21,9 @@ import {
   PASSPORT_ROW_LABEL,
   PASSPORT_SECTION_HEADING,
   masteryTone,
+  objectiveCell,
   objectiveCount,
+  objectiveProgress,
   passportDisplay,
   passportLevel,
   type PassportLevel,
@@ -41,6 +43,7 @@ import type {
   EnglishPassportChange,
   EnglishPassportObjectiveCell,
   EnglishPassportObjectiveSkill,
+  EnglishPassportProgress,
   EnglishPassportSkill,
 } from '@/types/english-ability';
 
@@ -129,7 +132,11 @@ function AbilityBody({
   const display = compact ? passportDisplay(ability) : '0.18';
   const trend = display === '0.18' ? null : (ability.passport_trend ?? null);
   const change = display === '0.21' ? (trend?.change ?? null) : null;
-  const objective = display === '0.18' ? null : (ability.objective ?? {});
+  // Exam 0.26: grammar and vocabulary have a score only from 30 questions; until then, their progress.
+  const objective =
+    display === '0.18'
+      ? null
+      : { grammar: objectiveCell(ability, 'grammar'), vocabulary: objectiveCell(ability, 'vocabulary') };
   const overallScore = display === '0.18' ? ability.overall : (ability.passport_overall ?? null);
   const skillSeries = (skill: EnglishPassportSkill): PassportSeries | null =>
     display === '0.21' && trend
@@ -137,7 +144,7 @@ function AbilityBody({
       : null;
   const hasAny =
     MODALITY_ORDER.some((m) => ability.modalities[m]) ||
-    (objective != null && OBJECTIVE_ORDER.some((s) => objective[s]));
+    (objective != null && OBJECTIVE_ORDER.some((s) => objective[s] || (objectiveProgress(ability, s)?.done ?? 0) > 0));
   // Exam 0.25 "Level" (D80): wherever a level is shown, say it is an estimate.
   const showsLevel =
     compact &&
@@ -207,7 +214,8 @@ function AbilityBody({
             <ObjectiveRow
               key={s}
               id={s}
-              cell={objective[s] ?? null}
+              cell={objective[s]}
+              progress={objective[s] ? null : objectiveProgress(ability, s)}
               level={passportLevel(ability, s, objective[s]?.score)}
               change={change?.[s] ?? null}
               series={skillSeries(s)}
@@ -540,18 +548,21 @@ function Sparkline({ modality, label }: { modality: EnglishAbilityModality; labe
 
 /**
  * KAZI-1755 (Exam 0.19 "Grammar and vocabulary") — score with `objective.practised` (floor of `evidence_weight`,
- * ⛔ never `evidence_n`; at most 29 with `medium`), plus `objective.reference` with `medium`; `null` ⇒ a dash and
- * `objective.empty`. No latest-attempt score and no dimensions.
+ * ⛔ never `evidence_n`). KAZI-1779 (Exam 0.26): before 30 questions, `objective.placing` and `objective.progress`
+ * with no score, level, change or sparkline; no progress sent ⇒ a dash and `objective.empty`. No latest-attempt
+ * score and no dimensions.
  */
 function ObjectiveRow({
   id,
   cell,
+  progress,
   level,
   change,
   series,
 }: {
   id: EnglishPassportObjectiveSkill;
   cell: EnglishPassportObjectiveCell | null;
+  progress: EnglishPassportProgress | null;
   level: PassportLevel | null;
   change: EnglishPassportChange | null;
   series: PassportSeries | null;
@@ -570,6 +581,10 @@ function ObjectiveRow({
             </span>
             <ChangeBadge change={change} testId={`ability-change-${id}`} />
           </span>
+        ) : progress ? (
+          <span data-testid={`ability-placing-${id}`} className="text-xs text-workspace-secondary">
+            {t('objective.placing')}
+          </span>
         ) : (
           <span className="text-sm text-gray-400">—</span>
         )}
@@ -577,17 +592,20 @@ function ObjectiveRow({
       {cell ? (
         <p className="text-xs text-gray-500" data-testid={`ability-objective-${id}`}>
           {t('objective.practised', { count: objectiveCount(cell) })}
-          {cell.confidence === 'medium' ? ` · ${t('objective.reference')}` : ''}
+        </p>
+      ) : progress ? (
+        <p className="text-xs tabular-nums text-gray-500" data-testid={`ability-progress-${id}`}>
+          {t('objective.progress', { done: progress.done, needed: progress.needed })}
         </p>
       ) : (
         <p className="text-xs text-gray-500">{t('objective.empty')}</p>
       )}
-      {series ? (
+      {cell && series ? (
         <PassportSparkline
           series={series}
           skill={id}
           name={name}
-          score={cell ? formatAbilityScore(cell.score) : '—'}
+          score={formatAbilityScore(cell.score)}
           change={change}
         />
       ) : null}

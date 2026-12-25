@@ -417,7 +417,11 @@ export interface PatchMeBody {
   /** KAZI-1436: the browser's IANA zone, sent with the birth year-month (§5.1.1 ⑧). */
   time_zone?: string;
   /** KAZI-1691: merged server-side; needs `preferences_updated_at` (409 PREFERENCES_CONFLICT when stale). */
-  preferences?: { search?: { deep?: boolean; answer_language?: 'en' | 'zh' } };
+  preferences?: {
+    search?: { deep?: boolean; answer_language?: 'en' | 'zh' };
+    /** KAZI-1779: the starting point picked before the first practice (kazispace-ui Exam 0.26). */
+    english?: { start_level?: 'beginner' | 'basic' | 'fluent' | 'skip' };
+  };
   preferences_updated_at?: string;
 }
 

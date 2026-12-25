@@ -85,7 +85,7 @@ function ability(extra: Partial<EnglishAbility>): EnglishAbility {
 
 const objective = {
   grammar: { score: 3.5, confidence: 'high' as const, evidence_n: 120, evidence_weight: 41.7 },
-  vocabulary: { score: 2.75, confidence: 'medium' as const, evidence_n: 77, evidence_weight: 30.0 },
+  vocabulary: { score: 2.75, confidence: 'high' as const, evidence_n: 77, evidence_weight: 33.0 },
 };
 
 function full(change: EnglishPassportTrend['change']): EnglishAbility {
@@ -254,8 +254,10 @@ describe('Overall chart (Exam 0.19)', () => {
 });
 
 describe('Grammar and vocabulary (Exam 0.19)', () => {
-  it('high: score and floor(evidence_weight) practised, never evidence_n; medium: capped at 29, plus reference', () => {
-    render(full(undefined));
+  it('high: score and floor(evidence_weight) practised, never evidence_n; medium (older server): progress, no score', () => {
+    const a = full(undefined);
+    a.objective = { ...objective, vocabulary: { ...objective.vocabulary, confidence: 'medium', evidence_weight: 30.0 } };
+    render(a);
     const grammar = q('ability-row-grammar')!.textContent!;
     expect(grammar).toContain('3.50');
     expect(grammar).toContain('41 questions practised');
@@ -263,16 +265,45 @@ describe('Grammar and vocabulary (Exam 0.19)', () => {
     expect(grammar).not.toContain('for reference only');
     expect(grammar).not.toContain('Latest attempt');
     const vocab = q('ability-row-vocabulary')!.textContent!;
-    expect(vocab).toContain('2.75');
-    expect(vocab).toContain('29 questions practised'); // 30.0 while medium ⇒ 29
+    expect(vocab).toContain('Finding your level');
+    expect(vocab).toContain('29 of 30 questions.'); // 30.0 while medium ⇒ 29
+    expect(vocab).not.toContain('2.75');
     expect(vocab).not.toContain('77');
-    expect(vocab).toContain('Few questions yet · for reference only');
+    expect(q('ability-level-vocabulary')).toBeNull();
   });
 
   it('objectiveCount floors the weight and caps medium at 29', () => {
     expect(objectiveCount({ score: 3, confidence: 'medium', evidence_n: 40, evidence_weight: 8.99 })).toBe(8);
     expect(objectiveCount({ score: 3, confidence: 'medium', evidence_n: 99, evidence_weight: 30 })).toBe(29);
     expect(objectiveCount({ score: 3, confidence: 'high', evidence_n: 99, evidence_weight: 30 })).toBe(30);
+  });
+
+  it('before 30 questions (Exam 0.26): the progress the server sends, no score, level, change or sparkline', () => {
+    const a = full({ overall: chg(0.4), vocabulary: chg(0.4) });
+    a.objective = { grammar: null, vocabulary: null };
+    a.objective_progress = { grammar: { done: 12, needed: 30 }, vocabulary: { done: 0, needed: 30 } };
+    render(a);
+    expect(q('ability-placing-grammar')?.textContent).toBe('Finding your level');
+    expect(q('ability-progress-grammar')?.textContent).toBe("12 of 30 questions. At 30 you'll see your score and level.");
+    expect(q('ability-progress-vocabulary')?.textContent).toContain('0 of 30 questions.');
+    for (const part of ['score', 'level', 'change', 'sparkline']) {
+      expect(q(`ability-${part}-vocabulary`)).toBeNull();
+    }
+  });
+
+  it('progress alone shows the rows; nothing practised at all stays on the empty line', () => {
+    const none = { grammar: { done: 0, needed: 30 }, vocabulary: { done: 0, needed: 30 } };
+    const cold = {
+      overall: null,
+      passport_overall: null,
+      modalities: {},
+      objective: { grammar: null, vocabulary: null },
+      passport_trend: { days: 15, zone: 'UTC', points: points([]), change: {} },
+    };
+    expect(render(ability({ ...cold, objective_progress: none }))).toContain('No scores yet.');
+    expect(q('ability-row-grammar')).toBeNull();
+    render(ability({ ...cold, objective_progress: { ...none, grammar: { done: 3, needed: 30 } } }));
+    expect(q('ability-progress-grammar')?.textContent).toContain('3 of 30');
   });
 
   it('null ⇒ a dash and objective.empty', () => {
