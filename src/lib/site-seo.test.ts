@@ -31,10 +31,12 @@ describe('what search engines are given', () => {
     );
   });
 
-  it('describes the product without inventing a company name', () => {
+  it('describes the product and names the company behind each site', () => {
     const data = homeStructuredData({ host: 'kazispace.cn', locale: 'zh', title: '标题', description: '简介' });
     const [org, , app] = data!['@graph'];
-    expect(org).not.toHaveProperty('legalName');
+    expect(org).toMatchObject({ '@type': 'Organization', legalName: '成都卡兹科技有限公司' });
+    const intl = homeStructuredData({ host: 'kazispace.ai', locale: 'en', title: 't', description: 'd' });
+    expect(intl!['@graph'][0]).toMatchObject({ legalName: 'Kazispace Inc.' });
     expect(app).toMatchObject({ '@type': 'WebApplication', url: 'https://www.kazispace.cn/zh', description: '简介' });
   });
 

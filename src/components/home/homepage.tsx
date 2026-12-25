@@ -351,7 +351,8 @@ export async function Homepage({
           </div>
           <div className="flex flex-col gap-1 text-xs text-workspace-secondary">
             <span>
-              {t('footer.copyright', { year: new Date().getFullYear(), company: company ?? 'KaziSpace' })}
+              {/* A name ending in "." before the sentence's own full stop: "Kazispace Inc.. All" → one stop. */}
+              {t('footer.copyright', { year: new Date().getFullYear(), company: company ?? 'KaziSpace' }).replace('..', '.')}
             </span>
             {site === 'cn' && icp && (
               <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" data-testid="home-icp">

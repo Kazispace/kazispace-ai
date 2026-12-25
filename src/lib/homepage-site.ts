@@ -44,7 +44,8 @@ export interface SiteFacts {
 
 export const SITE_FACTS: Record<HomepageSite, SiteFacts> = {
   intl: {
-    companyName: null,
+    // Family Lai, 2026-12-25.
+    companyName: 'Kazispace Inc.',
     address: null,
     email: null,
     phone: null,
@@ -58,7 +59,8 @@ export const SITE_FACTS: Record<HomepageSite, SiteFacts> = {
     miniProgramQr: null,
   },
   cn: {
-    companyName: null,
+    // Family Lai, 2026-12-25.
+    companyName: '成都卡兹科技有限公司',
     address: null,
     email: null,
     phone: null,
