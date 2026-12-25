@@ -35,6 +35,9 @@ export function HomeCtas({
   const authReady = useAuthStore((s) => s.authReady);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const signedIn = authReady && isLoggedIn;
+  // A long "Sign up" (Russian, Uzbek) leaves no room for "Log in" in a phone's top bar. The hero, right
+  // below, has both, and the sign-up screen links to signing in.
+  const longLabel = t('signUp').length > 12;
   const exam = topLevelHref(locale, 'exam');
   // After sign-in the visitor lands in Exam (Navigation 3.0, D36; ❌ former: Space).
   const login = `/${locale}/login?redirect=${encodeURIComponent(exam)}`;
@@ -66,12 +69,16 @@ export function HomeCtas({
         <>
           <Link
             href={login}
-            className={cn(SECONDARY, 'max-md:border-transparent max-md:bg-transparent max-md:px-3')}
+            className={cn(
+              SECONDARY,
+              'max-md:border-transparent max-md:bg-transparent max-md:px-3',
+              longLabel && 'max-[440px]:hidden'
+            )}
             {...(signedIn ? hiddenProps : {})}
           >
             {t('logIn')}
           </Link>
-          <Link href={signUp} className={PRIMARY} {...(signedIn ? hiddenProps : {})}>
+          <Link href={signUp} className={cn(PRIMARY, longLabel && 'max-[440px]:px-3')} {...(signedIn ? hiddenProps : {})}>
             {t('signUp')}
           </Link>
         </>

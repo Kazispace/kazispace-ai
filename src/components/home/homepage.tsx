@@ -152,7 +152,7 @@ export async function Homepage({
   return (
     <div className="min-h-screen bg-white text-workspace-text" data-testid="homepage" data-site={site}>
       <header className="sticky top-0 z-30 border-b border-workspace-border bg-white">
-        <div className="mx-auto flex max-w-[1120px] items-center gap-6 px-4 py-2 md:py-3">
+        <div className="mx-auto flex max-w-[1120px] items-center gap-3 px-4 py-2 md:gap-6 md:py-3">
           {/* The horizontal logo, light-background variant (kazispace-ui D10, Assets — Logo). */}
           <Link href={`/${locale}`} className="shrink-0" data-testid="home-logo">
             {/* A plain <img>, as the app's other brand images: served straight from /public, so it
