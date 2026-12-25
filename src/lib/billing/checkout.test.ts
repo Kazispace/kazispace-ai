@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   completableKinds,
+  completesMethod,
   deviceKind,
   formatCountdown,
   isFinal,
@@ -133,6 +134,29 @@ describe('KAZI-1650 which methods this device offers', () => {
     // KAZI-1756: a desktop browser also completes `redirect` (Alipay's desktop-website payment); a phone still gets neither.
     expect(completableKinds('desktop')).toEqual(['native_qr', 'redirect']);
     expect(completableKinds('mobile')).toEqual([]);
+  });
+
+  it('KAZI-1776: Stripe (`redirect`) completes on a phone browser too; Alipay (`redirect`) stays on the desktop', () => {
+    const stripe = { provider_id: 'stripe', kind: 'redirect', currency: 'USD' } as (typeof providers)[number];
+    const alipay = { provider_id: 'alipay', kind: 'redirect', currency: 'CNY' } as (typeof providers)[number];
+    expect(offeredMethods([stripe], 'desktop').map((p) => p.provider_id)).toEqual(['stripe']);
+    expect(offeredMethods([stripe], 'mobile').map((p) => p.provider_id)).toEqual(['stripe']);
+    expect(offeredMethods([stripe], 'wechat')).toEqual([]);
+    expect(offeredMethods([stripe], 'telegram')).toEqual([]);
+    expect(offeredMethods([alipay], 'desktop').map((p) => p.provider_id)).toEqual(['alipay']);
+    expect(offeredMethods([alipay], 'mobile')).toEqual([]);
+  });
+
+  it('KAZI-1776: an unknown provider keeps the stricter `kind` rule instead of being offered somewhere it may not work', () => {
+    const other = { provider_id: 'someone_new', kind: 'redirect', currency: 'USD' };
+    expect(completesMethod(other, 'desktop')).toBe(true);
+    expect(completesMethod(other, 'mobile')).toBe(false);
+    expect(completesMethod({ provider_id: 'someone_new', kind: 'jsapi' }, 'desktop')).toBe(false);
+  });
+
+  it('KAZI-1776: with Stripe offered, a phone no longer gets the "no method" line, and an iPhone Safari is `mobile`', () => {
+    expect(deviceKind(IPHONE, false)).toBe('mobile');
+    expect(completesMethod({ provider_id: 'stripe', kind: 'redirect' }, deviceKind(IPHONE, false))).toBe(true);
   });
 
   it('names the line shown in place of the button', () => {

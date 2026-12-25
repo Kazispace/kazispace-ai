@@ -152,6 +152,31 @@ describe('KAZI-1650 plan page (/subscription)', () => {
     expect(host!.textContent).toContain('2.99'); // the plans and prices still show
   });
 
+  it('KAZI-1776: on the US site a phone browser gets a Buy button for Stripe and orders it; the WeChat in-app browser does not', async () => {
+    createOrder.mockResolvedValue({ success: true, data: { order_id: 'ord_9' } });
+    plansState.value = {
+      ...plansState.value,
+      data: { ...PLANS, currency: 'USD', providers: [{ provider_id: 'stripe', currency: 'USD', kind: 'redirect' }] },
+    };
+    setUserAgent(IPHONE);
+    await render();
+    expect(host!.querySelectorAll('[data-testid="no-method-line"]')).toHaveLength(0);
+    expect(buyButtons().length).toBeGreaterThan(0);
+    await act(async () => {
+      (buyButtons()[0] as HTMLButtonElement).click();
+    });
+    expect(createOrder).toHaveBeenCalledWith('pro_beta', 'stripe');
+
+    // the WeChat in-app browser completes nothing
+    await act(async () => {
+      root!.unmount();
+    });
+    root = createRoot(host!);
+    setUserAgent('Mozilla/5.0 (Linux; Android 13) MicroMessenger/8.0.40 Mobile');
+    await render();
+    expect(buyButtons()).toHaveLength(0);
+  });
+
   it('shows no method the platform cannot complete: the Mini Program method is never offered on the web', async () => {
     plansState.value = { ...plansState.value, data: { ...PLANS, providers: [PLANS.providers[1]] } };
     await render();

@@ -1852,7 +1852,8 @@
 			"native_qr": "微信支付（扫码）",
 			"jsapi": "微信支付",
 			"redirect": "在线支付",
-			"alipay": "支付宝"
+			"alipay": "支付宝",
+			"stripe": "银行卡（支持时可用 Apple Pay / Google Pay）"
 		},
 		"useMiniProgram": "如需在手机上支付，请打开微信小程序中的 KaziSpace。",
 		"useDesktop": "如需支付，请在电脑浏览器中打开 KaziSpace。",
