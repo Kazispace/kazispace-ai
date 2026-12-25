@@ -803,6 +803,7 @@
 				"tech": "Technology"
 			},
 			"start": "Start practising",
+			"signupGift": "100 free credits when you sign up. Practise first, decide later.",
 			"hero": {
 				"eyebrow": "A1 to C2, one level at a time",
 				"title": "English progress you can see",
@@ -810,17 +811,17 @@
 				"imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
 			},
 			"exams": {
-				"title": "Studying for an exam? Practise for these"
+				"title": "Studying for an exam? Start with writing, grammar and vocabulary"
 			},
 			"levels": {
 				"title": "English deserves a level-up path too",
 				"live": {
-					"title": "Your level, live",
-					"body": "A few sets show where you are between A1 and C2. The more you practise, the surer it gets."
+					"title": "A level that follows your practice",
+					"body": "Your level takes shape as you practise. The more you practise, the surer it gets."
 				},
 				"graded": {
 					"title": "Practice at your level",
-					"body": "Too easy and you nod off; too hard and you run. Most questions fit, with a harder one now and then to test yourself."
+					"body": "Too easy and you nod off; too hard and you run. AI picks questions around your level, with a harder one now and then to test yourself."
 				},
 				"up": {
 					"title": "See yourself level up",
@@ -835,7 +836,7 @@
 				},
 				"exam": {
 					"title": "Exam practice",
-					"body": "Real question types, marked like the exam. Get the exam-day nerves out of the way here first."
+					"body": "Writing marked to the exam's criteria, grammar and vocabulary at your level. Get the exam-day nerves out of the way here first."
 				},
 				"buddy": {
 					"title": "Buddy Dialogue",
@@ -847,7 +848,7 @@
 				},
 				"listening": {
 					"title": "Easy Listening",
-					"body": "Why do bananas turn black? Learn something new and train your ear on the way."
+					"body": "Everyday conversations and handy facts. Learn something new and train your ear on the way."
 				},
 				"search": {
 					"title": "English search",
