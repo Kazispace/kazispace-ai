@@ -138,6 +138,14 @@ function AbilityBody({
   const hasAny =
     MODALITY_ORDER.some((m) => ability.modalities[m]) ||
     (objective != null && OBJECTIVE_ORDER.some((s) => objective[s]));
+  // Exam 0.25 "Level" (D80): wherever a level is shown, say it is an estimate.
+  const showsLevel =
+    compact &&
+    [
+      passportLevel(ability, 'overall', overallScore),
+      ...MODALITY_ORDER.map((m) => passportLevel(ability, m, ability.modalities[m]?.current)),
+      ...(objective ? OBJECTIVE_ORDER.map((s) => passportLevel(ability, s, objective[s]?.score)) : []),
+    ].some((level) => level !== null);
   // KAZI-1083: mastery comes from practice evidence, not scores — a grammar-only learner has
   // weak tags and no score yet, so the block shows in the score cold start too.
   const weak = <WeakTags weak={ability.weak_tags} spaceId={spaceId} compact={compact} />;
@@ -170,6 +178,11 @@ function AbilityBody({
           <ChangeBadge change={change?.overall ?? null} testId="ability-change-overall" prominent />
         </span>
       </div>
+      {showsLevel ? (
+        <p data-testid="ability-level-note" className="text-xs text-workspace-secondary">
+          {t('levelNote')}
+        </p>
+      ) : null}
       {trend ? (
         <OverallChart
           trend={trend}
