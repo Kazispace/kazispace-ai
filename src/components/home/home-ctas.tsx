@@ -90,6 +90,16 @@ export function HomeCtas({
       data-testid={`home-cta-${placement}`}
     >
       {signedOut}
+      {/* What a new account gets (Homepage 0.9.2): nothing to a visitor who already has one. */}
+      {site === 'cn' && placement === 'hero' && (
+        <p
+          className={cn('row-start-2 mt-3 text-sm text-workspace-secondary', signedIn && 'invisible')}
+          aria-hidden={signedIn || undefined}
+          data-testid="home-signup-gift"
+        >
+          {t('china.signupGift')}
+        </p>
+      )}
       {signedIn && (
         <div className="col-start-1 row-start-1 flex items-center">
           <Link href={exam} className={PRIMARY}>

@@ -14,6 +14,7 @@ export interface SamplePassportText {
   sample: string;
   overall: string;
   level: (level: string) => string;
+  levelNote: string;
   skill: (id: string) => string;
 }
 
@@ -45,6 +46,7 @@ export function SamplePassport({ text }: { text: SamplePassportText }) {
           </span>
         </span>
       </div>
+      <p className="text-xs text-workspace-secondary">{text.levelNote}</p>
       <svg viewBox="0 0 304 96" className="h-auto w-full text-primary" aria-hidden>
         {[0, 3, 6].map((tick) => {
           const y = 90 - (tick / PASSPORT_SCALE_MAX) * 84;
