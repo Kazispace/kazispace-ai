@@ -218,7 +218,9 @@ export function deviceKind(userAgent: string, isTelegramMiniApp: boolean): Devic
 
 /**
  * The `kind`s of payment method this device completes. Only desktop Web pays in this version: `native_qr` (a QR
- * scanned on another device) and `redirect` (Alipay's desktop-website payment, KAZI-1756). A phone gets neither.
+ * scanned on another device) and `redirect` (Alipay's desktop-website payment, KAZI-1756). A phone gets neither by
+ * this `kind` rule, which is only the fallback: a provider's own row in `COMPLETES_ON` decides first (Stripe's
+ * `redirect` completes on a phone), see `completesMethod`.
  */
 export function completableKinds(device: DeviceKind): string[] {
   return device === 'desktop' ? ['native_qr', 'redirect'] : [];
