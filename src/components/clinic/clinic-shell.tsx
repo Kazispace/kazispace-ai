@@ -1549,7 +1549,12 @@ export function ClinicShell({ locale, active = true }: ClinicShellProps) {
               keepDraft
               disabled={clinicInputDisabled}
               placeholder={inputPlaceholder}
-              suggestion={showClinicStarter ? clinicPersonalItems?.[0]?.text ?? null : null}
+              suggestion={
+                // A read-only / busy main chat suggests nothing (#417 review 🟢).
+                showClinicStarter && !clinicInputDisabled
+                  ? clinicPersonalItems?.[0]?.text ?? null
+                  : null
+              }
               showAttachButton
               showAgentButton={isLoggedIn}
               onOpenAgents={() => setSwitcherOpen(true)}
