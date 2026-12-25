@@ -147,8 +147,6 @@ describe('KAZI-1691 search prefs', () => {
 
     const mount = () => act(() => root.render(<SearchPrefsToggles />));
     const deep = () => host.querySelector('[data-testid="search-deep-toggle"]') as HTMLButtonElement;
-    const lang = (c: 'en' | 'zh') =>
-      host.querySelector(`[data-testid="search-lang-${c}"]`) as HTMLButtonElement;
 
     it('is hidden when logged out', () => {
       useAuthStore.setState({ isLoggedIn: false, user: null });
@@ -156,11 +154,16 @@ describe('KAZI-1691 search prefs', () => {
       expect(host.querySelector('[data-testid="search-prefs-toggles"]')).toBeNull();
     });
 
-    it('defaults to Deep on and EN', () => {
+    it('defaults to Deep on', () => {
       mount();
       expect(deep().getAttribute('aria-checked')).toBe('true');
-      expect(lang('en').getAttribute('aria-checked')).toBe('true');
-      expect(lang('zh').getAttribute('aria-checked')).toBe('false');
+    });
+
+    // KAZI-1772: the answer language moved to the top of the latest look-up reply (answer-language-choice.tsx).
+    it('no longer has an answer-language switch', () => {
+      mount();
+      expect(host.querySelector('[role="radiogroup"]')).toBeNull();
+      expect(host.querySelectorAll('button')).toHaveLength(1);
     });
 
     it('turning Deep off saves deep=false', async () => {
@@ -194,18 +197,6 @@ describe('KAZI-1691 search prefs', () => {
       mount();
       expect(deep().getAttribute('aria-label')).toBe('deepSearch');
       expect(deep().querySelector('span')?.className).toContain('hidden sm:inline');
-    });
-
-    it('中 forces Chinese answers', async () => {
-      patchMe.mockResolvedValue({
-        success: true,
-        data: { ...USER, searchPrefs: { deep: true, answerLanguage: 'zh' } },
-      });
-      mount();
-      act(() => lang('zh').click());
-      await flush();
-      expect(patchMe.mock.calls[0][0].preferences).toEqual({ search: { answer_language: 'zh' } });
-      expect(lang('zh').getAttribute('aria-checked')).toBe('true');
     });
 
     it('a failed save puts the control back and says so', async () => {

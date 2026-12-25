@@ -234,9 +234,12 @@
 		"deepSearch": "Глубокий поиск",
 		"deepSearchOnHint": "Вкл.: поиск копает глубже и отвечает отчётом с источниками.",
 		"deepSearchOffHint": "Выкл.: поиск отвечает кратко. Напишите «deep research …», чтобы всё же искать глубоко.",
-		"answerLanguage": "Язык ответа",
-		"answerLanguageEnHint": "Ответы на английском, по вашему уровню.",
-		"answerLanguageZhHint": "Ответы на китайском.",
+		"answerLanguage": {
+			"label": "Язык ответа",
+			"en": "English",
+			"zh": "中文",
+			"failed": "Не удалось изменить язык ответа. Попробуйте ещё раз."
+		},
 		"searchPrefsSaveFailed": "Не удалось сохранить настройку поиска. Попробуйте ещё раз.",
 		"title": "{name} · AI-партнёр для изучения английского",
 		"backToClinic": "← Назад к Serík",

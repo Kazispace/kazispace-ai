@@ -3,6 +3,7 @@
 import { memo, useCallback, useMemo } from 'react';
 
 import { HistoryStubPlaceholder } from '@/components/chat/history-stub-placeholder';
+import { answerLanguageSender } from '@/components/clinic/answer-language-choice';
 import { MessageBubble } from '@/components/clinic/message-bubble';
 import { isHistoryStub } from '@/lib/chat/history-window';
 import {
@@ -126,6 +127,12 @@ function ClinicMessageRowImpl({
     }
   }, [message.id, message.spaceNudge, onSpaceNudgeDismiss]);
 
+  // KAZI-1772: the answer-language choice, latest look-up reply only (not in a Hub agent's thread).
+  const handleAnswerLanguage = useMemo(
+    () => (isAgentMode ? undefined : answerLanguageSender(message, turn.latestTurn, onNextAction)),
+    [isAgentMode, message, turn.latestTurn, onNextAction]
+  );
+
   if (isHistoryStub(message)) {
     return (
       <HistoryStubPlaceholder
@@ -197,6 +204,7 @@ function ClinicMessageRowImpl({
       onExamSelect={onExamSelect}
       onEtFormSubmit={onEtFormSubmit}
       etFormActive={turn.latestTurn === true}
+      onAnswerLanguage={handleAnswerLanguage}
       etFormPrefill={turn.etFormPrefill}
       actionsDisabled={actionsDisabled}
     />

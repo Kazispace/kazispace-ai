@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AlertCircle, Bot, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AGENT_NAME } from "@/lib/constants";
+import { AnswerLanguageChoice } from "./answer-language-choice";
 import { CitationList } from "./citation-list";
 import { MessageEnrichmentActions } from "./message-enrichment-actions";
 import { englishOnlyNextActions, isRetiredIntent } from "@/lib/english-only";
@@ -88,6 +89,12 @@ interface MessageBubbleProps {
   etFormPrefill?: string;
   referralDisabled?: boolean;
   actionsDisabled?: boolean;
+  /**
+   * KAZI-1772: sends the answer-language sentence as the user. Rows pass it only on the latest turn, and only when
+   * that turn is a look-up reply (`answerLanguageSender`); the choice shows when it is set (kazispace-ui Chat reply
+   * 0.1.11).
+   */
+  onAnswerLanguage?: (sentence: string) => void;
 }
 
 export function MessageBubble({
@@ -130,6 +137,7 @@ export function MessageBubble({
   etFormPrefill,
   referralDisabled,
   actionsDisabled,
+  onAnswerLanguage,
 }: MessageBubbleProps) {
   const t = useTranslations("chat");
   const tForm = useTranslations("english.form");
@@ -192,6 +200,9 @@ export function MessageBubble({
     !intent!.startsWith("REFERRAL_") &&
     !isRetiredIntent(intent) &&
     !intentCoveredByCapabilityChip;
+  // Shown (disabled) while the text is still being revealed, so it does not push the text down when the reveal ends
+  // (Chat reply 0.1.11: "While a reply is being made … the options cannot be tapped"; wechat#70 review P3).
+  const showAnswerLanguage = !isUser && Boolean(onAnswerLanguage) && Boolean(content?.trim());
   const markdownContent =
     showCitations && content
       ? stripMarkdownSourcesSection(content)
@@ -292,15 +303,11 @@ export function MessageBubble({
                     : "bg-clinic-bubble text-gray-800 border border-gray-200/80"
               )}
             >
-              {renderAssistantContent()}
-              {showCitations && citations ? (
-                <CitationList
-                  items={citations}
-                  className={
-                    isWebSearchShortAnswer ? "max-h-40 [&_ul]:max-h-32" : undefined
-                  }
-                />
+              {showAnswerLanguage && onAnswerLanguage ? (
+                <AnswerLanguageChoice disabled={actionsDisabled || !showEnrichment} onChoose={onAnswerLanguage} />
               ) : null}
+              {renderAssistantContent()}
+              {showCitations && citations ? <CitationList items={citations} /> : null}
               {showEnglishTutorBlocks ? (
                 <EnglishTutorEnvelopeBlocks
                   components={customComponents ?? []}

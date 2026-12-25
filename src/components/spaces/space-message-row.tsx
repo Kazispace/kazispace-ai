@@ -1,8 +1,9 @@
 'use client';
 
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import { HistoryStubPlaceholder } from '@/components/chat/history-stub-placeholder';
+import { answerLanguageSender } from '@/components/clinic/answer-language-choice';
 import { MessageBubble } from '@/components/clinic/message-bubble';
 import { isHistoryStub } from '@/lib/chat/history-window';
 import type { TurnContext } from '@/lib/chat/turn-context';
@@ -58,6 +59,12 @@ function SpaceMessageRowImpl({
     onRetryById(message.id);
   }, [message.id, onRetryById]);
 
+  // KAZI-1772: the answer-language choice, latest look-up reply only.
+  const handleAnswerLanguage = useMemo(
+    () => answerLanguageSender(message, turn.latestTurn, onNextAction),
+    [message, turn.latestTurn, onNextAction]
+  );
+
   if (isHistoryStub(message)) {
     return <HistoryStubPlaceholder id={message.id} role={message.role} />;
   }
@@ -86,6 +93,7 @@ function SpaceMessageRowImpl({
       onExamSelect={onExamSelect}
       onEtFormSubmit={onEtFormSubmit}
       etFormActive={turn.latestTurn === true}
+      onAnswerLanguage={handleAnswerLanguage}
       etFormPrefill={turn.etFormPrefill}
       actionsDisabled={actionsDisabled}
       onRetry={

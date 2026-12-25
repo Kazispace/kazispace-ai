@@ -473,9 +473,12 @@
 		"deepSearch": "Deep Search",
 		"deepSearchOnHint": "On: searches dig deeper and answer with a sourced report.",
 		"deepSearchOffHint": "Off: searches answer short. Say “deep research …” to go deep anyway.",
-		"answerLanguage": "Answer language",
-		"answerLanguageEnHint": "Answers in English, pitched at your English level.",
-		"answerLanguageZhHint": "Answers in Chinese.",
+		"answerLanguage": {
+			"label": "Answer language",
+			"en": "English",
+			"zh": "中文",
+			"failed": "Couldn't change the answer language. Try again."
+		},
 		"searchPrefsSaveFailed": "Couldn’t save your search setting. Please try again.",
 		"title": "{name} · AI partner for learning English",
 		"backToClinic": "← Back to Serík",
