@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Homepage } from '@/components/home/homepage';
 import { CHINA_HERO_PHOTO, HOME_COVERS, siteForRequest } from '@/lib/homepage-site';
-import { homeMetaKeys, homeStructuredData, jsonForScript, languageAlternates, siteOrigin } from '@/lib/site-seo';
+import { homeMetaKeys, homeStructuredData, jsonForScript, languageAlternates, searchLocale, siteOrigin } from '@/lib/site-seo';
 
 /**
  * Rendered per request: which site this is (and whether its homepage is live) comes from
@@ -34,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: LocaleHomeProps
     description,
     alternates: origin
       ? {
-          canonical: `${origin}/${params.locale}`,
+          canonical: `${origin}/${searchLocale(site, params.locale)}`,
           languages: languageAlternates(origin, site),
         }
       : undefined,
