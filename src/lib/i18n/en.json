@@ -904,7 +904,9 @@
 			"objective": {
 				"practised": "{count, plural, one {# question practised} other {# questions practised}}",
 				"reference": "Few questions yet · for reference only",
-				"empty": "Answer a few more questions to see this score."
+				"empty": "Answer a few more questions to see this score.",
+				"placing": "Finding your level",
+				"progress": "{done} of {needed} questions. At {needed} you'll see your score and level."
 			},
 			"change": {
 				"since": "since {date}",
@@ -1643,6 +1645,18 @@
 				"writing": "Writing",
 				"speaking": "Speaking"
 			}
+		},
+		"startLevel": {
+			"title": "How is your English now?",
+			"hint": "This picks your first questions. After that, your level follows your practice.",
+			"beginner": "Just starting",
+			"beginnerHint": "I know some words and simple sentences",
+			"basic": "I can get by",
+			"basicHint": "I can say simple everyday things, but I get stuck in a longer chat",
+			"fluent": "Fairly fluent",
+			"fluentHint": "I can read articles and hold a conversation",
+			"skip": "Skip",
+			"failed": "That didn't save. Please try again."
 		},
 		"passport": {
 			"empty": "No passport level yet. Practise once and it starts here.",

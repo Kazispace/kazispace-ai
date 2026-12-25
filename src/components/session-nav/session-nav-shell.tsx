@@ -64,6 +64,12 @@ const ExamPassportPanel = dynamic(
   { ssr: false, loading: () => null }
 );
 
+// KAZI-1779: its own chunk too (it reads the English ability), only on an Exam conversation when signed in.
+const StartLevelCard = dynamic(() => import('@/components/exam/start-level-card').then((m) => m.StartLevelCard), {
+  ssr: false,
+  loading: () => null,
+});
+
 interface SessionNavShellProps {
   locale: string;
   children: React.ReactNode;
@@ -603,6 +609,8 @@ export function WorkspaceCenterColumn({
               It never carries another role and is never hidden, so Exam mode keeps a main landmark too: the
               Chat and Form tab panels (KAZI-1493, KAZI-1510) sit inside it, with their ids, roles and labels unchanged. */}
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {/* KAZI-1779 (Exam 0.26 "Starting point"): above Chat and Level Sprint, not in Passport mode. */}
+            {examMode && isLoggedIn ? <StartLevelCard shown={examMode !== 'passport'} /> : null}
             <div
               id={examMode ? examPanelId('chat') : undefined}
               role={examMode ? 'tabpanel' : undefined}

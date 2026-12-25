@@ -810,7 +810,9 @@
 			"objective": {
 				"practised": "{count, plural, other {已做 # 道}}",
 				"reference": "练习较少，仅供参考",
-				"empty": "多做几道题就能看到这项分数。"
+				"empty": "多做几道题就能看到这项分数。",
+				"placing": "定级中",
+				"progress": "已练 {done} / {needed} 题，练满就能看到分数和级别。"
 			},
 			"change": {
 				"since": "自 {date} 以来",
@@ -1549,6 +1551,18 @@
 				"writing": "写作",
 				"speaking": "口语"
 			}
+		},
+		"startLevel": {
+			"title": "你的英语现在怎么样？",
+			"hint": "我们按这个挑第一组题，之后级别跟着你的练习走。",
+			"beginner": "刚起步",
+			"beginnerHint": "认识一些单词和简单句子",
+			"basic": "能简单交流",
+			"basicHint": "能说简单的日常句子，多聊几句就卡住",
+			"fluent": "比较熟练",
+			"fluentHint": "能读文章，也能和人聊起来",
+			"skip": "跳过",
+			"failed": "没有保存成功，请再试一次。"
 		},
 		"passport": {
 			"empty": "还没有护照等级，练一次就会记录在这里。",

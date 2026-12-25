@@ -275,6 +275,34 @@ describe('Grammar and vocabulary (Exam 0.19)', () => {
     expect(objectiveCount({ score: 3, confidence: 'high', evidence_n: 99, evidence_weight: 30 })).toBe(30);
   });
 
+  it('before 10 questions (Exam 0.26): the progress the server sends, no score, level, change or sparkline', () => {
+    const a = full({ overall: chg(0.4), vocabulary: chg(0.4) });
+    a.objective = { grammar: null, vocabulary: null };
+    a.objective_progress = { grammar: { done: 6, needed: 10 }, vocabulary: { done: 0, needed: 10 } };
+    render(a);
+    expect(q('ability-placing-grammar')?.textContent).toBe('Finding your level');
+    expect(q('ability-progress-grammar')?.textContent).toBe("6 of 10 questions. At 10 you'll see your score and level.");
+    expect(q('ability-progress-vocabulary')?.textContent).toContain('0 of 10 questions.');
+    for (const part of ['score', 'level', 'change', 'sparkline']) {
+      expect(q(`ability-${part}-vocabulary`)).toBeNull();
+    }
+  });
+
+  it('progress alone shows the rows; nothing practised at all stays on the empty line', () => {
+    const none = { grammar: { done: 0, needed: 10 }, vocabulary: { done: 0, needed: 10 } };
+    const cold = {
+      overall: null,
+      passport_overall: null,
+      modalities: {},
+      objective: { grammar: null, vocabulary: null },
+      passport_trend: { days: 15, zone: 'UTC', points: points([]), change: {} },
+    };
+    expect(render(ability({ ...cold, objective_progress: none }))).toContain('No scores yet.');
+    expect(q('ability-row-grammar')).toBeNull();
+    render(ability({ ...cold, objective_progress: { ...none, grammar: { done: 3, needed: 10 } } }));
+    expect(q('ability-progress-grammar')?.textContent).toContain('3 of 10');
+  });
+
   it('null ⇒ a dash and objective.empty', () => {
     render(ability({ ...full(undefined), objective: { grammar: null, vocabulary: null } }));
     const grammar = q('ability-row-grammar')!.textContent!;

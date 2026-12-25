@@ -5,6 +5,8 @@
 import type {
   EnglishAbility,
   EnglishPassportObjectiveCell,
+  EnglishPassportObjectiveSkill,
+  EnglishPassportProgress,
   EnglishPassportSkill,
   EnglishPassportTrend,
 } from '@/types/english-ability';
@@ -36,6 +38,19 @@ export function objectiveCount(cell: EnglishPassportObjectiveCell): number {
   const w = typeof cell.evidence_weight === 'number' && Number.isFinite(cell.evidence_weight) ? cell.evidence_weight : 0;
   const n = Math.max(0, Math.floor(w));
   return cell.confidence === 'medium' ? Math.min(n, MEDIUM_COUNT_CAP) : n;
+}
+
+/**
+ * Exam 0.26 "Grammar and vocabulary": practice towards the score while there is none. Null when there is a score, or
+ * when the server sends no progress (before KAZI-1779).
+ */
+export function objectiveProgress(
+  ability: Pick<EnglishAbility, 'objective' | 'objective_progress'>,
+  skill: EnglishPassportObjectiveSkill
+): EnglishPassportProgress | null {
+  if (ability.objective?.[skill]) return null;
+  const sent = ability.objective_progress?.[skill];
+  return sent && Number.isFinite(sent.done) && Number.isFinite(sent.needed) ? sent : null;
 }
 
 export interface SeriesPoint {

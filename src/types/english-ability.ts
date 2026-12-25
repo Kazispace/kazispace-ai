@@ -79,12 +79,23 @@ export interface EnglishAbility {
    */
   passport_levels?: Partial<Record<'overall' | EnglishPassportSkill, string | null>> | null;
   passport_trend?: EnglishPassportTrend | null;
+  /** KAZI-1779 (Exam 0.26): practice towards each score, whole questions; `null` / missing as above. */
+  objective_progress?: Partial<Record<EnglishPassportObjectiveSkill, EnglishPassportProgress | null>> | null;
+  /** KAZI-1779 (Exam 0.26 "Starting point"): `ask` = never answered and no practice yet. */
+  start_level?: { value: EnglishStartLevel | null; ask: boolean } | null;
+}
+
+export type EnglishStartLevel = 'beginner' | 'basic' | 'fluent' | 'skip';
+
+export interface EnglishPassportProgress {
+  done: number;
+  needed: number;
 }
 
 export type EnglishPassportObjectiveSkill = 'grammar' | 'vocabulary';
 export type EnglishPassportSkill = 'writing' | 'speaking' | EnglishPassportObjectiveSkill;
 
-/** One grammar or vocabulary cell; `null` = under 10 weighted questions. */
+/** One grammar or vocabulary cell; `null` = not enough practice yet (10 weighted questions). */
 export interface EnglishPassportObjectiveCell {
   score: number;
   confidence: 'high' | 'medium';
