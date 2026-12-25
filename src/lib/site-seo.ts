@@ -4,38 +4,63 @@
  */
 import type { MetadataRoute } from 'next';
 
-import { CANONICAL_HOST, SUPPORTED_LOCALES } from '@/lib/constants';
+import { CANONICAL_HOST, SUPPORTED_LOCALES, type SupportedLocale } from '@/lib/constants';
 import { SITE_FACTS, normalizeHost, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
 
+/** Each site's one address in search. */
+const CANONICAL_HOSTS: Record<HomepageSite, string> = { cn: CANONICAL_HOST, intl: 'kazispace.ai' };
+
 /**
- * The public address of the site a request is for. The China site always answers with its
- * one canonical host: the middleware that redirects the apex there does not run for
- * addresses with a dot, such as /robots.txt.
+ * The only hosts crawlers may read: each site's canonical host, and its other name. Any other
+ * host (the Netlify site's own address, a CDN origin) would be a second copy, so it stays closed.
  */
+const SEARCHABLE_HOSTS = new Set([
+  ...Object.values(CANONICAL_HOSTS),
+  'kazispace.cn', // pragma: allowlist secret
+  'www.kazispace.ai',
+]);
+
+/**
+ * The languages a site is offered in to search engines. On the China site the Russian, Kazakh
+ * and Uzbek homepages are still English text (`home.china.*`): add each one here once it is
+ * translated.
+ */
+export function searchLocalesFor(site: HomepageSite): readonly SupportedLocale[] {
+  return site === 'cn' ? ['zh', 'en'] : SUPPORTED_LOCALES;
+}
+
+/** The same page in each language, for `hreflang`. */
+export function languageAlternates(origin: string, site: HomepageSite): Record<string, string> {
+  return Object.fromEntries(searchLocalesFor(site).map((l) => [l, `${origin}/${l}`]));
+}
+
+/** The public address of the site a request is for: its canonical host, or a preview's own. */
 export function siteOrigin(host: string | null | undefined): string | null {
   const h = normalizeHost(host);
   if (!h) return null;
-  return `https://${siteForRequest(h).site === 'cn' ? CANONICAL_HOST : h}`;
+  const { site, production } = siteForRequest(h);
+  return `https://${production ? CANONICAL_HOSTS[site] : h}`;
 }
 
-/** Every crawler may read the site; preview hosts stay out of search altogether. */
+/** Every crawler may read the two public sites; every other host stays out of search. */
 export function robotsFor(host: string | null | undefined): MetadataRoute.Robots {
   const origin = siteOrigin(host);
-  if (!origin || !siteForRequest(host).production) {
+  if (!origin || !SEARCHABLE_HOSTS.has(normalizeHost(host))) {
     return { rules: { userAgent: '*', disallow: '/' } };
   }
   return { rules: { userAgent: '*', allow: '/', disallow: '/api/' }, sitemap: `${origin}/sitemap.xml` };
 }
 
 /**
- * The homepage in each language: today the only page worth finding that opens without
+ * The homepage in each language the site offers: today the only page worth finding that opens without
  * signing in. Add each new public page here.
  */
 export function sitemapFor(host: string | null | undefined): MetadataRoute.Sitemap {
   const origin = siteOrigin(host);
-  if (!origin || !siteForRequest(host).production) return [];
-  const languages = Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, `${origin}/${l}`]));
-  return SUPPORTED_LOCALES.map((l) => ({ url: `${origin}/${l}`, alternates: { languages } }));
+  if (!origin || !SEARCHABLE_HOSTS.has(normalizeHost(host))) return [];
+  const { site } = siteForRequest(host);
+  const languages = languageAlternates(origin, site);
+  return searchLocalesFor(site).map((l) => ({ url: `${origin}/${l}`, alternates: { languages } }));
 }
 
 /** Where each site's title and description are under `home`: the China site has its own (Homepage 0.9). */
@@ -54,7 +79,9 @@ export function homeStructuredData(input: {
 }) {
   const origin = siteOrigin(input.host);
   if (!origin) return null;
-  const { companyName } = SITE_FACTS[siteForRequest(input.host).site];
+  const { site } = siteForRequest(input.host);
+  const { companyName } = SITE_FACTS[site];
+  const locales = searchLocalesFor(site);
   const organization = { '@id': `${origin}/#organization` };
   return {
     '@context': 'https://schema.org',
@@ -72,7 +99,7 @@ export function homeStructuredData(input: {
         '@id': `${origin}/#website`,
         name: 'KaziSpace',
         url: origin,
-        inLanguage: [...SUPPORTED_LOCALES],
+        inLanguage: [...locales],
         publisher: organization,
       },
       {
@@ -82,7 +109,8 @@ export function homeStructuredData(input: {
         alternateName: input.title,
         description: input.description,
         url: `${origin}/${input.locale}`,
-        inLanguage: input.locale,
+        // A language the site is not translated into yet shows English.
+        inLanguage: (locales as readonly string[]).includes(input.locale) ? input.locale : 'en',
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web',
         publisher: organization,

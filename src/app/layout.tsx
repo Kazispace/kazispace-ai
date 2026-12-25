@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'KaziSpace — your AI partner for learning English',
   description:
-    'Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam.',
+    'Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English and IELTS.',
 };
 
 export default function RootLayout({
