@@ -824,7 +824,8 @@
 				"day": "{date}：{score}",
 				"noScore": "{date}：还没有分数"
 			},
-			"level": "{level} 级"
+			"level": "{level} 级",
+			"levelNote": "等级是练习估计，不是考试成绩。"
 		},
 		"envelope": {
 			"lowConfidenceBanner": "本次评分仅供参考",

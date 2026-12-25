@@ -644,7 +644,8 @@
 				"day": "{date}: {score}",
 				"noScore": "{date}: no score yet"
 			},
-			"level": "{level}"
+			"level": "{level}",
+			"levelNote": "Levels are estimates from your practice, not exam results."
 		}
 	},
 	"tma": {
