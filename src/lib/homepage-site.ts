@@ -191,8 +191,8 @@ export function pickHomeCover(random: () => number = Math.random): (typeof HOME_
 }
 
 /**
- * Homepage 0.9 (D79): the China site's hero photo, a realistic picture that replaces the drawn covers there.
- * Null until the picture is supplied; the hero then shows the A1 to C2 steps instead (`LevelSteps`).
- * To add it: put a square picture of at least 1280px in `public/home/` and name it here.
+ * Homepage 0.9 (D79), "Hero picture": the China site's hero, one realistic AI-generated photo in place of the drawn
+ * covers. The visible "AI 生成" label is part of the file, and so is the generator's AIGC metadata: keep both when
+ * the picture is resized or replaced.
  */
-export const CHINA_HERO_PHOTO: string | null = null;
+export const CHINA_HERO_PHOTO = '/home/china-hero.jpg';

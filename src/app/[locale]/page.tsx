@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: LocaleHomeProps
   const cn = siteForRequest(headers().get('host'), searchParams?.site).site === 'cn';
   const title = t(cn ? 'china.meta.title' : 'meta.title');
   const description = t(cn ? 'china.meta.description' : 'meta.description');
-  const image = cn ? (CHINA_HERO_PHOTO ?? '/brand/kazispace-logo-stacked.png') : HOME_COVERS[0];
+  const image = cn ? CHINA_HERO_PHOTO : HOME_COVERS[0];
   return {
     title,
     description,

@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 import { HomeCtas } from '@/components/home/home-ctas';
-import { LevelSteps, SamplePassport } from '@/components/home/level-visuals';
+import { SamplePassport } from '@/components/home/sample-passport';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
 import { cn } from '@/lib/utils';
@@ -206,21 +206,17 @@ export async function Homepage({
             </div>
           </div>
           <div className="flex justify-center md:w-[400px]">
-            {cover ? (
-              // KAZI-1250: one of three covers, chosen per request; the China site has one photo of its own.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={cover}
-                alt={own('hero.imageAlt')}
-                width={640}
-                height={640}
-                fetchPriority="high"
-                data-testid="home-cover"
-                className="aspect-square h-auto w-full max-w-[400px] rounded-xl object-cover"
-              />
-            ) : (
-              <LevelSteps label={t('china.hero.imageAlt')} here={t('china.hero.here')} />
-            )}
+            {/* KAZI-1250: one of three covers, chosen per request; the China site has one photo of its own. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cover}
+              alt={own('hero.imageAlt')}
+              width={640}
+              height={640}
+              fetchPriority="high"
+              data-testid="home-cover"
+              className="aspect-square h-auto w-full max-w-[400px] rounded-xl"
+            />
           </div>
         </section>
 

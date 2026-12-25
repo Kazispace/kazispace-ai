@@ -1,41 +1,4 @@
-import { PASSPORT_LEVELS, PASSPORT_SCALE_MAX, passportLevel } from '@/lib/english-tutor/passport-view';
-
-/** The step the example learner stands on. */
-const HERE = 'B1';
-const STEP_HEIGHTS = ['h-[24%]', 'h-[37%]', 'h-[50%]', 'h-[63%]', 'h-[76%]', 'h-[89%]'] as const;
-
-/**
- * Homepage 0.9, "Hero picture": six steps from A1 to C2, the China site's hero until its photo is supplied.
- * One picture for assistive technology, described by `label`.
- */
-export function LevelSteps({ label, here }: { label: string; here: string }) {
-  const at = PASSPORT_LEVELS.indexOf(HERE);
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      data-testid="home-level-steps"
-      className="flex aspect-square w-full max-w-[400px] items-end gap-2 rounded-xl bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom p-6"
-    >
-      {PASSPORT_LEVELS.map((level, i) => (
-        <div key={level} aria-hidden className={`relative flex-1 ${STEP_HEIGHTS[i]}`}>
-          {i === at ? (
-            <span className="absolute bottom-full right-0 mb-2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-workspace-text">
-              {here}
-            </span>
-          ) : null}
-          <div
-            className={`flex h-full items-start justify-center rounded-md pt-3 text-sm font-semibold ${
-              i === at ? 'bg-primary text-white' : i < at ? 'bg-white/30 text-white' : 'bg-white/10 text-radio-secondary'
-            }`}
-          >
-            {level}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+import { PASSPORT_SCALE_MAX, passportLevel } from '@/lib/english-tutor/passport-view';
 
 const SAMPLE_OVERALL = 2.86;
 const SAMPLE_SKILLS = [

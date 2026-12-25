@@ -7,6 +7,7 @@
  * (Owen, 2026-11-03); on production hosts a missing fact is left out, and only preview
  * hosts show placeholders.
  */
+import { existsSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -405,10 +406,11 @@ describe('KAZI-1250 homepage cover', () => {
     expect(out).not.toContain('chat-phone');
   });
 
-  it('the China site shows no drawn cover: its photo, or the level steps until there is one (Homepage 0.9)', async () => {
+  it('the China site shows no drawn cover but its own photo, which is in the app (Homepage 0.9)', async () => {
     const out = renderToStaticMarkup(await Homepage({ locale: 'zh', site: 'cn', production: true }));
     expect(out).not.toContain('cover-consultant');
-    expect(out).toContain(CHINA_HERO_PHOTO ? 'data-testid="home-cover"' : 'data-testid="home-level-steps"');
+    expect(out).toContain(`src="${CHINA_HERO_PHOTO}" alt="home.china.hero.imageAlt"`);
+    expect(existsSync(`public${CHINA_HERO_PHOTO}`)).toBe(true);
   });
 
   it('the China homepage copy says nothing about radio, hosts or news (D71)', async () => {
