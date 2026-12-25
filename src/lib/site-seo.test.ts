@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import en from '@/lib/i18n/en.json';
 import zh from '@/lib/i18n/zh.json';
-import { homeStructuredData, jsonForScript, robotsFor, siteOrigin, sitemapFor } from '@/lib/site-seo';
+import { homeStructuredData, jsonForScript, robotsFor, searchLocale, siteOrigin, sitemapFor } from '@/lib/site-seo';
 
 const PREVIEW = 'owen--kazispace.netlify.app';
 
@@ -46,6 +46,10 @@ describe('what search engines are given', () => {
     const [, website, app] = data!['@graph'];
     expect(website).toMatchObject({ inLanguage: ['zh', 'en'] });
     expect(app).toMatchObject({ inLanguage: 'en' });
+    // The page's canonical address follows: /ru there is a copy of /en, on kazispace.ai it is not.
+    expect(searchLocale('cn', 'ru')).toBe('en');
+    expect(searchLocale('cn', 'zh')).toBe('zh');
+    expect(searchLocale('intl', 'ru')).toBe('ru');
   });
 
   it('kazispace.ai\'s description names only the exams its page lists', () => {

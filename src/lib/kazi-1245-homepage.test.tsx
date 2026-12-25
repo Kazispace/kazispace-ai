@@ -99,7 +99,7 @@ describe('KAZI-1245 which site, and is the homepage live', () => {
     expect(factFor('cn', 'aiFilingNumber', false)).toBe('[生成式AI服务备案号]');
     expect(factFor('cn', 'aiFilingNumber', true)).toBeNull();
     expect(factFor('intl', 'address', true)).toBeNull();
-    // The company names are in (Family Lai, 2026-12-25).
+    // The company names are in (Owen, 2026-12-25).
     expect(factFor('intl', 'companyName', true)).toBe('Kazispace Inc.');
     expect(factFor('cn', 'companyName', true)).toBe('成都卡兹科技有限公司');
     expect(factFor('cn', 'icpNumber', true, FULL)).toBe('ICP1');

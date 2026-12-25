@@ -29,6 +29,11 @@ export function searchLocalesFor(site: HomepageSite): readonly SupportedLocale[]
   return site === 'cn' ? ['zh', 'en'] : SUPPORTED_LOCALES;
 }
 
+/** The language a homepage is really in: one the site is not translated into yet shows English. */
+export function searchLocale(site: HomepageSite, locale: string): string {
+  return (searchLocalesFor(site) as readonly string[]).includes(locale) ? locale : 'en';
+}
+
 /** The same page in each language, for `hreflang`. */
 export function languageAlternates(origin: string, site: HomepageSite): Record<string, string> {
   return Object.fromEntries(searchLocalesFor(site).map((l) => [l, `${origin}/${l}`]));
@@ -109,8 +114,7 @@ export function homeStructuredData(input: {
         alternateName: input.title,
         description: input.description,
         url: `${origin}/${input.locale}`,
-        // A language the site is not translated into yet shows English.
-        inLanguage: (locales as readonly string[]).includes(input.locale) ? input.locale : 'en',
+        inLanguage: searchLocale(site, input.locale),
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web',
         publisher: organization,
