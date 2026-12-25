@@ -1,6 +1,6 @@
 {
 	"login": {
-		"title": "登录",
+		"title": "欢迎回来，接着升级",
 		"phoneLabel": "手机号",
 		"phoneCountryLabel": "国家/地区区号",
 		"phoneCountry": {
@@ -13,7 +13,7 @@
 		"otpRegionHostFailed": "验证码区域主机绑定失败",
 		"sendCodeFailed": "发送验证码失败",
 		"networkError": "网络错误",
-		"invalidCode": "验证码无效",
+		"invalidCode": "验证码不对或已过期，请重新输入",
 		"sendCode": "发送验证码",
 		"sending": "发送中…",
 		"otpLabel": "验证码",
@@ -26,13 +26,13 @@
 		"reLogin": "重新登录",
 		"cancel": "取消",
 		"regionNotice": "中国大陆手机号（+86）的数据保存在中国；其他号码保存在国际集群。注册后不可更改。",
-		"signUpTitle": "注册",
+		"signUpTitle": "注册一下，看看你几级",
 		"haveAccount": "已有账号？",
 		"switchToLogIn": "登录",
-		"noAccount": "还没有账号？",
-		"switchToSignUp": "注册",
+		"noAccount": "第一次来？",
+		"switchToSignUp": "先注册",
 		"entering": "正在进入…",
-		"tagline": "你的 AI 英语学习伙伴",
+		"tagline": "看得见的英语进步",
 		"wechat": {
 			"loginWithWechat": "微信登录",
 			"scanHint": "请打开微信扫描二维码",
@@ -823,7 +823,8 @@
 				"hint": "点某一天，查看当天的分数",
 				"day": "{date}：{score}",
 				"noScore": "{date}：还没有分数"
-			}
+			},
+			"level": "{level} 级"
 		},
 		"envelope": {
 			"lowConfidenceBanner": "本次评分仅供参考",
@@ -1062,6 +1063,104 @@
 			"privacy": "隐私政策",
 			"language": "语言",
 			"copyright": "© {year} {company} 版权所有"
+		},
+		"china": {
+			"meta": {
+				"title": "KaziSpace — 看得见的英语进步",
+				"description": "AI 英语分级练习：A1 到 C2 实时定级，按级别练题、对话、听力和英文搜索，答完马上有反馈。支持剑桥英语、雅思、高考英语、四六级和考研英语。"
+			},
+			"nav": {
+				"levels": "分级",
+				"modes": "练法",
+				"progress": "进步",
+				"tech": "技术"
+			},
+			"start": "马上开练",
+			"hero": {
+				"eyebrow": "A1 到 C2，一级一级往上练",
+				"title": "看得见的英语进步",
+				"body": "打游戏都知道自己几级，学英语怎么能靠感觉？AI 帮你定级、按级出题，每天练几分钟，级别实时更新。",
+				"imageAlt": "从 A1 到 C2 逐级升高的六级台阶，B1 处标着「你在这儿」",
+				"here": "你在这儿"
+			},
+			"exams": {
+				"title": "正在备考？这些都能练"
+			},
+			"levels": {
+				"title": "学英语，也该有条升级路线",
+				"live": {
+					"title": "实时定级",
+					"body": "你在 A1 到 C2 的哪一级，练几组就有数。练得越多，定得越准。"
+				},
+				"graded": {
+					"title": "按级练习",
+					"body": "太简单会困，太难想逃。大多数题刚好合适，偶尔来道高一级的，试试身手。"
+				},
+				"up": {
+					"title": "看见升级",
+					"body": "答完就知道错在哪、怎么改。能力分跟着更新，哪项涨了、哪项拖后腿，一眼看清。"
+				}
+			},
+			"modes": {
+				"title": "六种练法，总有一种不犯困",
+				"sprint": {
+					"title": "等级速炼",
+					"body": "等杯咖啡的工夫，练完一组，离下一级近一点。"
+				},
+				"exam": {
+					"title": "实战模拟",
+					"body": "考场上的心跳加速，先在这儿体验完。"
+				},
+				"buddy": {
+					"title": "好友对话",
+					"body": "中文英文都能聊。说错了？它不笑，只帮你说得更地道。"
+				},
+				"scenes": {
+					"title": "场景对话",
+					"body": "点咖啡、住酒店、去面试。先在这儿出糗，出门就不慌。"
+				},
+				"listening": {
+					"title": "轻松听力",
+					"body": "香蕉为什么会变黑？听完长知识，顺便练了听力。"
+				},
+				"search": {
+					"title": "英文搜索",
+					"body": "想查什么照常问，答案用英文写，难度按你的级别来。看不懂？一键换中文。"
+				}
+			},
+			"progress": {
+				"title": "进步不靠感觉，打开就能看见",
+				"body": "近 15 天的能力曲线、每一项的得分、最该补的弱点，都记在你的「能力护照」里。",
+				"note": "偶尔掉一点也别慌，曲线嘛，总要有点剧情。",
+				"sample": "示例"
+			},
+			"tech": {
+				"title": "它为什么懂你几级",
+				"native": {
+					"title": "AI 原生",
+					"body": "出题、陪聊、批改，AI 全程在线，凌晨两点也不嫌你烦。"
+				},
+				"memory": {
+					"title": "类人记忆",
+					"body": "你忘了的错题，它都替你记着。"
+				},
+				"react": {
+					"title": "边执行边思考",
+					"body": "先想清楚你缺什么，再决定下一步练什么。"
+				}
+			},
+			"founder": {
+				"title": "懂英语，更懂中国学生为什么卡在这一级",
+				"body": "创始人毕业于清华大学，又到美国顶尖名校深造，太清楚中国学生学英语会卡在哪：单词背了，用不出来；题会做，话不会说。所以有了 KaziSpace：少一点死磕，多一点开口，每一步都有反馈。"
+			},
+			"platforms": {
+				"title": "哪儿顺手，就在哪儿练",
+				"webBody": "打开浏览器就能练，电脑手机都行。",
+				"miniBody": "微信里点开就练，不用再装一个 App。"
+			},
+			"closing": {
+				"title": "先看看自己几级，再心安理得地刷手机"
+			}
 		}
 	},
 	"radio": {

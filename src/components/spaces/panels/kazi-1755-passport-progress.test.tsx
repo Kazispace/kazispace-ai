@@ -19,7 +19,7 @@ import type {
   EnglishPassportTrend,
   EnglishPassportTrendPoint,
 } from '@/types/english-ability';
-import { objectiveCount, passportDisplay } from '@/lib/english-tutor/passport-view';
+import { objectiveCount, passportDisplay, passportLevel } from '@/lib/english-tutor/passport-view';
 
 import fixture from '@/lib/english-tutor/__fixtures__/kazi1067_ability_response.json';
 
@@ -186,6 +186,24 @@ describe('When the new data is missing (Exam 0.19 / 0.21)', () => {
     expect(q('ability-row-grammar')).toBeNull();
     expect(container.querySelector('[data-testid^="ability-change-"]')).toBeNull();
     expect(container.querySelector('[data-testid^="ability-sparkline-"]')).toBeNull();
+  });
+});
+
+describe('Level (Exam 0.24)', () => {
+  it('each level starts at its lower bound, on the score as shown; nothing without a score', () => {
+    const at = [0, 1.49, 1.5, 2.49, 2.5, 3.49, 3.5, 4.49, 4.5, 5.49, 5.5, 6].map((s) => passportLevel(s));
+    expect(at).toEqual(['A1', 'A1', 'A2', 'A2', 'B1', 'B1', 'B2', 'B2', 'C1', 'C1', 'C2', 'C2']);
+    expect(passportLevel(2.496)).toBe('B1'); // shown as 2.50
+    expect(passportLevel(null)).toBeNull();
+    expect(passportLevel(undefined)).toBeNull();
+  });
+
+  it('the passport shows it beside the overall and each scored skill; the English space panel does not', () => {
+    render(full(undefined));
+    expect(q('ability-level-overall')?.textContent).toBe('B2'); // 3.71
+    expect(q('ability-level-grammar')).not.toBeNull();
+    render(full(undefined), 'panel');
+    expect(container.querySelector('[data-testid^="ability-level-"]')).toBeNull();
   });
 });
 

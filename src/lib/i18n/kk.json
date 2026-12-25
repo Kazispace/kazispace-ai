@@ -643,7 +643,8 @@
 				"hint": "Tap a day to see its score",
 				"day": "{date}: {score}",
 				"noScore": "{date}: no score yet"
-			}
+			},
+			"level": "{level}"
 		}
 	},
 	"tma": {
@@ -786,6 +787,104 @@
 			"privacy": "Құпиялылық саясаты",
 			"language": "Тіл",
 			"copyright": "© {year} {company}. Барлық құқықтар қорғалған."
+		},
+		"china": {
+			"meta": {
+				"title": "KaziSpace — English progress you can see",
+				"description": "Levelled English practice with AI: your level from A1 to C2, updated as you practise, with questions, conversation, listening and English search at your level, and instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			},
+			"nav": {
+				"levels": "Levels",
+				"modes": "Ways to practise",
+				"progress": "Progress",
+				"tech": "Technology"
+			},
+			"start": "Start practising",
+			"hero": {
+				"eyebrow": "A1 to C2, one level at a time",
+				"title": "English progress you can see",
+				"body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
+				"imageAlt": "Six steps rising from A1 to C2, with \"You are here\" at B1",
+				"here": "You are here"
+			},
+			"exams": {
+				"title": "Studying for an exam? Practise for these"
+			},
+			"levels": {
+				"title": "English deserves a level-up path too",
+				"live": {
+					"title": "Your level, live",
+					"body": "A few sets show where you are between A1 and C2. The more you practise, the surer it gets."
+				},
+				"graded": {
+					"title": "Practice at your level",
+					"body": "Too easy and you nod off; too hard and you run. Most questions fit, with a harder one now and then to test yourself."
+				},
+				"up": {
+					"title": "See yourself level up",
+					"body": "See what went wrong and how to fix it as soon as you answer. Your scores update too, so you know what is rising and what is holding you back."
+				}
+			},
+			"modes": {
+				"title": "Six ways to practise, none of them sleepy",
+				"sprint": {
+					"title": "Level Sprint",
+					"body": "One set in the time it takes to get a coffee, one step closer to the next level."
+				},
+				"exam": {
+					"title": "Exam practice",
+					"body": "Get the exam-day nerves out of the way here first."
+				},
+				"buddy": {
+					"title": "Buddy Dialogue",
+					"body": "Chat in Chinese or English. Got it wrong? It won't laugh, it just helps you sound more natural."
+				},
+				"scenes": {
+					"title": "Scene dialogues",
+					"body": "Order a coffee, check in to a hotel, sit an interview. Slip up here, stay calm out there."
+				},
+				"listening": {
+					"title": "Easy Listening",
+					"body": "Why do bananas turn black? Learn something new and train your ear on the way."
+				},
+				"search": {
+					"title": "English search",
+					"body": "Ask anything as usual and get the answer in English at your level. Stuck? Switch to Chinese in one tap."
+				}
+			},
+			"progress": {
+				"title": "Don't guess your progress. Open it and look",
+				"body": "Your last 15 days, a score for every skill and the weak points to fix first, all in your Ability passport.",
+				"note": "A small dip is fine. Every good curve needs a little drama.",
+				"sample": "Example"
+			},
+			"tech": {
+				"title": "How it knows your level",
+				"native": {
+					"title": "AI native",
+					"body": "AI sets the questions, talks with you and marks your work, even at 2 a.m."
+				},
+				"memory": {
+					"title": "Human-like memory",
+					"body": "It remembers the mistakes you forgot."
+				},
+				"react": {
+					"title": "Thinks as it acts",
+					"body": "It works out what you need first, then picks what to practise next."
+				}
+			},
+			"founder": {
+				"title": "We know English, and why learners in China get stuck",
+				"body": "Our founder graduated from Tsinghua University and went on to study at a top university in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
+			},
+			"platforms": {
+				"title": "Practise wherever suits you",
+				"webBody": "Open a browser and start, on a computer or a phone.",
+				"miniBody": "Open it in WeChat and start. No extra app to install."
+			},
+			"closing": {
+				"title": "Check your level first, then scroll your phone in peace"
+			}
 		}
 	},
 	"exam": {

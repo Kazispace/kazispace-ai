@@ -189,3 +189,10 @@ export function pickHomeCover(random: () => number = Math.random): (typeof HOME_
   const i = Math.min(HOME_COVERS.length - 1, Math.floor(random() * HOME_COVERS.length));
   return HOME_COVERS[Math.max(0, i)];
 }
+
+/**
+ * Homepage 0.9 (D79): the China site's hero photo, a realistic picture that replaces the drawn covers there.
+ * Null until the picture is supplied; the hero then shows the A1 to C2 steps instead (`LevelSteps`).
+ * To add it: put a square picture of at least 1280px in `public/home/` and name it here.
+ */
+export const CHINA_HERO_PHOTO: string | null = null;
