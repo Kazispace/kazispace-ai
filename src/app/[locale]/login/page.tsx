@@ -30,6 +30,7 @@ import { syncMasterSession } from "@/lib/master-session";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
+import { useHasFinePointer } from "@/hooks/use-has-fine-pointer";
 import { LoginMethodCorner } from "@/components/auth/login-method-corner";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
 import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
@@ -83,6 +84,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const resuming = (!authReady && !resumeGraceExpired) || Boolean(isLoggedIn && user) || entering;
   // KAZI-1626: null (unknown) renders the same as false — the corner never flashes in then out.
   const wechatAvailable = useWechatLoginAvailable();
+  const hasFinePointer = useHasFinePointer();
 
   useEffect(() => {
     const timer = setTimeout(() => setResumeGraceExpired(true), AUTH_RESUME_GRACE_MS);
@@ -109,6 +111,17 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const onWechatEntryIntent = () => {
     void prewarmWechatQr();
   };
+
+  // The one way the card opens on the QR step: Back on the WeChat callback page, whose visitor
+  // was told to scan again (`wechatRetryHref`). Taken off the URL so a reload is the phone form.
+  useEffect(() => {
+    if (!wechatAvailable) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("method") !== "wechat") return;
+    url.searchParams.delete("method");
+    window.history.replaceState(window.history.state, "", url.toString());
+    setStep((current) => (current === "phone" ? "wechat" : current));
+  }, [wechatAvailable]);
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
@@ -271,13 +284,14 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   return (
     // KAZI-675: dead-centering (`items-center`) left ~250px of empty space
     // above and below the card on a typical mobile viewport height. Anchor
-    // near the top on small screens instead; revert to centered from `sm:`
-    // up, where a shorter/wider viewport doesn't exaggerate the gap.
+    // near the top instead. At every width (kazispace-ui Sign-in 0.14): the QR step is
+    // taller than the phone form, so a centered card would move its corner away from
+    // the pointer that just clicked it.
     // KAZI-1562 (kazispace-ui Homepage 0.5, "Sign-in screen"): Radio's dark background (D48), and
     // from 1024px a left half that says what KaziSpace is before the form asks for anything.
     <div className="min-h-screen bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom lg:grid lg:grid-cols-2">
       <LoginIntro />
-      <div className="flex min-h-screen items-start justify-center p-4 pt-12 sm:items-center sm:pt-4">
+      <div className="flex min-h-screen items-start justify-center p-4 pt-12 sm:pt-[12vh]">
       <Card className="relative w-full max-w-md bg-white/95 backdrop-blur">
         <CardHeader className="text-center pb-2">
           {/* Brand logo, stacked variant for the light card (kazispace-ui decisions D10). */}
@@ -379,9 +393,9 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
           )}
         </CardContent>
         {/* The phone form is always first; this folded corner is the only way to the WeChat QR
-            step (kazispace-ui Sign-in 0.14). Not shown
-            once a code is on its way. Last in the card, so Tab reaches the form first. */}
-        {wechatAvailable && !resuming && step !== "otp" && (
+            step (kazispace-ui Sign-in 0.14). Not on a touchscreen, which cannot scan its own
+            screen, nor once a code is on its way. Last in the card, so Tab reaches the form first. */}
+        {wechatAvailable && hasFinePointer && !resuming && step !== "otp" && (
           <LoginMethodCorner
             showing={step}
             disabled={isLoading}

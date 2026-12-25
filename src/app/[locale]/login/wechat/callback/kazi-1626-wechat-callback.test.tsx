@@ -104,6 +104,21 @@ describe('KAZI-1626 R1-4/R2-1 /login/wechat/callback', () => {
     expect(getPendingWechatLogin()).toBeNull();
   });
 
+  it('Back after a failure leads to the QR code again and keeps the redirect', async () => {
+    window.history.replaceState(null, '', '/en/login/wechat/callback?code=abc&state=s1');
+    setPendingWechatLogin({ state: 's1', verifier: 'v1', redirect: '/en/chat' });
+    exchangeWechatCodeMock.mockResolvedValue({ success: false, errorCode: 'WECHAT_EXCHANGE_FAILED' });
+
+    await act(async () => {
+      root!.render(<WechatCallbackPage params={{ locale: 'en' }} />);
+    });
+    await act(async () => {
+      host!.querySelector('button')!.click();
+    });
+
+    expect(replaceMock).toHaveBeenCalledWith('/en/login?method=wechat&redirect=%2Fen%2Fchat');
+  });
+
   it('on a login success, clears the pending attempt and completes sign-in', async () => {
     window.history.replaceState(null, '', '/en/login/wechat/callback?code=abc&state=s1');
     setPendingWechatLogin({ state: 's1', verifier: 'v1', redirect: '/en/chat' });

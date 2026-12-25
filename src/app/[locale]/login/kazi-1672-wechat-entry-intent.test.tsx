@@ -76,6 +76,20 @@ function phoneLink(host: HTMLElement): HTMLButtonElement | null {
   );
 }
 
+// jsdom has no matchMedia; useHasFinePointer needs one.
+function installPointerFine(isFine: boolean) {
+  window.matchMedia = ((query: string) => ({
+    matches: isFine,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+}
+
 describe('Phone form first, WeChat QR behind the folded corner', () => {
   let root: Root | null = null;
   let host: HTMLDivElement | null = null;
@@ -88,6 +102,8 @@ describe('Phone form first, WeChat QR behind the folded corner', () => {
     prewarmWechatQrMock.mockClear();
     loadWxLoginScriptMock.mockClear();
     requestOtpMock.mockReset();
+    installPointerFine(true);
+    window.history.replaceState(null, '', '/en/login');
     useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: true });
     host = document.createElement('div');
     document.body.appendChild(host);
@@ -136,6 +152,25 @@ describe('Phone form first, WeChat QR behind the folded corner', () => {
 
     expect(digitsInput(host!)).not.toBeNull();
     expect(corner(host!)).toBeNull();
+  });
+
+  it('has no corner on a touch-only device, which cannot scan its own screen', async () => {
+    installPointerFine(false);
+    await renderAndLetWechatStatusResolve();
+
+    expect(digitsInput(host!)).not.toBeNull();
+    expect(corner(host!)).toBeNull();
+  });
+
+  it('opens on the QR step for ?method=wechat, once: the parameter leaves the URL, redirect stays', async () => {
+    window.history.replaceState(null, '', '/en/login?method=wechat&redirect=%2Fen%2Fchat');
+    await renderAndLetWechatStatusResolve();
+
+    expect(qrContainer(host!)).not.toBeNull();
+    expect(window.location.search).toBe('?redirect=%2Fen%2Fchat');
+
+    await click(corner(host!)!);
+    expect(digitsInput(host!)).not.toBeNull();
   });
 
   it('the corner switches to the QR step and back, keeping the typed number', async () => {
