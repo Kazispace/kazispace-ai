@@ -70,6 +70,11 @@ interface ChatInputProps {
   variant?: "bar" | "card";
   /** Extra row inside the card (e.g. capability chips). Only used with `card`. */
   toolbar?: ReactNode;
+  /**
+   * KAZI-1774: the conversation's first personal example (kazispace-ui Composer "Suggestion").
+   * Shown as the empty input's placeholder; Tab in the empty input fills it without sending.
+   */
+  suggestion?: string | null;
 }
 
 function isAllowedMime(mime: string): boolean {
@@ -92,6 +97,7 @@ export function ChatInput({
   keepDraft = false,
   variant = "bar",
   toolbar,
+  suggestion = null,
 }: ChatInputProps) {
   const t = useTranslations("spaces");
   const draftKey = keepDraft ? composerTarget : undefined;
@@ -231,7 +237,33 @@ export function ChatInput({
     [message, attachment, inputDisabled, onSend]
   );
 
+  const activeSuggestion =
+    suggestion && suggestion.trim() && !isTranscribing && !isUploading ? suggestion : null;
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // KAZI-1774: Tab in an empty input fills the suggestion (nothing is sent). With text, or no
+    // suggestion, or with Shift, Tab keeps its usual meaning.
+    if (
+      e.key === "Tab" &&
+      !e.shiftKey &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      activeSuggestion &&
+      message === ""
+    ) {
+      e.preventDefault();
+      messageRef.current = activeSuggestion;
+      setMessage(activeSuggestion);
+      window.requestAnimationFrame(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        const end = el.value.length;
+        el.setSelectionRange(end, end);
+        resizeTextarea();
+      });
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
@@ -360,7 +392,7 @@ export function ChatInput({
           ? t("voiceTranscribing")
           : isUploading
             ? t("uploading")
-            : placeholder || "Ask Kazi anything..."
+            : activeSuggestion ?? (placeholder || "Ask Kazi anything...")
       }
       disabled={inputDisabled}
       rows={1}
@@ -373,6 +405,7 @@ export function ChatInput({
         "bg-transparent text-sm leading-6 text-workspace-text",
         isCard ? "min-h-[40px] py-2" : "min-h-[36px] flex-1 py-1.5 leading-5",
         "placeholder:text-workspace-secondary focus:outline-none",
+        activeSuggestion && "placeholder:truncate",
         "disabled:cursor-not-allowed"
       )}
     />

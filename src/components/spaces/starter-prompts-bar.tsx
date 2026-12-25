@@ -10,6 +10,7 @@ import {
   resolveStarterConfig,
   writeStarterCollapsed,
 } from '@/lib/spaces/starter-prompts/config';
+import type { PersonalStarterItem } from '@/lib/spaces/starter-prompts/personal';
 import type { SpaceStarterConfig } from '@/lib/spaces/starter-prompts/types';
 import { useUIStore, type ComposerInsertTarget } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -110,6 +111,7 @@ export function StarterExampleStrip({
   onToggleCollapsed,
   onSendExample,
   i18nNamespace = 'spaces',
+  personal = null,
 }: {
   cfg: SpaceStarterConfig;
   panelId: string;
@@ -118,10 +120,21 @@ export function StarterExampleStrip({
   onToggleCollapsed: (next: boolean) => void;
   onSendExample: (text: string) => void;
   i18nNamespace?: 'spaces' | 'clinic';
+  /** KAZI-1774: this user's examples for this conversation; replace the static ones when present. */
+  personal?: PersonalStarterItem[] | null;
 }) {
   const t = useTranslations(i18nNamespace);
 
-  if (cfg.examples.length === 0) return null;
+  const examples =
+    personal && personal.length > 0
+      ? personal.map((it, i) => ({ id: `personal-${i}`, prompt: it.text, label: it.short }))
+      : cfg.examples.map((ex) => ({
+          id: ex.id,
+          prompt: t(ex.promptKey),
+          label: t(ex.shortLabelKey ?? ex.promptKey),
+        }));
+
+  if (examples.length === 0) return null;
 
   if (collapsed) {
     return (
@@ -159,13 +172,13 @@ export function StarterExampleStrip({
       className="flex w-full min-w-0 items-start gap-2"
     >
       <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-        {cfg.examples.map((ex) => (
+        {examples.map((ex) => (
           <button
             key={ex.id}
             type="button"
             disabled={disabled}
-            title={t(ex.promptKey)}
-            onClick={() => onSendExample(t(ex.promptKey))}
+            title={ex.prompt}
+            onClick={() => onSendExample(ex.prompt)}
             className={cn(
               'max-w-full truncate rounded-full border border-workspace-border/90 bg-white/80',
               'px-2.5 py-1 text-[11px] text-workspace-secondary',
@@ -173,7 +186,7 @@ export function StarterExampleStrip({
               'disabled:opacity-50'
             )}
           >
-            {t(ex.shortLabelKey ?? ex.promptKey)}
+            {ex.label}
           </button>
         ))}
       </div>
