@@ -143,6 +143,26 @@ describe('saving', () => {
     expect(window.localStorage.getItem(startLevelDoneKey('u1'))).toBeNull();
   });
 
+  it('an answer after practice is refused by the server: the card closes for good', async () => {
+    patchMe.mockResolvedValue({ success: false, errorCode: 'START_LEVEL_LOCKED' });
+    await render();
+    await tap('start-level-basic');
+    expect(patchMe).toHaveBeenCalledTimes(1);
+    expect(q('start-level-card')).toBeNull();
+    expect(window.localStorage.getItem(startLevelDoneKey('u1'))).toBe('1');
+  });
+
+  it('a set graded while the card is open withdraws it', async () => {
+    const tick = vi.spyOn(window, 'setInterval');
+    await render();
+    const recheck = tick.mock.calls.find((c) => c[1] === 60_000)![0] as () => void;
+    tick.mockRestore();
+    asks({ value: null, ask: false });
+    act(() => recheck());
+    await settle();
+    expect(q('start-level-card')).toBeNull();
+  });
+
   it('Skip closes it even when the save fails, and it stays closed after Passport mode', async () => {
     patchMe.mockResolvedValue({ success: false, error: 'x' });
     const draw = await render();

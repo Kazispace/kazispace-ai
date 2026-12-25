@@ -20,6 +20,11 @@ import { useAuthStore } from '@/lib/store';
 import type { EnglishStartLevel } from '@/types/english-ability';
 import type { User } from '@/types';
 
+/** While the question is open, look again this often: a set graded meanwhile withdraws it. */
+const RECHECK_MS = 60_000;
+/** The server refuses an answer after the first practice, since it would change every past score. */
+const START_LEVEL_LOCKED = 'START_LEVEL_LOCKED';
+
 const OPTIONS = ['beginner', 'basic', 'fluent'] as const;
 
 export const startLevelDoneKey = (userId: string) => `kazi-start-level-done:${userId}`;
@@ -55,14 +60,21 @@ function SignedInCard({ user, shown }: { user: User; shown: boolean }) {
   const [done, setDone] = useState(() => readDone(user.id));
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const { state } = useEnglishAbility({ enabled: !done, refreshKey: null });
+  const { state, refetch } = useEnglishAbility({ enabled: !done, refreshKey: null });
   const ask = state.kind === 'ready' ? state.ability.start_level?.ask : undefined;
 
   useEffect(() => {
     if (ask === false) rememberDone(user.id);
   }, [ask, user.id]);
 
-  if (done || ask !== true || !shown) return null;
+  const open = !done && ask === true && shown;
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setInterval(() => void refetch(), RECHECK_MS);
+    return () => window.clearInterval(timer);
+  }, [open, refetch]);
+
+  if (!open) return null;
 
   const choose = async (value: EnglishStartLevel) => {
     if (saving) return;
@@ -76,6 +88,9 @@ function SignedInCard({ user, shown }: { user: User; shown: boolean }) {
       rememberDone(user.id);
       setDone(true);
       void queryClient.invalidateQueries({ queryKey: ['english-ability'] });
+    } else if (res.errorCode === START_LEVEL_LOCKED) {
+      rememberDone(user.id);
+      setDone(true);
     } else if (value === 'skip') {
       setDone(true); // This visit only: nothing was saved, so the next visit may ask again.
     } else {
@@ -96,7 +111,7 @@ function SignedInCard({ user, shown }: { user: User; shown: boolean }) {
             <h2 id="start-level-title" className="text-base font-semibold leading-tight text-workspace-text">
               {t('title')}
             </h2>
-            <p className="mt-1 text-xs text-workspace-secondary">{t('hint')}</p>
+            <p className="mt-1 hidden text-xs text-workspace-secondary sm:block">{t('hint')}</p>
           </div>
           <button
             type="button"
@@ -108,7 +123,7 @@ function SignedInCard({ user, shown }: { user: User; shown: boolean }) {
             {t('skip')}
           </button>
         </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-3 gap-2 sm:mt-3">
           {OPTIONS.map((value) => (
             <button
               key={value}
@@ -116,10 +131,13 @@ function SignedInCard({ user, shown }: { user: User; shown: boolean }) {
               disabled={saving}
               data-testid={`start-level-${value}`}
               onClick={() => void choose(value)}
-              className="min-h-[44px] rounded-lg border border-workspace-border px-3 py-2 text-left hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60"
+              className="min-h-[44px] rounded-lg border border-workspace-border px-2 py-2 text-center hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 sm:px-3 sm:text-left"
             >
               <span className="block text-sm font-semibold text-workspace-text">{t(value)}</span>
-              <span className="mt-0.5 block text-xs text-workspace-secondary">{t(`${value}Hint`)}</span>
+              {/* On a phone the names alone, so the conversation keeps its room; the line is still read aloud. */}
+              <span className="sr-only text-xs text-workspace-secondary sm:not-sr-only sm:mt-0.5 sm:block">
+                {t(`${value}Hint`)}
+              </span>
             </button>
           ))}
         </div>
