@@ -211,6 +211,10 @@ describe('KAZI-659 /login page', () => {
         root.render(<LoginIntro />);
       });
       expect(Array.from(host!.querySelectorAll('[data-exam]'), (e) => e.getAttribute('data-exam'))).toEqual(want);
+      // Homepage 0.9: the China site's left half says the China homepage's words.
+      const text = host!.textContent ?? '';
+      expect(text.includes('china.levels.live.title')).toBe(search !== '');
+      expect(text.includes('features.micro.title')).toBe(search === '');
     }
     window.history.replaceState(null, '', '/');
   });

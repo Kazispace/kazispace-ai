@@ -5,7 +5,7 @@
 import type { MetadataRoute } from 'next';
 
 import { CANONICAL_HOST, SUPPORTED_LOCALES } from '@/lib/constants';
-import { SITE_FACTS, normalizeHost, siteForRequest } from '@/lib/homepage-site';
+import { SITE_FACTS, normalizeHost, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
 
 /**
  * The public address of the site a request is for. The China site always answers with its
@@ -36,6 +36,13 @@ export function sitemapFor(host: string | null | undefined): MetadataRoute.Sitem
   if (!origin || !siteForRequest(host).production) return [];
   const languages = Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, `${origin}/${l}`]));
   return SUPPORTED_LOCALES.map((l) => ({ url: `${origin}/${l}`, alternates: { languages } }));
+}
+
+/** Where each site's title and description are under `home`: the China site has its own (Homepage 0.9). */
+export function homeMetaKeys(site: HomepageSite) {
+  return site === 'cn'
+    ? ({ title: 'china.meta.title', description: 'china.meta.description' } as const)
+    : ({ title: 'meta.title', description: 'meta.description' } as const);
 }
 
 /** schema.org facts for the homepage: only what the page or `SITE_FACTS` already states. */

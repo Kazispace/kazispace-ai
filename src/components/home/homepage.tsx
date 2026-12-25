@@ -5,26 +5,47 @@ import {
   Brain,
   CircleCheckBig,
   Drama,
+  Gauge,
   Globe,
   GraduationCap,
+  Headphones,
   MessageCircle,
   Mic,
   RefreshCw,
+  Search,
   SlidersHorizontal,
   Sparkles,
   Timer,
+  TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
 
 import { HomeCtas } from '@/components/home/home-ctas';
+import { SamplePassport } from '@/components/home/sample-passport';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
-import { examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
+import { CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
 import { cn } from '@/lib/utils';
+
+type HomeItem = { id: string; Icon: LucideIcon };
+
+const NAV = [
+  { href: '#features', key: 'nav.features' },
+  { href: '#tech', key: 'nav.tech' },
+  { href: '#modes', key: 'nav.modes' },
+] as const;
+const CHINA_NAV = [
+  { href: '#features', key: 'china.nav.levels' },
+  { href: '#modes', key: 'china.nav.modes' },
+  { href: '#progress', key: 'china.nav.progress' },
+  { href: '#tech', key: 'china.nav.tech' },
+] as const;
 
 /**
  * KAZI-1245: the public homepage (kazispace-ui Homepage pattern, decision D30); KAZI-1562 redraws
  * it to Homepage 0.5 (D58). Not a chat and no product functions: what KaziSpace is, the way in, and the company,
  * contact and legal facts for the site it is served on.
+ * Homepage 0.9 (D79): the China site leads with levels (`home.china.*`), with sections of its own for the
+ * Ability passport and the founder, six ways to practise, and no drawn cover.
  */
 export async function Homepage({
   locale,
@@ -37,6 +58,9 @@ export async function Homepage({
   production: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: 'home' });
+  // The example passport uses the app's own names (China site).
+  const tExam = await getTranslations({ locale, namespace: 'exam' });
+  const tAbility = await getTranslations({ locale, namespace: 'english.ability' });
   const mini = miniProgramFor(site);
   const fact = (key: Parameters<typeof factFor>[1]) => factFor(site, key, production);
   const company = fact('companyName');
@@ -51,35 +75,79 @@ export async function Homepage({
   const aiFiling = fact('aiFilingNumber');
   const qr = fact('miniProgramQr');
 
-  // KAZI-1562 (kazispace-ui Homepage 0.5, D58): few words, much information. Every tile is a
-  // title and one line.
-  const features = [
-    { id: 'micro', Icon: Timer },
-    { id: 'adaptive', Icon: SlidersHorizontal },
-    { id: 'feedback', Icon: CircleCheckBig },
-  ] as const;
-  const tech = [
+  const china = site === 'cn';
+  /** Copy the China site words its own way. */
+  const own = (key: string) => t(china ? `china.${key}` : key);
+
+  // KAZI-1562 (kazispace-ui Homepage 0.5, D58): few words, much information.
+  const features: HomeItem[] = china
+    ? [
+        { id: 'live', Icon: Gauge },
+        { id: 'graded', Icon: SlidersHorizontal },
+        { id: 'up', Icon: TrendingUp },
+      ]
+    : [
+        { id: 'micro', Icon: Timer },
+        { id: 'adaptive', Icon: SlidersHorizontal },
+        { id: 'feedback', Icon: CircleCheckBig },
+      ];
+  const featuresKey = china ? 'china.levels' : 'features';
+  const tech: HomeItem[] = [
     { id: 'native', Icon: Sparkles },
     { id: 'memory', Icon: Brain },
     { id: 'react', Icon: RefreshCw },
-  ] as const;
-  // KAZI-1733 (Homepage 0.8; D70, D71): the China site has no personal radio, so three ways to practise there,
-  // with Live Room as Buddy Dialogue and no easy stories; the international site keeps all four.
-  const modes =
-    site === 'cn'
-      ? ([
-          { id: 'exam', Icon: GraduationCap },
-          { id: 'buddy', Icon: Mic },
-          { id: 'scenes', Icon: Drama },
-        ] as const)
-      : ([
-          { id: 'exam', Icon: GraduationCap },
-          { id: 'live', Icon: Mic },
-          { id: 'stories', Icon: BookOpen },
-          { id: 'scenes', Icon: Drama },
-        ] as const);
+  ];
+  // The China site has no personal radio (D70), so no host and no easy stories: Buddy Dialogue (D71) instead,
+  // and since Homepage 0.9 Level Sprint, Easy Listening and English search too.
+  const modes: HomeItem[] = china
+    ? [
+        { id: 'sprint', Icon: Timer },
+        { id: 'exam', Icon: GraduationCap },
+        { id: 'buddy', Icon: Mic },
+        { id: 'scenes', Icon: Drama },
+        { id: 'listening', Icon: Headphones },
+        { id: 'search', Icon: Search },
+      ]
+    : [
+        { id: 'exam', Icon: GraduationCap },
+        { id: 'live', Icon: Mic },
+        { id: 'stories', Icon: BookOpen },
+        { id: 'scenes', Icon: Drama },
+      ];
   const exams = examsFor(site);
-  const cover = pickHomeCover();
+  const cover = china ? CHINA_HERO_PHOTO : pickHomeCover();
+
+  // Radio's dark look (kazispace-ui D48), as on the tab bar, Radio and Scenes.
+  const techSection = (
+    <section
+      id="tech"
+      className="scroll-mt-20 bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom text-radio-text"
+      data-testid="home-tech"
+    >
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
+        <h2 className="text-2xl font-semibold">{own('tech.title')}</h2>
+        <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
+          {tech.map(({ id, Icon }) => (
+            <HomeTile key={id} Icon={Icon} title={own(`tech.${id}.title`)} body={own(`tech.${id}.body`)} dark />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+
+  const modesSection = (
+    <section id="modes" className="scroll-mt-20">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
+        <h2 className="text-2xl font-semibold">{own('modes.title')}</h2>
+        {/* Two by two on a phone. On desktop four in one row, or six in two rows of three (China site). */}
+        <ul className={cn('grid grid-cols-2 gap-3 md:gap-6', china ? 'md:grid-cols-3' : 'md:grid-cols-4')}>
+          {modes.map(({ id, Icon }) => (
+            <HomeTile key={id} Icon={Icon} title={own(`modes.${id}.title`)} body={own(`modes.${id}.body`)} stacked />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 
   return (
     <div className="min-h-screen bg-white text-workspace-text" data-testid="homepage" data-site={site}>
@@ -102,15 +170,11 @@ export async function Homepage({
             />
           </Link>
           <nav aria-label="KaziSpace" className="ml-auto hidden items-center gap-6 text-sm font-medium text-workspace-secondary md:flex">
-            <a href="#features" className="hover:text-workspace-text">
-              {t('nav.features')}
-            </a>
-            <a href="#tech" className="hover:text-workspace-text">
-              {t('nav.tech')}
-            </a>
-            <a href="#modes" className="hover:text-workspace-text">
-              {t('nav.modes')}
-            </a>
+            {(china ? CHINA_NAV : NAV).map(({ href, key }) => (
+              <a key={href} href={href} className="hover:text-workspace-text">
+                {t(key)}
+              </a>
+            ))}
             <LocaleSwitcher locale={locale} variant="compact" />
           </nav>
           <div className="ml-auto md:ml-0">
@@ -123,13 +187,13 @@ export async function Homepage({
         <section className="mx-auto flex max-w-[1120px] flex-col gap-8 px-4 py-10 md:flex-row md:items-center md:gap-16 md:py-16">
           <div className="flex flex-1 flex-col gap-5">
             <span className="text-sm font-medium text-primary" data-testid="home-eyebrow">
-              {t('hero.eyebrow')}
+              {own('hero.eyebrow')}
             </span>
-            <h1 className="text-[30px] font-semibold leading-tight">{t('hero.title')}</h1>
-            <p className="max-w-[480px] text-base text-workspace-secondary">{t('hero.body')}</p>
-            <HomeCtas locale={locale} placement="hero" />
+            <h1 className="text-[30px] font-semibold leading-tight">{own('hero.title')}</h1>
+            <p className="max-w-[480px] text-base text-workspace-secondary">{own('hero.body')}</p>
+            <HomeCtas locale={locale} placement="hero" site={site} />
             <div className="flex flex-wrap items-center gap-2" data-testid="home-exams">
-              <span className="text-[13px] font-medium text-workspace-muted">{t('exams.title')}</span>
+              <span className="text-[13px] font-medium text-workspace-muted">{own('exams.title')}</span>
               {exams.map((id) => (
                 <span
                   key={id}
@@ -142,11 +206,11 @@ export async function Homepage({
             </div>
           </div>
           <div className="flex justify-center md:w-[400px]">
-            {/* KAZI-1250: one of three covers, chosen per request (the page renders per request). */}
+            {/* KAZI-1250: one of three covers, chosen per request; the China site has one photo of its own. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={cover}
-              alt={t('hero.imageAlt')}
+              alt={own('hero.imageAlt')}
               width={640}
               height={640}
               fetchPriority="high"
@@ -158,63 +222,66 @@ export async function Homepage({
 
         <section id="features" className="scroll-mt-20 bg-workspace-bg">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
-            <h2 className="text-2xl font-semibold">{t('features.title')}</h2>
+            <h2 className="text-2xl font-semibold">{t(`${featuresKey}.title`)}</h2>
             <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
               {features.map(({ id, Icon }) => (
-                <HomeTile key={id} Icon={Icon} title={t(`features.${id}.title`)} body={t(`features.${id}.body`)} />
+                <HomeTile key={id} Icon={Icon} title={t(`${featuresKey}.${id}.title`)} body={t(`${featuresKey}.${id}.body`)} />
               ))}
             </ul>
           </div>
         </section>
 
-        {/* Radio's dark look (kazispace-ui D48), as on the tab bar, Radio and Scenes. */}
-        <section
-          id="tech"
-          className="scroll-mt-20 bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom text-radio-text"
-          data-testid="home-tech"
-        >
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
-            <h2 className="text-2xl font-semibold">{t('tech.title')}</h2>
-            <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
-              {tech.map(({ id, Icon }) => (
-                <HomeTile key={id} Icon={Icon} title={t(`tech.${id}.title`)} body={t(`tech.${id}.body`)} dark />
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="modes" className="scroll-mt-20">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
-            <h2 className="text-2xl font-semibold">{t(site === 'cn' ? 'modes.titleThree' : 'modes.title')}</h2>
-            {/* Two by two on a phone, one row on desktop. Three tiles (China site) sit two then one on a phone,
-                the third across the whole row (Homepage 0.8). */}
-            <ul
-              className={cn(
-                'grid grid-cols-2 gap-3 md:gap-6',
-                modes.length === 3 ? '[&>li:last-child]:col-span-2 md:grid-cols-3 md:[&>li:last-child]:col-span-1' : 'md:grid-cols-4',
-              )}
-            >
-              {modes.map(({ id, Icon }) => (
-                <HomeTile key={id} Icon={Icon} title={t(`modes.${id}.title`)} body={t(`modes.${id}.body`)} stacked />
-              ))}
-            </ul>
-          </div>
-        </section>
+        {/* The China site shows what a level looks like before the technology behind it (Homepage 0.9). */}
+        {china ? (
+          <>
+            {modesSection}
+            <section id="progress" className="scroll-mt-20 bg-workspace-bg" data-testid="home-progress">
+              <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-4 py-10 md:flex-row md:items-center md:gap-16 md:py-16">
+                <div className="flex flex-1 flex-col gap-4">
+                  <h2 className="text-2xl font-semibold">{t('china.progress.title')}</h2>
+                  <p className="max-w-[480px] text-base text-workspace-secondary">{t('china.progress.body')}</p>
+                  <p className="text-sm text-workspace-secondary">{t('china.progress.note')}</p>
+                </div>
+                <SamplePassport
+                  text={{
+                    title: tExam('mode.passport'),
+                    sample: t('china.progress.sample'),
+                    overall: tAbility('overall'),
+                    level: (level) => tAbility('level', { level }),
+                    skill: (id) => tAbility(`modality.${id}`),
+                  }}
+                />
+              </div>
+            </section>
+            {techSection}
+            <section data-testid="home-founder">
+              <div className="mx-auto flex max-w-[720px] flex-col gap-4 px-4 py-10 md:py-16 md:text-center">
+                <h2 className="text-2xl font-semibold">{t('china.founder.title')}</h2>
+                <p className="text-base text-workspace-secondary">{t('china.founder.body')}</p>
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            {techSection}
+            {modesSection}
+          </>
+        )}
 
         <section className="bg-workspace-bg">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
-            <h2 className="text-2xl font-semibold">{t('platforms.title')}</h2>
+            <h2 className="text-2xl font-semibold">{own('platforms.title')}</h2>
             <ul className="grid gap-4 md:grid-cols-2 md:gap-6" data-testid="home-platforms">
               <li className="flex flex-col gap-2 rounded-xl border border-workspace-border bg-white p-4 md:p-6">
                 <Globe className="h-6 w-6" aria-hidden />
                 <span className="text-base font-semibold">{t('platforms.web')}</span>
-                <span className="text-sm text-workspace-secondary">{t('platforms.webBody')}</span>
+                <span className="text-sm text-workspace-secondary">{own('platforms.webBody')}</span>
               </li>
               <li className="flex items-center gap-6 rounded-xl border border-workspace-border bg-white p-4 md:p-6">
                 <span className="flex flex-1 flex-col gap-2">
                   <MessageCircle className="h-6 w-6" aria-hidden />
                   <span className="text-base font-semibold">{t(`platforms.${mini}`)}</span>
-                  <span className="text-sm text-workspace-secondary">{t('platforms.miniBody')}</span>
+                  <span className="text-sm text-workspace-secondary">{own('platforms.miniBody')}</span>
                 </span>
                 {/* A QR code on desktop; on a phone the mini program opens in its own app. */}
                 {qr && (
@@ -237,8 +304,8 @@ export async function Homepage({
 
         <section>
           <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-4 py-10 text-center md:py-16">
-            <h2 className="text-2xl font-semibold">{t('closing.title')}</h2>
-            <HomeCtas locale={locale} placement="closing" />
+            <h2 className="text-2xl font-semibold">{own('closing.title')}</h2>
+            <HomeCtas locale={locale} placement="closing" site={site} />
           </div>
         </section>
       </main>

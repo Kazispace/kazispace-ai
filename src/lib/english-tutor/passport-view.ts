@@ -5,6 +5,7 @@
 import type {
   EnglishAbility,
   EnglishPassportObjectiveCell,
+  EnglishPassportSkill,
   EnglishPassportTrend,
 } from '@/types/english-ability';
 
@@ -125,3 +126,34 @@ export function passportOverallScore(ability: EnglishAbility): number | null {
  */
 export const PASSPORT_SECTION_HEADING = 'text-base font-semibold leading-tight';
 export const PASSPORT_ROW_LABEL = 'text-sm font-semibold leading-tight';
+
+/**
+ * Exam 0.24 "Level": the A1 to C2 level beside a score. The server sends it (`passport_levels`, KAZI-1778), with a
+ * margin of 0.10 at a boundary so a small change of score does not flip it. While a server does not send it, it is
+ * read off the score as shown, rounded to two decimals, with no margin (`levelOfScore`). Null without a score.
+ */
+export const PASSPORT_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+export type PassportLevel = (typeof PASSPORT_LEVELS)[number];
+/** Each level's lower bound: the major levels of the server's level map (`cefr_sub_v1`). */
+const LEVEL_FROM = [0, 1.5, 2.5, 3.5, 4.5, 5.5] as const;
+
+export function levelOfScore(score: number | null | undefined): PassportLevel | null {
+  if (typeof score !== 'number' || !Number.isFinite(score)) return null;
+  const shown = Number(score.toFixed(2));
+  let level: PassportLevel = 'A1';
+  LEVEL_FROM.forEach((from, i) => {
+    if (shown >= from) level = PASSPORT_LEVELS[i];
+  });
+  return level;
+}
+
+export function passportLevel(
+  ability: Pick<EnglishAbility, 'passport_levels'>,
+  key: 'overall' | EnglishPassportSkill,
+  score: number | null | undefined
+): PassportLevel | null {
+  const byScore = levelOfScore(score);
+  if (byScore == null) return null;
+  const sent = ability.passport_levels?.[key];
+  return PASSPORT_LEVELS.find((level) => level === sent) ?? byScore;
+}

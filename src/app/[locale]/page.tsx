@@ -4,8 +4,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Homepage } from '@/components/home/homepage';
 import { SUPPORTED_LOCALES } from '@/lib/constants';
-import { HOME_COVERS, normalizeHost, siteForRequest } from '@/lib/homepage-site';
-import { homeStructuredData, jsonForScript, siteOrigin } from '@/lib/site-seo';
+import { CHINA_HERO_PHOTO, HOME_COVERS, normalizeHost, siteForRequest } from '@/lib/homepage-site';
+import { homeMetaKeys, homeStructuredData, jsonForScript, siteOrigin } from '@/lib/site-seo';
 
 /**
  * Rendered per request: which site this is (and whether its homepage is live) comes from
@@ -19,23 +19,29 @@ interface LocaleHomeProps {
   searchParams?: { site?: string | string[] };
 }
 
-export async function generateMetadata({ params }: LocaleHomeProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: LocaleHomeProps): Promise<Metadata> {
   const t = await getTranslations({ locale: params.locale, namespace: 'home' });
   const host = normalizeHost(headers().get('host'));
   const base = host ? `https://${host}` : undefined;
+  // The China site has its own title and description, and no drawn cover in link previews (Homepage 0.9).
+  const { site } = siteForRequest(headers().get('host'), searchParams?.site);
+  const keys = homeMetaKeys(site);
+  const title = t(keys.title);
+  const description = t(keys.description);
+  const image = site === 'cn' ? CHINA_HERO_PHOTO : HOME_COVERS[0];
   const origin = siteOrigin(headers().get('host'));
   return {
     // Without it the share image's address was http://localhost:3000/….
     metadataBase: origin ? new URL(origin) : undefined,
-    title: t('meta.title'),
-    description: t('meta.description'),
+    title,
+    description,
     alternates: base
       ? {
           canonical: `${base}/${params.locale}`,
           languages: Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, `${base}/${l}`])),
         }
       : undefined,
-    openGraph: { title: t('meta.title'), description: t('meta.description'), images: [HOME_COVERS[0]] },
+    openGraph: { title, description, images: [image] },
   };
 }
 
@@ -47,11 +53,12 @@ export default async function LocaleHome({ params, searchParams }: LocaleHomePro
   setRequestLocale(params.locale);
   const { site, production } = siteForRequest(headers().get('host'), searchParams?.site);
   const t = await getTranslations({ locale: params.locale, namespace: 'home' });
+  const keys = homeMetaKeys(site);
   const structuredData = homeStructuredData({
     host: headers().get('host'),
     locale: params.locale,
-    title: t('meta.title'),
-    description: t('meta.description'),
+    title: t(keys.title),
+    description: t(keys.description),
   });
   return (
     <>

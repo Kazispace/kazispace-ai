@@ -73,6 +73,11 @@ export interface EnglishAbility {
   objective?: EnglishPassportObjective | null;
   /** The passport overall: writing and speaking currents plus `high`-confidence grammar and vocabulary. */
   passport_overall?: number | null;
+  /**
+   * KAZI-1778: the A1 to C2 level of each score the passport shows, with the server's 0.10 margin at a boundary.
+   * `null` / missing: switched off, not read, or an older server.
+   */
+  passport_levels?: Partial<Record<'overall' | EnglishPassportSkill, string | null>> | null;
   passport_trend?: EnglishPassportTrend | null;
 }
 

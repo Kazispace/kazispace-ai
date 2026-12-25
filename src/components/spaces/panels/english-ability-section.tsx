@@ -23,6 +23,8 @@ import {
   masteryTone,
   objectiveCount,
   passportDisplay,
+  passportLevel,
+  type PassportLevel,
 } from '@/lib/english-tutor/passport-view';
 import {
   ChangeBadge,
@@ -160,6 +162,7 @@ function AbilityBody({
           {t('overall')}
         </span>
         <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+          {compact ? <LevelBadge level={passportLevel(ability, 'overall', overallScore)} testId="ability-level-overall" prominent /> : null}
           <span data-testid="ability-overall" className="text-2xl font-semibold tabular-nums text-kazi-navy">
             {formatAbilityScore(overallScore)}
             <span className="ml-1 text-xs font-normal text-gray-500">{t('outOf')}</span>
@@ -181,6 +184,7 @@ function AbilityBody({
           id={m}
           modality={ability.modalities[m] ?? null}
           compact={compact}
+          level={passportLevel(ability, m, ability.modalities[m]?.current)}
           change={change?.[m] ?? null}
           series={skillSeries(m)}
         />
@@ -191,6 +195,7 @@ function AbilityBody({
               key={s}
               id={s}
               cell={objective[s] ?? null}
+              level={passportLevel(ability, s, objective[s]?.score)}
               change={change?.[s] ?? null}
               series={skillSeries(s)}
             />
@@ -198,6 +203,30 @@ function AbilityBody({
         : null}
       {weak}
     </div>
+  );
+}
+
+/** Exam 0.24 "Level", Passport mode only: the A1 to C2 level of the score beside it; nothing without a score. */
+function LevelBadge({
+  level,
+  testId,
+  prominent = false,
+}: {
+  level: PassportLevel | null;
+  testId: string;
+  prominent?: boolean;
+}) {
+  const t = useTranslations('english.ability');
+  if (!level) return null;
+  return (
+    <span
+      data-testid={testId}
+      className={`self-center rounded-full bg-primary px-2.5 font-semibold text-white ${
+        prominent ? 'py-1 text-sm' : 'py-0.5 text-xs'
+      }`}
+    >
+      {t('level', { level })}
+    </span>
   );
 }
 
@@ -345,12 +374,15 @@ function ModalityCard({
   id,
   modality,
   compact,
+  level,
   change = null,
   series = null,
 }: {
   id: EnglishAbilityModalityId;
   modality: EnglishAbilityModality | null;
   compact: boolean;
+  /** Exam 0.24 "Level", Passport mode only. */
+  level: PassportLevel | null;
   /** KAZI-1755 (Exam 0.21 "Progress"), Passport mode only. */
   change?: EnglishPassportChange | null;
   series?: PassportSeries | null;
@@ -384,6 +416,7 @@ function ModalityCard({
           {name}
         </h3>
         <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+          {compact ? <LevelBadge level={level} testId={`ability-level-${id}`} /> : null}
           <span
             data-testid={`ability-score-${id}`}
             className={
@@ -500,11 +533,13 @@ function Sparkline({ modality, label }: { modality: EnglishAbilityModality; labe
 function ObjectiveRow({
   id,
   cell,
+  level,
   change,
   series,
 }: {
   id: EnglishPassportObjectiveSkill;
   cell: EnglishPassportObjectiveCell | null;
+  level: PassportLevel | null;
   change: EnglishPassportChange | null;
   series: PassportSeries | null;
 }) {
@@ -516,6 +551,7 @@ function ObjectiveRow({
         <h3 className={`${PASSPORT_ROW_LABEL} text-gray-800`}>{name}</h3>
         {cell ? (
           <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+            <LevelBadge level={level} testId={`ability-level-${id}`} />
             <span data-testid={`ability-score-${id}`} className={`${PASSPORT_ROW_LABEL} tabular-nums text-gray-900`}>
               {formatAbilityScore(cell.score)}
             </span>

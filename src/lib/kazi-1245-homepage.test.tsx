@@ -7,6 +7,7 @@
  * (Owen, 2026-11-03); on production hosts a missing fact is left out, and only preview
  * hosts show placeholders.
  */
+import { existsSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -29,6 +30,7 @@ import middleware, { PAGE_CACHE_CONTROL } from '@/middleware';
 import { Homepage } from '@/components/home/homepage';
 import { HomeCtas } from '@/components/home/home-ctas';
 import {
+  CHINA_HERO_PHOTO,
   HOME_COVERS,
   SITE_FACTS,
   factFor,
@@ -293,18 +295,33 @@ describe('KAZI-1245 the page', () => {
     expect(out).not.toMatch(/<textarea|composer/i);
   });
 
-  it('kazispace.cn: three ways to practise, with Buddy Dialogue and no easy stories (Homepage 0.8; D70, D71)', async () => {
+  it('kazispace.cn: leads with levels, six ways to practise, progress and the founder (Homepage 0.9; D79)', async () => {
     const out = await html('cn');
-    expect(out).toContain('home.modes.titleThree');
-    expect(out).not.toContain('home.modes.title<');
-    expect(out.match(/home\.modes\.[a-z]+\.title/g)).toEqual([
-      'home.modes.exam.title',
-      'home.modes.buddy.title',
-      'home.modes.scenes.title',
+    expect(out.match(/home\.china\.levels\.[a-z]+\.title/g)).toEqual([
+      'home.china.levels.live.title',
+      'home.china.levels.graded.title',
+      'home.china.levels.up.title',
     ]);
-    // On a phone the third tile takes the whole second row (Homepage 0.8).
-    expect(out).toContain('[&amp;&gt;li:last-child]:col-span-2');
-    expect(await html('intl')).not.toContain('col-span-2');
+    expect(out.match(/home\.china\.modes\.[a-z]+\.title/g)).toEqual([
+      'home.china.modes.sprint.title',
+      'home.china.modes.exam.title',
+      'home.china.modes.buddy.title',
+      'home.china.modes.scenes.title',
+      'home.china.modes.listening.title',
+      'home.china.modes.search.title',
+    ]);
+    // Sections in order, one h1, and the example passport is marked as an example.
+    const order = ['china.levels.title', 'china.modes.title', 'china.progress.title', 'china.tech.title', 'china.founder.title'];
+    const at = order.map((k) => out.indexOf(`<h2 class="text-2xl font-semibold">home.${k}`));
+    expect(at.every((n) => n > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(out.match(/<h1/g)).toHaveLength(1);
+    expect(out).toContain('home.china.progress.sample');
+    // The hero and closing buttons say "start"; the bar still says "Sign up".
+    expect(out.match(/home\.china\.start/g)).toHaveLength(2);
+    expect(out.match(/home\.signUp/g)).toHaveLength(1);
+    // None of it on the international site.
+    expect(await html('intl')).not.toContain('home.china.');
   });
 
   it('the exam chips follow the site (Homepage 0.5, Per site)', async () => {
@@ -364,7 +381,7 @@ describe('KAZI-1245 the page', () => {
       expect(out).not.toContain('home.platforms.scan');
       expect(out).toContain('home.footer.copyright(2026|KaziSpace)'.replace('2026', String(new Date().getFullYear())));
       // The page itself is all there.
-      expect(out).toContain('home.features.feedback.title');
+      expect(out).toContain(site === 'cn' ? 'home.china.levels.up.title' : 'home.features.feedback.title');
       expect(out).toContain('home.signUp');
     }
   });
@@ -383,9 +400,21 @@ describe('KAZI-1250 homepage cover', () => {
 
   it('the hero shows a cover, not the old chat screenshot', async () => {
     const spy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    const out = renderToStaticMarkup(await Homepage({ locale: 'en', site: 'cn', production: true }));
+    const out = renderToStaticMarkup(await Homepage({ locale: 'en', site: 'intl', production: true }));
     spy.mockRestore();
     expect(out).toMatch(/<img src="\/home\/cover-consultant-fun\.jpg" alt="home\.hero\.imageAlt"[^>]*data-testid="home-cover"/);
     expect(out).not.toContain('chat-phone');
+  });
+
+  it('the China site shows no drawn cover but its own photo, which is in the app (Homepage 0.9)', async () => {
+    const out = renderToStaticMarkup(await Homepage({ locale: 'zh', site: 'cn', production: true }));
+    expect(out).not.toContain('cover-consultant');
+    expect(out).toContain(`src="${CHINA_HERO_PHOTO}" alt="home.china.hero.imageAlt"`);
+    expect(existsSync(`public${CHINA_HERO_PHOTO}`)).toBe(true);
+  });
+
+  it('the China homepage copy says nothing about radio, hosts or news (D71)', async () => {
+    const zh = (await import('@/lib/i18n/zh.json')).default as { home: { china: unknown } };
+    expect(JSON.stringify(zh.home.china)).not.toMatch(/电台|主播|新闻/);
   });
 });
