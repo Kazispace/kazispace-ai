@@ -17,6 +17,9 @@ const intlMiddleware = createMiddleware({
   locales: [...SUPPORTED_LOCALES],
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: "always",
+  // Pages and the sitemap name their own languages (lib/site-seo): this header listed every
+  // locale on both sites, with http:// addresses.
+  alternateLinks: false,
 });
 
 /** Apex → www (CDN also accelerates apex; keep one canonical host). */

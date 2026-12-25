@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+
+import en from '@/lib/i18n/en.json';
+import zh from '@/lib/i18n/zh.json';
+import { homeStructuredData, jsonForScript, robotsFor, siteOrigin, sitemapFor } from '@/lib/site-seo';
+
+const PREVIEW = 'owen--kazispace.netlify.app';
+
+describe('what search engines are given', () => {
+  it('names the canonical host of each site, and the own host of a preview', () => {
+    expect(siteOrigin('kazispace.cn')).toBe('https://www.kazispace.cn');
+    expect(siteOrigin('www.kazispace.cn:443')).toBe('https://www.kazispace.cn');
+    expect(siteOrigin('kazispace.ai')).toBe('https://kazispace.ai');
+    expect(siteOrigin('kazispace.netlify.app')).toBe('https://kazispace.ai');
+    expect(siteOrigin(PREVIEW)).toBe(`https://${PREVIEW}`);
+    expect(siteOrigin(null)).toBeNull();
+  });
+
+  it('lets crawlers in on production and points them at the sitemap', () => {
+    expect(robotsFor('www.kazispace.cn')).toEqual({
+      rules: { userAgent: '*', allow: '/', disallow: '/api/' },
+      sitemap: 'https://www.kazispace.cn/sitemap.xml',
+    });
+    expect(robotsFor('kazispace.ai').sitemap).toBe('https://kazispace.ai/sitemap.xml');
+  });
+
+  it.each([PREVIEW, 'kazispace.netlify.app', 'cdn-origin.example.com', 'staging.kazispace.cn', null])(
+    'keeps %s out of search: only the public addresses are open',
+    (host) => {
+      expect(robotsFor(host)).toEqual({ rules: { userAgent: '*', disallow: '/' } });
+      expect(sitemapFor(host)).toEqual([]);
+    }
+  );
+
+  it('lists the homepage in the languages each site is translated into', () => {
+    const cn = sitemapFor('www.kazispace.cn');
+    expect(cn.map((e) => e.url)).toEqual(['https://www.kazispace.cn/zh', 'https://www.kazispace.cn/en']);
+    expect(Object.keys(cn[0].alternates!.languages!)).toEqual(['zh', 'en']);
+    expect(sitemapFor('kazispace.ai').map((e) => e.url).sort()).toEqual(
+      ['en', 'kk', 'ru', 'uz', 'zh'].map((l) => `https://kazispace.ai/${l}`)
+    );
+  });
+
+  it('does not label the China site\'s English fallback as Russian', () => {
+    const data = homeStructuredData({ host: 'www.kazispace.cn', locale: 'ru', title: 't', description: 'd' });
+    const [, website, app] = data!['@graph'];
+    expect(website).toMatchObject({ inLanguage: ['zh', 'en'] });
+    expect(app).toMatchObject({ inLanguage: 'en' });
+  });
+
+  it('kazispace.ai\'s description names only the exams its page lists', () => {
+    for (const messages of [en, zh]) {
+      expect(messages.home.meta.description).not.toMatch(/Gaokao|CET|Postgraduate|postgraduate|高考|四六级|考研/);
+    }
+  });
+
+  it('describes the product and names the company behind each site', () => {
+    const data = homeStructuredData({ host: 'kazispace.cn', locale: 'zh', title: '标题', description: '简介' });
+    const [org, , app] = data!['@graph'];
+    expect(org).toMatchObject({ '@type': 'Organization', legalName: '成都卡兹科技有限公司' });
+    const intl = homeStructuredData({ host: 'kazispace.ai', locale: 'en', title: 't', description: 'd' });
+    expect(intl!['@graph'][0]).toMatchObject({ legalName: 'Kazispace Inc.' });
+    expect(app).toMatchObject({ '@type': 'WebApplication', url: 'https://www.kazispace.cn/zh', description: '简介' });
+  });
+
+  it('cannot close its own script tag', () => {
+    const out = jsonForScript({ a: '</script><b>' });
+    expect(out).not.toContain('<');
+    expect(JSON.parse(out)).toEqual({ a: '</script><b>' });
+  });
+});

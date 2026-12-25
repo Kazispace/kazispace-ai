@@ -690,7 +690,7 @@
 	"home": {
 		"meta": {
 			"title": "KaziSpace — ағылшын тілін үйренуге арналған AI серігіңіз",
-			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English and IELTS."
 		},
 		"nav": {
 			"features": "Мүмкіндіктер",
@@ -792,7 +792,7 @@
 		"china": {
 			"meta": {
 				"title": "KaziSpace — English progress you can see",
-				"description": "Levelled English practice with AI: your level from A1 to C2, updated as you practise, with questions, conversation, listening and English search at your level, and instant feedback. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+				"description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
 			},
 			"nav": {
 				"levels": "Levels",

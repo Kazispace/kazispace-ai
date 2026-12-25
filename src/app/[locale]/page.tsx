@@ -3,8 +3,8 @@ import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Homepage } from '@/components/home/homepage';
-import { SUPPORTED_LOCALES } from '@/lib/constants';
-import { CHINA_HERO_PHOTO, HOME_COVERS, normalizeHost, siteForRequest } from '@/lib/homepage-site';
+import { CHINA_HERO_PHOTO, HOME_COVERS, siteForRequest } from '@/lib/homepage-site';
+import { homeMetaKeys, homeStructuredData, jsonForScript, languageAlternates, siteOrigin } from '@/lib/site-seo';
 
 /**
  * Rendered per request: which site this is (and whether its homepage is live) comes from
@@ -20,20 +20,22 @@ interface LocaleHomeProps {
 
 export async function generateMetadata({ params, searchParams }: LocaleHomeProps): Promise<Metadata> {
   const t = await getTranslations({ locale: params.locale, namespace: 'home' });
-  const host = normalizeHost(headers().get('host'));
-  const base = host ? `https://${host}` : undefined;
   // The China site has its own title and description, and no drawn cover in link previews (Homepage 0.9).
-  const cn = siteForRequest(headers().get('host'), searchParams?.site).site === 'cn';
-  const title = t(cn ? 'china.meta.title' : 'meta.title');
-  const description = t(cn ? 'china.meta.description' : 'meta.description');
-  const image = cn ? CHINA_HERO_PHOTO : HOME_COVERS[0];
+  const { site } = siteForRequest(headers().get('host'), searchParams?.site);
+  const keys = homeMetaKeys(site);
+  const title = t(keys.title);
+  const description = t(keys.description);
+  const image = site === 'cn' ? CHINA_HERO_PHOTO : HOME_COVERS[0];
+  const origin = siteOrigin(headers().get('host'));
   return {
+    // Without it the share image's address was http://localhost:3000/….
+    metadataBase: origin ? new URL(origin) : undefined,
     title,
     description,
-    alternates: base
+    alternates: origin
       ? {
-          canonical: `${base}/${params.locale}`,
-          languages: Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, `${base}/${l}`])),
+          canonical: `${origin}/${params.locale}`,
+          languages: languageAlternates(origin, site),
         }
       : undefined,
     openGraph: { title, description, images: [image] },
@@ -44,8 +46,23 @@ export async function generateMetadata({ params, searchParams }: LocaleHomeProps
  * KAZI-1245 (kazispace-ui D30, Homepage 0.2): the locale root is the public homepage, for
  * everyone, on every host.
  */
-export default function LocaleHome({ params, searchParams }: LocaleHomeProps) {
+export default async function LocaleHome({ params, searchParams }: LocaleHomeProps) {
   setRequestLocale(params.locale);
   const { site, production } = siteForRequest(headers().get('host'), searchParams?.site);
-  return <Homepage locale={params.locale} site={site} production={production} />;
+  const t = await getTranslations({ locale: params.locale, namespace: 'home' });
+  const keys = homeMetaKeys(site);
+  const structuredData = homeStructuredData({
+    host: headers().get('host'),
+    locale: params.locale,
+    title: t(keys.title),
+    description: t(keys.description),
+  });
+  return (
+    <>
+      {structuredData ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(structuredData) }} />
+      ) : null}
+      <Homepage locale={params.locale} site={site} production={production} />
+    </>
+  );
 }
