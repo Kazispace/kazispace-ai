@@ -202,6 +202,7 @@ describe('Level (Exam 0.24)', () => {
     render(full(undefined));
     expect(q('ability-level-overall')?.textContent).toBe('B2'); // 3.71
     expect(q('ability-level-grammar')).not.toBeNull();
+    expect(q('ability-level-note')?.textContent).toBe('Levels are estimates from your practice, not exam results.');
     render(full(undefined), 'panel');
     expect(container.querySelector('[data-testid^="ability-level-"]')).toBeNull();
   });
