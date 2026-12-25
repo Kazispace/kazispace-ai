@@ -19,7 +19,7 @@ import type {
   EnglishPassportTrend,
   EnglishPassportTrendPoint,
 } from '@/types/english-ability';
-import { objectiveCount, passportDisplay, passportLevel } from '@/lib/english-tutor/passport-view';
+import { levelOfScore, objectiveCount, passportDisplay, passportLevel } from '@/lib/english-tutor/passport-view';
 
 import fixture from '@/lib/english-tutor/__fixtures__/kazi1067_ability_response.json';
 
@@ -191,11 +191,11 @@ describe('When the new data is missing (Exam 0.19 / 0.21)', () => {
 
 describe('Level (Exam 0.24)', () => {
   it('each level starts at its lower bound, on the score as shown; nothing without a score', () => {
-    const at = [0, 1.49, 1.5, 2.49, 2.5, 3.49, 3.5, 4.49, 4.5, 5.49, 5.5, 6].map((s) => passportLevel(s));
+    const at = [0, 1.49, 1.5, 2.49, 2.5, 3.49, 3.5, 4.49, 4.5, 5.49, 5.5, 6].map((s) => levelOfScore(s));
     expect(at).toEqual(['A1', 'A1', 'A2', 'A2', 'B1', 'B1', 'B2', 'B2', 'C1', 'C1', 'C2', 'C2']);
-    expect(passportLevel(2.496)).toBe('B1'); // shown as 2.50
-    expect(passportLevel(null)).toBeNull();
-    expect(passportLevel(undefined)).toBeNull();
+    expect(levelOfScore(2.496)).toBe('B1'); // shown as 2.50
+    expect(levelOfScore(null)).toBeNull();
+    expect(levelOfScore(undefined)).toBeNull();
   });
 
   it('the passport shows it beside the overall and each scored skill; the English space panel does not', () => {
@@ -204,6 +204,18 @@ describe('Level (Exam 0.24)', () => {
     expect(q('ability-level-grammar')).not.toBeNull();
     render(full(undefined), 'panel');
     expect(container.querySelector('[data-testid^="ability-level-"]')).toBeNull();
+  });
+
+  it("shows the server's level when it is sent, and the score's own when it is not (KAZI-1778)", () => {
+    const sent = { passport_levels: { overall: 'B1', writing: null } };
+    expect(passportLevel(sent, 'overall', 2.49)).toBe('B1'); // held by the server's margin
+    expect(passportLevel(sent, 'writing', 2.49)).toBe('A2');
+    expect(passportLevel({ passport_levels: { overall: 'Z9' } }, 'overall', 2.49)).toBe('A2');
+    expect(passportLevel({}, 'overall', 2.49)).toBe('A2');
+    expect(passportLevel(sent, 'overall', null)).toBeNull();
+    render({ ...full(undefined), passport_levels: { overall: 'C1', grammar: 'A1' } });
+    expect(q('ability-level-overall')?.textContent).toBe('C1');
+    expect(q('ability-level-grammar')?.textContent).toBe('A1');
   });
 });
 

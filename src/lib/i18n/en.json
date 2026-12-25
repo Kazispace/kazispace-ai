@@ -1202,7 +1202,7 @@
 				},
 				"exam": {
 					"title": "Exam practice",
-					"body": "Get the exam-day nerves out of the way here first."
+					"body": "Real question types, marked like the exam. Get the exam-day nerves out of the way here first."
 				},
 				"buddy": {
 					"title": "Buddy Dialogue",
@@ -1244,7 +1244,7 @@
 			},
 			"founder": {
 				"title": "We know English, and why learners in China get stuck",
-				"body": "Our founder graduated from Tsinghua University and went on to study at a top university in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
+				"body": "Our founder graduated from Tsinghua University and went on to study in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
 			},
 			"platforms": {
 				"title": "Practise wherever suits you",
@@ -1252,7 +1252,7 @@
 				"miniBody": "Open it in WeChat and start. No extra app to install."
 			},
 			"closing": {
-				"title": "Check your level first, then scroll your phone in peace"
+				"title": "Practise one set first, then scroll your phone in peace"
 			}
 		}
 	},

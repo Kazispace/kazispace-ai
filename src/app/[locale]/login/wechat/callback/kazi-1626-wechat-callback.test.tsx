@@ -151,6 +151,8 @@ describe('KAZI-1626 R1-4/R2-1 /login/wechat/callback', () => {
 
     expect(getPendingWechatLogin()).toBeNull();
     expect(host?.querySelector('input[type="tel"]')).not.toBeNull();
+    // A new user is not welcomed "back": the page has its own heading, not `login.title`.
+    expect(host?.querySelector('h1')?.textContent).toBe('wechat.loginWithWechat');
   });
 
   // R2-1 regression: under <StrictMode> the effect runs mount -> cleanup -> mount. A

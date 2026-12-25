@@ -1,4 +1,4 @@
-import { PASSPORT_SCALE_MAX, passportLevel } from '@/lib/english-tutor/passport-view';
+import { PASSPORT_SCALE_MAX, levelOfScore } from '@/lib/english-tutor/passport-view';
 
 const SAMPLE_OVERALL = 2.86;
 const SAMPLE_SKILLS = [
@@ -19,10 +19,9 @@ export interface SamplePassportText {
 
 /** Homepage 0.9, "Progress": an example of the Ability passport, marked as an example, in the app's own words. */
 export function SamplePassport({ text }: { text: SamplePassportText }) {
-  // The line's own range, so 15 days of small steps can be seen; it is an illustration, with no axis.
-  const [low, high] = [2.3, 2.95];
+  // The passport's own fixed 0 to 6 scale, so progress looks as steep here as it does in the app.
   const points = SAMPLE_DAYS.map(
-    (score, i) => `${(i / (SAMPLE_DAYS.length - 1)) * 300},${60 - ((score - low) / (high - low)) * 60}`
+    (score, i) => `${16 + (i / (SAMPLE_DAYS.length - 1)) * 284},${90 - (score / PASSPORT_SCALE_MAX) * 84}`
   ).join(' ');
 
   return (
@@ -39,11 +38,25 @@ export function SamplePassport({ text }: { text: SamplePassportText }) {
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm text-workspace-secondary">{text.overall}</span>
         <span className="flex items-center gap-2">
-          <SampleLevel text={text.level(passportLevel(SAMPLE_OVERALL) ?? '')} />
+          <SampleLevel text={text.level(levelOfScore(SAMPLE_OVERALL) ?? '')} />
           <span className="text-2xl font-semibold tabular-nums">{SAMPLE_OVERALL.toFixed(2)}</span>
+          <span className="text-sm font-semibold tabular-nums text-exam-score-good">
+            ▲ +{(SAMPLE_OVERALL - SAMPLE_DAYS[0]).toFixed(2)}
+          </span>
         </span>
       </div>
-      <svg viewBox="-4 -4 308 68" className="h-auto w-full text-primary" aria-hidden>
+      <svg viewBox="0 0 304 96" className="h-auto w-full text-primary" aria-hidden>
+        {[0, 3, 6].map((tick) => {
+          const y = 90 - (tick / PASSPORT_SCALE_MAX) * 84;
+          return (
+            <g key={tick}>
+              <text x={0} y={y + 3} className="fill-workspace-muted text-[9px]">
+                {tick}
+              </text>
+              <line x1={16} x2={300} y1={y} y2={y} className="stroke-workspace-border" strokeWidth={1} />
+            </g>
+          );
+        })}
         <polyline
           points={points}
           fill="none"
@@ -63,7 +76,7 @@ export function SamplePassport({ text }: { text: SamplePassportText }) {
                 style={{ width: `${(score / PASSPORT_SCALE_MAX) * 100}%` }}
               />
             </span>
-            <SampleLevel text={text.level(passportLevel(score) ?? '')} />
+            <SampleLevel text={text.level(levelOfScore(score) ?? '')} />
             <span className="w-9 text-right tabular-nums">{score.toFixed(2)}</span>
           </li>
         ))}

@@ -131,7 +131,7 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
     <div className="min-h-screen flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-white/95 backdrop-blur">
         <CardHeader className="text-center pb-2">
-          <h1 className="text-xl font-semibold leading-none tracking-tight">{t('title')}</h1>
+          <h1 className="text-xl font-semibold leading-none tracking-tight">{t('wechat.loginWithWechat')}</h1>
         </CardHeader>
         <CardContent>
           {(stage === 'exchanging' || stage === 'entering') && (
