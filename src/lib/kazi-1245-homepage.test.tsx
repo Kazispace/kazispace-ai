@@ -320,6 +320,8 @@ describe('KAZI-1245 the page', () => {
     // The hero and closing buttons say "start"; the bar still says "Sign up".
     expect(out.match(/home\.china\.start/g)).toHaveLength(2);
     expect(out.match(/home\.signUp/g)).toHaveLength(1);
+    // The signup gift, once, under the hero's buttons (Homepage 0.9.2).
+    expect(out.match(/home\.china\.signupGift/g)).toHaveLength(1);
     // None of it on the international site.
     expect(await html('intl')).not.toContain('home.china.');
   });

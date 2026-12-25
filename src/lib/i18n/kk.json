@@ -801,6 +801,7 @@
 				"tech": "Technology"
 			},
 			"start": "Start practising",
+			"signupGift": "100 free credits when you sign up. Practise first, decide later.",
 			"hero": {
 				"eyebrow": "A1 to C2, one level at a time",
 				"title": "English progress you can see",
@@ -814,7 +815,7 @@
 				"title": "English deserves a level-up path too",
 				"live": {
 					"title": "A level that follows your practice",
-					"body": "Ten or so grammar or vocabulary questions give you a first estimate. The more you practise, the surer it gets."
+					"body": "A few sets of practice give you a first estimate. The more you practise, the surer it gets."
 				},
 				"graded": {
 					"title": "Practice at your level",
