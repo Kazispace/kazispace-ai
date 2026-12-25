@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Homepage } from '@/components/home/homepage';
 import { SUPPORTED_LOCALES } from '@/lib/constants';
 import { HOME_COVERS, normalizeHost, siteForRequest } from '@/lib/homepage-site';
+import { homeStructuredData, jsonForScript, siteOrigin } from '@/lib/site-seo';
 
 /**
  * Rendered per request: which site this is (and whether its homepage is live) comes from
@@ -22,7 +23,10 @@ export async function generateMetadata({ params }: LocaleHomeProps): Promise<Met
   const t = await getTranslations({ locale: params.locale, namespace: 'home' });
   const host = normalizeHost(headers().get('host'));
   const base = host ? `https://${host}` : undefined;
+  const origin = siteOrigin(headers().get('host'));
   return {
+    // Without it the share image's address was http://localhost:3000/….
+    metadataBase: origin ? new URL(origin) : undefined,
     title: t('meta.title'),
     description: t('meta.description'),
     alternates: base
@@ -39,8 +43,22 @@ export async function generateMetadata({ params }: LocaleHomeProps): Promise<Met
  * KAZI-1245 (kazispace-ui D30, Homepage 0.2): the locale root is the public homepage, for
  * everyone, on every host.
  */
-export default function LocaleHome({ params, searchParams }: LocaleHomeProps) {
+export default async function LocaleHome({ params, searchParams }: LocaleHomeProps) {
   setRequestLocale(params.locale);
   const { site, production } = siteForRequest(headers().get('host'), searchParams?.site);
-  return <Homepage locale={params.locale} site={site} production={production} />;
+  const t = await getTranslations({ locale: params.locale, namespace: 'home' });
+  const structuredData = homeStructuredData({
+    host: headers().get('host'),
+    locale: params.locale,
+    title: t('meta.title'),
+    description: t('meta.description'),
+  });
+  return (
+    <>
+      {structuredData ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(structuredData) }} />
+      ) : null}
+      <Homepage locale={params.locale} site={site} production={production} />
+    </>
+  );
 }
