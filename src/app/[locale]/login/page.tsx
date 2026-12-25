@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -30,8 +30,7 @@ import { syncMasterSession } from "@/lib/master-session";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
-import { useHasFinePointer } from "@/hooks/use-has-fine-pointer";
-import { WechatIcon } from "@/components/icons/wechat-icon";
+import { LoginMethodCorner } from "@/components/auth/login-method-corner";
 import { WechatQrPanel } from "@/components/auth/wechat-qr-panel";
 import { loadWxLoginScript, prewarmWechatQr } from "@/lib/wechat";
 
@@ -82,9 +81,8 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   // KAZI-1672: false until AUTH_RESUME_GRACE_MS after mount (see its own comment).
   const [resumeGraceExpired, setResumeGraceExpired] = useState(false);
   const resuming = (!authReady && !resumeGraceExpired) || Boolean(isLoggedIn && user) || entering;
-  // KAZI-1626: null (unknown) renders the same as false — the button never flashes in then out.
+  // KAZI-1626: null (unknown) renders the same as false — the corner never flashes in then out.
   const wechatAvailable = useWechatLoginAvailable();
-  const hasFinePointer = useHasFinePointer();
 
   useEffect(() => {
     const timer = setTimeout(() => setResumeGraceExpired(true), AUTH_RESUME_GRACE_MS);
@@ -96,7 +94,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   // to loading it eagerly on every view that shows this entry. The `start` call is a write on
   // the mainland China service every time it runs (KAZI-1635, its rate limit/cleanup, is still
   // To Do), so it waits for an intent signal instead -- see onWechatEntryIntent below, wired to
-  // the button's hover/focus/touchstart. Harmless to call again if this effect re-runs (e.g.
+  // the card corner's hover/focus/touchstart. Harmless to call again if this effect re-runs (e.g.
   // StrictMode double-invoke): loadWxLoginScript() is a no-op once already loading/loaded.
   useEffect(() => {
     if (wechatAvailable) {
@@ -111,30 +109,6 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const onWechatEntryIntent = () => {
     void prewarmWechatQr();
   };
-
-  // KAZI-1672 (issue 4, R2): on the mainland China host, open straight on the QR step --
-  // no click into a "Log in with WeChat" button first. `wechatAvailable` is the earliest
-  // point this can fire without risking a flash the other way (false→true), and firing it
-  // only once (the ref) means it never fights a choice the visitor already made: typing a
-  // phone number (`phoneDigits` not empty -- covers a restored pending phone too, since that
-  // restore effect runs first) counts as having chosen phone login already, and clicking
-  // "back" out of the QR step afterward must stick, not bounce them back into it.
-  //
-  // #374 review follow-up: gated on `hasFinePointer` -- a touch-only visitor can't scan a
-  // code shown on the same screen it's displayed on, so auto-opening it there was pure cost
-  // (an extra `/auth/wechat/start` write on every such view, for a step they'd always have
-  // to back out of) with no upside. Touch-only visitors keep the pre-R2 behavior: the
-  // WeChat entry button, intent-gated as before. This also cuts most of the added backend
-  // write volume R1-2 flagged, since touch devices are a large share of this traffic.
-  const autoAdvancedToWechatRef = useRef(false);
-  useEffect(() => {
-    if (autoAdvancedToWechatRef.current) return;
-    if (!wechatAvailable || !hasFinePointer) return;
-    autoAdvancedToWechatRef.current = true;
-    if (step === "phone" && phoneDigits === "") {
-      setStep("wechat");
-    }
-  }, [wechatAvailable, hasFinePointer, step, phoneDigits]);
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
@@ -304,7 +278,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
     <div className="min-h-screen bg-gradient-to-b from-radio-bg-top to-radio-bg-bottom lg:grid lg:grid-cols-2">
       <LoginIntro />
       <div className="flex min-h-screen items-start justify-center p-4 pt-12 sm:items-center sm:pt-4">
-      <Card className="w-full max-w-md bg-white/95 backdrop-blur">
+      <Card className="relative w-full max-w-md bg-white/95 backdrop-blur">
         <CardHeader className="text-center pb-2">
           {/* Brand logo, stacked variant for the light card (kazispace-ui decisions D10). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -355,21 +329,6 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? t("sending") : t("sendCode")}
               </Button>
-              {wechatAvailable && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full gap-2 border-transparent bg-[#07C160] text-black hover:bg-[#06AD56] hover:text-black"
-                  onClick={() => setStep("wechat")}
-                  onMouseEnter={onWechatEntryIntent}
-                  onFocus={onWechatEntryIntent}
-                  onTouchStart={onWechatEntryIntent}
-                  data-testid="login-wechat-entry"
-                >
-                  <WechatIcon className="h-5 w-5" />
-                  {t("wechat.loginWithWechat")}
-                </Button>
-              )}
               <p className="text-center text-sm text-workspace-secondary" data-testid="login-switch">
                 {mode === "signup" ? t("haveAccount") : t("noAccount")}{" "}
                 <button type="button" onClick={switchMode} className="font-medium text-primary hover:underline">
@@ -419,6 +378,17 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
             </form>
           )}
         </CardContent>
+        {/* The phone form is always first; this folded corner is the only way to the WeChat QR
+            step (kazispace-ui Sign-in 0.14). Not shown
+            once a code is on its way. Last in the card, so Tab reaches the form first. */}
+        {wechatAvailable && !resuming && step !== "otp" && (
+          <LoginMethodCorner
+            showing={step}
+            disabled={isLoading}
+            onSwitch={() => setStep(step === "phone" ? "wechat" : "phone")}
+            onWechatIntent={onWechatEntryIntent}
+          />
+        )}
       </Card>
       </div>
     </div>

@@ -91,7 +91,7 @@ export function WechatQrPanel({ locale, redirectAfterLogin, onBack }: WechatQrPa
         onClick={onBack}
         className="w-full text-sm text-workspace-secondary hover:text-primary"
       >
-        {t('back')}
+        {t('wechat.usePhone')}
       </button>
     </div>
   );

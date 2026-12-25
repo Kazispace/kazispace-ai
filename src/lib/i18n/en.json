@@ -35,6 +35,8 @@
 		"tagline": "Your AI partner for learning English",
 		"wechat": {
 			"loginWithWechat": "Log in with WeChat",
+			"scanToLogin": "WeChat QR",
+			"usePhone": "Use phone",
 			"scanHint": "Open WeChat and scan to continue.",
 			"notConfigured": "WeChat login is not configured yet.",
 			"startFailed": "Could not start WeChat login. Please try again.",

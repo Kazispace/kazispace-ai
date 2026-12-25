@@ -35,6 +35,8 @@
 		"tagline": "看得见的英语进步",
 		"wechat": {
 			"loginWithWechat": "微信登录",
+			"scanToLogin": "微信扫码登录",
+			"usePhone": "手机号登录",
 			"scanHint": "请打开微信扫描二维码",
 			"notConfigured": "微信登录尚未配置",
 			"startFailed": "启动微信登录失败，请重试",

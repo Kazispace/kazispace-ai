@@ -105,19 +105,6 @@ describe('KAZI-659 /login page', () => {
 
   beforeAll(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    // jsdom has no matchMedia; useHasFinePointer (gating the WeChat auto-advance, #374
-    // follow-up) needs one unconditionally, even in this file where WeChat itself is off.
-    // Fine-pointer by default -- this file isn't testing the touch-only path.
-    window.matchMedia = ((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-    })) as typeof window.matchMedia;
   });
 
   beforeEach(() => {
