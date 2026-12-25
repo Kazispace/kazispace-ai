@@ -225,6 +225,23 @@ export function completableKinds(device: DeviceKind): string[] {
 }
 
 /**
+ * Where a provider's method completes, by `provider_id` (spec "Which provider on which device", KAZI-1776, Proposed).
+ * The `kind` alone does not say it: Alipay's `redirect` is its desktop-website payment, Stripe's `redirect` is a page that
+ * works on a phone too. Stripe is not offered in the WeChat in-app browser or the Telegram Mini App.
+ */
+const COMPLETES_ON: Record<string, DeviceKind[]> = {
+  alipay: ['desktop'],
+  stripe: ['desktop', 'mobile'],
+};
+
+/** Whether this device completes this method: the provider's own row, else the stricter `kind` rule (`completableKinds`). */
+export function completesMethod(method: Pick<ProviderOut, 'provider_id' | 'kind'>, device: DeviceKind): boolean {
+  const own = COMPLETES_ON[method.provider_id];
+  if (own) return own.includes(device);
+  return completableKinds(device).includes(method.kind);
+}
+
+/**
  * The copy keys under `checkout` that may name a method, best first: `method.<provider_id>` when that key exists
  * (`method.alipay`), otherwise `method.<kind>` (spec, "Copy").
  */
@@ -281,8 +298,7 @@ export function redirectUrlOf(order: Pick<OrderOut, 'payment_instructions'> | nu
 
 /** The server's methods this device can complete, in the server's order (spec, "Payment methods"). */
 export function offeredMethods(providers: ProviderOut[], device: DeviceKind): ProviderOut[] {
-  const kinds = new Set(completableKinds(device));
-  return providers.filter((p) => kinds.has(p.kind));
+  return providers.filter((p) => completesMethod(p, device));
 }
 
 /** The copy key under `checkout` for the line shown in place of the Buy button when no method fits this device. */

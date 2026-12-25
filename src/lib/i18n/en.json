@@ -1946,7 +1946,8 @@
 			"native_qr": "WeChat Pay (scan a QR code)",
 			"jsapi": "WeChat Pay",
 			"redirect": "Online payment",
-			"alipay": "Alipay"
+			"alipay": "Alipay",
+			"stripe": "Card (Apple Pay or Google Pay where available)"
 		},
 		"useMiniProgram": "To pay on a phone, open KaziSpace in the WeChat Mini Program.",
 		"useDesktop": "To pay, open KaziSpace in a desktop browser.",
