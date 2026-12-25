@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import type { HomepageSite } from '@/lib/homepage-site';
 import { useAuthStore } from '@/lib/store';
 import { topLevelHref } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
@@ -21,12 +22,16 @@ const SECONDARY =
 export function HomeCtas({
   locale,
   placement,
+  site = 'intl',
 }: {
   locale: string;
   /** `bar`: top bar (Log in is a text button on narrow screens). `hero`: both. `closing`: primary only. */
   placement: 'bar' | 'hero' | 'closing';
+  /** The China site's hero and closing say `home.china.start` (Homepage 0.9). */
+  site?: HomepageSite;
 }) {
   const t = useTranslations('home');
+  const signUpLabel = t(site === 'cn' && placement !== 'bar' ? 'china.start' : 'signUp');
   const authReady = useAuthStore((s) => s.authReady);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const signedIn = authReady && isLoggedIn;
@@ -50,7 +55,7 @@ export function HomeCtas({
       {placement === 'hero' && (
         <>
           <Link href={signUp} className={PRIMARY} {...(signedIn ? hiddenProps : {})}>
-            {t('signUp')}
+            {signUpLabel}
           </Link>
           <Link href={login} className={SECONDARY} {...(signedIn ? hiddenProps : {})}>
             {t('logIn')}
@@ -73,7 +78,7 @@ export function HomeCtas({
       )}
       {placement === 'closing' && (
         <Link href={signUp} className={PRIMARY} {...(signedIn ? hiddenProps : {})}>
-          {t('signUp')}
+          {signUpLabel}
         </Link>
       )}
     </div>

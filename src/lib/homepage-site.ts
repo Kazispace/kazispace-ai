@@ -189,3 +189,10 @@ export function pickHomeCover(random: () => number = Math.random): (typeof HOME_
   const i = Math.min(HOME_COVERS.length - 1, Math.floor(random() * HOME_COVERS.length));
   return HOME_COVERS[Math.max(0, i)];
 }
+
+/**
+ * Homepage 0.9 (D79), "Hero picture": the China site's hero, one realistic AI-generated photo in place of the drawn
+ * covers. The visible "AI 生成" label is part of the file, and so is the generator's AIGC metadata: keep both when
+ * the picture is resized or replaced.
+ */
+export const CHINA_HERO_PHOTO = '/home/china-hero.jpg';
