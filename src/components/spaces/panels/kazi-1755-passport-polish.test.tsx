@@ -230,7 +230,7 @@ describe('The empty line (Exam 0.23)', () => {
   it('shown, in caption size and secondary colour, when neither has a score', () => {
     renderPanel({ kind: 'ready', ability: ability({ overall: null, modalities: {} }) });
     const p = q('exam-passport-empty')!;
-    expect(p.textContent).toBe('还没有护照等级，练一次就会记录在这里。');
+    expect(p.textContent).toBe('这里还空着。练一组，进步就从这儿开始记。');
     expect(p.className).toContain('text-xs');
     expect(p.className).toContain('text-workspace-secondary');
   });
@@ -244,6 +244,19 @@ describe('The empty line (Exam 0.23)', () => {
     expect(q('exam-passport-empty')).not.toBeNull();
     renderPanel({ kind: 'loading' });
     expect(q('exam-passport-empty')).toBeNull();
+  });
+
+  it('hidden once grammar or vocabulary has progress, shown while every count is 0 (Exam 0.27)', () => {
+    const progress = (done: number) =>
+      ability({
+        overall: null,
+        modalities: {},
+        objective_progress: { grammar: { done, needed: 10 }, vocabulary: { done: 0, needed: 10 } },
+      });
+    renderPanel({ kind: 'ready', ability: progress(5) });
+    expect(q('exam-passport-empty')).toBeNull();
+    renderPanel({ kind: 'ready', ability: progress(0) });
+    expect(q('exam-passport-empty')).not.toBeNull();
   });
 
   it('not shown with a passport level', () => {

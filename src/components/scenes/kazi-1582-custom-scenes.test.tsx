@@ -223,7 +223,7 @@ describe('Grade', () => {
 
   it('the copy exists in the source language and in Chinese', () => {
     expect(en.scenes.grade).toEqual({ excellent: 'Excellent', good: 'Good', needsWork: 'Needs work' });
-    expect(zh.scenes.grade).toEqual({ excellent: '优秀', good: '良好', needsWork: '需要提高' });
+    expect(zh.scenes.grade).toEqual({ excellent: '优秀', good: '良好', needsWork: '还得练练' });
     expect(Object.keys(zh.scenes.custom).sort()).toEqual(Object.keys(en.scenes.custom).sort());
   });
 });

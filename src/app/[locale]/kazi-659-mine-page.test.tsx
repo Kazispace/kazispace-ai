@@ -9,6 +9,7 @@ import { useAuthStore, useUIStore } from '@/lib/store';
 import type { User } from '@/types';
 
 const useBillingMock = vi.hoisted(() => vi.fn());
+const usePlansMock = vi.hoisted(() => vi.fn((): { data: unknown } => ({ data: null })));
 const useNbaActionMock = vi.hoisted(() => vi.fn());
 const getMeMock = vi.hoisted(() => vi.fn());
 const pushMock = vi.hoisted(() => vi.fn());
@@ -24,6 +25,10 @@ vi.mock('next-intl', () => ({
 
 vi.mock('@/hooks/use-billing', () => ({
   useBilling: () => useBillingMock(),
+}));
+
+vi.mock('@/hooks/use-plans', () => ({
+  usePlans: () => usePlansMock(),
 }));
 
 vi.mock('@/hooks/use-nba-action', () => ({
@@ -141,6 +146,16 @@ describe('KAZI-659 /mine page', () => {
   });
 
   // KAZI-1485 (D36): Studio is no longer a destination; it is Me's first row, above the account list.
+  it.each([
+    ['a plan is on sale to the user', { plans: [{ kind: 'subscription' }, { kind: 'pack' }] }, 'upgradeButton'],
+    ['only credit packs are', { plans: [{ kind: 'pack' }] }, 'buy'],
+    ['the list is not in, or failed', null, 'buy'],
+  ])('names the buy button after what the plan list holds: %s', async (_name, data, label) => {
+    usePlansMock.mockReturnValue({ data });
+    await act(async () => root!.render(<MinePage params={{ locale: 'en' }} />));
+    expect(host!.querySelector('a[href="/en/subscription"] button')?.textContent).toBe(label);
+  });
+
   it('opens Studio from its first row, before the account groups', async () => {
     useAuthStore.setState({ user: sampleUser() });
     await act(async () => {

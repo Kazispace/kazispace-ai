@@ -22,7 +22,7 @@
 		"verifying": "验证中…",
 		"back": "← 返回",
 		"sessionExpiredTitle": "会话已过期",
-		"sessionExpiredContent": "您的登录已过期，请重新登录。",
+		"sessionExpiredContent": "你的登录已过期，请重新登录。",
 		"reLogin": "重新登录",
 		"cancel": "取消",
 		"regionNotice": "中国大陆手机号（+86）的数据保存在中国；其他号码保存在国际集群。注册后不可更改。",
@@ -88,7 +88,7 @@
 			"learning": "学习通知",
 			"learningHint": "报告生成与练习提醒。",
 			"reward": "奖励通知",
-			"rewardHint": "额度与免费次数到账。",
+			"rewardHint": "积分与免费次数到账。",
 			"activity": "活动通知",
 			"activityHint": "KaziSpace 举办的活动。",
 			"security": "安全通知",
@@ -124,7 +124,7 @@
 		"birthSaved": "已保存",
 		"birthInvalid": "请同时选择年和月，且不能晚于本月。",
 		"title": "编辑资料",
-		"displayNameLabel": "显示名称",
+		"displayNameLabel": "昵称",
 		"displayNamePlaceholder": "输入昵称",
 		"countryLabel": "国家 / 地区",
 		"englishLevelLabel": "英语水平",
@@ -139,12 +139,12 @@
 		"saving": "保存中…",
 		"loginRequired": "请先登录以编辑资料",
 		"signIn": "登录",
-		"displayNameReadOnly": "显示名称由账号渠道管理",
+		"displayNameReadOnly": "昵称暂时不能在这里修改",
 		"countryUnset": "选择国家",
 		"englishLevelUnset": "选择水平（可选）",
 		"weeklyHoursLabel": "每周学习时间",
 		"weeklyHoursUnset": "选择每周小时数",
-		"weeklyHoursHint": "你每周能练多久，练习就按这个来安排。",
+		"weeklyHoursHint": "我们会按这个时间安排练习。",
 		"weeklyHoursOptions": {
 			"five": "5 小时以内",
 			"ten": "5–10 小时",
@@ -338,7 +338,7 @@
 		"ieltsWelcome": "说说你的备考目标。可在侧栏打开英语练习护照与成长记录。",
 		"unsupportedTemplate": "该空间模板暂不支持",
 		"unsupportedTemplateHint": "请从侧栏新建其他类型的空间。",
-		"composerPlaceholder": "输入消息…",
+		"composerPlaceholder": "问题丢过来，或者说说今天想练什么…",
 		"composerMuted": "此空间已归档或在回收站中——恢复后可继续对话。",
 		"scrollToLatest": "跳转到最新消息",
 		"starter": {
@@ -546,7 +546,7 @@
 		"proTitle": "升级 PRO",
 		"proDescription": "此功能需要 PRO 订阅。升级即可解锁无限练习。",
 		"creditsTitle": "积分不足",
-		"creditsDescription": "此操作所需的积分已用完，请购买积分包或升级套餐。",
+		"creditsDescription": "积分不够了。购买积分包后就能继续。",
 		"upgradePro": "查看 PRO 套餐",
 		"buyCredits": "购买积分",
 		"continueFree": "继续使用免费版"
@@ -703,6 +703,7 @@
 			"deep_research": "深度研究",
 			"fun_listening_attempt": "轻松听力",
 			"audio_station": "个人电台",
+			"buddy": "好友对话",
 			"other": "其他"
 		},
 		"title": "积分"
@@ -889,7 +890,7 @@
 			"typeInstead": "改为打字作答",
 			"typePlaceholder": "输入你的回答…",
 			"essayPlaceholder": "在这里写作文…",
-			"frozen": "这张表单已关闭 —— 请在最新一条消息里作答。",
+			"frozen": "这组题已结束，请看最新的一条消息。",
 			"objectiveAnswered": "已作答 {count}/{total}",
 			"clozePlaceholder": "填入空缺的词",
 			"objectiveKind": {
@@ -925,8 +926,8 @@
 		"backToBot": "← 返回机器人"
 	},
 	"errorBoundary": {
-		"title": "出现错误",
-		"description": "发生了意外错误。请重试，或返回 Serík。",
+		"title": "页面出了点问题",
+		"description": "请重试，或返回 Serík。",
 		"backToClinic": "返回 Serík"
 	},
 	"states": {
@@ -1476,11 +1477,11 @@
 		"section": "好友对话",
 		"subtitle": "用中文或英文聊聊你的一天，带走一句属于你的英文。",
 		"left": "{n, plural, other {今天还可以对话 # 次}}",
-		"noneLeft": "今天的对话次数用完了，明天再来吧。",
-		"question": "今晚的话题",
+		"noneLeft": "今天聊够啦，让嗓子歇歇，明天接着聊。",
+		"question": "今天的话题",
 		"start": "开始对话",
 		"choose": "选个话题",
-		"empty": "今晚还没有话题。",
+		"empty": "今天还没有话题。",
 		"unavailable": "现在暂时连不上，请稍后再试。",
 		"sessionEnded": "这次对话已经结束了。",
 		"disclaimer": {
@@ -1503,7 +1504,7 @@
 		"yourSentence": "你的英文",
 		"resumeEnglish": "继续听你的英语句子",
 		"card": {
-			"title": "今晚属于你的一句",
+			"title": "今天属于你的一句",
 			"note": "这张卡不会保存。"
 		},
 		"done": "完成",
@@ -1529,10 +1530,10 @@
 			"drop": "放弃这一组",
 			"backToList": "回到列表",
 			"locked": "先做完或放弃进行中的这一组，才能开始新的一组。",
-			"noList": "请先在对话里告诉老师你要备考哪个考试。",
+			"noList": "请先在对话里告诉 Serík 你要备考哪个考试。",
 			"loadFailed": "练习列表加载失败。",
 			"startFailed": "没能开始这一组，请重试。",
-			"turnFailed": "老师没有回复，请重试。",
+			"turnFailed": "Serík 没有回复，请重试。",
 			"dropFailed": "没能放弃这一组，请重试。",
 			"cambridge": "剑桥英语",
 			"cambridgeNote": "非剑桥官方 · 未获剑桥授权",
@@ -1567,7 +1568,7 @@
 			"failed": "没有保存成功，请再试一次。"
 		},
 		"passport": {
-			"empty": "还没有护照等级，练一次就会记录在这里。",
+			"empty": "这里还空着。练一组，进步就从这儿开始记。",
 			"practise": "去对话里练习",
 			"sprint": "去等级速炼"
 		}
@@ -1791,9 +1792,9 @@
 	},
 	"scenes": {
 		"title": "场景",
-		"subtitle": "用英语把一件事办成：选一个场景，开口说。",
+		"subtitle": "选个场景，开口用英语把事办成。",
 		"left": "{n, plural, other {今天还可以练 # 场}}",
-		"noneLeft": "今天的场景次数用完了，明天再来。",
+		"noneLeft": "今天的次数用完啦，明天再来闯。",
 		"empty": "还没有场景。",
 		"unavailable": "场景现在用不了，请稍后再试。",
 		"openMe": "去「我的」",
@@ -1880,11 +1881,11 @@
 		"grade": {
 			"excellent": "优秀",
 			"good": "良好",
-			"needsWork": "需要提高"
+			"needsWork": "还得练练"
 		},
 		"custom": {
 			"open": "自定义场景",
-			"pitch": "说出你在哪儿、要办什么事，AI 现写一场对话陪你练。",
+			"pitch": "告诉 AI 你在哪儿、要办什么事，它马上陪你练。",
 			"example": "比如：药店买感冒药 · 跟房东说热水坏了",
 			"mine": "我的场景",
 			"where": "你在哪儿？",
@@ -1910,7 +1911,7 @@
 			"more": "显示更早的练习",
 			"removed": "一个已下线的场景",
 			"expired": "复盘已不再保留",
-			"clear": "清除练习记录",
+			"clear": "清除场景练习记录",
 			"clearTitle": "清除全部练习记录？",
 			"clearBody": "这会删除你所有的场景、复盘和记录，无法恢复。",
 			"clearYes": "清除",
@@ -1926,7 +1927,7 @@
 	},
 	"plans": {
 		"title": "套餐",
-		"account": "我的账户",
+		"account": "我的账号",
 		"balanceLabel": "积分",
 		"validUntil": "有效期至 {date}",
 		"periodEnded": "当前套餐周期已结束，请在下方购买下一周期。",
@@ -1938,7 +1939,7 @@
 		"buy": "购买",
 		"subscribe": "订阅",
 		"perMonth": "每月 {credits} 积分",
-		"once": "{credits} 积分（一次性）",
+		"once": "{credits} 积分，一次性",
 		"neverExpires": "积分永不过期",
 		"finePrint": "订阅不会自动续费。到期后请在此购买下一周期。",
 		"family": {
@@ -1981,14 +1982,14 @@
 		"notFound": "未找到该订单",
 		"startedElsewhere": "这笔订单是在别处发起的，请在原处支付，或在此取消。",
 		"checking": "正在确认支付结果…",
-		"waiting": "等待支付…",
+		"waiting": "正在等待你的支付…",
 		"offlineWaiting": "当前离线，恢复网络后会自动重新查询。",
 		"receivedTitle": "已收到付款",
-		"received": "已收到您的付款，正在为您添加积分。",
-		"receivedSlow": "处理时间比平时长。您的付款是安全的，可在“支付记录”中查看进度。",
+		"received": "已收到你的付款，正在为你添加积分。",
+		"receivedSlow": "比平时耗时更久。你的付款是安全的，可以在“支付记录”中查看状态。",
 		"doneTitle": "支付成功",
 		"nextPeriodTitle": "下一周期已付款",
-		"paidLate": "您的付款在订单过期后到账，已正常处理。",
+		"paidLate": "你的付款在订单过期后到账，已正常处理。",
 		"creditsAdded": "已到账 {credits} 积分",
 		"newBalance": "当前余额：{balance}",
 		"nextPeriodStarts": "下一周期从 {date} 开始",
@@ -1997,8 +1998,8 @@
 		"buyAgain": "重新购买",
 		"cancelledTitle": "订单已取消",
 		"failed": "支付未成功",
-		"needsHelpTitle": "我们正在核对您的订单",
-		"needsHelp": "已收到您的付款，积分正在人工核对中。",
+		"needsHelpTitle": "我们正在核对你的订单",
+		"needsHelp": "已收到你的付款，积分正在人工核对中。",
 		"orderNumber": "订单号",
 		"contactSupport": "如需帮助，请联系客服并提供订单号。",
 		"refunded": "该订单已退款"
@@ -2006,7 +2007,8 @@
 	"payments": {
 		"title": "支付记录",
 		"plansLink": "套餐",
-		"empty": "您还没有订单。",
+		"empty": "你还没有订单。",
+		"pastOrder": "已下架的套餐",
 		"loadFailed": "支付记录加载失败。",
 		"orderNumber": "订单号",
 		"amount": "金额",
@@ -2141,7 +2143,7 @@
 		"words": {
 			"add": "加入生词本",
 			"added": "已在生词本",
-			"empty": "还没有生词。在练习页可以把生词加进来。",
+			"empty": "一个生词都没有？练习时遇到不认识的，收进来再说。",
 			"full": "生词本满了，请先删掉一些",
 			"remove": "从生词本删除",
 			"removeFailed": "没能删除，请再试一次",

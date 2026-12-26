@@ -78,6 +78,14 @@ describe('KAZI-1650 payments history (/payments)', () => {
     expect(detail?.textContent).toContain('paid');
   });
 
+  it('never shows the internal id of a plan that is no longer sold', async () => {
+    listOrders.mockResolvedValue({ success: true, data: { orders: [row('ord_0', 'done', { plan_id: 'pkg_interview_5', plan_family: null })], next_before: null } });
+    await render();
+    const text = host.querySelector('[data-testid="payments-list"]')?.textContent ?? '';
+    expect(text).toContain('pastOrder');
+    expect(text).not.toContain('pkg_interview_5');
+  });
+
   it('pages by the server cursor', async () => {
     listOrders.mockResolvedValueOnce({ success: true, data: { orders: [row('ord_3', 'done')], next_before: 'cur_1' } });
     listOrders.mockResolvedValueOnce({ success: true, data: { orders: [row('ord_2', 'expired')], next_before: null } });
