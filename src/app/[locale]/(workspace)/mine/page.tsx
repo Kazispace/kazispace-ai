@@ -16,7 +16,7 @@ import { useNbaAction } from "@/hooks/use-nba-action";
 import { planBadgeKey } from "@/lib/api-mappers";
 import { getMe } from "@/lib/api-client";
 import { syncUserLanguageCookies } from "@/lib/locale";
-import { useChinaSite } from "@/lib/china-site";
+import { usePlans } from "@/hooks/use-plans";
 import { resolveMineNbaAction } from "@/lib/nba-display";
 import { LogOut, ChevronRight, LayoutDashboard, CreditCard, Globe, Languages, Wallet, Receipt } from "lucide-react";
 import { NbaActionCard } from "@/components/nba/nba-action-card";
@@ -40,7 +40,9 @@ export default function MinePage({ params }: MinePageProps) {
   const { plan } = useBilling();
   const { nba: nbaResponse, isLoading: nbaLoading } = useNbaAction();
   const tCredits = useTranslations("credits");
-  const chinaSite = useChinaSite();
+  const { data: plans } = usePlans();
+  // Only what this user can buy: until the list is in, credits, which everyone can buy.
+  const sellsPlan = plans?.plans.some((p) => p.kind !== "pack") ?? false;
 
   const displayName = user?.displayName || "Guest User";
   const displayInitial = displayName[0]?.toUpperCase() || "?";
@@ -148,10 +150,10 @@ export default function MinePage({ params }: MinePageProps) {
           />
         ) : null}
 
-        {/* The China site sells credit packs only, so its button names just that (null: site not known yet). */}
+        {/* "Upgrade" only for a user whose plan list has a plan besides the credit packs. */}
         <Link href={`/${locale}/subscription`}>
           <Button className="w-full py-6 text-lg font-semibold">
-            {chinaSite === false ? t("upgradeButton") : tCredits("buy")}
+            {sellsPlan ? t("upgradeButton") : tCredits("buy")}
           </Button>
         </Link>
 

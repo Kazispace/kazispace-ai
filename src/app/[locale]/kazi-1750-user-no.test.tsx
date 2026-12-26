@@ -31,6 +31,7 @@ vi.mock('@/hooks/use-billing', () => ({
   useBilling: () => useBillingMock(),
 }));
 
+vi.mock('@/hooks/use-plans', () => ({ usePlans: () => ({ data: null }) }));
 vi.mock('@/hooks/use-nba-action', () => ({
   useNbaAction: () => useNbaActionMock(),
 }));

@@ -53,6 +53,11 @@ export function objectiveProgress(
   return sent && Number.isFinite(sent.done) && Number.isFinite(sent.needed) ? sent : null;
 }
 
+/** Whether grammar or vocabulary has practice towards its first score (Exam 0.27: the passport is then not empty). */
+export function hasObjectiveProgress(ability: Pick<EnglishAbility, 'objective' | 'objective_progress'>): boolean {
+  return (['grammar', 'vocabulary'] as const).some((s) => (objectiveProgress(ability, s)?.done ?? 0) > 0);
+}
+
 export interface SeriesPoint {
   /** Day slot, 0 = oldest; the last slot is today. */
   index: number;

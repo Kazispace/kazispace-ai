@@ -2102,7 +2102,7 @@
 		"title": "Payments",
 		"plansLink": "Plans",
 		"empty": "You have no orders yet.",
-		"pastOrder": "Past order",
+		"pastOrder": "Plan no longer sold",
 		"loadFailed": "Could not load your payments.",
 		"orderNumber": "Order number",
 		"amount": "Amount",

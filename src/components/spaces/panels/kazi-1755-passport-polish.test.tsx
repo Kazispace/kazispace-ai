@@ -246,6 +246,19 @@ describe('The empty line (Exam 0.23)', () => {
     expect(q('exam-passport-empty')).toBeNull();
   });
 
+  it('hidden once grammar or vocabulary has progress, shown while every count is 0 (Exam 0.27)', () => {
+    const progress = (done: number) =>
+      ability({
+        overall: null,
+        modalities: {},
+        objective_progress: { grammar: { done, needed: 10 }, vocabulary: { done: 0, needed: 10 } },
+      });
+    renderPanel({ kind: 'ready', ability: progress(5) });
+    expect(q('exam-passport-empty')).toBeNull();
+    renderPanel({ kind: 'ready', ability: progress(0) });
+    expect(q('exam-passport-empty')).not.toBeNull();
+  });
+
   it('not shown with a passport level', () => {
     profile.value = { display_level: 3 };
     profile.status = 'ready';
