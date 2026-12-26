@@ -628,6 +628,19 @@ describe('the practice page', () => {
     expect(q('listening-level-switch')?.textContent).toBe('C1');
   });
 
+  it('picking another level asks once, at that level, and shows it', async () => {
+    window.localStorage.clear();
+    m.item.mockResolvedValueOnce({ success: true, data: practice() });
+    await render(<ListeningItemPage locale="zh" itemId="2026-12-23/sd-01" from="all" />);
+    m.item.mockResolvedValueOnce({ success: true, data: practice({ band_served: 'C1' }) });
+    await click('listening-level-switch');
+    await click('listening-level-C1');
+    await flush();
+    expect(m.item).toHaveBeenCalledTimes(2);
+    expect(m.item).toHaveBeenLastCalledWith('2026-12-23/sd-01', 'C1');
+    expect(q('listening-level-switch')?.textContent).toBe('C1');
+  });
+
   it('where the server says no AI label, none; when GET home fails, the label shows', async () => {
     m.home.mockResolvedValue({ success: true, data: { default_band: 'B1', band_source: 'x', aigc_label: false } });
     m.item.mockResolvedValue({ success: true, data: practice() });
