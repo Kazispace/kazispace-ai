@@ -54,6 +54,8 @@ vi.mock('@/hooks/use-plans', () => ({
 vi.mock('@/hooks/use-nba-action', () => ({ useNbaAction: () => nba.value }));
 vi.mock('@/components/radio/clear-radio-data-row', () => ({ ClearRadioDataRow: () => null }));
 vi.mock('@/components/listening/clear-fun-listening-row', () => ({ ClearFunListeningRow: () => null }));
+// KAZI-1792: the My memory row reads its own switch; pinned in kazi-1792-my-memory.test.tsx.
+vi.mock('@/components/memory/my-memory-row', () => ({ MyMemoryRow: () => null }));
 vi.mock('@/components/scenes/scene-records', () => ({ ClearSceneRecords: () => null }));
 vi.mock('@/components/locale/locale-switcher', () => ({ LocaleSwitcher: () => null }));
 vi.mock('@/lib/api-client', () => ({ getMe: () => Promise.resolve({ success: false }) }));

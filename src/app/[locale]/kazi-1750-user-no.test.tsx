@@ -40,6 +40,8 @@ vi.mock('@/hooks/use-nba-action', () => ({
 // (`kazi-1209-radio-replay.test.tsx`), so it is a stub here.
 vi.mock('@/components/radio/clear-radio-data-row', () => ({ ClearRadioDataRow: () => null }));
 vi.mock('@/components/listening/clear-fun-listening-row', () => ({ ClearFunListeningRow: () => null }));
+// KAZI-1792: the My memory row reads its own switch; pinned in kazi-1792-my-memory.test.tsx.
+vi.mock('@/components/memory/my-memory-row', () => ({ MyMemoryRow: () => null }));
 vi.mock('@/lib/api-client', () => ({
   getMe: () => getMeMock(),
 }));
