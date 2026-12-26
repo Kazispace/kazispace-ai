@@ -299,7 +299,10 @@ function PlanPageBody({ locale }: { locale: string }) {
         <p role="alert" className="text-sm text-red-600 mt-3">{problemText(problem.kind)}</p>
       ) : null}
 
-      <p className="text-xs text-gray-500 mt-6">{t("finePrint")}</p>
+      {/* About subscriptions only: not shown where just credit packs are sold. */}
+      {plans.some((plan) => plan.kind !== "pack") ? (
+        <p className="text-xs text-gray-500 mt-6">{t("finePrint")}</p>
+      ) : null}
     </div>
   );
 }

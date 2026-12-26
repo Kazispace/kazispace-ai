@@ -70,8 +70,12 @@ export function entryLabelKey(type: string): string {
   return `entry.${ENTRY_TYPES.has(type) ? type : 'adjustment'}`;
 }
 
-/** `credits.feature.<feature>`, or `credits.feature.other`. */
-export function featureLabelKey(feature: string): string {
+/**
+ * `credits.feature.<feature>`, or `credits.feature.other`. On the China site `audio_station` is Buddy Dialogue
+ * (kazispace-ui D71: no radio words there; the personal radio is not offered).
+ */
+export function featureLabelKey(feature: string, chinaSite = false): string {
+  if (chinaSite && feature === 'audio_station') return 'feature.buddy';
   return `feature.${FEATURE_SET.has(feature) ? feature : 'other'}`;
 }
 

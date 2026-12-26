@@ -109,6 +109,13 @@ describe('KAZI-1650 plan page (/subscription)', () => {
     expect(host!.textContent).toContain('finePrint');
   });
 
+  it('says nothing about renewal when only credit packs are sold', async () => {
+    plansState.value = { data: { ...PLANS, plans: [PLANS.plans[1]] }, loading: false, failed: false, reload: vi.fn() };
+    await render();
+    expect(host!.querySelectorAll('[data-testid^="plan-card-"]')).toHaveLength(1);
+    expect(host!.textContent).not.toContain('finePrint');
+  });
+
   it('puts the credit pack first when it was opened from a not-enough-credits entry', async () => {
     searchRef.value = '?first=pack';
     await render();

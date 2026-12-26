@@ -215,6 +215,13 @@ describe('KAZI-1768 ledger helpers and copy', () => {
     expect(featureLabelKey('chat')).toBe('feature.other');
   });
 
+  it('calls the audio station Buddy Dialogue on the China site only', () => {
+    expect(featureLabelKey('audio_station', true)).toBe('feature.buddy');
+    expect(featureLabelKey('audio_station')).toBe('feature.audio_station');
+    expect(featureLabelKey('chat_turn', true)).toBe('feature.chat_turn');
+    expect(zh.credits.feature.buddy).toBe('好友对话');
+  });
+
   it('formats amounts with at most two decimals and a sign', () => {
     expect(formatSignedCredits(500, 'en')).toBe('+500');
     expect(formatSignedCredits(-0.8, 'en')).toBe('\u22120.8');

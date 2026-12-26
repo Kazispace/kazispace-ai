@@ -63,10 +63,11 @@ export default function PaymentsPage({ params }: PaymentsPageProps) {
     void load();
   }, [load]);
 
+  // An order for a plan no longer sold has a neutral name: the plan id is internal and never shown.
   const nameOf = (row: OrderListItem) => {
     const plan = plans?.plans.find((p) => p.plan_id === row.plan_id);
     const key = plan ? planNameKey(plan) : row.plan_family === "pack" ? "pack.name" : row.plan_family ? `family.${row.plan_family}` : null;
-    return key && tp.has(key) ? tp(key) : row.plan_family ?? row.plan_id ?? "";
+    return key && tp.has(key) ? tp(key) : t("pastOrder");
   };
   const stateLabel = (state: OrderState) => (t.has(`state.${state}`) ? t(`state.${state}`) : state);
 

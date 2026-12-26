@@ -710,6 +710,7 @@
 			"deep_research": "Deep research",
 			"fun_listening_attempt": "Easy Listening",
 			"audio_station": "Personal radio",
+			"buddy": "Buddy Dialogue",
 			"other": "Other"
 		},
 		"title": "Credits"
@@ -2101,6 +2102,7 @@
 		"title": "Payments",
 		"plansLink": "Plans",
 		"empty": "You have no orders yet.",
+		"pastOrder": "Past order",
 		"loadFailed": "Could not load your payments.",
 		"orderNumber": "Order number",
 		"amount": "Amount",

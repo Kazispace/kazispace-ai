@@ -141,6 +141,21 @@ describe('KAZI-659 /mine page', () => {
   });
 
   // KAZI-1485 (D36): Studio is no longer a destination; it is Me's first row, above the account list.
+  it('names only credits on the buy button of the China site, which sells no plans', async () => {
+    const label = () => host!.querySelector('a[href="/en/subscription"] button')?.textContent;
+    await act(async () => root!.render(<MinePage params={{ locale: 'en' }} />));
+    expect(label()).toBe('upgradeButton');
+    act(() => root!.unmount());
+    window.sessionStorage.setItem('kazi.previewSite', 'cn');
+    try {
+      root = createRoot(host!);
+      await act(async () => root!.render(<MinePage params={{ locale: 'en' }} />));
+      expect(label()).toBe('buy');
+    } finally {
+      window.sessionStorage.removeItem('kazi.previewSite');
+    }
+  });
+
   it('opens Studio from its first row, before the account groups', async () => {
     useAuthStore.setState({ user: sampleUser() });
     await act(async () => {

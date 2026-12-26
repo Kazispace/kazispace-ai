@@ -19,6 +19,7 @@ import {
   isoDateIn,
   type LedgerDayOut,
 } from "@/lib/billing/ledger";
+import { useChinaSite } from "@/lib/china-site";
 import { topLevelHref } from "@/lib/top-level-nav";
 
 interface LedgerPageProps {
@@ -35,6 +36,7 @@ export default function LedgerPage({ params }: LedgerPageProps) {
   const t = useTranslations("credits");
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
+  const chinaSite = useChinaSite();
   const tz = useMemo(() => deviceTimeZone(), []);
   const [days, setDays] = useState<LedgerDayOut[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -169,7 +171,7 @@ export default function LedgerPage({ params }: LedgerPageProps) {
                         data-testid="ledger-usage"
                       >
                         <div className="min-w-0">
-                          <p className="font-medium truncate">{t(featureLabelKey(line.feature))}</p>
+                          <p className="font-medium truncate">{t(featureLabelKey(line.feature, chinaSite !== false))}</p>
                           {line.count > 0 ? (
                             <p className="text-xs text-gray-500">{t("history.usageCount", { count: line.count })}</p>
                           ) : null}
