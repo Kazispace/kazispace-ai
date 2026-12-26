@@ -41,6 +41,10 @@ function heardTones(bytes: Uint8Array): [number, number][] {
 }
 
 describe('the Morse "AI" rhythm', () => {
+  it('stays at /audio/aigc-ai-morse.wav: the WeChat Mini Program plays it from there (KAZI-1738)', () => {
+    expect(AIGC_MORSE_URL).toBe('/audio/aigc-ai-morse.wav');
+  });
+
   it('the committed file is exactly what the numbers build (run scripts/make-aigc-morse.mjs after changing them)', () => {
     expect(Buffer.from(readFileSync(FILE)).equals(Buffer.from(buildAigcMorseWav()))).toBe(true);
   });

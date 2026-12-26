@@ -4,6 +4,13 @@
  * has a caption. One file for both regions, built from these numbers by `scripts/make-aigc-morse.mjs` and
  * checked against them by `kazi-1242-aigc-morse.test.ts`.
  */
+/**
+ * Also played by the WeChat Mini Program (KAZI-1738): its background audio player needs a network file, so
+ * Easy Listening plays this path on the Chinese site (`https://www.kazispace.cn/audio/aigc-ai-morse.wav`).
+ * Moving or removing it silently drops the AI sound there (the audio starts without it), and nothing in the
+ * Mini Program's CI can see that. Keep the path; if it must change, change the Mini Program's `MORSE_URL`
+ * (`src/listening/audio.ts` in kazispace-wechat) in the same rollout.
+ */
 export const AIGC_MORSE_URL = '/audio/aigc-ai-morse.wav';
 
 export const AIGC_MORSE = {
