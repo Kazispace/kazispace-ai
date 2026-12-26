@@ -11,6 +11,7 @@ import {
   exchangeWechatCode,
   getPendingWechatLogin,
 } from '@/lib/wechat';
+import { wechatRetryHref } from '@/lib/login-mode';
 import { topLevelHref } from '@/lib/top-level-nav';
 import {
   readLanguagePreference,
@@ -40,8 +41,8 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
   const [stage, setStage] = useState<Stage>('exchanging');
   const [bindCredential, setBindCredential] = useState('');
   const [error, setError] = useState('');
-  // Captured once from the pending blob before it is cleared — the bind-phone step still
-  // needs it after `exchange`'s own response has nothing to say about it.
+  // Captured once from the pending blob before it is cleared — the bind-phone step and
+  // the way back to the QR code still need it after `exchange`.
   const [redirectAfterLogin, setRedirectAfterLogin] = useState<string | null>(null);
 
   const completeLogin = useCallback(
@@ -82,6 +83,8 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
       const code = search.get('code');
       const urlState = search.get('state');
       const pending = getPendingWechatLogin();
+      // This tab's own value, so it is good even when the attempt itself is not.
+      setRedirectAfterLogin(pending?.redirect ?? null);
 
       // The pending blob is this tab's own — a different tab, a reload that lost
       // sessionStorage, or a replayed URL all land here with nothing to match against.
@@ -93,7 +96,6 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
         return;
       }
 
-      setRedirectAfterLogin(pending.redirect);
       const result = await exchangeWechatCode({ code, state: urlState, verifier: pending.verifier });
       // WeChat's `code` is one-time-use either way, so a retry always has to go back and
       // scan again, which runs `start` again and overwrites this blob with a new `state` —
@@ -146,7 +148,7 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
             <WechatBindPhoneForm
               bindCredential={bindCredential}
               onSuccess={(session) => void completeLogin(session, redirectAfterLogin)}
-              onBack={() => router.replace(`/${locale}/login`)}
+              onBack={() => router.replace(wechatRetryHref(locale, redirectAfterLogin))}
             />
           )}
           {stage === 'error' && (
@@ -154,7 +156,7 @@ export default function WechatCallbackPage({ params }: WechatCallbackPageProps) 
               <p className="text-red-500 text-sm text-center">{error}</p>
               <button
                 type="button"
-                onClick={() => router.replace(`/${locale}/login`)}
+                onClick={() => router.replace(wechatRetryHref(locale, redirectAfterLogin))}
                 className="w-full text-sm text-primary hover:underline"
               >
                 {t('back')}

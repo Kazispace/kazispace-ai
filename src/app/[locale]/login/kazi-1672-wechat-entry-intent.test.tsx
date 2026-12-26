@@ -8,13 +8,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 const prewarmWechatQrMock = vi.hoisted(() => vi.fn(async () => ({ success: false as const })));
 const loadWxLoginScriptMock = vi.hoisted(() => vi.fn(async () => undefined));
 const getWechatStatusMock = vi.hoisted(() => vi.fn(async () => ({ enabled: true })));
+const requestOtpMock = vi.hoisted(() => vi.fn());
 const isWechatCallbackHostMock = vi.hoisted(() => vi.fn(() => true));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
 }));
 
-// A stable `t` reference matters here specifically: this file's auto-advance tests mount
+// A stable `t` reference matters here specifically: this file's tests mount
 // `WechatQrPanel`, whose own effect depends on `t` -- a fresh function identity on every
 // render (as next-intl's real hook never produces) would re-fire that effect every time it
 // re-renders from its own state updates, an infinite loop this mock must not manufacture.
@@ -24,7 +25,7 @@ vi.mock('next-intl', () => {
 });
 
 vi.mock('@/lib/api-client', () => ({
-  requestOtp: vi.fn(),
+  requestOtp: requestOtpMock,
   verifyOtp: vi.fn(),
   getMe: vi.fn(async () => ({ success: false })),
 }));
@@ -33,11 +34,9 @@ vi.mock('@/lib/master-session', () => ({
   syncMasterSession: vi.fn(async () => undefined),
 }));
 
-// KAZI-1672 (issue 4, R2): this is the one test file that turns the WeChat entry ON, to check
-// the QR step's auto-advance (no click needed once the entry resolves available) and, once a
-// visitor has gone "back" to the phone form, the intent-signal gating (hover/focus/touchstart)
-// on re-entering it manually. kazi-659-login-page.test.tsx deliberately keeps the entry off
-// throughout, so it can't cover either.
+// This is the one test file that turns WeChat sign-in ON: the phone form is always first, the
+// card's folded corner switches to the QR step and back, and the backend-writing `start` waits
+// for an intent signal on that corner. kazi-659-login-page.test.tsx keeps WeChat off throughout.
 vi.mock('@/lib/wechat', () => ({
   getWechatStatus: () => getWechatStatusMock(),
   isWechatCallbackHost: () => isWechatCallbackHostMock(),
@@ -61,20 +60,23 @@ function digitsInput(host: HTMLElement): HTMLInputElement | null {
   return host.querySelector('[data-testid="phone-digits-input"]');
 }
 
-function wechatEntryButton(host: HTMLElement): HTMLButtonElement | null {
-  return host.querySelector('[data-testid="login-wechat-entry"]');
+function corner(host: HTMLElement): HTMLButtonElement | null {
+  return host.querySelector('[data-testid="login-method-corner"]');
 }
 
 function qrContainer(host: HTMLElement): HTMLElement | null {
   return host.querySelector('[data-testid="wechat-qr-container"]');
 }
 
-function backButton(host: HTMLElement): HTMLButtonElement | null {
-  return Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'back') ?? null;
+function phoneLink(host: HTMLElement): HTMLButtonElement | null {
+  return (
+    Array.from(host.querySelectorAll('button')).find(
+      (b) => b !== corner(host) && b.textContent === 'wechat.usePhone'
+    ) ?? null
+  );
 }
 
-// jsdom has no matchMedia; useHasFinePointer (gating the auto-advance on a mouse/trackpad
-// device, #374 follow-up) needs one. `isFine` flips per test for the touch-only coverage below.
+// jsdom has no matchMedia; useHasFinePointer needs one.
 function installPointerFine(isFine: boolean) {
   window.matchMedia = ((query: string) => ({
     matches: isFine,
@@ -88,7 +90,7 @@ function installPointerFine(isFine: boolean) {
   })) as typeof window.matchMedia;
 }
 
-describe('KAZI-1672 R2: WeChat entry auto-advance and intent signals', () => {
+describe('Phone form first, WeChat QR behind the folded corner', () => {
   let root: Root | null = null;
   let host: HTMLDivElement | null = null;
 
@@ -99,7 +101,9 @@ describe('KAZI-1672 R2: WeChat entry auto-advance and intent signals', () => {
   beforeEach(() => {
     prewarmWechatQrMock.mockClear();
     loadWxLoginScriptMock.mockClear();
+    requestOtpMock.mockReset();
     installPointerFine(true);
+    window.history.replaceState(null, '', '/en/login');
     useAuthStore.setState({ token: null, user: null, isLoggedIn: false, authReady: true });
     host = document.createElement('div');
     document.body.appendChild(host);
@@ -126,125 +130,113 @@ describe('KAZI-1672 R2: WeChat entry auto-advance and intent signals', () => {
     });
   }
 
-  it('opens straight on the QR step once the entry resolves available -- no click, no WeChat button shown', async () => {
+  async function click(button: HTMLButtonElement) {
+    await act(async () => {
+      button.click();
+    });
+  }
+
+  it('shows the phone form first, and opening the page never calls the backend-writing start', async () => {
     await renderAndLetWechatStatusResolve();
 
+    expect(digitsInput(host!)).not.toBeNull();
+    expect(qrContainer(host!)).toBeNull();
+    expect(corner(host!)!.getAttribute('aria-label')).toBe('wechat.scanToLogin');
     expect(loadWxLoginScriptMock).toHaveBeenCalled();
-    expect(qrContainer(host!)).not.toBeNull();
-    expect(wechatEntryButton(host!)).toBeNull();
-    // WechatQrPanel itself calls prewarmWechatQr on mount -- no hover/focus/touch needed.
-    expect(prewarmWechatQrMock).toHaveBeenCalled();
+    expect(prewarmWechatQrMock).not.toHaveBeenCalled();
   });
 
-  it('does not auto-advance if the visitor had already started typing a phone number', async () => {
-    // getWechatStatus normally resolves within the same microtask flush as the initial
-    // render (nothing in these tests makes it actually async), so there's no window to type
-    // into the phone field before `wechatAvailable` resolves unless we hold it open ourselves.
-    let resolveStatus!: (value: { enabled: boolean }) => void;
-    getWechatStatusMock.mockImplementationOnce(
-      () => new Promise((resolve) => { resolveStatus = resolve; })
-    );
+  it('has no corner when WeChat sign-in is off', async () => {
+    getWechatStatusMock.mockResolvedValueOnce({ enabled: false });
+    await renderAndLetWechatStatusResolve();
 
-    await act(async () => {
-      root!.render(<LoginPage params={{ locale: 'en' }} />);
-    });
-
-    // Still the phone step: wechatAvailable hasn't resolved yet.
     expect(digitsInput(host!)).not.toBeNull();
+    expect(corner(host!)).toBeNull();
+  });
+
+  it('has no corner on a touch-only device, which cannot scan its own screen', async () => {
+    installPointerFine(false);
+    await renderAndLetWechatStatusResolve();
+
+    expect(digitsInput(host!)).not.toBeNull();
+    expect(corner(host!)).toBeNull();
+  });
+
+  it('opens on the QR step for ?method=wechat, once: the parameter leaves the URL, redirect stays', async () => {
+    window.history.replaceState(null, '', '/en/login?method=wechat&redirect=%2Fen%2Fchat');
+    await renderAndLetWechatStatusResolve();
+
+    expect(qrContainer(host!)).not.toBeNull();
+    expect(window.location.search).toBe('?redirect=%2Fen%2Fchat');
+
+    await click(corner(host!)!);
+    expect(digitsInput(host!)).not.toBeNull();
+  });
+
+  it('the corner switches to the QR step and back, keeping the typed number', async () => {
+    await renderAndLetWechatStatusResolve();
     act(() => {
       setInputValue(digitsInput(host!)!, '5551234');
     });
 
-    resolveStatus({ enabled: true });
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-    });
+    await click(corner(host!)!);
+    expect(qrContainer(host!)).not.toBeNull();
+    expect(digitsInput(host!)).toBeNull();
+    expect(prewarmWechatQrMock).toHaveBeenCalled();
+    expect(corner(host!)!.getAttribute('aria-label')).toBe('wechat.usePhone');
 
+    await click(corner(host!)!);
     expect(qrContainer(host!)).toBeNull();
     expect(digitsInput(host!)!.value).toBe('5551234');
-    expect(wechatEntryButton(host!)).not.toBeNull();
   });
 
-  it('going back from the auto-shown QR step returns to the phone form and stays there', async () => {
+  it('the text link under the QR code also returns to the phone form', async () => {
     await renderAndLetWechatStatusResolve();
-    expect(qrContainer(host!)).not.toBeNull();
-
-    await act(async () => {
-      backButton(host!)!.click();
-    });
+    await click(corner(host!)!);
+    await click(phoneLink(host!)!);
 
     expect(qrContainer(host!)).toBeNull();
-    expect(wechatEntryButton(host!)).not.toBeNull();
-
-    // Letting any further microtasks flush must not bounce back into the QR step --
-    // the auto-advance only ever fires once.
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-    expect(qrContainer(host!)).toBeNull();
-    expect(wechatEntryButton(host!)).not.toBeNull();
+    expect(digitsInput(host!)).not.toBeNull();
   });
 
-  it('does not auto-advance on a touch-only device, even once WeChat is available', async () => {
-    installPointerFine(false);
-
+  it('cannot switch while a code is being requested, and is gone on the code step', async () => {
+    let resolveOtp!: (value: unknown) => void;
+    requestOtpMock.mockImplementationOnce(
+      () => new Promise((resolve) => { resolveOtp = resolve; })
+    );
     await renderAndLetWechatStatusResolve();
-
-    // A touch-only visitor can't scan a QR code on the same screen it's shown on, so
-    // the auto-advance stays off for them -- they still get the old click-triggered entry.
-    expect(qrContainer(host!)).toBeNull();
-    expect(wechatEntryButton(host!)).not.toBeNull();
+    act(() => {
+      setInputValue(digitsInput(host!)!, '2025550123');
+    });
+    await act(async () => {
+      host!.querySelector('form')!.dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true })
+      );
+    });
+    expect(requestOtpMock).toHaveBeenCalledTimes(1);
+    expect(corner(host!)!.disabled).toBe(true);
 
     await act(async () => {
-      wechatEntryButton(host!)!.click();
+      resolveOtp({ success: true, attempt: {} });
     });
-    expect(qrContainer(host!)).not.toBeNull();
+    expect(digitsInput(host!)).toBeNull();
+    expect(corner(host!)).toBeNull();
   });
 
-  describe('once back on the phone form, the WeChat button still gates the backend-writing call on intent', () => {
-    async function goBackToPhoneForm() {
+  describe('intent on the corner starts the QR work ahead of the click', () => {
+    it.each([
+      // React derives onMouseEnter from the native "mouseover", which bubbles.
+      ['hover', (b: HTMLElement) => b.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))],
+      ['focus', (b: HTMLElement) => b.focus()],
+      ['touchstart', (b: HTMLElement) => b.dispatchEvent(new Event('touchstart', { bubbles: true }))],
+    ])('on %s', async (_name, signal) => {
       await renderAndLetWechatStatusResolve();
       await act(async () => {
-        backButton(host!)!.click();
-      });
-      prewarmWechatQrMock.mockClear();
-    }
-
-    it('calls prewarmWechatQr on hover (mouse intent)', async () => {
-      await goBackToPhoneForm();
-      const button = wechatEntryButton(host!)!;
-
-      await act(async () => {
-        // React's onMouseEnter is derived from the native "mouseover" (which bubbles) rather
-        // than "mouseenter" (which doesn't) -- dispatch what React actually listens for.
-        button.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        signal(corner(host!)!);
       });
 
       expect(prewarmWechatQrMock).toHaveBeenCalledTimes(1);
-    });
-
-    it('calls prewarmWechatQr on focus (keyboard intent)', async () => {
-      await goBackToPhoneForm();
-      const button = wechatEntryButton(host!)!;
-
-      await act(async () => {
-        button.focus();
-      });
-
-      expect(prewarmWechatQrMock).toHaveBeenCalledTimes(1);
-    });
-
-    it('calls prewarmWechatQr on touchstart (touch intent)', async () => {
-      await goBackToPhoneForm();
-      const button = wechatEntryButton(host!)!;
-
-      await act(async () => {
-        button.dispatchEvent(new Event('touchstart', { bubbles: true }));
-      });
-
-      expect(prewarmWechatQrMock).toHaveBeenCalledTimes(1);
+      expect(qrContainer(host!)).toBeNull();
     });
   });
 });
