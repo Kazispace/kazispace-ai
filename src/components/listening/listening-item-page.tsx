@@ -117,6 +117,9 @@ export function ListeningItemPage({
       onBand={(b) => {
         writeListeningBand(b);
         setChosen(b);
+        // The level asked for may already be `b` when the server served another (no version at `b` yet): the
+        // request above would then not run again and the page would wait on its loading blocks. Ask again.
+        setAttempt((n) => n + 1);
         setLoad({ state: 'loading' });
       }}
       onGone={gone}
