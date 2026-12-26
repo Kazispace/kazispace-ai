@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { ClearRadioDataRow } from "@/components/radio/clear-radio-data-row";
 import { ClearFunListeningRow } from "@/components/listening/clear-fun-listening-row";
+import { MyMemoryRow } from "@/components/memory/my-memory-row";
 import { ClearSceneRecords } from "@/components/scenes/scene-records";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -189,6 +190,9 @@ export default function MinePage({ params }: MinePageProps) {
           {/* KAZI-1737 (kazispace-ui easy-listening.md, Clearing from Me): after the other clear rows, for every
               signed-in user while Easy Listening is switched on. */}
           <ClearFunListeningRow authenticated={isLoggedIn} />
+          {/* KAZI-1792 (kazispace-ui my-memory.md, Where it opens; Me 0.7 row 12): after the clear rows; hidden while
+              memory is not available on the server. */}
+          <MyMemoryRow locale={locale} authenticated={isLoggedIn} />
         </MeGroup>
 
         <MeGroup title={t("billingServicesGroupTitle")}>

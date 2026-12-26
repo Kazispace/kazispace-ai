@@ -1,0 +1,460 @@
+'use client';
+
+/**
+ * My memory (KAZI-1792; kazispace-ui my-memory.md 0.1, D82): what KaziSpace remembers about the user, which they
+ * can correct, delete or restore, and one switch that stops anything new from being remembered.
+ *
+ * - The switch saves at once (`PUT …/settings`); if saving fails it goes back, with a toast. Off deletes none of
+ *   the items here.
+ * - Remembered (`status=active`) and Faded (`status=archived`); each tab reads its first page when first selected,
+ *   then "Show more" while there is a `next_cursor`. Items are grouped by category in a fixed order.
+ * - Correct replaces the row with the answer (its id is new). Delete removes it. Restore reads both tabs again:
+ *   a restore can make another item fade, or merge with one already remembered.
+ * - `404 memory_not_found` on an action: the row goes, no error. A plain `404` anywhere: memory is not available
+ *   on this server, so the app returns to Me.
+ *
+ * The item text is the user's own words: shown, never logged.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Loader2 } from 'lucide-react';
+
+import { BackLink } from '@/components/navigation/back-link';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LIST_GROUP, STATIC_ROW } from '@/components/messages/list-group';
+import { useAuthReady } from '@/hooks/use-auth-ready';
+import {
+  MEMORY_ATTRIBUTES,
+  correctMemory,
+  deleteMemory,
+  getMemorySettings,
+  groupByCategory,
+  isMemoryGone,
+  isMemoryOff,
+  listMemory,
+  putMemorySettings,
+  restoreMemory,
+} from '@/lib/memory/api';
+import { useUIStore } from '@/lib/store';
+import { topLevelHref } from '@/lib/top-level-nav';
+import { cn } from '@/lib/utils';
+import type { ApiResponse } from '@/types';
+import type { MemoryEntry } from '@/types/memory';
+
+type Tab = 'active' | 'archived';
+const TABS: readonly Tab[] = ['active', 'archived'];
+export const CORRECTION_MAX = 300;
+
+interface TabState {
+  load: 'idle' | 'loading' | 'ready' | 'error';
+  items: MemoryEntry[];
+  cursor: string | null;
+  more: boolean;
+}
+const EMPTY: TabState = { load: 'idle', items: [], cursor: null, more: false };
+
+export function MyMemory({ locale }: { locale: string }) {
+  const t = useTranslations('mine.memory');
+  const tNav = useTranslations('nav');
+  const tCommon = useTranslations('common');
+  const router = useRouter();
+  const { ready, authenticated } = useAuthReady();
+  const showToast = useUIStore((s) => s.showToast);
+  const meHref = topLevelHref(locale, 'me');
+
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [settingsLoad, setSettingsLoad] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [savingSwitch, setSavingSwitch] = useState(false);
+  const [tab, setTab] = useState<Tab>('active');
+  const [tabs, setTabs] = useState<Record<Tab, TabState>>({ active: EMPTY, archived: EMPTY });
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
+  const [correcting, setCorrecting] = useState<MemoryEntry | null>(null);
+  const [draft, setDraft] = useState('');
+  const [deleting, setDeleting] = useState<MemoryEntry | null>(null);
+  const left = useRef(false);
+  /** The copy for a failed "Show more", kept out of `readPage`'s dependencies so a new `t` never re-reads. */
+  const loadFailedRef = useRef('');
+  loadFailedRef.current = t('loadFailed');
+
+  /** A plain 404: memory is not available here, so there is no such screen. */
+  const offGuard = useCallback(
+    (res: ApiResponse<unknown>) => {
+      if (!isMemoryOff(res)) return false;
+      if (!left.current) {
+        left.current = true;
+        router.replace(meHref);
+      }
+      return true;
+    },
+    [meHref, router]
+  );
+
+  const readSettings = useCallback(async () => {
+    setSettingsLoad('loading');
+    const res = await getMemorySettings();
+    if (offGuard(res)) return;
+    if (res.success && res.data && typeof res.data.memory_enabled === 'boolean') {
+      setEnabled(res.data.memory_enabled);
+      setSettingsLoad('ready');
+    } else {
+      setSettingsLoad('error');
+    }
+  }, [offGuard]);
+
+  const readPage = useCallback(
+    async (which: Tab, cursor: string | null) => {
+      setTabs((cur) => ({
+        ...cur,
+        [which]: cursor ? { ...cur[which], more: true } : { ...EMPTY, load: 'loading' },
+      }));
+      const res = await listMemory(which, cursor);
+      if (offGuard(res)) return;
+      setTabs((cur) => {
+        if (!(res.success && res.data && Array.isArray(res.data.items))) {
+          return { ...cur, [which]: cursor ? { ...cur[which], more: false } : { ...EMPTY, load: 'error' } };
+        }
+        const items = cursor ? [...cur[which].items, ...res.data.items] : res.data.items;
+        return { ...cur, [which]: { load: 'ready', items, cursor: res.data.next_cursor ?? null, more: false } };
+      });
+      if (!res.success && cursor) showToast(loadFailedRef.current, 'error');
+    },
+    [offGuard, showToast]
+  );
+
+  const signedIn = ready && authenticated;
+  useEffect(() => {
+    if (!signedIn) return;
+    void readSettings();
+    void readPage('active', null);
+  }, [signedIn, readSettings, readPage]);
+
+  const select = (next: Tab) => {
+    setTab(next);
+    if (tabs[next].load === 'idle') void readPage(next, null);
+  };
+
+  const flip = async () => {
+    if (enabled == null || savingSwitch) return;
+    const on = !enabled;
+    setSavingSwitch(true);
+    setEnabled(on);
+    const res = await putMemorySettings(on);
+    if (!offGuard(res)) {
+      if (res.success && res.data && typeof res.data.memory_enabled === 'boolean') {
+        setEnabled(res.data.memory_enabled);
+      } else {
+        setEnabled(!on);
+        showToast(t('actionFailed'), 'error');
+      }
+    }
+    setSavingSwitch(false);
+  };
+
+  const mark = (id: string, on: boolean) =>
+    setBusy((cur) => {
+      const next = new Set(cur);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  const dropRow = (which: Tab, id: string) =>
+    setTabs((cur) => ({ ...cur, [which]: { ...cur[which], items: cur[which].items.filter((i) => i.id !== id) } }));
+
+  /** Shared ending of an action: gone ⇒ drop the row silently; off ⇒ leave; any other failure ⇒ toast. */
+  const failed = (which: Tab, id: string, res: ApiResponse<unknown>) => {
+    if (offGuard(res)) return;
+    if (isMemoryGone(res)) dropRow(which, id);
+    else showToast(t('actionFailed'), 'error');
+  };
+
+  const saveCorrection = async () => {
+    const item = correcting;
+    const text = draft.trim();
+    if (!item || !text || text === item.text || text.length > CORRECTION_MAX) return;
+    setCorrecting(null);
+    mark(item.id, true);
+    const res = await correctMemory(item.id, text);
+    if (res.success && res.data) {
+      const fresh = res.data;
+      setTabs((cur) => ({
+        ...cur,
+        active: { ...cur.active, items: cur.active.items.map((i) => (i.id === item.id ? fresh : i)) },
+      }));
+    } else {
+      failed('active', item.id, res);
+    }
+    mark(item.id, false);
+  };
+
+  const confirmDelete = async () => {
+    const item = deleting;
+    if (!item) return;
+    setDeleting(null);
+    const which: Tab = item.status === 'archived' ? 'archived' : 'active';
+    mark(item.id, true);
+    const res = await deleteMemory(item.id);
+    if (res.success) {
+      dropRow(which, item.id);
+      showToast(t('deleted'));
+    } else {
+      failed(which, item.id, res);
+    }
+    mark(item.id, false);
+  };
+
+  const restore = async (item: MemoryEntry) => {
+    mark(item.id, true);
+    const res = await restoreMemory(item.id);
+    mark(item.id, false);
+    if (res.success) {
+      await Promise.all([readPage('active', null), readPage('archived', null)]);
+    } else {
+      failed('archived', item.id, res);
+    }
+  };
+
+  const current = tabs[tab];
+  const draftText = draft.trim();
+  const canSave = !!correcting && !!draftText && draftText !== correcting.text && draftText.length <= CORRECTION_MAX;
+
+  return (
+    <div className="h-full overflow-y-auto bg-workspace-bg" data-testid="my-memory">
+      <div className="mx-auto max-w-content px-4 pt-2">
+        <BackLink href={meHref} label={tNav('me')} />
+      </div>
+      <div className="mx-auto max-w-content px-4 pb-6 pt-2">
+        <h1 className="text-xl font-semibold text-workspace-text">{t('title')}</h1>
+        <p className="mt-1 text-sm text-workspace-secondary">{t('intro')}</p>
+
+        <div className="mt-4">
+          {settingsLoad === 'error' ? (
+            <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={() => void readSettings()} testId="my-memory-switch-error" />
+          ) : (
+            <ul className={LIST_GROUP}>
+              <li className={cn(STATIC_ROW, 'justify-between gap-4')}>
+                <span className="min-w-0">
+                  <span className="block text-base text-workspace-text">{t('switch')}</span>
+                  <span id="my-memory-switch-hint" className="mt-0.5 block text-xs text-workspace-secondary">
+                    {enabled === false ? t('switchOffHint') : t('switchOnHint')}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={enabled === true}
+                  aria-label={t('switch')}
+                  aria-describedby="my-memory-switch-hint"
+                  disabled={enabled == null || savingSwitch}
+                  onClick={() => void flip()}
+                  data-testid="my-memory-switch"
+                  className="flex h-11 w-12 shrink-0 items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                >
+                  <span
+                    className={cn(
+                      'relative inline-flex h-7 w-12 items-center rounded-full transition-colors',
+                      enabled ? 'bg-primary' : 'bg-workspace-placeholder'
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'inline-block h-5 w-5 rounded-full bg-white shadow transition-transform',
+                        enabled ? 'translate-x-6' : 'translate-x-1'
+                      )}
+                    />
+                  </span>
+                </button>
+              </li>
+            </ul>
+          )}
+        </div>
+
+        <div role="tablist" aria-label={t('title')} className="mt-6 flex gap-2">
+          {TABS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={tab === name}
+              onClick={() => select(name)}
+              data-testid={`my-memory-tab-${name}`}
+              className={cn(
+                'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
+                tab === name ? 'bg-primary text-white' : 'bg-workspace-hover text-workspace-text'
+              )}
+            >
+              {t(`tabs.${name}`)}
+            </button>
+          ))}
+        </div>
+
+        <div role="tabpanel" className="mt-4" data-testid={`my-memory-panel-${tab}`}>
+          {current.load === 'error' ? (
+            <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={() => void readPage(tab, null)} testId="my-memory-list-error" />
+          ) : current.load !== 'ready' ? (
+            <div aria-busy="true" data-testid="my-memory-loading" className="space-y-3">
+              <div className="h-14 animate-pulse rounded-xl bg-workspace-hover" />
+              <div className="h-14 animate-pulse rounded-xl bg-workspace-hover" />
+            </div>
+          ) : current.items.length === 0 ? (
+            <p className="py-6 text-center text-sm text-workspace-secondary" data-testid="my-memory-empty">
+              {t(`empty.${tab}`)}
+            </p>
+          ) : (
+            <>
+              {groupByCategory(current.items).map((group) => (
+                <section key={group.category} className="mb-4" data-testid={`my-memory-group-${group.category}`}>
+                  <h2 className="mb-2 text-sm font-medium text-workspace-secondary">{t(`category.${group.category}`)}</h2>
+                  <ul className={LIST_GROUP}>
+                    {group.items.map((item) => (
+                      <li key={item.id} className={cn(STATIC_ROW, 'justify-between gap-3')} data-testid="my-memory-item">
+                        <span className="min-w-0">
+                          <span className="block break-words text-base text-workspace-text">{item.text}</span>
+                          {MEMORY_ATTRIBUTES.has(item.attribute) ? (
+                            <span className="mt-0.5 block text-xs text-workspace-secondary" data-testid="my-memory-attribute">
+                              {t(`attribute.${item.attribute}`)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          {busy.has(item.id) ? <Loader2 className="h-4 w-4 animate-spin text-workspace-secondary" aria-hidden /> : null}
+                          {tab === 'active' ? (
+                            <RowAction
+                              label={t('correct')}
+                              disabled={busy.has(item.id)}
+                              onClick={() => {
+                                setDraft(item.text);
+                                setCorrecting(item);
+                              }}
+                              testId="my-memory-correct"
+                            />
+                          ) : (
+                            <RowAction label={t('restore')} disabled={busy.has(item.id)} onClick={() => void restore(item)} testId="my-memory-restore" />
+                          )}
+                          <RowAction
+                            label={t('delete')}
+                            disabled={busy.has(item.id)}
+                            onClick={() => setDeleting(item)}
+                            testId="my-memory-delete"
+                            destructive
+                          />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {current.cursor ? (
+                <button
+                  type="button"
+                  disabled={current.more}
+                  onClick={() => void readPage(tab, current.cursor)}
+                  data-testid="my-memory-show-more"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline disabled:opacity-60"
+                >
+                  {current.more ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  {t('showMore')}
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+      </div>
+
+      {correcting ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-4 sm:items-center" onClick={() => setCorrecting(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="my-memory-correct-title"
+            data-testid="my-memory-correct-dialog"
+            className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p id="my-memory-correct-title" className="font-medium text-workspace-text">
+              {t('correctTitle')}
+            </p>
+            <textarea
+              value={draft}
+              maxLength={CORRECTION_MAX}
+              onChange={(e) => setDraft(e.target.value)}
+              aria-describedby="my-memory-correct-hint"
+              data-testid="my-memory-correct-input"
+              rows={3}
+              className="mt-3 w-full rounded-lg border border-gray-300 p-2 text-sm text-workspace-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+            <p id="my-memory-correct-hint" className="mt-1 text-xs text-workspace-secondary">
+              {t('correctHint')}
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setCorrecting(null)} className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                {tCommon('cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={!canSave}
+                onClick={() => void saveCorrection()}
+                data-testid="my-memory-correct-save"
+                className="flex-1 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+              >
+                {t('save')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <ConfirmDialog
+        open={deleting != null}
+        title={t('delete')}
+        description={t('deleteConfirm')}
+        confirmLabel={t('delete')}
+        cancelLabel={tCommon('cancel')}
+        destructive
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleting(null)}
+      />
+    </div>
+  );
+}
+
+function RowAction({
+  label,
+  onClick,
+  disabled,
+  testId,
+  destructive,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled: boolean;
+  testId: string;
+  destructive?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      data-testid={testId}
+      className={cn(
+        'min-h-11 rounded-lg px-2 text-sm font-medium hover:underline disabled:opacity-50',
+        destructive ? 'text-red-600' : 'text-primary'
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ErrorLine({ label, retry, onRetry, testId }: { label: string; retry: string; onRetry: () => void; testId: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 py-2" data-testid={testId}>
+      <span className="text-sm text-workspace-text">{label}</span>
+      <button type="button" onClick={onRetry} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+        {retry}
+      </button>
+    </div>
+  );
+}
