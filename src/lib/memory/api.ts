@@ -85,7 +85,7 @@ export const MEMORY_ATTRIBUTES: ReadonlySet<string> = new Set([
   'job_title', 'employer', 'industry', 'work_years', 'work_mode',
   'school', 'major', 'degree', 'graduation_year', 'studying',
   'city', 'district', 'moving_plan',
-  'hobby', 'sport', 'music', 'reading', 'show',
+  'hobby', 'sport', 'music', 'reading', 'show', 'habit',
   'food', 'drink', 'learning_style', 'schedule', 'communication',
   'goal', 'health_note', 'language_level',
 ]);
