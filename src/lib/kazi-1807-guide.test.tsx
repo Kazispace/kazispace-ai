@@ -150,6 +150,19 @@ describe('the homepage', () => {
     expect(out).toContain('home-articles-link');
   });
 
+  it('looks like news: a megaphone, the day in China, and 新 for a week', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-03T00:00:00Z') });
+    const days = { a: '2027-01-01T17:00:00Z', b: '2026-12-20T01:00:00Z' };
+    answers[''] = [200, { items: Object.entries(days).map(([slug, published_at]) => ({ ...CARD, slug, published_at })) }];
+    const out = await home();
+    const at = out.indexOf('data-testid="home-articles"');
+    const news = out.slice(at, out.indexOf('</section>', at));
+    expect(news).toContain('lucide-megaphone');
+    expect(news).toContain('>1月2日</time>');
+    expect(news).toContain('>2026年12月20日</time>');
+    expect(news.match(/article-new/g)).toHaveLength(1);
+  });
+
   it('is whole without them: none published, another language, or a backend that is down or slow', async () => {
     answers[''] = [200, { items: [] }];
     expect(await home()).not.toContain('home-articles');

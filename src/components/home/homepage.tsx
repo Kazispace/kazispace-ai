@@ -20,11 +20,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { ArticleList } from '@/components/guide/article-list';
-import { ColumnName } from '@/components/guide/column-name';
 import { HomeCtas } from '@/components/home/home-ctas';
 import { HomeFooter, HomeLogo } from '@/components/home/home-frame';
 import { SamplePassport } from '@/components/home/sample-passport';
+import { LatestUpdates } from '@/components/home/latest-updates';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { BRAND, CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
 import { GUIDE_PATH, type ArticleCard } from '@/lib/guide';
@@ -205,26 +204,7 @@ export async function Homepage({
           </div>
         </section>
 
-        {articles.length > 0 && (
-          <section id="articles" className="border-t border-workspace-border" data-testid="home-articles">
-            <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
-              <div className="flex flex-col gap-2">
-                <h2 className="text-2xl font-semibold">{t('china.articles.section')}</h2>
-                <p className="text-sm text-workspace-secondary">
-                  <span className="font-medium text-workspace-text">
-                    <ColumnName />
-                  </span>
-                  {' · '}
-                  {t('china.articles.tagline')}
-                </p>
-              </div>
-              <ArticleList articles={articles.slice(0, 3)} columns />
-              <Link href={GUIDE_PATH} className="self-start text-sm font-medium text-primary hover:underline">
-                {t('china.articles.all')}
-              </Link>
-            </div>
-          </section>
-        )}
+        {articles.length > 0 && <LatestUpdates articles={articles} t={t} />}
 
         <section id="features" className="scroll-mt-20 bg-workspace-bg">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">

@@ -67,9 +67,21 @@
     "type": "color",
     "value": "#0D1B2A"
   },
+  "color.orange.50": {
+    "type": "color",
+    "value": "#FFF4E5"
+  },
   "color.orange.600": {
     "type": "color",
     "value": "#D96E28"
+  },
+  "color.orange.700": {
+    "type": "color",
+    "value": "#9A3412"
+  },
+  "color.orange.900": {
+    "type": "color",
+    "value": "#7C2D12"
   },
   "color.sand.100": {
     "type": "color",
@@ -461,6 +473,31 @@
     "type": "color",
     "value": "#059669",
     "ref": "{color.green.600}"
+  },
+  "color.updates.bg": {
+    "type": "color",
+    "value": "#FFF4E5",
+    "ref": "{color.orange.50}"
+  },
+  "color.updates.accent": {
+    "type": "color",
+    "value": "#D96E28",
+    "ref": "{color.orange.600}"
+  },
+  "color.updates.on-accent": {
+    "type": "color",
+    "value": "#FFFFFF",
+    "ref": "{color.white}"
+  },
+  "color.updates.title": {
+    "type": "color",
+    "value": "#9A3412",
+    "ref": "{color.orange.700}"
+  },
+  "color.updates.text": {
+    "type": "color",
+    "value": "#7C2D12",
+    "ref": "{color.orange.900}"
   },
   "color.exam.history-text": {
     "type": "color",

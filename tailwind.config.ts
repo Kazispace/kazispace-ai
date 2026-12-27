@@ -156,6 +156,14 @@ const config: Config = {
           'score-good': t('color.exam.score-good'),
           'score-low': t('color.exam.score-low'),
         },
+        /** KAZI-1807 (kazispace-ui D88): the China site homepage's 「最新动态」 only. */
+        updates: {
+          bg: t('color.updates.bg'),
+          accent: t('color.updates.accent'),
+          'on-accent': t('color.updates.on-accent'),
+          title: t('color.updates.title'),
+          text: t('color.updates.text'),
+        },
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
