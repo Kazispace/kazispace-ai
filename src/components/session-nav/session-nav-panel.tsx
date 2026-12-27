@@ -82,6 +82,11 @@ interface SessionNavPanelProps {
   locale: string;
   open: boolean;
   mobileDrawer: boolean;
+  /**
+   * KAZI-1803 (kazispace-ui D84, Exam 0.30): the list as a drawer inside Exam's Chat mode, over the conversation and
+   * under the mode switch, on every screen width. Closes like the phone drawer (Escape, choosing a row, the backdrop).
+   */
+  inChatDrawer?: boolean;
   viewTab: SessionNavViewTab;
   onViewTabChange: (tab: SessionNavViewTab) => void;
   expandedAgentId: string | null;
@@ -144,7 +149,8 @@ function AgentRowHistory({
 export function SessionNavPanel({
   locale,
   open,
-  mobileDrawer,
+  mobileDrawer: phoneDrawer,
+  inChatDrawer = false,
   viewTab,
   onViewTabChange,
   expandedAgentId,
@@ -166,11 +172,19 @@ export function SessionNavPanel({
   spaceFilter = 'active',
   onSpaceFilterChange,
 }: SessionNavPanelProps) {
+  // Every drawer closes on Escape and when a row is chosen; only the layout below differs.
+  const mobileDrawer = phoneDrawer || inChatDrawer;
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const t = useTranslations('sessionNav');
   const tSpaces = useTranslations('spaces');
+  const tNavDrawer = useTranslations('nav');
+  // KAZI-1803 (Exam 0.30): opening the drawer moves focus into it (it mounts only when opened, after a lazy load).
+  const chatDrawerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (inChatDrawer) chatDrawerRef.current?.focus();
+  }, [inChatDrawer]);
   const [listQuery, setListQuery] = useState('');
   const [contextMenuId, setContextMenuId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -684,6 +698,30 @@ export function SessionNavPanel({
       />
     </div>
   );
+
+  if (inChatDrawer) {
+    return (
+      <div className="absolute inset-0 z-30" data-testid="exam-space-drawer">
+        <button
+          type="button"
+          tabIndex={-1}
+          className="absolute inset-0 h-full w-full bg-black/30"
+          aria-label={t('collapsePanel')}
+          onClick={onClose}
+        />
+        <aside
+          ref={chatDrawerRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={tNavDrawer('space')}
+          className="absolute inset-y-0 left-0 w-[min(320px,85%)] bg-white shadow-xl outline-none"
+        >
+          {panelBody}
+        </aside>
+      </div>
+    );
+  }
 
   if (mobileDrawer) {
     return (

@@ -185,7 +185,8 @@ describe('KAZI-588 Space switch cache and latest pin', () => {
     expect(hook).toMatch(/prefetchRecentSpaceSwitches/);
     expect(hook).toMatch(/locale\?: string/);
     const shell = readSrc('components/session-nav/session-nav-shell.tsx');
-    expect(shell).toMatch(/useSpaces\(\{ panelOpen: panelVisible, locale \}\)/);
+    // KAZI-1803: the list also loads while Chat mode's drawer is open (`listDataWanted`).
+    expect(shell).toMatch(/useSpaces\(\{ panelOpen: listDataWanted, locale \}\)/);
   });
 
   it('prefetchSpaceSwitch still warms detail plus the history window', async () => {

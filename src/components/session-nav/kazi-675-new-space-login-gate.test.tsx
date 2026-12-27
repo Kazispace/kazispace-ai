@@ -162,6 +162,14 @@ describe('KAZI-675 "+ New Space" login gate', () => {
       await Promise.resolve();
       await Promise.resolve();
     });
+    // KAZI-1803 (D84): the space list is in Chat mode's drawer; open it from the floating menu button first.
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('[data-testid="exam-space-menu-button"]')!.click();
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
 
     const button = host.querySelector<HTMLButtonElement>('[data-testid="new-space-button"]');
     expect(button).not.toBeNull();
@@ -187,6 +195,14 @@ describe('KAZI-675 "+ New Space" login gate', () => {
           <main>chat</main>
         </SessionNavShell>
       );
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    // KAZI-1803 (D84): the space list is in Chat mode's drawer; open it from the floating menu button first.
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('[data-testid="exam-space-menu-button"]')!.click();
     });
     await act(async () => {
       await Promise.resolve();
