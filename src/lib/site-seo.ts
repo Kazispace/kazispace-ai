@@ -71,6 +71,7 @@ export function sitemapFor(host: string | null | undefined): MetadataRoute.Sitem
 /**
  * Codes that prove to a webmaster platform that the site is ours: `<meta name=… content=…>` on the
  * homepage. Keep them after the check passes; the platform looks again and drops a site without its tag.
+ * Baidu's other way, a file, is `public/baidu_verify_codeva-*.html`: its bytes must not change either.
  */
 const VERIFICATION_TAGS: Record<HomepageSite, Record<string, string>> = {
   cn: {
