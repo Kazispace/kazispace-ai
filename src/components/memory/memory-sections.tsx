@@ -228,7 +228,8 @@ export function Footprint({
     const p = ability.state.ability.objective_progress;
     const grammar = p?.grammar?.done ?? 0;
     const vocabulary = p?.vocabulary?.done ?? 0;
-    exam = p && grammar + vocabulary > 0 ? { line: t('exam', { grammar, vocabulary }) } : 'hidden';
+    // `done` is progress toward a level (it stops at `needed`), not a question count: it only says "some practice".
+    exam = p && grammar + vocabulary > 0 ? { line: t('exam') } : 'hidden';
   } else if (ability.state.kind !== 'loading') exam = 'hidden';
 
   const reads: Array<[Row['key'], string, Read]> = [

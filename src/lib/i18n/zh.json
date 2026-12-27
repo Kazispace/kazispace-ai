@@ -194,7 +194,7 @@
 				"title": "学习足迹",
 				"listening": "听了 {minutes} 分钟 · 做完 {finished} 条 · 生词 {words} 个",
 				"scenes": "最近一次：{title}，{date}",
-				"exam": "语法 {grammar} 题 · 词汇 {vocabulary} 题",
+				"exam": "做过语法和词汇题目练习",
 				"partial": "有些练习记录没能读出来，可以到对应功能里查看。",
 				"empty": "还没有练习记录。"
 			},

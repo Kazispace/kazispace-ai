@@ -123,7 +123,9 @@ describe("What you've practised", () => {
     expect(scenes.getAttribute('href')).toBe('/zh/scenes/records');
     expect(scenes.textContent).toContain('"title":"面试"');
     const exam = q('my-memory-footprint-exam')!;
-    expect(exam.textContent).toContain('"grammar":4');
+    // #262 review: no count — `done` is level progress, not questions.
+    expect(exam.textContent).toContain('mine.memory.footprint.exam');
+    expect(exam.textContent).not.toMatch(/\d/);
     act(() => void exam.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(m.writeExamMode).toHaveBeenCalledWith('form');
     expect(q('my-memory-footprint-partial')).toBeNull();
