@@ -4,7 +4,15 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Homepage } from '@/components/home/homepage';
 import { CHINA_HERO_PHOTO, HOME_COVERS, siteForRequest } from '@/lib/homepage-site';
-import { homeMetaKeys, homeStructuredData, jsonForScript, languageAlternates, searchLocale, siteOrigin } from '@/lib/site-seo';
+import {
+  homeMetaKeys,
+  homeStructuredData,
+  jsonForScript,
+  languageAlternates,
+  searchLocale,
+  siteOrigin,
+  verificationTagsFor,
+} from '@/lib/site-seo';
 
 /**
  * Rendered per request: which site this is (and whether its homepage is live) comes from
@@ -39,6 +47,7 @@ export async function generateMetadata({ params, searchParams }: LocaleHomeProps
         }
       : undefined,
     openGraph: { title, description, images: [image] },
+    other: verificationTagsFor(headers().get('host')),
   };
 }
 

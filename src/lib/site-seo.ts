@@ -68,6 +68,22 @@ export function sitemapFor(host: string | null | undefined): MetadataRoute.Sitem
   return searchLocalesFor(site).map((l) => ({ url: `${origin}/${l}`, alternates: { languages } }));
 }
 
+/**
+ * Codes that prove to a webmaster platform that the site is ours: `<meta name=… content=…>` on the
+ * homepage. Keep them after the check passes; the platform looks again and drops a site without its tag.
+ */
+const VERIFICATION_TAGS: Record<HomepageSite, Record<string, string>> = {
+  cn: {
+    'baidu-site-verification': 'codeva-pTJkhh1VWy', // pragma: allowlist secret
+  },
+  intl: {},
+};
+
+/** The verification tags for a request: only on the public addresses the platforms were given. */
+export function verificationTagsFor(host: string | null | undefined): Record<string, string> {
+  return SEARCHABLE_HOSTS.has(normalizeHost(host)) ? VERIFICATION_TAGS[siteForRequest(host).site] : {};
+}
+
 /** Where each site's title and description are under `home`: the China site has its own (Homepage 0.9). */
 export function homeMetaKeys(site: HomepageSite) {
   return site === 'cn'
