@@ -158,7 +158,7 @@ describe('the My memory row in Me', () => {
 });
 
 describe('the My memory screen', () => {
-  it('lists Remembered grouped by kind, with a label only for a known attribute', async () => {
+  it('lists what is in use grouped by kind, with a label only for a known attribute', async () => {
     await render(<MyMemory locale="en" />);
     expect(api.listMemory).toHaveBeenCalledWith('active', null);
     expect(qa('my-memory-item')).toHaveLength(3);
@@ -167,13 +167,42 @@ describe('the My memory screen', () => {
     expect(q('my-memory-group-other')!.querySelector('[data-testid="my-memory-attribute"]')).toBeNull();
   });
 
-  it('reads Faded when it is first selected, with Restore instead of Correct', async () => {
+  it('has no tabs; paused items are one collapsed row with their count, expanding to Restore and Delete (0.4)', async () => {
     await render(<MyMemory locale="en" />);
-    expect(api.listMemory).toHaveBeenCalledTimes(1);
-    await click(q('my-memory-tab-archived')!);
+    expect(document.querySelector('[role="tablist"]')).toBeNull();
+    expect(api.listMemory).toHaveBeenCalledWith('active', null);
     expect(api.listMemory).toHaveBeenCalledWith('archived', null);
-    expect(q('my-memory-restore')).not.toBeNull();
-    expect(q('my-memory-correct')).toBeNull();
+    const row = q('my-memory-paused-row')!;
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(row.textContent).toBe('mine.memory.paused.row');
+    expect(q('my-memory-restore')).toBeNull();
+    expect(qa('my-memory-item')).toHaveLength(3);
+    await click(row);
+    expect(row.getAttribute('aria-expanded')).toBe('true');
+    expect(q('my-memory-paused-hint')!.textContent).toBe('mine.memory.paused.hint');
+    const paused = q('my-memory-panel-archived')!;
+    expect(paused.querySelector('[data-testid="my-memory-restore"]')).not.toBeNull();
+    expect(paused.querySelector('[data-testid="my-memory-correct"]')).toBeNull();
+    expect(paused.querySelector('[data-testid="my-memory-delete"]')).not.toBeNull();
+    await click(row);
+    expect(q('my-memory-panel-archived')).toBeNull();
+  });
+
+  it('shows no paused row when nothing is paused, or when the paused list cannot load', async () => {
+    api.listMemory.mockImplementation((status: string) =>
+      Promise.resolve(status === 'archived' ? ok({ items: [], next_cursor: null }) : ok({ items: ACTIVE, next_cursor: null })),
+    );
+    await render(<MyMemory locale="en" />);
+    expect(q('my-memory-paused')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+    api.listMemory.mockImplementation((status: string) =>
+      Promise.resolve(status === 'archived' ? DOWN : ok({ items: ACTIVE, next_cursor: null })),
+    );
+    await render(<MyMemory locale="en" />);
+    expect(q('my-memory-paused')).toBeNull();
+    expect(q('my-memory-list-error')).toBeNull();
+    expect(qa('my-memory-item')).toHaveLength(3);
   });
 
   it('the switch saves at once and goes back with a toast if saving fails', async () => {
@@ -223,19 +252,27 @@ describe('the My memory screen', () => {
   it('an item already gone (memory_not_found) leaves the list with no error', async () => {
     api.restoreMemory.mockResolvedValue(GONE);
     await render(<MyMemory locale="en" />);
-    await click(q('my-memory-tab-archived')!);
+    await click(q('my-memory-paused-row')!);
     await click(q('my-memory-restore')!);
-    expect(qa('my-memory-item')).toHaveLength(0);
+    expect(q('my-memory-paused')).toBeNull(); // the only paused item is gone, so the row goes too
+    expect(qa('my-memory-item')).toHaveLength(3);
     expect(useUIStore.getState().toast).toBeNull();
   });
 
-  it('Restore reads both tabs again', async () => {
+  it('Restore reads both lists again', async () => {
     api.restoreMemory.mockResolvedValue(ok({ ...ARCHIVED[0], status: 'active' }));
     await render(<MyMemory locale="en" />);
-    await click(q('my-memory-tab-archived')!);
+    await click(q('my-memory-paused-row')!);
     api.listMemory.mockClear();
+    let answer: (v: unknown) => void = () => {};
+    api.listMemory.mockImplementation(() => new Promise((r) => (answer = r)));
     await click(q('my-memory-restore')!);
     expect(api.listMemory.mock.calls).toEqual(expect.arrayContaining([['active', null], ['archived', null]]));
+    // while the lists are read again, the row stays expanded with its items (no flash, focus kept)
+    expect(q('my-memory-paused-row')!.getAttribute('aria-expanded')).toBe('true');
+    expect(q('my-memory-panel-archived')!.querySelector('[data-testid="my-memory-restore"]')).not.toBeNull();
+    expect(q('my-memory-loading')).toBeNull();
+    answer(ok({ items: [], next_cursor: null }));
   });
 
   it('Show more reads the next page with the cursor and adds it below', async () => {
@@ -255,7 +292,7 @@ describe('the My memory screen', () => {
     expect((q('my-memory-switch') as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('shows the empty state of a tab with no items', async () => {
+  it('shows the empty state of an empty in-use list', async () => {
     api.listMemory.mockResolvedValue(ok({ items: [], next_cursor: null }));
     await render(<MyMemory locale="en" />);
     expect(q('my-memory-empty')!.textContent).toBe('mine.memory.empty.active');

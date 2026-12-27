@@ -119,10 +119,6 @@
 			"switch": "Remember new things about me",
 			"switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
 			"switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
-			"tabs": {
-				"active": "Remembered",
-				"archived": "Faded"
-			},
 			"category": {
 				"identity": "About you",
 				"work": "Work",
@@ -180,8 +176,7 @@
 			"restore": "Restore",
 			"showMore": "Show more",
 			"empty": {
-				"active": "Nothing remembered yet. When you tell Kazi about yourself, it shows up here.",
-				"archived": "Nothing has faded. Things that don't come up for a long time move here."
+				"active": "Nothing remembered yet. When you tell Kazi about yourself, it shows up here."
 			},
 			"loadFailed": "Couldn't load your memory.",
 			"actionFailed": "Couldn't save the change. Try again.",
@@ -201,6 +196,10 @@
 			"about": {
 				"title": "About you",
 				"unavailable": "Facts about you can't be shown right now."
+			},
+			"paused": {
+				"row": "Paused: not mentioned for a long time ({count})",
+				"hint": "KaziSpace doesn't use these now. Restore one to use it again."
 			}
 		}
 	},

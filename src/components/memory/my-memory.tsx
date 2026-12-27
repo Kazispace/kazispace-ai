@@ -8,8 +8,9 @@
  *
  * - The switch saves at once (`PUT …/settings`); if saving fails it goes back, with a toast. Off deletes none of
  *   the items here.
- * - Remembered (`status=active`) and Faded (`status=archived`); each tab reads its first page when first selected,
- *   then "Show more" while there is a `next_cursor`. Items are grouped by category in a fixed order.
+ * - In use (`status=active`) under the switch; paused (`status=archived`) folded into one row below it, with its
+ *   count, collapsed when the screen opens (my-memory.md 0.4: no Remembered / Faded tabs). Both read their first
+ *   page when the screen opens, then "Show more" while there is a `next_cursor`. Items are grouped by category.
  * - Correct replaces the row with the answer (its id is new). Delete removes it. Restore reads both tabs again:
  *   a restore can make another item fade, or merge with one already remembered.
  * - `404 memory_not_found` on an action: the row goes, no error. A plain `404` anywhere: the memory service is not
@@ -19,7 +20,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 
 import { BackLink } from '@/components/navigation/back-link';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -46,7 +47,6 @@ import type { ApiResponse } from '@/types';
 import type { MemoryEntry } from '@/types/memory';
 
 type Tab = 'active' | 'archived';
-const TABS: readonly Tab[] = ['active', 'archived'];
 export const CORRECTION_MAX = 300;
 
 interface TabState {
@@ -69,7 +69,8 @@ export function MyMemory({ locale }: { locale: string }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [settingsLoad, setSettingsLoad] = useState<'loading' | 'ready' | 'error'>('loading');
   const [savingSwitch, setSavingSwitch] = useState(false);
-  const [tab, setTab] = useState<Tab>('active');
+  /** my-memory.md 0.4: the paused list is one collapsed row; collapsed when the screen opens. */
+  const [pausedOpen, setPausedOpen] = useState(false);
   const [tabs, setTabs] = useState<Record<Tab, TabState>>({ active: EMPTY, archived: EMPTY });
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [correcting, setCorrecting] = useState<MemoryEntry | null>(null);
@@ -119,7 +120,9 @@ export function MyMemory({ locale }: { locale: string }) {
     async (which: Tab, cursor: string | null) => {
       setTabs((cur) => ({
         ...cur,
-        [which]: cursor ? { ...cur[which], more: true } : { ...EMPTY, load: 'loading' },
+        // A re-read of a list already shown (after Restore) keeps its items until the answer arrives, so the paused
+        // row and the button just pressed stay put (my-memory.md 0.4). Only a first read shows loading.
+        [which]: cursor ? { ...cur[which], more: true } : cur[which].load === 'ready' ? cur[which] : { ...EMPTY, load: 'loading' },
       }));
       const res = await listMemory(which, cursor);
       if (offGuard(res)) return;
@@ -140,19 +143,15 @@ export function MyMemory({ locale }: { locale: string }) {
     setUnavailable(false);
     void readSettings();
     void readPage('active', null);
+    void readPage('archived', null);
   }, [readSettings, readPage]);
   useEffect(() => {
     if (signedIn) readAll();
   }, [signedIn, readAll]);
   const retryAll = () => {
     setTabs({ active: EMPTY, archived: EMPTY });
-    setTab('active');
+    setPausedOpen(false);
     readAll();
-  };
-
-  const select = (next: Tab) => {
-    setTab(next);
-    if (tabs[next].load === 'idle') void readPage(next, null);
   };
 
   const flip = async () => {
@@ -236,7 +235,65 @@ export function MyMemory({ locale }: { locale: string }) {
     }
   };
 
-  const current = tabs[tab];
+  const renderList = (which: Tab) => (
+    <>
+              {groupByCategory(tabs[which].items).map((group) => (
+                <section key={group.category} className="mb-4" data-testid={`my-memory-group-${group.category}`}>
+                  <h2 className="mb-2 text-sm font-medium text-workspace-secondary">{t(`category.${group.category}`)}</h2>
+                  <ul className={LIST_GROUP}>
+                    {group.items.map((item) => (
+                      <li key={item.id} className={cn(STATIC_ROW, 'justify-between gap-3')} data-testid="my-memory-item">
+                        <span className="min-w-0">
+                          <span className="block break-words text-base text-workspace-text">{item.text}</span>
+                          {MEMORY_ATTRIBUTES.has(item.attribute) ? (
+                            <span className="mt-0.5 block text-xs text-workspace-secondary" data-testid="my-memory-attribute">
+                              {t(`attribute.${item.attribute}`)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          {busy.has(item.id) ? <Loader2 className="h-4 w-4 animate-spin text-workspace-secondary" aria-hidden /> : null}
+                          {which === 'active' ? (
+                            <RowAction
+                              label={t('correct')}
+                              disabled={busy.has(item.id)}
+                              onClick={() => {
+                                setDraft(item.text);
+                                setCorrecting(item);
+                              }}
+                              testId="my-memory-correct"
+                            />
+                          ) : (
+                            <RowAction label={t('restore')} disabled={busy.has(item.id)} onClick={() => void restore(item)} testId="my-memory-restore" />
+                          )}
+                          <RowAction
+                            label={t('delete')}
+                            disabled={busy.has(item.id)}
+                            onClick={() => setDeleting(item)}
+                            testId="my-memory-delete"
+                            destructive
+                          />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {tabs[which].cursor ? (
+                <button
+                  type="button"
+                  disabled={tabs[which].more}
+                  onClick={() => void readPage(which, tabs[which].cursor)}
+                  data-testid="my-memory-show-more"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline disabled:opacity-60"
+                >
+                  {tabs[which].more ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  {t('showMore')}
+                </button>
+              ) : null}
+    </>
+  );
+
   const draftText = draft.trim();
   const canSave = !!correcting && !!draftText && draftText !== correcting.text && draftText.length <= CORRECTION_MAX;
 
@@ -304,96 +361,51 @@ export function MyMemory({ locale }: { locale: string }) {
           )}
         </div>
 
-        <div role="tablist" aria-label={t('title')} className="mt-6 flex gap-2">
-          {TABS.map((name) => (
-            <button
-              key={name}
-              type="button"
-              role="tab"
-              aria-selected={tab === name}
-              onClick={() => select(name)}
-              data-testid={`my-memory-tab-${name}`}
-              className={cn(
-                'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
-                tab === name ? 'bg-primary text-white' : 'bg-workspace-hover text-workspace-text'
-              )}
-            >
-              {t(`tabs.${name}`)}
-            </button>
-          ))}
-        </div>
-
-        <div role="tabpanel" className="mt-4" data-testid={`my-memory-panel-${tab}`}>
-          {current.load === 'error' ? (
-            <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={() => void readPage(tab, null)} testId="my-memory-list-error" />
-          ) : current.load !== 'ready' ? (
+        <div className="mt-4" data-testid="my-memory-panel-active">
+          {tabs.active.load === 'error' ? (
+            <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={() => void readPage('active', null)} testId="my-memory-list-error" />
+          ) : tabs.active.load !== 'ready' ? (
             <div aria-busy="true" data-testid="my-memory-loading" className="space-y-3">
               <div className="h-14 animate-pulse rounded-xl bg-workspace-hover" />
               <div className="h-14 animate-pulse rounded-xl bg-workspace-hover" />
             </div>
-          ) : current.items.length === 0 ? (
+          ) : tabs.active.items.length === 0 ? (
             <p className="py-6 text-center text-sm text-workspace-secondary" data-testid="my-memory-empty">
-              {t(`empty.${tab}`)}
+              {t('empty.active')}
             </p>
           ) : (
-            <>
-              {groupByCategory(current.items).map((group) => (
-                <section key={group.category} className="mb-4" data-testid={`my-memory-group-${group.category}`}>
-                  <h2 className="mb-2 text-sm font-medium text-workspace-secondary">{t(`category.${group.category}`)}</h2>
-                  <ul className={LIST_GROUP}>
-                    {group.items.map((item) => (
-                      <li key={item.id} className={cn(STATIC_ROW, 'justify-between gap-3')} data-testid="my-memory-item">
-                        <span className="min-w-0">
-                          <span className="block break-words text-base text-workspace-text">{item.text}</span>
-                          {MEMORY_ATTRIBUTES.has(item.attribute) ? (
-                            <span className="mt-0.5 block text-xs text-workspace-secondary" data-testid="my-memory-attribute">
-                              {t(`attribute.${item.attribute}`)}
-                            </span>
-                          ) : null}
-                        </span>
-                        <span className="flex shrink-0 items-center gap-1">
-                          {busy.has(item.id) ? <Loader2 className="h-4 w-4 animate-spin text-workspace-secondary" aria-hidden /> : null}
-                          {tab === 'active' ? (
-                            <RowAction
-                              label={t('correct')}
-                              disabled={busy.has(item.id)}
-                              onClick={() => {
-                                setDraft(item.text);
-                                setCorrecting(item);
-                              }}
-                              testId="my-memory-correct"
-                            />
-                          ) : (
-                            <RowAction label={t('restore')} disabled={busy.has(item.id)} onClick={() => void restore(item)} testId="my-memory-restore" />
-                          )}
-                          <RowAction
-                            label={t('delete')}
-                            disabled={busy.has(item.id)}
-                            onClick={() => setDeleting(item)}
-                            testId="my-memory-delete"
-                            destructive
-                          />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-              {current.cursor ? (
-                <button
-                  type="button"
-                  disabled={current.more}
-                  onClick={() => void readPage(tab, current.cursor)}
-                  data-testid="my-memory-show-more"
-                  className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline disabled:opacity-60"
-                >
-                  {current.more ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  {t('showMore')}
-                </button>
-              ) : null}
-            </>
+            renderList('active')
           )}
         </div>
+
+        {/* my-memory.md 0.4: paused items, one collapsed row; not shown while loading, empty or failed. */}
+        {tabs.archived.load === 'ready' && tabs.archived.items.length > 0 ? (
+          <div className="mt-4" data-testid="my-memory-paused">
+            <button
+              type="button"
+              aria-expanded={pausedOpen}
+              aria-controls="my-memory-paused-list"
+              onClick={() => setPausedOpen((v) => !v)}
+              data-testid="my-memory-paused-row"
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-workspace-hover px-4 py-3 text-left text-sm text-workspace-text"
+            >
+              <span>
+                {t('paused.row', {
+                  count: tabs.archived.cursor ? `${tabs.archived.items.length}+` : String(tabs.archived.items.length),
+                })}
+              </span>
+              <ChevronDown className={cn('h-4 w-4 shrink-0 text-workspace-secondary transition-transform', pausedOpen && 'rotate-180')} aria-hidden />
+            </button>
+            {pausedOpen ? (
+              <div id="my-memory-paused-list" className="mt-3" data-testid="my-memory-panel-archived">
+                <p className="mb-3 text-xs text-workspace-secondary" data-testid="my-memory-paused-hint">
+                  {t('paused.hint')}
+                </p>
+                {renderList('archived')}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         </>
         )}
         </section>
