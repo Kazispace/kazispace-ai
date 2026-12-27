@@ -35,6 +35,7 @@ import { MyMemory } from '@/components/memory/my-memory';
 import { MyMemoryRow } from '@/components/memory/my-memory-row';
 import { MEMORY_ATTRIBUTES, MEMORY_CATEGORIES, groupByCategory, isMemoryGone, isMemoryOff } from '@/lib/memory/api';
 import { useUIStore } from '@/lib/store';
+import { isTopLevelScreen, resolveTopLevelDestination } from '@/lib/top-level-nav';
 import type { MemoryEntry, MemoryStatus } from '@/types/memory';
 import en from '@/lib/i18n/en.json';
 import zh from '@/lib/i18n/zh.json';
@@ -248,10 +249,23 @@ describe('the My memory screen', () => {
     expect(q('my-memory-empty')!.textContent).toBe('mine.memory.empty.active');
   });
 
-  it('a plain 404 returns to Me', async () => {
-    api.getMemorySettings.mockResolvedValue(OFF);
+  it('a plain 404 stays on the screen, says it cannot load, and Try again reads again (no silent leave)', async () => {
+    api.listMemory.mockResolvedValue(OFF);
     await render(<MyMemory locale="en" />);
-    expect(router.replace).toHaveBeenCalledTimes(1);
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(q('my-memory-unavailable')!.textContent).toContain('mine.memory.loadFailed');
+    expect(q('my-memory-switch')).toBeNull();
+    api.listMemory.mockImplementation((status: string) =>
+      Promise.resolve(ok({ items: status === 'active' ? ACTIVE : ARCHIVED, next_cursor: null }))
+    );
+    await click(q('my-memory-unavailable')!.querySelector('button')!);
+    expect(q('my-memory-unavailable')).toBeNull();
+    expect(qa('my-memory-item')).toHaveLength(3);
+  });
+
+  it('is a Me sub-screen: Me is current and the tab bar hides', () => {
+    expect(resolveTopLevelDestination('/en/memory', 'en')).toBe('me');
+    expect(isTopLevelScreen('/en/memory', 'en')).toBe(false);
   });
 
   it('never sends a correction that is empty, unchanged or too long', async () => {
@@ -264,4 +278,13 @@ describe('the My memory screen', () => {
     expect(api.correctMemory).not.toHaveBeenCalled();
   });
 
+
+  it('the Correct dialog takes focus and closes on Escape', async () => {
+    await render(<MyMemory locale="en" />);
+    await click(qa('my-memory-correct')[0]);
+    expect(document.activeElement).toBe(q('my-memory-correct-input'));
+    act(() => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    await settle();
+    expect(q('my-memory-correct-dialog')).toBeNull();
+  });
 });

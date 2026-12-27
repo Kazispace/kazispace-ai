@@ -101,7 +101,8 @@ export function subscriptionHref(
 
 /** Sub-screens of Me (profile edit, plan, credits). */
 // `notifications`: the notification settings (KAZI-1603; Messages, Notification settings in Me).
-const ME_SUB_SCREENS = ['profile', 'credits', 'ledger', 'subscription', 'notifications', 'payments', 'orders'];
+// `memory`: My memory (KAZI-1792; my-memory.md): a Me sub-screen, so no tab bar and Me is current.
+const ME_SUB_SCREENS = ['profile', 'credits', 'ledger', 'subscription', 'notifications', 'payments', 'orders', 'memory'];
 /** Me and its sub-screens. */
 const ME_SEGMENTS = ['mine', ...ME_SUB_SCREENS];
 

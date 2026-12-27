@@ -17,7 +17,14 @@ export const MEMORY_NOT_FOUND = 'memory_not_found';
 /** `503`: memory cannot be reached right now. */
 export const MEMORY_UNAVAILABLE = 'memory_unavailable';
 
-/** Memory is not available on this server: the Me row is hidden and the screen closes. */
+/**
+ * Memory is not available for this user here: the Me row is hidden and the screen says it cannot load.
+ *
+ * ⚠ This leans on the backend's `memory_not_found` message ("No such memory.") not matching `apiRequest`'s
+ * `/no account|没有账号|not found/i` region test: a message with "not found" in it would be relabelled
+ * `REGION_ACCOUNT_NOT_FOUND` and read here as "memory off" (#424 review). The screen no longer leaves on it, so
+ * a misread now shows "couldn't load" in place instead of sending the user back to Me.
+ */
 export function isMemoryOff(res: ApiResponse<unknown>): boolean {
   return !res.success && res.status === 404 && res.errorCode !== MEMORY_NOT_FOUND;
 }

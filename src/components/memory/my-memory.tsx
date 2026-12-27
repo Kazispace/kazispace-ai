@@ -16,7 +16,6 @@
  * The item text is the user's own words: shown, never logged.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
@@ -24,6 +23,7 @@ import { BackLink } from '@/components/navigation/back-link';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LIST_GROUP, STATIC_ROW } from '@/components/messages/list-group';
 import { useAuthReady } from '@/hooks/use-auth-ready';
+import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import {
   MEMORY_ATTRIBUTES,
   correctMemory,
@@ -58,7 +58,6 @@ export function MyMemory({ locale }: { locale: string }) {
   const t = useTranslations('mine.memory');
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
-  const router = useRouter();
   const { ready, authenticated } = useAuthReady();
   const showToast = useUIStore((s) => s.showToast);
   const meHref = topLevelHref(locale, 'me');
@@ -72,23 +71,33 @@ export function MyMemory({ locale }: { locale: string }) {
   const [correcting, setCorrecting] = useState<MemoryEntry | null>(null);
   const [draft, setDraft] = useState('');
   const [deleting, setDeleting] = useState<MemoryEntry | null>(null);
-  const left = useRef(false);
+  /** A plain 404 from any call: memory cannot be reached for this user right now (see `offGuard`). */
+  const [unavailable, setUnavailable] = useState(false);
   /** The copy for a failed "Show more", kept out of `readPage`'s dependencies so a new `t` never re-reads. */
+  const correctDialogRef = useRef<HTMLDivElement>(null);
+  const correctInputRef = useRef<HTMLTextAreaElement>(null);
+  // #424 review 🟢: the Correct dialog keeps focus like ConfirmDialog — into the field on open, Escape closes,
+  // Tab stays inside, focus returns to the row's Correct button on close.
+  useDialogFocusTrap({
+    open: correcting != null,
+    onClose: () => setCorrecting(null),
+    dialogRef: correctDialogRef,
+    initialFocusRef: correctInputRef,
+  });
   const loadFailedRef = useRef('');
   loadFailedRef.current = t('loadFailed');
 
-  /** A plain 404: memory is not available here, so there is no such screen. */
-  const offGuard = useCallback(
-    (res: ApiResponse<unknown>) => {
-      if (!isMemoryOff(res)) return false;
-      if (!left.current) {
-        left.current = true;
-        router.replace(meHref);
-      }
-      return true;
-    },
-    [meHref, router]
-  );
+  /**
+   * A plain 404 (`isMemoryOff`): memory cannot be reached for this user. The screen says so in place, with Try
+   * again and the back link; it never leaves on its own (KAZI-1792 follow-up: leaving sent the user back to Me with
+   * no word of why, and a 404 that was not "memory off" — `apiRequest` folds several into one code — looked
+   * exactly like a broken row).
+   */
+  const offGuard = useCallback((res: ApiResponse<unknown>) => {
+    if (!isMemoryOff(res)) return false;
+    setUnavailable(true);
+    return true;
+  }, []);
 
   const readSettings = useCallback(async () => {
     setSettingsLoad('loading');
@@ -123,11 +132,19 @@ export function MyMemory({ locale }: { locale: string }) {
   );
 
   const signedIn = ready && authenticated;
-  useEffect(() => {
-    if (!signedIn) return;
+  const readAll = useCallback(() => {
+    setUnavailable(false);
     void readSettings();
     void readPage('active', null);
-  }, [signedIn, readSettings, readPage]);
+  }, [readSettings, readPage]);
+  useEffect(() => {
+    if (signedIn) readAll();
+  }, [signedIn, readAll]);
+  const retryAll = () => {
+    setTabs({ active: EMPTY, archived: EMPTY });
+    setTab('active');
+    readAll();
+  };
 
   const select = (next: Tab) => {
     setTab(next);
@@ -228,6 +245,12 @@ export function MyMemory({ locale }: { locale: string }) {
         <h1 className="text-xl font-semibold text-workspace-text">{t('title')}</h1>
         <p className="mt-1 text-sm text-workspace-secondary">{t('intro')}</p>
 
+        {unavailable ? (
+          <div className="mt-4">
+            <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={retryAll} testId="my-memory-unavailable" />
+          </div>
+        ) : (
+        <>
         <div className="mt-4">
           {settingsLoad === 'error' ? (
             <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={() => void readSettings()} testId="my-memory-switch-error" />
@@ -360,11 +383,14 @@ export function MyMemory({ locale }: { locale: string }) {
             </>
           )}
         </div>
+        </>
+        )}
       </div>
 
       {correcting ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-4 sm:items-center" onClick={() => setCorrecting(null)}>
           <div
+            ref={correctDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="my-memory-correct-title"
@@ -376,6 +402,7 @@ export function MyMemory({ locale }: { locale: string }) {
               {t('correctTitle')}
             </p>
             <textarea
+              ref={correctInputRef}
               value={draft}
               maxLength={CORRECTION_MAX}
               onChange={(e) => setDraft(e.target.value)}
