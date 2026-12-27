@@ -100,6 +100,11 @@ function loadBundledDirectory(): RegionDirectory {
 /** Immutable full directory (includes not_ready CN). */
 export const BUNDLED_DIRECTORY: RegionDirectory = loadBundledDirectory();
 
+/** The API of the China site's own cluster, for what the web server reads itself (the public articles). */
+export function chinaApiBase(): string {
+  return BUNDLED_DIRECTORY.regions.find((r) => r.data_region === 'cn-mainland')!.api_base;
+}
+
 let advertisedApiBases: Set<string> | null = null;
 let publicRefreshPromise: Promise<void> | null = null;
 

@@ -875,6 +875,21 @@
 				"body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
 				"imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
 			},
+			"articles": {
+				"name1": "English Comeback",
+				"name2": "Silent English Rescue",
+				"name3": "Not Done with English",
+				"name4": "This Time It Sticks",
+				"tagline": "Years of English and still stuck? Try another way: speaking, listening, CET-4 and postgraduate interviews, one win at a time.",
+				"metaTitle": "English Comeback: how to learn speaking, listening and exam English",
+				"metaDescription": "Articles on learning English from KaziSpace: speaking, listening and exam English, one problem at a time.",
+				"all": "All articles",
+				"empty": "The first one is being written. Come back in a few days.",
+				"updated": "Updated {date}",
+				"ctaTitle": "Reading is not practising",
+				"preview": "This is a preview of the last saved text. The link works for one hour.",
+				"notFound": "This article is no longer here."
+			},
 			"exams": {
 				"title": "Studying for an exam? Start with writing, grammar and vocabulary"
 			},

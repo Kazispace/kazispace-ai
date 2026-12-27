@@ -38,7 +38,7 @@ export function HomeCtas({
   // A long "Sign up" (Russian, Uzbek) leaves no room for "Log in" in a phone's top bar. The hero, right
   // below, has both, and the sign-up screen links to signing in.
   const longLabel = t('signUp').length > 12;
-  // 卡兹空间 beside the logo leaves less room on the narrowest phones (Homepage 0.10.1).
+  // 卡兹空间 beside the logo leaves less room on the narrowest phones (Homepage 0.10.2).
   const chineseName = site === 'cn' && t('china.brand') !== BRAND;
   const exam = topLevelHref(locale, 'exam');
   // After sign-in the visitor lands in Exam (Navigation 3.0, D36; ❌ former: Space).

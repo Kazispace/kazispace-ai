@@ -11,6 +11,7 @@ import {
   switchLocalePath,
 } from "@/lib/locale";
 import { isSupportedLocale } from "@/lib/constants";
+import { GUIDE_SEGMENT } from "@/lib/guide";
 import { siteForRequest } from "@/lib/homepage-site";
 
 /**
@@ -47,6 +48,9 @@ export function RouteLocaleSync() {
         return;
       }
     }
+
+    // The China site's articles are in Chinese only (lib/guide): the middleware leaves them alone too.
+    if (segments[1] === GUIDE_SEGMENT) return;
 
     const key = `${pathname}:${preference}`;
     if (handledRef.current === key) return;

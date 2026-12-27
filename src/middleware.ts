@@ -11,6 +11,7 @@ import {
 import { siteForRequest } from "./lib/homepage-site";
 import { isRetiredAppPath } from "./lib/english-only";
 import { topLevelHref } from "./lib/top-level-nav";
+import { GUIDE_SEGMENT } from "./lib/guide";
 import { listeningHref } from "./lib/fun-listening/routes";
 
 const intlMiddleware = createMiddleware({
@@ -67,8 +68,9 @@ export function chinaSiteRadioRedirectPath(locale: string, path: string): string
 /**
  * KAZI-1245 (kazispace-ui D30): the public homepage at the locale root is the only
  * signed-out page; there is no guest chat, so `chat` is not public.
+ * KAZI-1807 (Homepage 0.11, D87): and so are the China site's articles.
  */
-const PUBLIC_PATH_SEGMENTS = new Set(["login", "tma"]);
+const PUBLIC_PATH_SEGMENTS = new Set(["login", "tma", GUIDE_SEGMENT]);
 
 function stripLocale(pathname: string): { locale: string; path: string } {
   const segments = pathname.split("/").filter(Boolean);
@@ -168,12 +170,21 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(careerRedirect, request.url), 307);
   }
 
+  // KAZI-1807: the articles are in Chinese only. One address each, whatever language was picked; the site that has
+  // none answers "not found" (the pages do).
+  const onGuide = path === `/${GUIDE_SEGMENT}` || path.startsWith(`/${GUIDE_SEGMENT}/`);
+  if (onGuide && isCnSite && !pathname.startsWith("/zh/")) {
+    const url = new URL(`/zh${path}`, request.url);
+    url.search = request.nextUrl.search;
+    return noStoreRedirect(url, 308);
+  }
+
   // On the China homepage, ignore kazi_profile_language so / → /zh is not undone on the
   // follow-up /zh request. Non-home paths (e.g. /zh/login) still follow profile language.
   const targetLocale = onCnHomepage
     ? resolveManualRouteLocale(request)
     : resolveMiddlewareRouteLocale(request);
-  if (targetLocale && targetLocale !== locale) {
+  if (!onGuide && targetLocale && targetLocale !== locale) {
     const redirectUrl = new URL(
       `/${targetLocale}${path === "/" ? "" : path}`,
       request.url

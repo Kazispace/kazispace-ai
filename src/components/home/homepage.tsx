@@ -20,10 +20,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { ArticleList } from '@/components/guide/article-list';
+import { ColumnName } from '@/components/guide/column-name';
 import { HomeCtas } from '@/components/home/home-ctas';
+import { HomeFooter, HomeLogo } from '@/components/home/home-frame';
 import { SamplePassport } from '@/components/home/sample-passport';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { BRAND, CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
+import { GUIDE_PATH, type ArticleCard } from '@/lib/guide';
 import { cn } from '@/lib/utils';
 
 type HomeItem = { id: string; Icon: LucideIcon };
@@ -51,11 +55,14 @@ export async function Homepage({
   locale,
   site,
   production,
+  articles = [],
 }: {
   locale: string;
   site: HomepageSite;
   /** Production leaves a missing fact out; a preview shows its placeholder (Homepage 0.2). */
   production: boolean;
+  /** The China site's published articles, newest first (Homepage 0.11). With none, there is no section and no link. */
+  articles?: ArticleCard[];
 }) {
   const t = await getTranslations({ locale, namespace: 'home' });
   // The example passport uses the app's own names (China site).
@@ -63,16 +70,6 @@ export async function Homepage({
   const tAbility = await getTranslations({ locale, namespace: 'english.ability' });
   const mini = miniProgramFor(site);
   const fact = (key: Parameters<typeof factFor>[1]) => factFor(site, key, production);
-  const company = fact('companyName');
-  const address = fact('address');
-  const email = fact('email');
-  const phone = fact('phone');
-  const terms = fact('termsUrl');
-  const privacy = fact('privacyUrl');
-  const icp = fact('icpNumber');
-  const psb = fact('psbNumber');
-  const psbIcon = fact('psbIcon');
-  const aiFiling = fact('aiFilingNumber');
   const qr = fact('miniProgramQr');
 
   const china = site === 'cn';
@@ -81,12 +78,6 @@ export async function Homepage({
 
   // The China site's Chinese pages put the Chinese name beside the logo, which says KAZI SPACE (Homepage 0.10, D85).
   const brand = china ? t('china.brand') : BRAND;
-  const brandName =
-    brand === BRAND ? null : (
-      <span className="whitespace-nowrap text-base font-semibold text-workspace-text max-[350px]:text-sm md:text-lg" data-testid="home-brand">
-        {brand}
-      </span>
-    );
 
   // KAZI-1562 (kazispace-ui Homepage 0.5, D58): few words, much information.
   const features: HomeItem[] = china
@@ -162,23 +153,7 @@ export async function Homepage({
     <div className="min-h-screen bg-white text-workspace-text" data-testid="homepage" data-site={site}>
       <header className="sticky top-0 z-30 border-b border-workspace-border bg-white">
         <div className="mx-auto flex max-w-[1120px] items-center gap-3 px-4 py-2 md:gap-6 md:py-3">
-          {/* The horizontal logo, light-background variant (kazispace-ui D10, Assets — Logo). */}
-          <Link href={`/${locale}`} className="flex shrink-0 items-center gap-2 max-[350px]:gap-1" data-testid="home-logo">
-            {/* A plain <img>, as the app's other brand images: served straight from /public, so it
-                never depends on the Next.js image optimizer, which the China image (SAE) lacks.
-                The file is the kazispace-ui master resized to 120px tall (3× the 40px slot), as
-                the on-dark logo in the chat header is. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/kazispace-logo-horizontal.png"
-              alt="KaziSpace"
-              width={117}
-              height={40}
-              fetchPriority="high"
-              className="h-9 w-auto md:h-10"
-            />
-            {brandName}
-          </Link>
+          <HomeLogo locale={locale} brand={brand} />
           <nav aria-label={brand} className="ml-auto hidden items-center gap-6 text-sm font-medium text-workspace-secondary md:flex">
             {(china ? CHINA_NAV : NAV).map(({ href, key }) => (
               <a key={href} href={href} className="hover:text-workspace-text">
@@ -229,6 +204,23 @@ export async function Homepage({
             />
           </div>
         </section>
+
+        {articles.length > 0 && (
+          <section id="articles" className="border-t border-workspace-border" data-testid="home-articles">
+            <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
+              <div className="flex flex-col gap-2">
+                <h2 className="text-2xl font-semibold">
+                  <ColumnName />
+                </h2>
+                <p className="text-sm text-workspace-secondary">{t('china.articles.tagline')}</p>
+              </div>
+              <ArticleList articles={articles.slice(0, 3)} columns />
+              <Link href={GUIDE_PATH} className="self-start text-sm font-medium text-primary hover:underline">
+                {t('china.articles.all')}
+              </Link>
+            </div>
+          </section>
+        )}
 
         <section id="features" className="scroll-mt-20 bg-workspace-bg">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
@@ -321,85 +313,7 @@ export async function Homepage({
         </section>
       </main>
 
-      <footer className="border-t border-workspace-border bg-workspace-bg" data-testid="home-footer">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-4 py-10 md:py-12">
-          <div className="flex flex-col gap-6 md:flex-row md:gap-12">
-            <div className="flex flex-1 flex-col gap-3">
-              <div className="flex items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/kazispace-logo-horizontal.png"
-                  alt="KaziSpace"
-                  width={117}
-                  height={40}
-                  loading="lazy"
-                  className="h-10 w-auto"
-                />
-                {/* Contains 卡兹空间, the name on the site's ICP filing, in full: the filing check compares it with the site. */}
-                {brandName && <span className="text-base font-semibold" data-testid="home-site-name">{t('china.siteName')}</span>}
-              </div>
-              <div className="flex items-center gap-1 text-sm text-workspace-secondary">
-                <Globe className="h-4 w-4" aria-hidden />
-                <span className="sr-only">{t('footer.language')}</span>
-                <LocaleSwitcher locale={locale} variant="compact" />
-              </div>
-            </div>
-            {/* A column, link or line whose fact is still missing is left out (Homepage 0.2). */}
-            {(company || address) && (
-              <FooterColumn title={t('footer.company')}>
-                {company && <span>{company}</span>}
-                {address && <span>{address}</span>}
-              </FooterColumn>
-            )}
-            {(email || phone) && (
-              <FooterColumn title={t('footer.contact')}>
-                {email && <a href={`mailto:${email}`}>{email}</a>}
-                {phone && <span>{phone}</span>}
-              </FooterColumn>
-            )}
-            {(terms || privacy) && (
-              <FooterColumn title={t('footer.legal')}>
-                {terms && <a href={terms}>{t('footer.terms')}</a>}
-                {privacy && <a href={privacy}>{t('footer.privacy')}</a>}
-              </FooterColumn>
-            )}
-          </div>
-          <div className="flex flex-col gap-1 text-xs text-workspace-secondary">
-            <span>
-              {/* A name ending in "." before the sentence's own full stop: "Kazispace Inc.. All" → one stop. */}
-              {t('footer.copyright', { year: new Date().getFullYear(), company: company ?? 'KaziSpace' }).replace('..', '.')}
-            </span>
-            {site === 'cn' && icp && (
-              <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" data-testid="home-icp">
-                {icp}
-              </a>
-            )}
-            {site === 'cn' && psb && (
-              <a
-                href={fact('psbUrl') ?? 'https://beian.mps.gov.cn/'}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1"
-                data-testid="home-psb"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {psbIcon && <img src={psbIcon} alt="" width={16} height={16} />}
-                {psb}
-              </a>
-            )}
-            {site === 'cn' && aiFiling && <span data-testid="home-ai-filing">{aiFiling}</span>}
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2 text-sm text-workspace-secondary">
-      <span className="text-xs font-medium text-workspace-text">{title}</span>
-      {children}
+      {await HomeFooter({ locale, site, production, column: articles.length > 0 })}
     </div>
   );
 }
