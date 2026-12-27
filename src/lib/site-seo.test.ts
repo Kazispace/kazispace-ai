@@ -84,7 +84,7 @@ describe('what search engines are given', () => {
     expect(names('www.kazispace.cn', 'en')[0]).toEqual(['KaziSpace', ['卡兹空间']]);
     expect(names('kazispace.ai', 'zh')).toEqual([['KaziSpace', undefined], ['KaziSpace', undefined], ['KaziSpace', 'T']]);
     expect(zh.home.china.brand).toBe('卡兹空间');
-    // The ICP filing's name, spelled as filed, in full in the page titles and the footer.
+    // The page titles and the footer contain the ICP filing's name, 卡兹空间, in full.
     expect(zh.home.china.siteName).toBe('卡兹空间 Kazispace');
     expect(zh.home.china.meta.title).toBe('卡兹空间 Kazispace — 看得见的英语进步');
     expect(zh.home.meta.title).toContain('KaziSpace');
