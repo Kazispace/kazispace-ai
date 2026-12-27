@@ -181,6 +181,11 @@ export function postScenarioEvents(sessionId: string, events: ScenarioClientEven
   });
 }
 
+/** My memory 0.3 (KAZI-1800), What you've practised: only the newest record (`limit=1`). */
+export function getLatestScenarioRecord(): Promise<ApiResponse<ScenarioRecords>> {
+  return apiRequest<ScenarioRecords>(`${BASE}/records?limit=1`);
+}
+
 /** The practice records, newest first; `before` is the last answer's `next_before` (older ones). */
 export function getScenarioRecords(before?: string | null): Promise<ApiResponse<ScenarioRecords>> {
   const qs = before ? `?before=${encodeURIComponent(before)}` : '';
