@@ -75,9 +75,11 @@ describe('what search engines are given', () => {
     for (const host of ['kazispace.ai', PREVIEW, null]) expect(verificationTagsFor(host)).toEqual({});
   });
 
-  it('keeps Baidu\'s verification file at the site root, byte for byte, out of the locale redirect', () => {
-    const name = 'baidu_verify_codeva-pTJkhh1VWy.html'; // pragma: allowlist secret
-    expect(readFileSync(`public/${name}`, 'utf8')).toBe('d1339bb58c8b262f08e0119bee0afdbe'); // pragma: allowlist secret
+  it.each([
+    ['baidu_verify_codeva-pTJkhh1VWy.html', 'd1339bb58c8b262f08e0119bee0afdbe'], // pragma: allowlist secret
+    ['sogousiteverification.txt', 'ZWtPWVddZ8'], // pragma: allowlist secret
+  ])('keeps the verification file %s at the site root, byte for byte, out of the locale redirect', (name, content) => {
+    expect(readFileSync(`public/${name}`, 'utf8')).toBe(content);
     expect(new RegExp(`^${config.matcher[0]}$`).test(`/${name}`)).toBe(false);
     expect(new RegExp(`^${config.matcher[0]}$`).test('/zh')).toBe(true);
   });
