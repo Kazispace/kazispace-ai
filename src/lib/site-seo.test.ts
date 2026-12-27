@@ -78,6 +78,7 @@ describe('what search engines are given', () => {
   it.each([
     ['baidu_verify_codeva-pTJkhh1VWy.html', 'd1339bb58c8b262f08e0119bee0afdbe'], // pragma: allowlist secret
     ['sogousiteverification.txt', 'ZWtPWVddZ8'], // pragma: allowlist secret
+    ['shenma-site-verification.txt', 'shenma-site-verification:ff7e42a6e493280066be8271652f3fe5_1798361746'], // pragma: allowlist secret
   ])('keeps the verification file %s at the site root, byte for byte, out of the locale redirect', (name, content) => {
     expect(readFileSync(`public/${name}`, 'utf8')).toBe(content);
     expect(new RegExp(`^${config.matcher[0]}$`).test(`/${name}`)).toBe(false);
