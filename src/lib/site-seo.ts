@@ -71,8 +71,9 @@ export function sitemapFor(host: string | null | undefined): MetadataRoute.Sitem
 /**
  * Codes that prove to a webmaster platform that the site is ours: `<meta name=… content=…>` on the
  * homepage. Keep them after the check passes; the platform looks again and drops a site without its tag.
- * The other way is a file at the site root: `public/baidu_verify_codeva-*.html` and
- * `public/sogousiteverification.txt`. Their bytes must not change either.
+ * The other way is a file at the site root: `public/baidu_verify_codeva-*.html`,
+ * `public/sogousiteverification.txt` and `public/shenma-site-verification.txt`. Their bytes must not
+ * change either.
  */
 const VERIFICATION_TAGS: Record<HomepageSite, Record<string, string>> = {
   cn: {
