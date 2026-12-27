@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Inbox, Loader2, MoreHorizontal } from 'lucide-react';
 
+import { useBrandText } from '@/components/site-brand';
 import { systemKindIcon, systemKindOf } from '@/components/messages/system-kind';
 import { UnreadDot } from '@/components/messages/unread-dot';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -156,6 +157,7 @@ export function SystemTab({ locale }: { locale: string }) {
  */
 function SystemRow({ locale, message }: { locale: string; message: SystemMessage }) {
   const t = useTranslations('messages');
+  const brandText = useBrandText(locale);
   const markSystemRead = useMessagesStore((s) => s.markSystemRead);
   const kind = systemKindOf(message.category);
   const Icon = systemKindIcon(message.category);
@@ -185,7 +187,7 @@ function SystemRow({ locale, message }: { locale: string; message: SystemMessage
               </>
             )}
             <span className={cn('min-w-0 flex-1 truncate text-base text-workspace-text', !message.read && 'font-semibold')}>
-              {message.title}
+              {brandText(message.title)}
             </span>
             <time dateTime={message.created_at} className="shrink-0 text-xs text-workspace-secondary">
               {time}

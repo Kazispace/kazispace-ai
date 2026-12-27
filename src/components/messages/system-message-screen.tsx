@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { useBrandText } from '@/components/site-brand';
 import { systemKindOf } from '@/components/messages/system-kind';
 import { BackLink } from '@/components/navigation/back-link';
 import { useAuthReady } from '@/hooks/use-auth-ready';
@@ -24,6 +25,7 @@ export function SystemMessageScreen({ locale, id }: { locale: string; id: number
   const t = useTranslations('messages');
   const tNav = useTranslations('nav');
   const tStates = useTranslations('states');
+  const brandText = useBrandText(locale);
   const router = useRouter();
   const { ready, authenticated } = useAuthReady();
   const load = useMessagesStore((s) => s.system.load);
@@ -91,7 +93,7 @@ export function SystemMessageScreen({ locale, id }: { locale: string; id: number
         ) : (
           <article>
             <h1 className="text-sm font-medium text-workspace-secondary">{t(`system.kind.${systemKindOf(message.category)}`)}</h1>
-            <h2 className="mt-1 break-words text-xl font-semibold text-workspace-text">{message.title}</h2>
+            <h2 className="mt-1 break-words text-xl font-semibold text-workspace-text">{brandText(message.title)}</h2>
             <time dateTime={message.created_at} className="mt-1 block text-xs text-workspace-secondary">
               {formatFullTime(message.created_at, locale)}
             </time>

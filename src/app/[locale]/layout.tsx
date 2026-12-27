@@ -4,6 +4,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { SUPPORTED_LOCALES } from "@/lib/constants";
 import { Providers } from "@/components/providers";
+import { SiteBrand } from "@/components/site-brand";
 import { AppChrome } from "@/components/app-chrome";
 import { TmaScript } from "@/components/tma/tma-script";
 import { CHUNK_RELOAD_INLINE_SCRIPT } from "@/lib/chunk-reload";
@@ -45,11 +46,13 @@ export default async function LocaleLayout({
       <body>
         <Providers>
           <NextIntlClientProvider messages={messages}>
-            <div className="min-h-screen bg-background">
-              {children}
-            </div>
-            <AppChrome />
-            <WebVitalsReporter />
+            <SiteBrand>
+              <div className="min-h-screen bg-background">
+                {children}
+              </div>
+              <AppChrome />
+              <WebVitalsReporter />
+            </SiteBrand>
           </NextIntlClientProvider>
         </Providers>
       </body>
