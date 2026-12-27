@@ -39,7 +39,6 @@ import type { SessionNavPanelMode } from '@/lib/session-nav';
 import {
   buildSpaceNavRowsFiltered,
   resolveSpaceIdFromPathname,
-  shouldPinWorkspaceNavPanel,
   type SpaceNavFilter,
 } from '@/lib/space-nav';
 import {
@@ -52,7 +51,6 @@ import { createSpace } from '@/lib/spaces-api';
 import { useSpaceLifecycle } from '@/hooks/use-space-lifecycle';
 import { publishSessionNavSessionExited } from '@/lib/session-nav-events';
 import { isTelegramWebApp } from '@/lib/telegram';
-import { useDismissSpaceListOnOutside } from '@/lib/space-list-dismiss';
 import { WorkspaceShellProvider } from '@/lib/workspace-shell-context';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -148,6 +146,7 @@ function SessionNavShellLayout({
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const showToast = useUIStore((s) => s.showToast);
   const t = useTranslations('sessionNav');
+  const tNav = useTranslations('nav');
   const tSpaces = useTranslations('spaces');
   const spacesEnabled = isSpacesEnabled();
   const isDesktop = useIsDesktop();
@@ -179,8 +178,11 @@ function SessionNavShellLayout({
     hydrated,
   } = navState;
 
-  const pinNavPanel = isDesktop && shouldPinWorkspaceNavPanel(pathname);
   const panelVisible = panelOpen || mobileDrawerOpen;
+  // KAZI-1803 (kazispace-ui D84, Exam 0.30): Exam's space list is a drawer inside Chat mode on every screen width,
+  // opened from a floating menu button; it is never a column beside the page. Closed on the way in.
+  const [spaceDrawerOpen, setSpaceDrawerOpen] = useState(false);
+  const listDataWanted = panelVisible || spaceDrawerOpen;
   // First paint: icon rail + center only. Mount the heavy list after
   // hydration, and only when desktop open/pinned or the mobile drawer is open.
   // KAZI-1600: Exam's Chat mode opens the list on the way in (the effect below), but no longer forces it to stay:
@@ -202,23 +204,19 @@ function SessionNavShellLayout({
     onChatTopLevel &&
     (isClinic || Boolean(contextHeaderSpaceId) || Boolean(activeHubAgentId));
 
-  useEffect(() => {
-    if (!pinNavPanel) return;
-    setPanelMode('agents');
-    setPanelOpen(true);
-  }, [pinNavPanel, setPanelMode, setPanelOpen]);
+  // ❌ Former (KAZI-1588 / KAZI-1600): Exam's Chat mode opened the list beside the page on the way in.
   // Spaces on still needs agent sessions: Hub routes + Session Nav agent tab.
   // Space Context Header no longer consumes them (KAZI-195); do not gate with
   // `enabled: !spacesEnabled` — that would break /cv|/interview|/english history.
   const { sessionsByAgent, isLoading, error, refresh } = useActiveAgentSessions({
-    panelOpen: panelVisible,
+    panelOpen: listDataWanted,
   });
   const {
     spaces,
     isLoading: spacesLoading,
     error: spacesError,
     refresh: refreshSpaces,
-  } = useSpaces({ panelOpen: panelVisible, locale });
+  } = useSpaces({ panelOpen: listDataWanted, locale });
 
   const {
     requestNewSession,
@@ -253,18 +251,14 @@ function SessionNavShellLayout({
 
   const openPanel = useCallback(
     (options?: SessionNavOpenOptions) => {
-      setPanelMode('agents');
-      if (!isDesktop) {
-        openMobileDrawer();
-      } else {
-        setPanelOpen(true);
-      }
+      // KAZI-1803 (D84): the space list opens as Chat mode's drawer.
+      setSpaceDrawerOpen(true);
       if (options?.viewTab) setViewTab(options.viewTab);
       if (options?.expandAgentId !== undefined) {
         setExpandedAgentId(options.expandAgentId);
       }
     },
-    [isDesktop, openMobileDrawer, setExpandedAgentId, setPanelMode, setPanelOpen, setViewTab]
+    [setExpandedAgentId, setViewTab]
   );
 
   const handleToggleAgentsPanel = useCallback(() => {
@@ -415,19 +409,50 @@ function SessionNavShellLayout({
   // Radio, Scenes, Messages and Me (Studio included) show none. `panelOpen` is kept as it was, so coming back to
   // Chat shows the list again. ❌ Former: once opened it stayed beside every destination.
   const spaceListHere = spaceListShown(onChatTopLevel, examMode);
-  const showAgentsPanel = mountSideSurface && panelMode === 'agents' && spaceListHere;
+  // KAZI-1803 (kazispace-ui D84, Exam 0.30): the space list is never a page column. ❌ Former (KAZI-1588, KAZI-1600,
+  // D61): `showAgentsPanel` put it beside the page on desktop (collapsing on an outside click or Tab) and in a sheet
+  // on a phone.
   const showFilesPanel = mountSideSurface && panelMode === 'files';
   const showSearchPanel = mountSideSurface && panelMode === 'search';
-
-  // KAZI-1600 (kazispace-ui Navigation 3.2.4, D61): on desktop the space list collapses when the user clicks or tabs
-  // outside it. Phones show it as a sheet over a backdrop, which already closes it.
-  const spaceListRef = useRef<HTMLDivElement>(null);
-  const collapseSpaceList = useCallback(() => setPanelOpen(false), [setPanelOpen]);
-  useDismissSpaceListOnOutside(
-    spaceListRef,
-    showAgentsPanel && desktopPanelOpen && !mobileDrawerOpen,
-    collapseSpaceList
-  );
+  // Leaving Chat mode (or Exam) closes the drawer; coming back shows the button, not the open drawer.
+  useEffect(() => {
+    if (!spaceListHere) setSpaceDrawerOpen(false);
+  }, [spaceListHere]);
+  const closeSpaceDrawer = useCallback(() => setSpaceDrawerOpen(false), []);
+  const spaceDrawer = spaceListHere ? (
+    <ExamSpaceDrawer
+      open={spaceDrawerOpen && hydrated}
+      onOpen={() => setSpaceDrawerOpen(true)}
+      buttonLabel={tNav('space')}
+    >
+      <SessionNavPanel
+        locale={locale}
+        open
+        mobileDrawer={false}
+        inChatDrawer
+        viewTab={viewTab}
+        onViewTabChange={setViewTab}
+        expandedAgentId={expandedAgentId}
+        onExpandedAgentIdChange={setExpandedAgentId}
+        activeHubAgentId={activeHubAgentId}
+        sessionsByAgent={sessionsByAgent}
+        isLoading={spacesEnabled ? spacesLoading : isLoading}
+        fetchError={spacesEnabled ? spacesError : error}
+        actionsDisabled={isBusy || isCreatingSpace}
+        onClose={closeSpaceDrawer}
+        onNewSession={(agentId) => void handleRequestNewSession(agentId)}
+        onExitSession={(agentId) => void handleExitSession(agentId)}
+        spacesMode={spacesEnabled}
+        spaceRows={spaceNavRows}
+        spaces={spaces}
+        onNewSpace={handleNewSpace}
+        onSpaceAction={handleSidebarSpaceAction}
+        spaceActionPendingId={sidebarPendingSpaceId}
+        spaceFilter={spaceFilter}
+        onSpaceFilterChange={setSpaceFilter}
+      />
+    </ExamSpaceDrawer>
+  ) : null;
 
   return (
     <SessionNavControllerProvider value={controllerValue}>
@@ -436,8 +461,9 @@ function SessionNavShellLayout({
       <div className="flex h-[100dvh] w-full overflow-hidden bg-workspace-bg">
         <SessionIconRail
           locale={locale}
-          panelOpen={panelVisible && (panelMode !== 'agents' || spaceListHere)}
-          spaceListAvailable={spaceListHere}
+          panelOpen={panelVisible && panelMode !== 'agents'}
+          // KAZI-1803 (D84): the rail has no space-list button; Chat mode's floating button opens the drawer.
+          spaceListAvailable={false}
           panelMode={panelMode}
           spacesMode={spacesEnabled}
           onToggleAgentsPanel={handleToggleAgentsPanel}
@@ -446,35 +472,6 @@ function SessionNavShellLayout({
           onOpenMobileDrawer={() => openPanelMode('agents')}
         />
 
-        {showAgentsPanel ? (
-          <div ref={spaceListRef} className="contents" data-testid="space-list-region">
-          <SessionNavPanel
-            locale={locale}
-            open={desktopPanelOpen}
-            mobileDrawer={mobileDrawerOpen}
-            viewTab={viewTab}
-            onViewTabChange={setViewTab}
-            expandedAgentId={expandedAgentId}
-            onExpandedAgentIdChange={setExpandedAgentId}
-            activeHubAgentId={activeHubAgentId}
-            sessionsByAgent={sessionsByAgent}
-            isLoading={spacesEnabled ? spacesLoading : isLoading}
-            fetchError={spacesEnabled ? spacesError : error}
-            actionsDisabled={isBusy || isCreatingSpace}
-            onClose={closePanel}
-            onNewSession={(agentId) => void handleRequestNewSession(agentId)}
-            onExitSession={(agentId) => void handleExitSession(agentId)}
-            spacesMode={spacesEnabled}
-            spaceRows={spaceNavRows}
-            spaces={spaces}
-            onNewSpace={handleNewSpace}
-            onSpaceAction={handleSidebarSpaceAction}
-            spaceActionPendingId={sidebarPendingSpaceId}
-            spaceFilter={spaceFilter}
-            onSpaceFilterChange={setSpaceFilter}
-          />
-          </div>
-        ) : null}
 
         {showFilesPanel ? (
           <SessionFileLibraryPanel
@@ -497,11 +494,9 @@ function SessionNavShellLayout({
         <WorkspaceCenterColumn
           locale={locale}
           showContextHeader={showContextHeader}
-          showConversationListButton={onChatTopLevel}
           sessionsByAgent={sessionsByAgent}
           contextHeaderSpaceId={contextHeaderSpaceId}
-          onOpenMobilePanel={() => openPanelMode('agents')}
-          mobilePanelLabel={t('openPanel')}
+          spaceDrawer={spaceDrawer}
           examMode={onChatTopLevel ? examMode : null}
           onExamModeChange={setExamMode}
         >
@@ -546,22 +541,19 @@ export function spaceListShown(onExamTopLevel: boolean, examMode: ExamMode | nul
 export function WorkspaceCenterColumn({
   locale,
   showContextHeader,
-  showConversationListButton,
   sessionsByAgent,
   contextHeaderSpaceId,
-  onOpenMobilePanel,
-  mobilePanelLabel,
+  spaceDrawer = null,
   examMode,
   onExamModeChange,
   children,
 }: {
   locale: string;
   showContextHeader: boolean;
-  showConversationListButton: boolean;
   sessionsByAgent: ReturnType<typeof useActiveAgentSessions>['sessionsByAgent'];
   contextHeaderSpaceId: string | null;
-  onOpenMobilePanel: () => void;
-  mobilePanelLabel: string;
+  /** KAZI-1803 (D84): Chat mode's floating menu button and space drawer, inside the Chat tab panel. */
+  spaceDrawer?: React.ReactNode;
   /** Exam's mode on an Exam conversation; null elsewhere (no switch). */
   examMode: ExamMode | null;
   onExamModeChange: (mode: ExamMode) => void;
@@ -574,20 +566,8 @@ export function WorkspaceCenterColumn({
 
   return (
     <div className="relative flex min-w-0 flex-1 min-h-0 flex-col">
-      {/* With the context header, the menu button sits inside it: one bar above
-          the conversation, not two (kazispace-ui decisions D24). */}
-      {showConversationListButton && !showContextHeader ? (
-        <div className="flex items-center border-b border-workspace-border bg-white md:hidden">
-          <button
-            type="button"
-            onClick={onOpenMobilePanel}
-            className="m-2 rounded-lg p-2 text-workspace-text hover:bg-workspace-hover"
-            aria-label={mobilePanelLabel}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-        </div>
-      ) : null}
+      {/* KAZI-1803 (D84): no menu bar or header menu button; the space list opens from Chat mode's floating button.
+          ❌ Former (D24): a phone-only menu button in the context header, or in a bar of its own without one. */}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {showContextHeader ? (
@@ -595,8 +575,6 @@ export function WorkspaceCenterColumn({
               locale={locale}
               sessionsByAgent={sessionsByAgent}
               spaceId={contextHeaderSpaceId}
-              onOpenMobilePanel={showConversationListButton ? onOpenMobilePanel : undefined}
-              mobilePanelLabel={mobilePanelLabel}
               // KAZI-1510 (Owen: "标题可以固定"): Form mode shows the Form tab's name, not the last chat's name;
               // Passport mode its own tab's name (kazispace-ui Exam 0.17, same rule).
               fixedTitle={examPage ? tExamMode(examPage) : null}
@@ -616,9 +594,10 @@ export function WorkspaceCenterColumn({
               role={examMode ? 'tabpanel' : undefined}
               aria-labelledby={examMode ? 'exam-mode-tab-chat' : undefined}
               hidden={examPage !== null}
-              className={cn('min-h-0 flex-1 overflow-hidden', examPage !== null && 'hidden')}
+              className={cn('relative min-h-0 flex-1 overflow-hidden', examPage !== null && 'hidden')}
             >
               {children}
+              {examPage === null ? spaceDrawer : null}
             </div>
             {examMode === 'form' ? (
               // Form mode (KAZI-1493; kazispace-ui Exam 0.7.2): a preset conversation shown as a form.
@@ -655,5 +634,51 @@ export function WorkspaceCenterColumn({
       </div>
       <BottomTabBar locale={locale} />
     </div>
+  );
+}
+
+/**
+ * KAZI-1803 (kazispace-ui D84, Exam 0.30 Platform notes, Web): a round menu button floating 8px from the top left of
+ * the conversation, and the space list as a drawer from the left over the dimmed conversation. Focus moves back to the
+ * button on close.
+ */
+export function ExamSpaceDrawer({
+  open,
+  onOpen,
+  buttonLabel,
+  children,
+}: {
+  open: boolean;
+  onOpen: () => void;
+  buttonLabel: string;
+  children: ReactNode;
+}) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  // The drawer focuses itself when it mounts (SessionNavPanel, `inChatDrawer`); closing returns focus here.
+  useEffect(() => {
+    if (!open && wasOpen.current) buttonRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  return (
+    <>
+      {!open ? (
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={onOpen}
+          aria-label={buttonLabel}
+          aria-haspopup="dialog"
+          data-testid="exam-space-menu-button"
+          className="absolute left-[6px] top-[6px] z-20 flex h-11 w-11 items-center justify-center rounded-full"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-workspace-text shadow-md hover:bg-workspace-hover">
+            <Menu className="h-5 w-5" aria-hidden />
+          </span>
+        </button>
+      ) : null}
+      {open ? children : null}
+    </>
   );
 }

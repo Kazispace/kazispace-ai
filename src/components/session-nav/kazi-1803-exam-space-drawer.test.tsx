@@ -1,10 +1,11 @@
 /**
  * @vitest-environment jsdom
  *
- * KAZI-1600 (kazispace-ui Navigation 3.2.4, D61) — the shell: in Exam's Chat mode on desktop the space list opens
- * beside the conversation, and a click in the conversation (or Tab out of the list) collapses it. Before this, Chat
- * mode pinned the list: `(panelOpen || pinNavPanel)` kept it on screen whatever `panelOpen` said, so nothing could
- * hide it there. The mocks are the ones of kazi-578-nav-first-paint-mount.test.tsx.
+ * KAZI-1803 (kazispace-ui D84, Exam 0.30 Platform notes, Web) — the shell: in Exam's Chat mode the space list is a
+ * drawer opened from a floating menu button inside the Chat tab panel, on desktop and on a phone. Nothing opens it on
+ * the way in, the rail has no space-list button, and leaving Chat mode closes it.
+ * ❌ Former (KAZI-1600, D61): this file tested the desktop column that collapsed on an outside click or Tab.
+ * The mocks are the ones of kazi-578-nav-first-paint-mount.test.tsx.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -127,11 +128,13 @@ vi.mock('@/components/session-nav/session-icon-rail', () => ({
   SessionIconRail: ({
     onToggleAgentsPanel,
     onOpenMobileDrawer,
+    spaceListAvailable,
   }: {
     onToggleAgentsPanel: () => void;
     onOpenMobileDrawer: () => void;
+    spaceListAvailable?: boolean;
   }) => (
-    <div data-testid="icon-rail" data-space-list-keep="">
+    <div data-testid="icon-rail" data-space-list={spaceListAvailable ? '1' : '0'}>
       <button type="button" data-testid="toggle-agents" onClick={onToggleAgentsPanel} />
       <button type="button" data-testid="open-mobile" onClick={onOpenMobileDrawer} />
     </div>
@@ -169,7 +172,7 @@ function installViewport(desktop: boolean) {
   })) as typeof window.matchMedia;
 }
 
-describe('KAZI-1600 the space list collapses when the user clicks outside it', () => {
+describe('KAZI-1803 Exam Chat mode: the space list is a drawer from a floating menu button (D84)', () => {
   let root: Root | null = null;
   let host: HTMLDivElement | null = null;
 
@@ -198,81 +201,83 @@ describe('KAZI-1600 the space list collapses when the user clicks outside it', (
 
   const q = (id: string) => host!.querySelector<HTMLElement>(`[data-testid="${id}"]`);
   const shown = () => q('session-nav-panel') !== null || q('session-nav-panel-slot') !== null;
-  const pointerDown = (el: Element) =>
-    act(() => {
-      el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    });
-  // A whole click: the list collapses on the click, not on the press (#357 review R1).
-  const clickAt = (el: Element) => {
-    pointerDown(el);
-    act(() => {
-      el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-  };
 
-  async function renderChat(path = '/en/chat') {
-    installViewport(true);
+  async function renderChat(desktop: boolean, path = '/en/chat') {
+    installViewport(desktop);
     pathnameRef.value = path;
     await act(async () => {
       root!.render(
         <SessionNavShell locale="en">
-          <main data-testid="main-col">
+          <div data-testid="main-col">
             <textarea data-testid="composer" />
-          </main>
+          </div>
         </SessionNavShell>
       );
+    });
+  }
+  async function openDrawer() {
+    await act(async () => {
+      q('exam-space-menu-button')!.click();
     });
     await act(async () => {
       await panelLoad.resolve();
     });
   }
 
-  it('entering Exam opens it beside the conversation (D38)', async () => {
-    await renderChat();
+  for (const desktop of [true, false]) {
+    const where = desktop ? 'desktop' : 'phone';
+
+    it(`${where}: entering Exam shows the button, not the list; the rail has no space-list button`, async () => {
+      // Even with the list stored open from before (D61's column), nothing opens on the way in.
+      localStorage.setItem(SESSION_NAV_STORAGE_KEY, 'true');
+      await renderChat(desktop);
+      expect(shown()).toBe(false);
+      expect(q('exam-space-menu-button')).not.toBeNull();
+      expect(q('icon-rail')!.getAttribute('data-space-list')).toBe('0');
+    });
+
+    it(`${where}: the button opens the drawer in the Chat tab panel; closing returns focus to the button`, async () => {
+      await renderChat(desktop);
+      await openDrawer();
+      const panel = q('session-nav-panel');
+      expect(panel).not.toBeNull();
+      expect(panel!.closest('[role="tabpanel"]')?.id).toBe('exam-mode-panel-chat');
+      // The list's own close (backdrop, Escape, a chosen row and its X all call onClose in the real panel).
+      await act(async () => {
+        q('list-collapse')!.click();
+      });
+      expect(shown()).toBe(false);
+      expect(document.activeElement).toBe(q('exam-space-menu-button'));
+    });
+  }
+
+  it("also on a space's own page (/spaces/<id>)", async () => {
+    await renderChat(true, '/en/spaces/s1');
+    expect(shown()).toBe(false);
+    await openDrawer();
     expect(shown()).toBe(true);
   });
 
-  it('a click in the conversation collapses it, and it stays collapsed', async () => {
-    await renderChat();
-    pointerDown(q('composer')!);
-    expect(shown()).toBe(true); // not on the press: the layout must not move under the pointer before the click
-    act(() => {
+  it('leaving Chat mode closes the drawer and hides the button; coming back shows the button only', async () => {
+    await renderChat(true);
+    await openDrawer();
+    await act(async () => {
+      q('exam-mode-form')!.click();
+    });
+    expect(shown()).toBe(false);
+    expect(q('exam-space-menu-button')).toBeNull();
+    await act(async () => {
+      q('exam-mode-chat')!.click();
+    });
+    expect(shown()).toBe(false);
+    expect(q('exam-space-menu-button')).not.toBeNull();
+  });
+
+  it('a click in the conversation does not open or close anything by itself', async () => {
+    await renderChat(true);
+    await act(async () => {
       q('composer')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(shown()).toBe(false);
-    expect(localStorage.getItem(SESSION_NAV_STORAGE_KEY)).toBe('false');
-  });
-
-  it('also on a space\'s own page (/spaces/<id>), which was pinned too', async () => {
-    await renderChat('/en/spaces/sp_abc123');
-    expect(shown()).toBe(true);
-    clickAt(q('main-col')!);
-    expect(shown()).toBe(false);
-  });
-
-  it('a click inside the list or on the rail does not collapse it', async () => {
-    await renderChat();
-    clickAt(q('session-nav-panel')!);
-    clickAt(q('icon-rail')!);
-    expect(shown()).toBe(true);
-  });
-
-  it('the list\'s own collapse button collapses it (it did nothing in Chat mode before)', async () => {
-    await renderChat();
-    await act(async () => {
-      q('list-collapse')!.click();
-    });
-    expect(shown()).toBe(false);
-    expect(localStorage.getItem(SESSION_NAV_STORAGE_KEY)).toBe('false');
-  });
-
-  it('the rail button opens it again after it collapsed', async () => {
-    await renderChat();
-    clickAt(q('composer')!);
-    expect(shown()).toBe(false);
-    await act(async () => {
-      q('toggle-agents')!.click();
-    });
-    expect(shown()).toBe(true);
   });
 });

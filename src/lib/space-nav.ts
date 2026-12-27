@@ -32,18 +32,8 @@ export function isClinicChatPathname(pathname: string): boolean {
   return segments.length >= 2 && segments[1] === 'chat';
 }
 
-/** Workspace routes that keep the nav list pinned on desktop (ADR-006).
- * Deliberately independent of NEXT_PUBLIC_SPACES_ENABLED — pin is about chrome
- * visibility (/chat, clinic hub, spaces), not whether spaces list rows are populated.
- */
-export function shouldPinWorkspaceNavPanel(pathname: string): boolean {
-  if (isClinicChatPathname(pathname)) return true;
-  if (isClinicHubPathname(pathname)) return true;
-  return resolveSpaceIdFromPathname(pathname) !== null;
-}
-
-/** @deprecated Use shouldPinWorkspaceNavPanel */
-export const shouldPinSpacesNavPanel = shouldPinWorkspaceNavPanel;
+// KAZI-1803 (kazispace-ui D84): no route pins the space list any more; ❌ removed `shouldPinWorkspaceNavPanel`
+// (and its `shouldPinSpacesNavPanel` alias), which pinned it open on /chat, the clinic hub and /spaces/<id>.
 
 /** Active sidebar row for `/spaces/*`, `/chat`, and `/clinic/hub`. */
 export function resolveActiveSpaceNavRowId(pathname: string): string | null {

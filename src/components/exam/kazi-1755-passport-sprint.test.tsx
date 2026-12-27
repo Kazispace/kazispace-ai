@@ -50,11 +50,8 @@ function Harness() {
     <WorkspaceCenterColumn
       locale="en"
       showContextHeader={false}
-      showConversationListButton={false}
       sessionsByAgent={{} as never}
       contextHeaderSpaceId={null}
-      onOpenMobilePanel={() => {}}
-      mobilePanelLabel="menu"
       examMode={mode}
       onExamModeChange={(m) => {
         seen.push(m);

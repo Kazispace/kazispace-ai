@@ -243,92 +243,57 @@ describe('KAZI-578 SessionNav first-paint mount timing', () => {
     expect(reservedColumns(host!).length).toBe(0);
   });
 
-  it('desktop pinned/open reserves exactly one 260px column and loads the list once', async () => {
-    installViewport({ desktop: true, innerWidth: 1280 });
-    pathnameRef.value = '/en/chat';
+  // KAZI-1803 (kazispace-ui D84, Exam 0.30): the space list is a drawer in Chat mode on every width, opened from a
+  // floating menu button. ❌ Former (KAZI-578, D24, D61): a 260px column on desktop pinned in Chat mode, a sheet from
+  // the rail or the header's menu button on a phone; those three tests are replaced by the two below.
+  for (const [name, desktop, width] of [
+    ['desktop', true, 1280],
+    ['phone', false, 375],
+  ] as const) {
+    it(`${name}: Chat mode reserves no column and loads the list only when the floating button opens the drawer`, async () => {
+      installViewport({ desktop, innerWidth: width });
+      pathnameRef.value = '/en/chat';
 
-    await act(async () => {
-      root!.render(
-        <SessionNavShell locale="en">
-          <main data-testid="main-col">chat</main>
-        </SessionNavShell>
-      );
+      await act(async () => {
+        root!.render(
+          <SessionNavShell locale="en">
+            <main data-testid="main-col">chat</main>
+          </SessionNavShell>
+        );
+      });
+
+      expect(panelLoad.load).not.toHaveBeenCalled();
+      expect(reservedColumns(host!).length).toBe(0);
+      const button = host!.querySelector<HTMLButtonElement>('[data-testid="exam-space-menu-button"]');
+      expect(button).not.toBeNull();
+      expect(button!.getAttribute('aria-label')).toBe('space');
+      // Inside the Chat tab panel, under the switch: not a page column, not in the header.
+      expect(button!.closest('[role="tabpanel"]')?.id).toBe('exam-mode-panel-chat');
+      expect(host!.querySelector('[data-testid="context-header"] button')).toBeNull();
+      expect(host!.querySelector('[aria-label="openPanel"]')).toBeNull();
+
+      await act(async () => {
+        button!.click();
+      });
+      await act(async () => {
+        await panelLoad.resolve();
+      });
+
+      // next/dynamic keeps the loaded chunk for the rest of the file, so only the first run sees the call.
+      expect(panelLoad.load.mock.calls.length).toBeLessThanOrEqual(1);
+      expect(reservedColumns(host!).length).toBe(1);
+      const panel = host!.querySelector('[data-testid="session-nav-panel"]');
+      expect(panel).not.toBeNull();
+      expect(panel!.closest('[role="tabpanel"]')?.id).toBe('exam-mode-panel-chat');
+      // The button hides while the drawer is open.
+      expect(host!.querySelector('[data-testid="exam-space-menu-button"]')).toBeNull();
     });
-
-    expect(panelLoad.load).toHaveBeenCalledTimes(1);
-    expect(reservedColumns(host!).length).toBe(1);
-    expect(host!.querySelector('[data-testid="session-nav-panel-slot"]')).not.toBeNull();
-
-    await act(async () => {
-      await panelLoad.resolve();
-    });
-
-    expect(reservedColumns(host!).length).toBe(1);
-    expect(host!.querySelector('[data-testid="session-nav-panel-slot"]')).toBeNull();
-    const panel = host!.querySelector('[data-testid="session-nav-panel"]');
-    expect(panel).not.toBeNull();
-    expect(panel?.getAttribute('data-open')).toBe('1');
-  });
-
-  it('mobile drawer closed does not load the list; opening it does', async () => {
-    installViewport({ desktop: false, innerWidth: 375 });
-    pathnameRef.value = '/en/chat';
-
-    await act(async () => {
-      root!.render(
-        <SessionNavShell locale="en">
-          <main data-testid="main-col">chat</main>
-        </SessionNavShell>
-      );
-    });
-
-    expect(panelLoad.load).not.toHaveBeenCalled();
-    expect(reservedColumns(host!).length).toBe(0);
-
-    await act(async () => {
-      const open =
-        host!.querySelector<HTMLButtonElement>('[data-testid="open-mobile"]') ??
-        host!.querySelector<HTMLButtonElement>('[aria-label="openPanel"]');
-      expect(open).not.toBeNull();
-      open!.click();
-    });
-
-    await act(async () => {
-      await panelLoad.resolve();
-    });
-
-    expect(reservedColumns(host!).length).toBe(1);
-    const panel = host!.querySelector('[data-testid="session-nav-panel"]');
-    const slot = host!.querySelector('[data-testid="session-nav-panel-slot"]');
-    expect(Boolean(panel) || Boolean(slot)).toBe(true);
-    if (panel) {
-      expect(panel.getAttribute('data-mobile')).toBe('1');
-    }
-  });
-
-  it('on Chat the menu button sits inside the context header: one bar, not two (D24)', async () => {
-    installViewport({ desktop: false, innerWidth: 375 });
-    pathnameRef.value = '/en/chat';
-
-    await act(async () => {
-      root!.render(
-        <SessionNavShell locale="en">
-          <main data-testid="main-col">chat</main>
-        </SessionNavShell>
-      );
-    });
-
-    const header = host!.querySelector('[data-testid="context-header"]');
-    expect(header).not.toBeNull();
-    const menus = host!.querySelectorAll('[aria-label="openPanel"]');
-    expect(menus.length).toBe(1);
-    expect(header!.contains(menus[0])).toBe(true);
-  });
+  }
 
   // KAZI-1485 (Owen 2026-11-26, kazispace-ui D38, Exam 0.2): Exam's Chat / Form switch covers
   // every conversation in Exam, under the header. Chat is the spaces (the list stays); Form
   // replaces the conversation and the list while it shows, both staying mounted.
-  it('on an Exam conversation the switch sits under the header; Form hides the conversation and the list', async () => {
+  it('on an Exam conversation the switch sits under the header; Form hides the conversation and the menu button', async () => {
     installViewport({ desktop: true, innerWidth: 1280 });
     pathnameRef.value = '/en/chat';
 
@@ -344,7 +309,9 @@ describe('KAZI-578 SessionNav first-paint mount timing', () => {
     const tabsEl = host!.querySelector('[data-testid="exam-mode-switch"]')!;
     expect(tabsEl).not.toBeNull();
     expect(header.compareDocumentPosition(tabsEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(reservedColumns(host!).length).toBe(1); // the space list, pinned in Chat mode
+    // KAZI-1803 (D84): Chat mode shows the floating menu button, and no column. ❌ Former: a pinned 260px column.
+    expect(reservedColumns(host!).length).toBe(0);
+    expect(host!.querySelector('[data-testid="exam-space-menu-button"]')).not.toBeNull();
     // KAZI-1510: Chat mode keeps the open chat's name (no fixed title).
     expect(header.getAttribute('data-fixed-title')).toBe('');
 
@@ -357,13 +324,15 @@ describe('KAZI-578 SessionNav first-paint mount timing', () => {
     expect(host!.querySelector('[data-testid="exam-form-panel"] [data-testid="exam-form-panel-stub"]')).not.toBeNull();
     expect(host!.querySelector('[data-testid="main-col"]')?.closest('[role="tabpanel"]')?.hasAttribute('hidden')).toBe(true);
     expect(reservedColumns(host!).length).toBe(0);
+    expect(host!.querySelector('[data-testid="exam-space-menu-button"]')).toBeNull();
 
     await act(async () => {
       host!.querySelector<HTMLButtonElement>('[data-testid="exam-mode-chat"]')!.click();
     });
     expect(host!.querySelector('[data-testid="exam-form-panel"]')).toBeNull();
     expect(host!.querySelector('[data-testid="context-header"]')?.getAttribute('data-fixed-title')).toBe('');
-    expect(reservedColumns(host!).length).toBe(1);
+    expect(reservedColumns(host!).length).toBe(0);
+    expect(host!.querySelector('[data-testid="exam-space-menu-button"]')).not.toBeNull();
   });
 
   // ❌ Former (#314 review): the interview's report pages (/interview/growth …) were sub-screens
