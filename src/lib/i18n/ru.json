@@ -1050,7 +1050,7 @@
 	"exam": {
 		"modes": "Режим экзамена",
 		"mode": {
-			"chat": "Чат",
+			"chat": "Ask Any",
 			"form": "Level Sprint",
 			"passport": "Ability passport"
 		},
