@@ -110,7 +110,7 @@ export function HomeCtas({
       {signedIn && (
         <div className="col-start-1 row-start-1 flex items-center">
           <Link href={exam} className={PRIMARY}>
-            {t('openApp')}
+            {t(site === 'cn' ? 'china.openApp' : 'openApp')}
           </Link>
         </div>
       )}

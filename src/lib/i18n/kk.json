@@ -885,6 +885,8 @@
 			"copyright": "© {year} {company}. Барлық құқықтар қорғалған."
 		},
 		"china": {
+			"brand": "KaziSpace",
+			"openApp": "KaziSpace-ті ашу",
 			"meta": {
 				"title": "KaziSpace — English progress you can see",
 				"description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."

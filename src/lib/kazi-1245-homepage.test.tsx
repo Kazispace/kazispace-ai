@@ -365,6 +365,11 @@ describe('KAZI-1245 the page', () => {
     expect(out).toMatch(/<img src="\/home\/cover-consultant-(easy|fun|24h)\.jpg"/);
   });
 
+  it('puts the brand name beside both logos on the China site only', async () => {
+    expect((await html('cn')).match(/data-testid="home-brand"[^>]*>home\.china\.brand</g)).toHaveLength(2);
+    expect(await html('intl')).not.toContain('home-brand');
+  });
+
   it('kazispace.cn shows its public security filing number, linked to its record', async () => {
     const out = await html('cn', true);
     expect(out).toMatch(
