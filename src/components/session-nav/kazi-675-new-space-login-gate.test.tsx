@@ -162,14 +162,16 @@ describe('KAZI-675 "+ New Space" login gate', () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    // KAZI-1803 (D84): the space list is in Chat mode's drawer; open it from the floating menu button first.
+    // KAZI-1803 (D84): the space list is in Chat mode's drawer; open it from the floating menu button first,
+    // then wait for the lazily loaded list (a fixed number of ticks was not enough under a loaded run).
     await act(async () => {
       host.querySelector<HTMLButtonElement>('[data-testid="exam-space-menu-button"]')!.click();
     });
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-    });
+    for (let i = 0; i < 50 && !host.querySelector('[data-testid="new-space-button"]'); i += 1) {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
 
     const button = host.querySelector<HTMLButtonElement>('[data-testid="new-space-button"]');
     expect(button).not.toBeNull();
@@ -200,14 +202,16 @@ describe('KAZI-675 "+ New Space" login gate', () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    // KAZI-1803 (D84): the space list is in Chat mode's drawer; open it from the floating menu button first.
+    // KAZI-1803 (D84): the space list is in Chat mode's drawer; open it from the floating menu button first,
+    // then wait for the lazily loaded list (a fixed number of ticks was not enough under a loaded run).
     await act(async () => {
       host.querySelector<HTMLButtonElement>('[data-testid="exam-space-menu-button"]')!.click();
     });
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-    });
+    for (let i = 0; i < 50 && !host.querySelector('[data-testid="new-space-button"]'); i += 1) {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
 
     const button = host.querySelector<HTMLButtonElement>('[data-testid="new-space-button"]');
     await act(async () => {

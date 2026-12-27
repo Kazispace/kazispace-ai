@@ -89,6 +89,29 @@ describe('KAZI-1803 the space list as Chat mode\'s drawer', () => {
     expect(document.activeElement?.getAttribute('role')).toBe('dialog');
   });
 
+  it('Tab and Shift+Tab stay inside the drawer (aria-modal)', () => {
+    const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!;
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    );
+    expect(focusable.length).toBeGreaterThan(1);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const tab = (shiftKey: boolean) =>
+      act(() => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true }));
+      });
+    // From the dialog itself (where focus lands on open), Shift+Tab goes to the last control.
+    tab(true);
+    expect(document.activeElement).toBe(last);
+    // From the last control, Tab wraps to the first.
+    tab(false);
+    expect(document.activeElement).toBe(first);
+    // From the first control, Shift+Tab wraps to the last.
+    tab(true);
+    expect(document.activeElement).toBe(last);
+  });
+
   it('a click on the dimmed conversation closes it', () => {
     const backdrop = host.querySelector<HTMLButtonElement>('[data-testid="exam-space-drawer"] > button')!;
     act(() => backdrop.click());

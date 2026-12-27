@@ -6,8 +6,6 @@ import {
   isClinicChatPathname,
   resolveActiveSpaceNavRowId,
   resolveSpaceIdFromPathname,
-  shouldPinSpacesNavPanel,
-  shouldPinWorkspaceNavPanel,
 } from '@/lib/space-nav';
 import { CLINIC_SPACE_ID } from '@/lib/spaces/constants';
 import type { SpaceSummary } from '@/types/spaces';
@@ -76,20 +74,6 @@ describe('space-nav', () => {
     expect(isClinicChatPathname('/zh/cv')).toBe(false);
     expect(isClinicChatPathname('/zh/interview')).toBe(false);
     expect(isClinicChatPathname('/zh/english')).toBe(false);
-  });
-
-  it('shouldPinWorkspaceNavPanel pins chat, spaces and clinic hub', () => {
-    expect(shouldPinWorkspaceNavPanel('/zh/chat')).toBe(true);
-    expect(shouldPinWorkspaceNavPanel('/zh/clinic/hub')).toBe(true);
-    expect(shouldPinWorkspaceNavPanel('/zh/spaces/sp_abc123')).toBe(true);
-    expect(shouldPinWorkspaceNavPanel('/zh/profile')).toBe(false);
-    expect(shouldPinWorkspaceNavPanel('/zh/mine')).toBe(false);
-  });
-
-  it('shouldPinSpacesNavPanel remains an alias', () => {
-    expect(shouldPinSpacesNavPanel('/zh/chat')).toBe(
-      shouldPinWorkspaceNavPanel('/zh/chat')
-    );
   });
 
   it('filters rows by name', () => {

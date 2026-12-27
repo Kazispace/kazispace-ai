@@ -185,6 +185,29 @@ export function SessionNavPanel({
   useEffect(() => {
     if (inChatDrawer) chatDrawerRef.current?.focus();
   }, [inChatDrawer]);
+  // It is `aria-modal`, so Tab and Shift+Tab stay inside it while it is open (ai#433 review).
+  const trapChatDrawerTab = useCallback((event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Tab' || !chatDrawerRef.current) return;
+    const focusable = Array.from(
+      chatDrawerRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => !el.closest('[hidden]'));
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === chatDrawerRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }, []);
   const [listQuery, setListQuery] = useState('');
   const [contextMenuId, setContextMenuId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -712,6 +735,7 @@ export function SessionNavPanel({
         <aside
           ref={chatDrawerRef}
           tabIndex={-1}
+          onKeyDown={trapChatDrawerTab}
           role="dialog"
           aria-modal="true"
           aria-label={tNavDrawer('space')}
