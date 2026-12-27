@@ -1,2341 +1,2341 @@
 {
-  "login": {
-    "title": "Log in",
-    "phoneLabel": "Phone number",
-    "phoneCountryLabel": "Country / region code",
-    "phoneCountry": {
-      "us": "United States",
-      "kz": "Kazakhstan",
-      "uz": "Uzbekistan",
-      "cn": "China"
-    },
-    "phoneInvalid": "Enter a valid phone number for the selected country.",
-    "otpRegionHostFailed": "Failed to pin OTP region host",
-    "sendCodeFailed": "Failed to send code",
-    "networkError": "Network error",
-    "invalidCode": "Invalid code",
-    "sendCode": "Send Code",
-    "sending": "Sending...",
-    "otpLabel": "Verification Code",
-    "otpPlaceholder": "000000",
-    "verify": "Verify",
-    "verifying": "Verifying...",
-    "back": "← Back",
-    "sessionExpiredTitle": "Session Expired",
-    "sessionExpiredContent": "Your session has expired. Please log in again to continue.",
-    "reLogin": "Log In",
-    "cancel": "Cancel",
-    "regionNotice": "Mainland China numbers (+86) are stored in China; other numbers are stored on the international cluster. This cannot be changed after registration.",
-    "signUpTitle": "Sign up",
-    "haveAccount": "Already have an account?",
-    "switchToLogIn": "Log in",
-    "noAccount": "New to KaziSpace?",
-    "switchToSignUp": "Sign up",
-    "entering": "Opening KaziSpace…",
-    "tagline": "Your AI partner for learning English",
-    "wechat": {
-      "loginWithWechat": "Log in with WeChat",
-      "scanToLogin": "WeChat QR",
-      "usePhone": "Use phone",
-      "scanHint": "Open WeChat and scan to continue.",
-      "notConfigured": "WeChat login is not configured yet.",
-      "startFailed": "Could not start WeChat login. Please try again.",
-      "exchangeFailed": "WeChat did not return a usable identity. Please try again.",
-      "callbackInvalid": "This WeChat sign-in link is invalid or has expired. Please start again.",
-      "bindIntro": "This WeChat account is new to KaziSpace. Verify a phone number to finish.",
-      "phoneMustBeCn": "WeChat login only supports mainland China numbers (+86).",
-      "bindExpired": "This WeChat sign-in has expired. Please scan again.",
-      "identityAlreadyExists": "This WeChat account is already linked to another KaziSpace account. Log in with WeChat instead."
-    }
-  },
-  "mine": {
-    "title": "Profile",
-    "editProfileTitle": "Edit Profile",
-    "upgradePlanToast": "Launching billing and package subscriptions...",
-    "tgLinkingToast": "Connecting Telegram Bot...",
-    "logoutConfirmTitle": "Logout Confirmation",
-    "logoutConfirmContent": "Are you sure you want to sign out of KaziSpace?",
-    "logoutToast": "Successfully logged out",
-    "langChangedToast": "Language changed to: {lang}",
-    "langChangeFailedToast": "UI language updated locally, but server sync failed. Try again later.",
-    "confirmOk": "OK",
-    "confirmCancel": "Cancel",
-    "freeTrialBadge": "Free Trial",
-    "proBadge": "Pro Plan",
-    "sprintBadge": "Sprint Active",
-    "buyCreditsLabel": "Buy Credits",
-    "streakLabel": "Streak Days",
-    "streakUnit": "days",
-    "upgradeButton": "Upgrade Plan / Buy Credits",
-    "profilePreferencesGroupTitle": "Profile",
-    "bindTelegramLabel": "Link Telegram Account",
-    "tgUnlinked": "Unlinked",
-    "tgLinked": "Linked",
-    "billingServicesGroupTitle": "Payments",
-    "subscriptionPlansLabel": "Subscription",
-    "creditsLedgerLabel": "Balance and history",
-    "systemSettingsGroupTitle": "Settings",
-    "interfaceLanguageLabel": "Interface Language",
-    "hapticFeedbackLabel": "Haptic Feedback",
-    "logoutLabel": "Sign out",
-    "userNo": "ID {userNo}",
-    "billingLoading": "Opening subscription checkout...",
-    "ledgerLoading": "Retrieving credit audit logs...",
-    "linkedAccountsGroupTitle": "Linked accounts",
-    "clearRadioData": "Clear personal radio data",
-    "notifications": "Notifications",
-    "notificationSettings": {
-      "learning": "Learning",
-      "learningHint": "Reports that are ready and practice reminders.",
-      "reward": "Benefits",
-      "rewardHint": "Credits and free uses added to your account.",
-      "activity": "Activities",
-      "activityHint": "Events run by KaziSpace.",
-      "security": "Account security",
-      "securityHint": "Always on, so you know about changes to your account.",
-      "note": "A type you turn off is no longer sent. Announcements and messages about your subscription are always sent."
-    },
-    "paymentsLabel": "Payments",
-    "clearListening": {
-      "row": "Clear Buddy Dialogue data",
-      "confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
-      "cleared": "Buddy Dialogue data cleared",
-      "failed": "Couldn't clear your Buddy Dialogue data. Try again."
-    },
-    "clearFunListening": {
-      "body": "This deletes your Easy Listening answers and history, time listened and word list. It can't be undone. Credits already used aren't returned.",
-      "cleared": "Cleared",
-      "confirm": "Clear",
-      "failed": "Couldn't clear. Try again later.",
-      "row": "Clear Easy Listening data",
-      "title": "Clear Easy Listening data?"
-    },
-    "memory": {
-      "row": "My memory",
-      "title": "My memory",
-      "intro": "What KaziSpace remembers about you: your English level, what you've practised, and facts you've shared. You can correct or delete any fact here.",
-      "on": "On",
-      "off": "Off",
-      "switch": "Remember new things about me",
-      "switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
-      "switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
-      "category": {
-        "identity": "About you",
-        "work": "Work",
-        "education": "Education",
-        "location": "Where you live",
-        "interest": "Interests",
-        "preference": "Preferences",
-        "contact": "Contact",
-        "other": "Other"
-      },
-      "attribute": {
-        "name": "Name",
-        "nickname": "Nickname",
-        "age": "Age",
-        "birth_year": "Birth year",
-        "gender": "Gender",
-        "hometown": "Hometown",
-        "marital_status": "Relationship",
-        "children": "Children",
-        "pet": "Pet",
-        "job_title": "Job",
-        "employer": "Employer",
-        "industry": "Industry",
-        "work_years": "Years of work",
-        "work_mode": "Way of working",
-        "school": "School",
-        "major": "Subject",
-        "degree": "Degree",
-        "graduation_year": "Graduation year",
-        "studying": "Studying now",
-        "city": "City",
-        "district": "Area",
-        "moving_plan": "Moving plans",
-        "hobby": "Hobby",
-        "sport": "Sport",
-        "music": "Music",
-        "reading": "Reading",
-        "show": "Shows and films",
-        "food": "Food",
-        "drink": "Drinks",
-        "learning_style": "How you like to learn",
-        "schedule": "When you practise",
-        "communication": "How you like to talk",
-        "goal": "Goal",
-        "health_note": "Health",
-        "language_level": "Language level"
-      },
-      "correct": "Correct",
-      "correctTitle": "Correct this",
-      "correctHint": "Write it the way it is true now.",
-      "save": "Save",
-      "delete": "Delete",
-      "deleteConfirm": "Delete this? KaziSpace will no longer remember it. This can't be undone.",
-      "deleted": "Deleted",
-      "restore": "Restore",
-      "showMore": "Show more",
-      "empty": {
-        "active": "Nothing remembered yet. When you tell Kazi about yourself, it shows up here."
-      },
-      "loadFailed": "Couldn't load your memory.",
-      "actionFailed": "Couldn't save the change. Try again.",
-      "english": {
-        "title": "Your English",
-        "details": "Open your ability passport",
-        "empty": "Practise in the Exam tab or in chat, and your level will show here."
-      },
-      "footprint": {
-        "title": "What you've practised",
-        "listening": "{minutes, plural, one {# minute} other {# minutes}} listened · {finished, plural, one {# practice} other {# practices}} done · {words, plural, one {# word} other {# words}} saved",
-        "scenes": "Last: {title}, {date}",
-        "exam": "You've done grammar or vocabulary practice",
-        "partial": "Some of your practice could not be loaded. Open the feature to see it.",
-        "empty": "Nothing practised yet."
-      },
-      "about": {
-        "title": "About you",
-        "unavailable": "Facts about you can't be shown right now."
-      },
-      "paused": {
-        "row": "Paused: not mentioned for a long time ({count})",
-        "hint": "KaziSpace doesn't use these now. Restore one to use it again."
-      }
-    }
-  },
-  "profile": {
-    "birthLabel": "Birth year and month",
-    "birthYearLabel": "Year",
-    "birthMonthLabel": "Month",
-    "birthUnset": "Not set",
-    "birthPromptTitle": "When were you born?",
-    "birthWhy": "We ask for your birth year and month so we can follow the rules for younger users: English practice isn't available under 14 and has a daily time limit for ages 14–17. We keep only the year and month (not the day), plus your time zone so the limits follow your local time.",
-    "birthEditAnytime": "You can change it anytime in Me › Edit Profile.",
-    "birthLater": "Later",
-    "birthSave": "Save",
-    "birthSaved": "Saved",
-    "birthInvalid": "Choose both a year and a month, not later than this month.",
-    "title": "Edit Profile",
-    "displayNameLabel": "Display Name",
-    "displayNamePlaceholder": "Enter your nickname/name",
-    "countryLabel": "Country / Region",
-    "englishLevelLabel": "English level",
-    "currentStatusLabel": "Current Status",
-    "educationLabel": "Education",
-    "educationPlaceholder": "Describe your school, degree, major...",
-    "saveButton": "Save Changes",
-    "cancelButton": "Cancel",
-    "saveSuccess": "Profile updated successfully",
-    "saveFailed": "Could not save profile. Please try again.",
-    "saveNothing": "Change at least one field before saving",
-    "saving": "Saving…",
-    "loginRequired": "Sign in to edit your profile",
-    "signIn": "Sign in",
-    "displayNameReadOnly": "Display name is managed by your account channel",
-    "countryUnset": "Select country",
-    "englishLevelUnset": "Select level (optional)",
-    "weeklyHoursLabel": "Weekly study time",
-    "weeklyHoursUnset": "Choose hours per week",
-    "weeklyHoursHint": "How much time you can practise each week, so your practice fits it.",
-    "weeklyHoursOptions": {
-      "five": "Up to 5 hours",
-      "ten": "5–10 hours",
-      "fifteen": "10–15 hours",
-      "twenty": "15–20 hours",
-      "thirty": "20+ hours"
-    },
-    "completionBannerTitle": "A few basics are still missing",
-    "completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
-    "gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
-    "preferenceMismatchHint": "Your profile language preference is {lang}. Switch the interface to match?",
-    "preferenceMismatchAction": "Switch to {lang}",
-    "missingFields": {
-      "primary_country": "Country / region",
-      "primary_locale": "App language (change in Mine → Language)",
-      "english_level": "English level",
-      "weekly_hours_budget": "Weekly study time"
-    },
-    "englishLevels": {
-      "beginner": "Beginner",
-      "intermediate": "Intermediate",
-      "advanced": "Advanced",
-      "fluent": "Fluent"
-    },
-    "nativeLanguageLabel": "Native language",
-    "nativeLanguageUnset": "Not set",
-    "nativeLanguageOptions": {
-      "zh": "中文",
-      "ru": "Русский",
-      "kk": "Қазақша",
-      "uz": "Oʻzbekcha",
-      "en": "English",
-      "other": "Other"
-    },
-    "confirmText": "Confirm",
-    "cancelText": "Cancel",
-    "countries": {
-      "kz": "Kazakhstan (KZ)",
-      "uz": "Uzbekistan (UZ)",
-      "cn": "China (CN)",
-      "other": "Other Country"
-    },
-    "statuses": {
-      "student": "Student"
-    }
-  },
-  "billing": {
-    "subscriptionTitle": "Upgrade to PRO",
-    "creditsTitle": "Buy Credits",
-    "proTab": "PRO Subscription",
-    "proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
-    "proMonthlyName": "PRO Monthly",
-    "proAnnualName": "PRO Annual",
-    "savePercentage": "Save 40%",
-    "billedAnnually": "Billed annually",
-    "proFeature1": "Unlimited Level Sprint",
-    "proFeature2": "Adaptive practice for your exam",
-    "proFeature3": "Instant feedback on writing and speaking",
-    "proFeature4": "Your English passport, kept up to date",
-    "payNow": "Purchase Now",
-    "simulatePayment": "Simulate Stripe Payment",
-    "cardInputTitle": "Enter Card Details",
-    "cardNumber": "Card Number",
-    "cardNumberPlaceholder": "4242 4242 4242 4242",
-    "cardExpiry": "Expiry Date",
-    "cardExpiryPlaceholder": "MM/YY",
-    "cardCvv": "CVC/CVV",
-    "cardCvvPlaceholder": "123",
-    "paymentSuccess": "Payment completed successfully!",
-    "paymentFailed": "Payment simulation cancelled.",
-    "confirmPayment": "Confirm Payment"
-  },
-  "ledger": {
-    "title": "Credits Ledger",
-    "balanceSummary": "Credits Summary",
-    "allFilter": "All",
-    "consumptionFilter": "Usage",
-    "rechargeFilter": "Recharge",
-    "emptyState": "No transaction logs found",
-    "comingSoon": "Transaction history coming soon",
-    "typeWelcomeGift": "Welcome Gift Reward",
-    "typeProRecharge": "PRO Subscription Reward",
-    "detailPrice": "Paid {price}",
-    "detailFree": "System Grant",
-    "remaining": "Balance: {count}"
-  },
-  "nav": {
-    "chat": "Chat",
-    "space": "Spaces",
-    "studio": "Studio",
-    "me": "Me",
-    "primary": "Main navigation",
-    "backTo": "Back to {destination}",
-    "exam": "Exam",
-    "radio": "Radio",
-    "scenes": "Scenes",
-    "messages": "Messages",
-    "messagesUnread": "Messages, unread messages",
-    "listening": "Listening"
-  },
-  "sessionNav": {
-    "iconRail": "Session navigation",
-    "clinic": "Serík",
-    "clinicTitle": "Serík",
-    "agents": "Agents",
-    "files": "Files",
-    "search": "Search",
-    "creditsRailAria": "Credits: {amount}. Open credits page",
-    "creditsLowAria": "Low credits: {amount}. Top up",
-    "creditsSignIn": "Sign in to view credits",
-    "panelTitle": "Sessions",
-    "collapsePanel": "Collapse panel",
-    "openPanel": "Open session list",
-    "comingSoon": "Coming soon",
-    "clinicInlineHint": "Start from the chat with Serík",
-    "workspace": "Workspace",
-    "badgeInProgress": "In progress",
-    "badgeResumable": "Resume",
-    "badgeArchived": "Archived",
-    "badgeCompleted": "Completed",
-    "badgeNotStarted": "Not started",
-    "pipelineFeedbackPending": "Awaiting feedback",
-    "pipelinePrep": "Preparing",
-    "pipelineReview": "Review",
-    "pipelineCompleted": "Completed",
-    "refreshFailed": "Could not refresh active sessions",
-    "tabAgent": "Agents",
-    "tabSession": "Sessions",
-    "newSession": "New session",
-    "exitSession": "End session",
-    "expandHistory": "Show session history",
-    "collapseHistory": "Hide session history",
-    "confirmAbandonTitle": "Start a new session?",
-    "confirmAbandonBody": "Your current {agent} session is still in progress. Starting new will archive it.",
-    "confirmAbandonAction": "Start new",
-    "confirmAbandonCancel": "Cancel",
-    "confirmAbandonFallbackAgent": "task",
-    "newSessionStarted": "New {agent} session started",
-    "newSessionFailed": "Could not start a new session",
-    "exitSessionDone": "Session ended",
-    "exitSessionFailed": "Could not end session",
-    "globalFileLibrary": "File library",
-    "globalSearch": "Search sessions",
-    "sessionFiles": "Session files",
-    "sessionSearch": "Search in session",
-    "searchPlaceholder": "Search…",
-    "panelSearchPlaceholder": "Search this list…",
-    "noFiles": "No files yet",
-    "noFilesHint": "Files you upload through chat will appear here",
-    "allFiles": "All",
-    "categoryDocument": "Documents",
-    "categoryRecording": "Recordings",
-    "downloadFile": "Download",
-    "deleteFile": "Delete",
-    "deleteConfirmTitle": "Delete file?",
-    "deleteConfirmBody": "This will permanently remove \"{name}\". This action cannot be undone.",
-    "deleteConfirmAction": "Delete",
-    "deleteConfirmCancel": "Cancel",
-    "deleteFailed": "Could not delete file",
-    "loadFilesFailed": "Could not load files",
-    "filesLoginRequired": "Sign in to see your files",
-    "filesLoginCta": "Sign in",
-    "noSearchResults": "No results",
-    "searchInSession": "Search messages in this session",
-    "backToClinic": "Back to Serík",
-    "moreActions": "More actions",
-    "closeDrawer": "Close",
-    "filePreviewUnavailable": "File preview is not available yet",
-    "tabSpaces": "Spaces",
-    "newSpace": "New space"
-  },
-  "spaces": {
-    "pickerTitle": "New space",
-    "closePicker": "Close",
-    "templateBlank": "Blank chat",
-    "templateBlankDesc": "Free-form conversation with no preset workflow",
-    "templateJobSprint": "Job sprint",
-    "templateIelts": "IELTS prep",
-    "templateIeltsDesc": "Speaking and writing practice with score tracking",
-    "browseMoreComingSoon": "Browse more templates (coming soon)",
-    "loadingTemplates": "Loading templates…",
-    "comingSoonSection": "Coming soon",
-    "createFailed": "Could not create space",
-    "spaceNotReady": "This space is not ready yet. Refresh the page or try again later.",
-    "loading": "Loading…",
-    "historyLoadFailed": "Could not load conversation history",
-    "loadFailed": "Could not load space",
-    "apiNotReadyHint": "Ensure backend SPACES_ENABLED is on",
-    "emptyState": "Send a message to start",
-    "blankWelcome": "Free-form chat with no preset workflow. Send a message to begin.",
-    "ieltsWelcome": "Share your study goals. Use the side panel for English passport and progress tools.",
-    "unsupportedTemplate": "This space template is not supported yet",
-    "unsupportedTemplateHint": "Create a different space type from the sidebar.",
-    "composerPlaceholder": "Type a message…",
-    "composerMuted": "This space is archived or in trash — restore to continue chatting.",
-    "scrollToLatest": "Jump to latest messages",
-    "starter": {
-      "regionLabel": "Suggested starters",
-      "examplesHeading": "You could ask",
-      "tryThese": "Try these",
-      "collapse": "Collapse",
-      "draftReplaced": "Composer draft replaced with starter prompt",
-      "blank": {
-        "caps": {
-          "ask": {
-            "label": "Ask anything",
-            "insert": "I have a question: ",
-            "desc": "Open-ended free-form chat"
-          },
-          "translate": {
-            "label": "Translate",
-            "insert": "Translate the following and keep technical terms accurate:\n\n",
-            "desc": "Translation and polish"
-          },
-          "write": {
-            "label": "Writing help",
-            "insert": "Help me write ",
-            "desc": "Draft emails, notes, or copy"
-          },
-          "brainstorm": {
-            "label": "Brainstorm",
-            "insert": "Brainstorm ideas for ",
-            "desc": "Ideation and options"
-          },
-          "explain": {
-            "label": "Explain a concept",
-            "insert": "Explain in plain language: ",
-            "desc": "Simple explanations"
-          }
-        },
-        "examples": {
-          "transformer": "Explain how Transformers work in plain language, assuming I only have high-school math.",
-          "transformerShort": "Explain Transformers",
-          "email": "Help me write a professional email explaining a project delay and apologizing politely.",
-          "emailShort": "Delay apology email",
-          "translatePaste": "Translate the following English into Chinese and keep technical terms accurate:\n\n",
-          "translatePasteShort": "EN → ZH (precise terms)"
-        }
-      },
-      "ielts": {
-        "caps": {
-          "speaking": {
-            "label": "Speaking practice",
-            "insert": "Let's practice IELTS speaking. You are the examiner. Start with Part ",
-            "desc": "Speaking exam practice"
-          },
-          "writing": {
-            "label": "Writing feedback",
-            "insert": "Please mark this IELTS Task 2 essay and suggest a higher-band rewrite:\n\n",
-            "desc": "Writing correction"
-          },
-          "plan": {
-            "label": "Study plan",
-            "insert": "Help me build an IELTS study plan targeting band ",
-            "desc": "Prep schedule"
-          },
-          "grammar": {
-            "label": "Grammar fix",
-            "insert": "Correct the grammar in the following and explain the mistakes:\n\n",
-            "desc": "Grammar correction"
-          },
-          "topics": {
-            "label": "Topic ideas",
-            "insert": "Give me IELTS speaking topic ideas and sample outlines for ",
-            "desc": "Topic expansion"
-          }
-        },
-        "examples": {
-          "speakingPart2": "I am the candidate; you are the IELTS speaking examiner. Pick a random Part 2 cue card, then score me on the four criteria.",
-          "speakingPart2Short": "Speaking Part 2 mock",
-          "task2": "Please mark this Task 2 essay and give a higher-band rewrite:\n\n",
-          "task2Short": "Mark Task 2",
-          "eightWeek": "Build an 8-week IELTS plan for band 7.0 with about 10 hours per week.",
-          "eightWeekShort": "8-week study plan"
-        }
-      }
-    },
-    "voiceUploadFailed": "Voice recognition failed. Please try again.",
-    "voiceEmpty": "Didn't catch that — please try again.",
-    "voiceFallback": "Couldn't understand that — type it out or try recording again.",
-    "voiceTranscribing": "Transcribing…",
-    "voiceTimeout": "Voice recognition timed out. Please try again.",
-    "voiceTooLong": "Recording is too long (max {seconds}s). Try a shorter clip.",
-    "voiceMaxDurationReached": "Recording stopped — max {seconds}s reached.",
-    "send": "Send",
-    "attachFile": "Attach file",
-    "attachPhoto": "Photo or Video",
-    "attachDocument": "Document",
-    "attachCamera": "Camera",
-    "attachmentPreviewRemove": "Remove attachment",
-    "uploading": "Uploading…",
-    "fileTooLarge": "File must be under {limit}",
-    "fileTypeNotSupported": "This file type is not supported",
-    "holdToTalk": "Hold to talk",
-    "voiceMicDenied": "Microphone access denied",
-    "voiceMicUnavailable": "Microphone unavailable — check that one is connected and not in use by another app",
-    "voiceRecordingUnsupported": "Voice recording is not supported in this browser",
-    "voiceHoldHint": "Hold to talk, release to send",
-    "recording": "Recording…",
-    "releaseToSend": "Release to send",
-    "releaseToCancel": "Release to cancel",
-    "slideToCancelHint": "Slide up to cancel",
-    "replyStillGenerating": "Reply is still generating — reopen this space in a moment if it does not appear.",
-    "lifecycleComplete": "Mark complete",
-    "lifecycleArchive": "Archive",
-    "lifecycleRestore": "Restore",
-    "lifecycleDelete": "Delete",
-    "lifecycleDeleteConfirm": "Move this space to trash? You can restore it within 7 days.",
-    "lifecycleDeleteTitle": "Delete space",
-    "lifecycleDeleteCancel": "Cancel",
-    "lifecycleDeleteAction": "Delete",
-    "filterActive": "Current",
-    "filterArchived": "Archived",
-    "spaceActions": "Space actions",
-    "lifecycleFailed": "Could not update space",
-    "lifecycleCompleteOk": "Space marked complete",
-    "lifecycleArchiveOk": "Space archived",
-    "lifecycleRestoreOk": "Space restored",
-    "lifecycleDeleteOk": "Space moved to trash",
-    "nudgeDefaultReason": "Ready for a focused {template} space? One tap to create it.",
-    "nudgeCta": "Create {template}",
-    "nudgeDismiss": "Not now",
-    "nudgeCreateFailed": "Could not create space",
-    "nudgeGenericTemplate": "this space",
-    "statusLabel": "Status: {status}"
-  },
-  "chat": {
-    "deepSearch": "Deep Search",
-    "deepSearchOnHint": "On: searches dig deeper and answer with a sourced report.",
-    "deepSearchOffHint": "Off: searches answer short. Say “deep research …” to go deep anyway.",
-    "answerLanguage": {
-      "label": "Answer language",
-      "en": "English",
-      "zh": "中文",
-      "failed": "Couldn't change the answer language. Try again."
-    },
-    "searchPrefsSaveFailed": "Couldn’t save your search setting. Please try again.",
-    "title": "{name} · AI partner for learning English",
-    "backToClinic": "← Back to Serík",
-    "status": {
-      "online": "Online",
-      "offline": "Offline"
-    },
-    "welcome": {
-      "greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
-      "prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
-      "title": "Welcome to KaziSpace",
-      "desc": "Your AI partner for learning English"
-    },
-    "input": {
-      "placeholder": "Ask about English, or say what you'd like to practise…"
-    },
-    "processing": "Processing…",
-    "processingSearch": "Looking it up…",
-    "sources": "Sources",
-    "capability": {
-      "search": "Look up",
-      "playbookHint": "Playbook: {id}",
-      "playbookUnbound": "General search (no vertical playbook)"
-    },
-    "messageActions": {
-      "quote": "Quote",
-      "thumbsUp": "Helpful",
-      "thumbsDown": "Not helpful",
-      "copy": "Copy",
-      "saveDocument": "Save as document",
-      "quoted": "Quoted into the input",
-      "feedbackThanksUp": "Thanks for the feedback",
-      "feedbackThanksDown": "Feedback noted",
-      "feedbackRecorded": "Feedback recorded",
-      "feedbackUnavailable": "Feedback is available after the reply is saved",
-      "feedbackNotReady": "Please wait until the reply finishes",
-      "feedbackFailed": "Could not send feedback",
-      "feedbackNeedReason": "Pick at least one reason",
-      "feedbackNoteTooLong": "Note must be 500 characters or fewer",
-      "feedbackReasonsLabel": "Why was this unhelpful?",
-      "feedbackReasonsHint": "Select one or more reasons",
-      "feedbackNotePlaceholder": "Optional note (internal)",
-      "feedbackCancel": "Cancel",
-      "feedbackSubmit": "Submit",
-      "reasons": {
-        "off_topic": "Off-topic",
-        "inaccurate": "Inaccurate",
-        "shallow": "Not deep enough",
-        "other": "Other"
-      },
-      "copied": "Copied",
-      "copyFailed": "Copy failed",
-      "savedDocument": "Downloaded as Markdown",
-      "saveFailed": "Could not save document"
-    },
-    "actions": {
-      "upgrade_pro": "Upgrade to Pro",
-      "return_to_clinic": "Back to Serík",
-      "english_tutor": "Practice English",
-      "complete_profile": "Complete profile"
-    },
-    "inSpacePrompts": {
-      "english_tutor": "I want to practice English"
-    }
-  },
-  "referral": {
-    "accept": "Open {agentName}",
-    "dismiss": "Or keep chatting here",
-    "defaultReason": "It looks like {name} could help — want to switch?"
-  },
-  "paywall": {
-    "close": "Close",
-    "proTitle": "Upgrade to PRO",
-    "proDescription": "This feature requires a PRO subscription. Upgrade to unlock unlimited practice.",
-    "creditsTitle": "Need more credits",
-    "creditsDescription": "You've run out of credits for this action. Buy a pack or upgrade your plan.",
-    "upgradePro": "View PRO plans",
-    "buyCredits": "Buy credits",
-    "continueFree": "Continue with free tier"
-  },
-  "errors": {
-    "profileIncomplete": "Add a few profile details to unlock personalized features — you can keep chatting here.",
-    "llmBusy": "The AI is busy right now. Please try again in a moment.",
-    "llmBusyWithRetry": "The AI is busy right now. Please try again in {seconds}s.",
-    "comingSoon": "Coming soon",
-    "failedReturnToClinic": "Failed to return to Serík",
-    "failedActivateExpert": "Failed to activate expert"
-  },
-  "agentSessions": {
-    "sessionHistory": "Session history",
-    "sessionHistoryFor": "{agentName} sessions",
-    "closeHistory": "Close history",
-    "newSession": "New session",
-    "sessionsLoading": "Loading sessions…",
-    "sessionsEmpty": "No past sessions yet",
-    "sessionActive": "Active",
-    "sessionExited": "Ended",
-    "sessionArchived": "Archived",
-    "sessionCurrent": "Current",
-    "readOnlyBanner": "This session is read-only. Return to your current session to continue chatting.",
-    "sessionLoadFailed": "Could not load session history",
-    "sessionSwitching": "Loading session…"
-  },
-  "clinic": {
-    "comingSoon": "Coming soon",
-    "openAgent": "Open",
-    "loginToContinue": "Sign in to continue",
-    "loginToChat": "Sign in to send messages",
-    "voiceUploadFailed": "Voice recognition failed. Please try again.",
-    "voiceEmpty": "Didn't catch that — please try again.",
-    "guestBanner": "Sign in to save chat history and unlock specialists",
-    "signIn": "Sign in",
-    "englishLevelLabel": "English level (optional)",
-    "englishLevel": {
-      "basic": "Basic",
-      "intermediate": "Intermediate",
-      "fluent": "Fluent"
-    },
-    "starter": {
-      "regionLabel": "Suggested starters",
-      "tryThese": "Try these",
-      "collapse": "Collapse",
-      "caps": {
-        "ask": {
-          "label": "Ask anything",
-          "insert": "I have a question: ",
-          "desc": "Questions about English or your exam"
-        },
-        "grammar": {
-          "label": "Practise grammar",
-          "insert": "Give me a few grammar questions at my level",
-          "desc": "Short sets at your level"
-        },
-        "speaking": {
-          "label": "Practise speaking",
-          "insert": "Ask me a speaking question and mark my answer",
-          "desc": "A question, your answer, feedback"
-        },
-        "writing": {
-          "label": "Mark my writing",
-          "insert": "Mark this and show me a better version: ",
-          "desc": "A score and a better version"
-        }
-      },
-      "examples": {
-        "quickGrammar": "Give me 5 quick grammar questions at my level",
-        "quickGrammarShort": "Quick grammar",
-        "speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
-        "speakingPart2Short": "Speaking Part 2",
-        "usefulWords": "Teach me 5 useful words for my exam, with example sentences",
-        "usefulWordsShort": "5 useful words"
-      }
-    },
-    "switching": "Switching expert…",
-    "switchExpert": "Choose an expert",
-    "closeSwitcher": "Close",
-    "switchHint": "Selecting another expert will switch your session",
-    "activateFailed": "Could not open expert",
-    "deactivateFailed": "Could not return to Serík",
-    "agentErrorFallback": "Expert unavailable — returned to Serík",
-    "layerAria": "Current workspace layer",
-    "layerClinic": "Serík",
-    "layerClinicActive": "Practising English with Serík",
-    "layerAgentActive": "Expert session in progress",
-    "layerResolving": "Restoring your session…",
-    "historyLoading": "Loading conversation…",
-    "historyLoadFailed": "Could not load conversation history",
-    "switchConfirmTitle": "Switch expert?",
-    "switchConfirmBody": "You're currently with {currentName}. Leave and open {targetName}?",
-    "switchConfirmAction": "Switch to {targetName}",
-    "switchConfirmCancel": "Stay here",
-    "activeSessionsTitle": "Continue where you left off",
-    "activeSessionsContinue": "Continue {agent}",
-    "parkInProgress": "{agent} in progress",
-    "parkContinue": "Continue",
-    "parkResumed": "Resumed {agent}",
-    "parkResumeFailed": "Could not resume the task"
-  },
-  "subscription": {
-    "title": "Upgrade to PRO",
-    "proTab": "PRO Subscription",
-    "proMonthlyName": "PRO Monthly",
-    "savePercentage": "Save 40%",
-    "payNow": "Purchase Now"
-  },
-  "credits": {
-    "balance": "Balance",
-    "bucket": {
-      "subscription": "From your subscription",
-      "purchased": "Bought",
-      "bonus": "Bonus"
-    },
-    "subscriptionUntil": "Subscription credits until {date}",
-    "historyLink": "Credit history",
-    "buy": "Buy credits",
-    "loadFailed": "Could not load your credits.",
-    "history": {
-      "title": "Credit history",
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "balanceAfter": "Balance {amount}",
-      "order": "Order {orderId}",
-      "usageCount": "{count, plural, one {# time} other {# times}}",
-      "loadMore": "Show earlier",
-      "empty": "No credit activity yet.",
-      "loadFailed": "Could not load your credit history."
-    },
-    "entry": {
-      "subscription_credits": "Subscription credits",
-      "purchase": "Purchase",
-      "signup_gift": "Welcome credits",
-      "bonus": "Bonus",
-      "subscription_expired": "Subscription credits expired",
-      "refund_taken_back": "Refund: credits taken back",
-      "adjustment": "Adjustment"
-    },
-    "feature": {
-      "chat_turn": "AI chat",
-      "web_search": "Web search",
-      "file_parse": "Reading files",
-      "job_analysis": "Job analysis",
-      "long_review": "In-depth review",
-      "assessment_report": "English assessment report",
-      "cv_builder_generate": "CV",
-      "mock_interview_turn": "Mock interview",
-      "voice": "Voice",
-      "deep_research": "Deep research",
-      "fun_listening_attempt": "Easy Listening",
-      "audio_station": "Personal radio",
-      "buddy": "Buddy Dialogue",
-      "other": "Other"
-    },
-    "title": "Credits"
-  },
-  "nba": {
-    "sectionTitle": "Suggested next step",
-    "cta": "Continue",
-    "default": {
-      "title": "Your next step",
-      "description": "Keep practising English with KaziSpace."
-    },
-    "complete_profile": {
-      "title": "Complete your profile",
-      "description": "Answer a few questions so we can recommend the best next step for you."
-    },
-    "upgrade_to_unlock_more": {
-      "title": "Unlock more with Pro",
-      "description": "Upgrade for unlimited practice and full feedback on writing and speaking."
-    },
-    "use_pro_to_accelerate_results": {
-      "title": "Keep growing with Pro",
-      "description": "Use Pro to practise more and get full feedback."
-    },
-    "pay_upgrade": {
-      "title": "Upgrade your plan",
-      "description": "Unlock Pro for more practice and full feedback."
-    },
-    "start_assessment": {
-      "title": "See your level",
-      "description": "Do one short set and see where you stand."
-    },
-    "practice_weak_area": {
-      "title": "Practise your weak spot",
-      "description": "Choose the skill you find hardest and do a short set."
-    },
-    "continue_practice": {
-      "title": "Continue today's Level Sprint",
-      "description": "A few minutes keeps your rhythm going."
-    },
-    "return_to_practice": {
-      "title": "Back for 5 minutes",
-      "description": "One short set to get back into it."
-    }
-  },
-  "hub": {
-    "workspaceExpand": "Show workspace",
-    "workspaceCollapse": "Hide workspace",
-    "escalationSwitching": "Switching expert…",
-    "escalationFailed": "Could not switch expert. Try again.",
-    "sessionStaleMessage": "This session was updated in another tab.",
-    "sessionStaleRefresh": "Refresh",
-    "sessionStaleDismiss": "Dismiss"
-  },
-  "workflow": {
-    "trackAria": "Session progress",
-    "progressLabel": "Progress"
-  },
-  "english": {
-    "loading": "Loading…",
-    "featureDisabled": "English passport is not enabled yet.",
-    "backToClinic": "Back to Serík",
-    "loginBanner": "Sign in to save your English practice and track your passport.",
-    "signIn": "Sign in",
-    "chatLoading": "Opening your English session…",
-    "chatOpenFailed": "Could not open your English session. You can still use the links on the right.",
-    "chatEmptyReply": "…",
-    "workspaceTitle": "English tools",
-    "workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions.",
-    "workspaceLinks": {
-      "onboarding": "Set up passport",
-      "passportDetail": "Passport dashboard",
-      "growth": "Growth history"
-    },
-    "quickActionNav": "Opening {action}…",
-    "quickActions": {
-      "assessment": "Quick 5-min test",
-      "training": "Workplace speaking",
-      "passport": "View my passport"
-    },
-    "passportPage": {
-      "back": "← Back to English coach"
-    },
-    "onboardingPage": {
-      "back": "← Back to English coach"
-    },
-    "passport": {
-      "title": "English proficiency passport",
-      "levelUnknown": "In progress",
-      "trainingSessions": "{count} training sessions",
-      "levelProgress": "Progress in current level",
-      "levelLocked": "Level locked at L{level}. Keep training to raise your real score.",
-      "dimensionsTitle": "Four dimensions",
-      "backToClinic": "Back to Serík",
-      "dimensions": {
-        "speaking": "Speaking",
-        "writing": "Writing",
-        "listening": "Listening",
-        "reading": "Reading"
-      },
-      "cta": {
-        "startTraining": "Start today's training",
-        "retakeAssessment": "Retake assessment",
-        "viewHistory": "Growth history",
-        "continue": "Continue"
-      }
-    },
-    "assessment": {
-      "title": "Quick assessment",
-      "back": "← Back to English",
-      "progress": "Step {current} of {total}",
-      "startRecording": "Start recording",
-      "stopRecording": "Stop",
-      "recordingReady": "Recording ready",
-      "recordingRequired": "Record audio or type a short answer",
-      "micDenied": "Microphone access was denied. Use the text field below or allow mic in browser settings.",
-      "textFallbackPlaceholder": "Optional: type what you said (if mic fails)",
-      "writingPlaceholder": "Write 80–100 words in English…",
-      "next": "Next",
-      "finish": "Finish assessment",
-      "scoring": "Analyzing your answers…",
-      "submitFailed": "Could not submit. Try again.",
-      "ahaTitle": "Your English level",
-      "quickDisclaimer": "Based on speaking + writing. A full test improves accuracy.",
-      "startTraining": "Start speaking practice",
-      "viewPassport": "View passport"
-    },
-    "training": {
-      "title": "Workplace speaking",
-      "back": "← Back to passport",
-      "scenarioHint": "Practice intro + project story (5–8 min)",
-      "prompt": "Introduce yourself and describe a recent project in English.",
-      "startRecording": "Start recording",
-      "stopRecording": "Stop",
-      "recordingReady": "Recording ready",
-      "recordingRequired": "Record your answer first",
-      "micDenied": "Microphone access was denied. Allow mic in browser settings and try again.",
-      "audioRequired": "Audio upload is required for speaking practice",
-      "textFallbackPlaceholder": "Optional transcript if mic fails",
-      "submit": "Submit answer",
-      "scoring": "Getting feedback…",
-      "submitFailed": "Could not submit. Try again.",
-      "feedbackTitle": "Session feedback",
-      "speakingDelta": "Speaking +{delta} this session",
-      "backToPassport": "Back to passport"
-    },
-    "growth": {
-      "featureDisabled": "English passport is not enabled yet.",
-      "pageTitle": "Growth history",
-      "subtitle": "How your English passport level changes over time.",
-      "back": "← Back to passport",
-      "backToPassport": "Back to passport",
-      "empty": "Complete your first training to see history here.",
-      "levelCurve": "Level history",
-      "levelCurveHint": "After each assessment or training",
-      "levelScore": "L{level} · {score} composite",
-      "eventLabel": "Event {n} · {type}",
-      "maxLevelHint": "Scale up to L{max}"
-    },
-    "ability": {
-      "title": "Ability",
-      "hint": "0–6 scale · updates after each graded attempt",
-      "overall": "Overall",
-      "outOf": "/ 6",
-      "modality": {
-        "writing": "Writing",
-        "speaking": "Speaking",
-        "grammar": "Grammar",
-        "vocabulary": "Vocabulary"
-      },
-      "modalityEmpty": "No graded attempts yet.",
-      "latest": "Latest attempt",
-      "dimensionsAverage": "Skills · average of up to your last 3 attempts",
-      "trendLine": "{name} score trend",
-      "empty": "No scores yet. Finish one writing or speaking task and your ability will show here.",
-      "error": "Couldn't load your ability scores.",
-      "area": {
-        "grammar": "Grammar",
-        "vocabulary": "Vocabulary",
-        "writing": "Writing",
-        "speaking": "Speaking",
-        "reading": "Reading"
-      },
-      "weak": {
-        "title": "Practise next",
-        "hint": "Lowest mastery first · counts after 3 attempts",
-        "mastery": "Mastery {percent}%",
-        "evidence": "{count, plural, one {# attempt} other {# attempts}}",
-        "practice": "Practise this",
-        "practiceAria": "Practise this: {name}",
-        "empty": "Once a skill has 3 attempts, the ones to work on most will show here."
-      },
-      "trendCaption": "Overall · last 15 days",
-      "trendEmpty": "Your overall score will show here, day by day, once you have one.",
-      "objective": {
-        "practised": "{count, plural, one {# question practised} other {# questions practised}}",
-        "reference": "Few questions yet · for reference only",
-        "empty": "Answer a few more questions to see this score.",
-        "placing": "Finding your level",
-        "progress": "{done} of {needed} questions. At {needed} you'll see your score and level."
-      },
-      "change": {
-        "since": "since {date}",
-        "up": "Up {delta} since {date}",
-        "down": "Down {delta} since {date}",
-        "flat": "No change since {date}"
-      },
-      "detail": {
-        "open": "{name}: see each day",
-        "hint": "Tap a day to see its score",
-        "day": "{date}: {score}",
-        "noScore": "{date}: no score yet"
-      },
-      "level": "{level}",
-      "levelNote": "Levels are estimates from your practice, not exam results."
-    },
-    "envelope": {
-      "lowConfidenceBanner": "Scores are indicative only for this review.",
-      "aiSyntheticDisclaimer": "This prompt was AI-generated for practice.",
-      "submitRevision": "Submit revised draft",
-      "examPickerTitle": "Choose exam",
-      "wordLimit": "Up to {count} words",
-      "essayOriginal": "Your draft",
-      "essayRewrite": "Suggested rewrite",
-      "rewriteExample": "Try: {text}",
-      "writingScorecardTitle": "Writing score",
-      "speakingRadarTitle": "Speaking profile",
-      "modelAnswerTitle": "Model answer",
-      "progressSummaryTitle": "Progress",
-      "progressTrend": "Trend",
-      "progressCurrentEstimate": "Current estimate",
-      "progressWindow": "Last {count} sessions",
-      "progressWindowRange": "Earlier avg {from} → recent avg {to} ({delta})",
-      "progressWindowDelta": "Δ {delta}",
-      "progressTrendValues": {
-        "improving": "Improving",
-        "stable": "Stable",
-        "declining": "Declining"
-      },
-      "dimensions": {
-        "task_response": "Task response",
-        "coherence": "Coherence",
-        "lexical": "Vocabulary",
-        "grammar": "Grammar",
-        "fluency": "Fluency",
-        "pronunciation": "Pronunciation",
-        "task_achievement": "Task response",
-        "coherence_cohesion": "Coherence",
-        "lexical_resource": "Vocabulary",
-        "vocabulary": "Vocabulary",
-        "grammatical_range": "Grammar",
-        "fluency_coherence": "Fluency"
-      }
-    },
-    "form": {
-      "open": "Open editor",
-      "reopen": "Edit and resubmit",
-      "words": "{count} words",
-      "minWords": "Aim for at least {min} words",
-      "chars": "{count}/{max} characters",
-      "cancel": "Cancel",
-      "dropSet": "Cancel",
-      "dropConfirmTitle": "Drop this set?",
-      "dropConfirmBody": "Your answers on this set will not be saved or graded.",
-      "dropConfirmYes": "Drop this set",
-      "dropConfirmNo": "Keep answering",
-      "dropSent": "Dropped this set",
-      "close": "Close",
-      "record": "Record answer",
-      "stop": "Stop and submit",
-      "transcribing": "Transcribing…",
-      "typeInstead": "Type your answer instead",
-      "typePlaceholder": "Type your answer…",
-      "essayPlaceholder": "Write your essay here…",
-      "frozen": "This form is closed — answer the latest message.",
-      "objectiveAnswered": "{count} of {total} answered",
-      "clozePlaceholder": "Type the missing word",
-      "objectiveKind": {
-        "mcq": "Multiple choice",
-        "cloze": "Fill in the blank",
-        "error_correction": "Find the error"
-      },
-      "passageOpen": "Answer the passage",
-      "passageReopen": "Continue answering",
-      "passageText": "Passage",
-      "passageOptions": "Options",
-      "passageBlank": "Blank {n}",
-      "passageJumpToBlank": "Go to blank {n}",
-      "passageBackToText": "Blank {n}: back to the passage",
-      "passageFillPlaceholder": "Type 1–3 words",
-      "passageKind": {
-        "passage_cloze": "Cloze",
-        "grammar_fill": "Grammar fill-in",
-        "reading_comprehension": "Reading comprehension",
-        "seven_choose_five": "Seven-choose-five"
-      },
-      "passageEmptyWarning": "{count, plural, one {# blank is} other {# blanks are}} still empty and will be marked wrong.",
-      "passageSubmitAnyway": "Submit anyway"
-    }
-  },
-  "tma": {
-    "launching": "Opening KaziSpace…",
-    "authFailed": "Telegram sign-in failed",
-    "useOtpLogin": "Sign in with phone",
-    "openInTelegramTitle": "Open in Telegram",
-    "openInTelegramDesc": "This experience works best inside the KaziSpace Telegram bot. Open the bot and tap the menu button.",
-    "continueInBrowser": "Continue in browser",
-    "backToBot": "← Back to bot"
-  },
-  "errorBoundary": {
-    "title": "Something went wrong",
-    "description": "An unexpected error occurred. You can try again or go back to Serík.",
-    "backToClinic": "Back to Serík"
-  },
-  "states": {
-    "retry": "Try again",
-    "notSent": "Not sent",
-    "queued": "Waiting to send",
-    "slow": "This is taking longer than usual.",
-    "busy": "The AI is busy right now. Try again in {seconds}s.",
-    "offline": "You're offline. Messages will send when you're back online."
-  },
-  "studio": {
-    "archived": "Archived",
-    "views": "{count, plural, one {# view} other {# views}}",
-    "archive": "Archive",
-    "restoreHint": "Tap to restore",
-    "actionFailed": "Couldn't save that change. Try again.",
-    "start": {
-      "title": "Get started",
-      "draftReplaced": "Your draft was replaced"
-    },
-    "sections": {
-      "radio": "Personal radio",
-      "classroom": "My classroom"
-    },
-    "comingSoon": "Coming soon",
-    "subtitle": "What you made in chat, ready to work on",
-    "objects": {
-      "english": "English",
-      "older": "Older ({count})",
-      "pastBadge": "Past",
-      "generationFailed": "Generation failed",
-      "signInRequired": "Sign in to see what you've made."
-    },
-    "preview": {
-      "loading": "Loading preview…",
-      "unavailable": "There's no preview for this.",
-      "openFailed": "Couldn't open this. Try again from Studio.",
-      "close": "Close panel"
-    }
-  },
-  "home": {
-    "meta": {
-      "title": "KaziSpace — your AI partner for learning English",
-      "description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English and IELTS."
-    },
-    "nav": {
-      "features": "Features",
-      "tech": "Technology",
-      "modes": "Ways to practise"
-    },
-    "signUp": "Sign up",
-    "logIn": "Log in",
-    "openApp": "Open KaziSpace",
-    "hero": {
-      "title": "A few minutes a day. Real progress in English.",
-      "body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
-      "imageAlt": "A virtual English tutor helping a learner practise on their phone",
-      "eyebrow": "Level Sprint"
-    },
-    "exams": {
-      "title": "Exams",
-      "cambridge": "Cambridge English",
-      "ielts": "IELTS",
-      "gaokao": "Gaokao English",
-      "cet": "CET-4 and CET-6",
-      "kaoyan": "Postgraduate entrance exam"
-    },
-    "features": {
-      "title": "Why it works",
-      "micro": {
-        "title": "Level Sprint",
-        "body": "Minutes a set, any time."
-      },
-      "adaptive": {
-        "title": "Adaptive practice",
-        "body": "Difficulty follows how you do."
-      },
-      "feedback": {
-        "title": "Instant feedback",
-        "body": "Marked at once, with a better version."
-      }
-    },
-    "tech": {
-      "title": "Under the hood",
-      "native": {
-        "title": "AI native",
-        "body": "Built around AI from day one, not a chat box added on."
-      },
-      "memory": {
-        "title": "Human-like memory",
-        "body": "Remembers your level, your mistakes and your goal."
-      },
-      "react": {
-        "title": "Thinks as it acts",
-        "body": "ReAct: it reasons between steps and adjusts as you answer."
-      }
-    },
-    "modes": {
-      "title": "Four ways to practise",
-      "titleThree": "Three ways to practise",
-      "exam": {
-        "title": "Exam practice",
-        "body": "Writing marked to the exam's criteria."
-      },
-      "live": {
-        "title": "Call the host",
-        "body": "Speak live with a radio host."
-      },
-      "buddy": {
-        "title": "Buddy Dialogue",
-        "body": "Speak live with an AI buddy."
-      },
-      "stories": {
-        "title": "Easy stories",
-        "body": "Stories at your level; your voice steers."
-      },
-      "scenes": {
-        "title": "Scene dialogues",
-        "body": "Ordering food, asking the way, travelling."
-      }
-    },
-    "platforms": {
-      "title": "Use it where you are",
-      "web": "Web",
-      "webBody": "In any browser, on your computer or phone.",
-      "telegram": "Telegram mini app",
-      "wechat": "WeChat mini program",
-      "miniBody": "Open it inside the app you already use.",
-      "scan": "Scan to open"
-    },
-    "closing": {
-      "title": "Start today's Level Sprint"
-    },
-    "footer": {
-      "company": "Company",
-      "contact": "Contact",
-      "legal": "Legal",
-      "terms": "Terms of service",
-      "privacy": "Privacy policy",
-      "language": "Language",
-      "copyright": "© {year} {company}. All rights reserved."
-    },
-    "china": {
-      "meta": {
-        "title": "KaziSpace — English progress you can see",
-        "description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
-      },
-      "nav": {
-        "levels": "Levels",
-        "modes": "Ways to practise",
-        "progress": "Progress",
-        "tech": "Technology"
-      },
-      "start": "Start practising",
-      "signupGift": "100 free credits when you sign up. Practise first, decide later.",
-      "hero": {
-        "eyebrow": "A1 to C2, one level at a time",
-        "title": "English progress you can see",
-        "body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
-        "imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
-      },
-      "exams": {
-        "title": "Studying for an exam? Start with writing, grammar and vocabulary"
-      },
-      "levels": {
-        "title": "English deserves a level-up path too",
-        "live": {
-          "title": "A level that follows your practice",
-          "body": "Your level takes shape as you practise. The more you practise, the surer it gets."
-        },
-        "graded": {
-          "title": "Practice at your level",
-          "body": "Too easy and you nod off; too hard and you run. AI picks questions around your level, with a harder one now and then to test yourself."
-        },
-        "up": {
-          "title": "See yourself level up",
-          "body": "See what went wrong and how to fix it as soon as you answer. Your scores update too, so you know what is rising and what is holding you back."
-        }
-      },
-      "modes": {
-        "title": "Six ways to practise, none of them sleepy",
-        "sprint": {
-          "title": "Level Sprint",
-          "body": "One set in the time it takes to get a coffee, one step closer to the next level."
-        },
-        "exam": {
-          "title": "Exam practice",
-          "body": "Writing marked to the exam's criteria, grammar and vocabulary at your level. Get the exam-day nerves out of the way here first."
-        },
-        "buddy": {
-          "title": "Buddy Dialogue",
-          "body": "Chat in Chinese or English. Got it wrong? It won't laugh, it just helps you sound more natural."
-        },
-        "scenes": {
-          "title": "Scene dialogues",
-          "body": "Order a coffee, check in to a hotel, sit an interview. Slip up here, stay calm out there."
-        },
-        "listening": {
-          "title": "Easy Listening",
-          "body": "Everyday conversations and handy facts. Learn something new and train your ear on the way."
-        },
-        "search": {
-          "title": "English search",
-          "body": "Ask anything as usual and get the answer in English at your level. Stuck? Switch to Chinese in one tap."
-        }
-      },
-      "progress": {
-        "title": "Don't guess your progress. Open it and look",
-        "body": "Your last 15 days, a score for every skill and the weak points to fix first, all in your Ability passport.",
-        "note": "A small dip is fine. Every good curve needs a little drama.",
-        "sample": "Example"
-      },
-      "tech": {
-        "title": "How it knows your level",
-        "native": {
-          "title": "AI native",
-          "body": "AI sets the questions, talks with you and marks your work, even at 2 a.m."
-        },
-        "memory": {
-          "title": "Human-like memory",
-          "body": "It remembers the mistakes you forgot."
-        },
-        "react": {
-          "title": "Thinks as it acts",
-          "body": "It works out what you need first, then picks what to practise next."
-        }
-      },
-      "founder": {
-        "title": "We know English, and why learners in China get stuck",
-        "body": "Our founder graduated from Tsinghua University and went on to study in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
-      },
-      "platforms": {
-        "title": "Practise wherever suits you",
-        "webBody": "Open a browser and start, on a computer or a phone.",
-        "miniBody": "Open it in WeChat and start. No extra app to install."
-      },
-      "closing": {
-        "title": "Practise one set first, then scroll your phone in peace"
-      }
-    }
-  },
-  "radio": {
-    "studio": {
-      "title": "Your private English radio",
-      "subtitle": "Listen, choose, and steer the story with your voice",
-      "open": "Open radio",
-      "continueTitle": "Pick up where you left off",
-      "continue": "Continue",
-      "progress": "Choice {n}",
-      "lastListened": "Last listened {date}"
-    },
-    "home": {
-      "greeting": "Welcome back to your private station",
-      "continueSection": "Continue listening",
-      "stories": "Stories",
-      "programs": "Programs",
-      "history": "Listened",
-      "overwritten": "Replaced by a new story",
-      "newStory": "New story",
-      "newStoryCost": "New story · {n, plural, one {# credit} other {# credits}}",
-      "minutes": "{n} min",
-      "more": "More options",
-      "replay": "Replay",
-      "delete": "Delete",
-      "deleteConfirm": "Delete \"{title}\"? Its progress and replay will be gone.",
-      "storiesEmpty": "No stories yet. New ones are on the way.",
-      "programsEmpty": "No programs yet.",
-      "storyUnavailable": "This story is unavailable for now",
-      "refreshed": "Your radio memory was cleared — home refreshed",
-      "filter": {
-        "genre": "Genre",
-        "suspense": "Suspense",
-        "atLeast": "At least {n}",
-        "age": "Age",
-        "level": "Level",
-        "any": "Any",
-        "clear": "Clear filters",
-        "empty": "No stories match these filters",
-        "reset": "The filters changed, so yours were cleared"
-      },
-      "sort": {
-        "title": "Sort",
-        "default": "Recommended",
-        "suspense": "Most suspense first",
-        "popularity": "Most popular",
-        "novelty": "New",
-        "completionRate": "Most finished",
-        "updated": "Recently updated"
-      }
-    },
-    "level": {
-      "question": "Roughly what's your English level?",
-      "A2": "Beginner: simple everyday sentences",
-      "B1": "I can handle everyday conversations",
-      "B2": "I follow most English shows",
-      "C1": "I use English fluently at work"
-    },
-    "settings": {
-      "title": "Radio settings",
-      "band": "Difficulty",
-      "enRatio": "English share",
-      "voice": {
-        "title": "Host voice",
-        "usF": "US female",
-        "usM": "US male",
-        "gbF": "UK female",
-        "gbM": "UK male",
-        "preview": "Play sample"
-      },
-      "speed": "Speed",
-      "speedHint": "Starts at 1×. Your position is saved to your account.",
-      "bgm": "Background music",
-      "bgmLevel": "Music volume",
-      "listenWindow": "Listen for my answer at choices",
-      "clearMemory": "Clear radio memory",
-      "clearMemoryConfirm": "This deletes your stories in progress, your listening history and your radio settings. Today's used limits won't reset.",
-      "clearMemoryAction": "Clear",
-      "cleared": "Radio memory cleared",
-      "clearFailed": "Couldn't clear your radio data. Try again.",
-      "saveFailed": "Couldn't save that change. Try again."
-    },
-    "cancel": "Cancel",
-    "player": {
-      "title": "Player",
-      "more": "More options",
-      "repeat": "Replay sentence",
-      "speed": "Speed {rate}",
-      "speedLocked": "Pause to change the speed",
-      "speedLevel": "Your level {rate}",
-      "play": "Play",
-      "pause": "Pause",
-      "continue": "Continue",
-      "save": "Save",
-      "saved": "Saved",
-      "captions": "Captions",
-      "choice": "Choice {key}: {label}",
-      "explain": "Explain this sentence",
-      "explainCost": "Explain this sentence · {n, plural, one {# credit} other {# credits}}",
-      "aigcLabel": "This audio is AI-generated.",
-      "aigcCover": "This image is AI-generated."
-    },
-    "mic": {
-      "speak": "Speak",
-      "listening": "{count, plural, =2 {Listening… say A or B} other {Listening… say A, B or C}}",
-      "recording": "Recording",
-      "done": "Done",
-      "cancel": "Cancel",
-      "denied": "OK — just tap a choice on the screen.",
-      "regionDisabled": "Voice isn't available here — tap a choice",
-      "noDevice": "No microphone found — tap a choice",
-      "blockedHelp": {
-        "title": "Microphone is blocked",
-        "body": "To answer by voice, allow the microphone in your settings. You can always tap a choice instead.",
-        "ios": "In Safari, tap \"aA\" in the address bar, then Website Settings → Microphone → Allow. Or open Settings → Safari → Microphone.",
-        "android": "Tap the icon to the left of the address bar, then Permissions → Microphone → Allow.",
-        "desktop": "Click the icon to the left of the address bar, open Site settings and allow the microphone.",
-        "telegram": "Open your phone's Settings → Telegram → Microphone and turn it on."
-      }
-    },
-    "consent": {
-      "title": "Choose with your voice",
-      "body": "You can just say your choice, like \"B\" or \"the second one\". We only listen at choices and never keep the recording.",
-      "allow": "Turn on microphone",
-      "deny": "I'll tap instead"
-    },
-    "notice": {
-      "paused": "Paused · progress saved",
-      "youSaid": "You said",
-      "handoffAction": "Continue in chat",
-      "stay": "Stay here",
-      "gotIt": "Got it",
-      "subscribe": "See plans",
-      "keepListening": "Keep listening",
-      "close": "Close",
-      "synced": "Synced to your latest progress",
-      "moreEnglish": "More English from the next part",
-      "moreNative": "Less English from the next part"
-    },
-    "handoff": {
-      "draftReplaced": "Your draft was replaced with what you said on the radio"
-    },
-    "offer": {
-      "upgrade": "Level up",
-      "downgrade": "Make it easier",
-      "decline": "No thanks"
-    },
-    "saveLimit": {
-      "title": "You can keep up to 3 stories in progress",
-      "choose": "Choose one to replace",
-      "confirm": "Progress in \"{title}\" will be replaced.",
-      "overwrite": "Replace and start"
-    },
-    "summary": {
-      "ending": "You reached an ending: {name}",
-      "phrases": "Phrases you heard",
-      "asked": "You asked",
-      "next": "Next story",
-      "replay": "Replay this story",
-      "home": "Radio home"
-    },
-    "replay": {
-      "title": "Replay",
-      "play": "Play sentence",
-      "youChose": "You chose {key}: {label}",
-      "viaVoice": "By voice",
-      "viaTap": "By tap",
-      "undone": "Undone"
-    },
-    "tts": {
-      "failed": "Text only for this part — you can still tap a choice"
-    },
-    "region": {
-      "ttsDisabled": "New stories aren't available in your region yet; saved stories and programs still play"
-    },
-    "offline": "You're offline — press play once you're back",
-    "contentMissing": "This part can't be found right now. Back to the radio home — your progress is kept.",
-    "rating": {
-      "question": "How was it?",
-      "up": "I liked it",
-      "down": "Not for me",
-      "reasonsTitle": "What didn't work? (optional)",
-      "reason": {
-        "tooHard": "Too hard",
-        "tooEasy": "Too easy",
-        "boring": "Boring",
-        "voice": "The host's voice",
-        "enRatio": "The English–Chinese mix"
-      },
-      "thanks": "Thanks, this helps us choose what to play",
-      "failed": "Couldn't save your rating. Try again."
-    },
-    "genre": {
-      "mystery": "Mystery",
-      "adventure": "Adventure",
-      "comedy": "Comedy",
-      "dailyLife": "Everyday life",
-      "scifi": "Sci-fi",
-      "history": "History"
-    },
-    "age": {
-      "kids": "Kids",
-      "teens": "Teens",
-      "adults": "Adults"
-    },
-    "live": {
-      "section": "Live with a host",
-      "subtitle": "Tell the host about your day in Chinese or English, and leave with one English sentence of your own.",
-      "left": "{n, plural, one {# session left today} other {# sessions left today}}",
-      "noneLeft": "You've used today's sessions. Come back tomorrow.",
-      "question": "Tonight's question",
-      "start": "Go live",
-      "choose": "Choose a topic",
-      "empty": "No topics tonight.",
-      "unavailable": "Live isn't available right now. Please try again later.",
-      "sessionEnded": "This session has ended.",
-      "disclaimer": {
-        "title": "Before you start",
-        "what": "Welcome to Live. This is an English speaking show: tell us about your day in Chinese or English, and the AI host will help you turn it into a natural English sentence.",
-        "not": "The host is an AI, not a doctor or any other professional. This is not a medical service, and nothing said here replaces seeing a doctor or getting professional help. You can end at any time.",
-        "help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
-        "agree": "I understand, start",
-        "later": "Not now"
-      },
-      "aiLabel": "AI host",
-      "end": "End",
-      "mic": {
-        "talk": "Tap to talk",
-        "done": "Done",
-        "remaining": "{s}s left"
-      },
-      "replay": "Replay",
-      "slower": "Slower",
-      "yourSentence": "Your sentence",
-      "resumeEnglish": "Hear your English sentence",
-      "card": {
-        "title": "Tonight's sentence",
-        "note": "This card isn't saved."
-      },
-      "done": "Done",
-      "consent": {
-        "title": "Turn on the microphone",
-        "body": "Live is a voice show: tap the microphone and talk to the host. Your recording is only turned into text so the host can answer you. The audio isn't saved, and the text is deleted within a day.",
-        "allow": "Turn on microphone",
-        "later": "Not now"
-      }
-    },
-    "mysteryTrial": {
-      "section": "Mystery cases · preview",
-      "title": "Four short cases you solve by listening",
-      "body": "Home, dorm, workshop, office. Pick the level closest to yours. Opens in a new window; the pages are large, so Wi-Fi is best."
-    },
-    "cases": {
-      "section": "Mystery cases",
-      "caseNumber": "Case {episode}",
-      "status": {
-        "new": "Not heard",
-        "inProgress": "In progress",
-        "solved": "Solved",
-        "unsolved": "Not solved"
-      },
-      "level": "Level",
-      "unavailable": "This case isn't available right now.",
-      "resume": {
-        "question": "You were partway through this case.",
-        "continue": "Keep listening",
-        "restart": "From the start"
-      },
-      "accuse": "Who did it?",
-      "ending": {
-        "solved": "Case solved",
-        "half": "Right person, but you missed how it was done",
-        "wrong": "Wrong person"
-      },
-      "again": "Listen again"
-    },
-    "serial": {
-      "section": "Serial stories",
-      "empty": "No serial stories yet.",
-      "episodes": "{n, plural, one {# episode} other {# episodes}}",
-      "episodeNumber": "Season {season} · Episode {episode}",
-      "continueEpisode": "Continue · S{season} E{episode}",
-      "start": "Start from episode 1",
-      "allEpisodes": "All episodes",
-      "nextEpisode": "Next episode",
-      "current": "You are here",
-      "missing": "This story can't be found right now.",
-      "commentaryLabel": "Host",
-      "recapLabel": "Previously",
-      "skipCommentary": "Skip commentary",
-      "mode": {
-        "label": "Commentary",
-        "immersive": "Immersive",
-        "balanced": "Balanced",
-        "intensive": "Intensive",
-        "immersiveHint": "The story with almost no interruptions.",
-        "balancedHint": "The story with short explanations at key points.",
-        "intensiveHint": "The story with every explanation: words, grammar, background."
-      },
-      "season": "Season {season}"
-    },
-    "planRequired": {
-      "body": "Personal radio is part of a paid plan. Upgrade to listen to interactive English stories and programs.",
-      "action": "Upgrade plan"
-    }
-  },
-  "buddy": {
-    "section": "Buddy Dialogue",
-    "subtitle": "Tell your AI buddy about your day in Chinese or English, and leave with one English sentence of your own.",
-    "left": "{n, plural, one {# session left today} other {# sessions left today}}",
-    "noneLeft": "You've used today's sessions. Come back tomorrow.",
-    "question": "Tonight's question",
-    "start": "Start talking",
-    "choose": "Choose a topic",
-    "empty": "No topics tonight.",
-    "unavailable": "Buddy Dialogue isn't available right now. Please try again later.",
-    "sessionEnded": "This session has ended.",
-    "disclaimer": {
-      "title": "Before you start",
-      "what": "Welcome to Buddy Dialogue. This is English speaking practice: tell your AI buddy about your day in Chinese or English, and it will help you turn it into a natural English sentence.",
-      "not": "Your buddy is an AI, not a doctor or any other professional. This is not a medical service, and nothing said here replaces seeing a doctor or getting professional help. You can end at any time.",
-      "help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
-      "agree": "I understand, start",
-      "later": "Not now"
-    },
-    "aiLabel": "AI buddy",
-    "end": "End",
-    "mic": {
-      "talk": "Tap to talk",
-      "done": "Done",
-      "remaining": "{s}s left"
-    },
-    "replay": "Replay",
-    "slower": "Slower",
-    "yourSentence": "Your sentence",
-    "resumeEnglish": "Hear your English sentence",
-    "card": {
-      "title": "Tonight's sentence",
-      "note": "This card isn't saved."
-    },
-    "done": "Done",
-    "consent": {
-      "title": "Turn on the microphone",
-      "body": "Buddy Dialogue works by voice: tap the microphone and talk to your AI buddy. Your recording is only turned into text so your buddy can answer you. The audio isn't saved, and the text is deleted within a day.",
-      "allow": "Turn on microphone",
-      "later": "Not now"
-    }
-  },
-  "exam": {
-    "modes": "Exam mode",
-    "mode": {
-      "chat": "Ask Anything",
-      "form": "Level Sprint",
-      "passport": "Ability passport"
-    },
-    "form": {
-      "examsHeading": "Exams",
-      "historyHeading": "Past sets",
-      "inProgress": "In progress",
-      "continue": "Continue",
-      "drop": "Drop this set",
-      "backToList": "Back to the list",
-      "locked": "Finish or drop the set in progress to start another.",
-      "noList": "Tell the tutor which exam you are preparing for in Chat.",
-      "loadFailed": "Could not load the practice list.",
-      "startFailed": "Could not start the set. Try again.",
-      "turnFailed": "The tutor did not answer. Try again.",
-      "dropFailed": "Could not drop the set. Try again.",
-      "cambridge": "Cambridge English",
-      "cambridgeNote": "Not official · not authorised by Cambridge",
-      "exams": {
-        "ielts": "IELTS",
-        "cet4": "CET-4",
-        "cet6": "CET-6",
-        "cky": "Postgraduate English (CKY)",
-        "gaokao": "Gaokao English",
-        "pet": "B1 Preliminary (PET)",
-        "fce": "B2 First (FCE)",
-        "cae": "C1 Advanced (CAE)"
-      },
-      "types": {
-        "grammar": "Grammar",
-        "vocabulary": "Vocabulary",
-        "reading": "Reading",
-        "writing": "Writing",
-        "speaking": "Speaking"
-      }
-    },
-    "startLevel": {
-      "title": "How is your English now?",
-      "hint": "This picks your first questions. After that, your level follows your practice.",
-      "beginner": "Just starting",
-      "beginnerHint": "I know some words and simple sentences",
-      "basic": "I can get by",
-      "basicHint": "I can say simple everyday things, but I get stuck in a longer chat",
-      "fluent": "Fairly fluent",
-      "fluentHint": "I can read articles and hold a conversation",
-      "skip": "Skip",
-      "failed": "That didn't save. Please try again."
-    },
-    "passport": {
-      "empty": "No passport level yet. Practise once and it starts here.",
-      "practise": "Practise in Chat",
-      "sprint": "Go to Level Sprint"
-    }
-  },
-  "messages": {
-    "tabs": "Message types",
-    "tab": {
-      "system": "System",
-      "feedback": "Feedback",
-      "community": "Community"
-    },
-    "tabUnread": "{tab}, unread",
-    "markAllRead": "Mark all as read",
-    "system": {
-      "empty": "No system messages yet.",
-      "kind": {
-        "learning": "Learning",
-        "reward": "Benefits",
-        "activity": "Activities",
-        "announcement": "Announcements",
-        "security": "Account security",
-        "account": "Subscription"
-      },
-      "more": "More actions",
-      "delete": "Delete",
-      "clear": "Clear all",
-      "clearTitle": "Clear all system messages?",
-      "clearBody": "Account security messages are kept. This cannot be undone.",
-      "clearYes": "Clear",
-      "clearNo": "Cancel"
-    },
-    "feedback": {
-      "faq": "Frequently asked questions",
-      "faqEmpty": "No questions here yet.",
-      "mine": "My feedback",
-      "mineEmpty": "You have not sent any feedback yet.",
-      "new": "Send feedback",
-      "stillNeedHelp": "Still need help?",
-      "category": {
-        "bug": "Bug",
-        "suggestion": "Feature suggestion",
-        "question": "Question about using the app",
-        "experience": "Opinion on the experience",
-        "courseAi": "Courses and AI features",
-        "other": "Other"
-      },
-      "status": {
-        "open": "Waiting",
-        "inProgress": "In progress",
-        "replied": "Replied",
-        "closed": "Closed"
-      },
-      "form": {
-        "title": "Send feedback",
-        "category": "What is it about?",
-        "related": "These answers may help",
-        "text": "Describe it",
-        "textPlaceholder": "What happened, and what did you expect?",
-        "counter": "{count}/{max}",
-        "screenshots": "Screenshots (optional)",
-        "addScreenshot": "Add a screenshot",
-        "removeScreenshot": "Remove screenshot",
-        "screenshotHint": "Up to {max} images, JPEG or PNG, {size} MB each",
-        "send": "Send",
-        "discardTitle": "Discard this feedback?",
-        "discardBody": "What you wrote will not be saved.",
-        "discardYes": "Discard",
-        "discardNo": "Keep writing"
-      },
-      "thread": {
-        "me": "You",
-        "staff": "KaziSpace",
-        "replyPlaceholder": "Add a message",
-        "close": "Close feedback",
-        "closeTitle": "Close this feedback?",
-        "closeBody": "You will not be able to add to it. You can always send new feedback.",
-        "closeYes": "Close",
-        "closeNo": "Cancel",
-        "closed": "This feedback is closed. If you still need help, send new feedback.",
-        "autoClose": "If you do not reply within {days} days, this feedback is closed.",
-        "openImage": "Open screenshot",
-        "imageGone": "Image no longer available"
-      },
-      "error": {
-        "tooManyOpen": "You have {max} feedback items still open. Please wait for a reply, or close one.",
-        "dailyLimit": "You have sent a lot of feedback. Please try again later.",
-        "attachment": "A screenshot could not be used. Use JPEG or PNG images of up to {size} MB.",
-        "closed": "This feedback was closed. Send new feedback to continue."
-      }
-    },
-    "community": {
-      "reminders": "Replies and notices",
-      "remindersEmpty": "No replies or notices yet.",
-      "boards": "Public boards",
-      "boardsEmpty": "No public boards yet.",
-      "groups": "Groups",
-      "groupsEmpty": "You have not joined a group yet.",
-      "popularNew": "New popular posts in your groups",
-      "name": {
-        "title": "Community name",
-        "hint": "2 to 24 characters. Others see this name on your posts and comments.",
-        "save": "Save",
-        "invalid": "Use 2 to 24 characters.",
-        "taken": "This name is taken."
-      },
-      "deletedAccount": "Deleted account",
-      "group": {
-        "find": "Find a group",
-        "search": "Search groups",
-        "kind": {
-          "university": "University",
-          "city": "City or region"
-        },
-        "noneFound": "No groups found.",
-        "members": "{count} members",
-        "rules": "Group rules",
-        "join": "Join",
-        "ask": "Ask to join",
-        "waiting": "Waiting for approval",
-        "leave": "Leave group",
-        "leaveTitle": "Leave this group?",
-        "leaveBody": "Your posts and comments stay in the group.",
-        "leaveYes": "Leave",
-        "leaveNo": "Cancel",
-        "limit": "You are already in {group}. Leave it to join another group of this type.",
-        "limitUnnamed": "You are already in a group of this type. Leave it to join another.",
-        "removed": "You were removed from this group.",
-        "joinToTakePart": "Join this group to post, comment or like.",
-        "openOther": "Open that group"
-      },
-      "request": {
-        "new": "Ask for a new group",
-        "title": "Ask for a new group",
-        "send": "Send request",
-        "waiting": "Waiting for review",
-        "rejected": "Not approved",
-        "oneAtATime": "You already have a request waiting for review.",
-        "exists": "A group with this name exists or has already been asked for.",
-        "adultOnly": "Only adults can ask for a new group.",
-        "kind": "Type of group",
-        "name": "Group name",
-        "nameEn": "Name in English (optional)",
-        "region": "Region or city (optional)",
-        "intro": "About the group (optional)"
-      },
-      "post": {
-        "write": "Write a post",
-        "search": "Search this group",
-        "filter": {
-          "all": "All",
-          "popular": "Popular"
-        },
-        "kind": {
-          "question": "Question",
-          "share": "Share",
-          "checkin": "Check-in",
-          "buddy": "Study partner"
-        },
-        "popular": "Popular",
-        "none": "No posts yet.",
-        "gone": "This post is no longer available.",
-        "form": {
-          "title": "New post",
-          "send": "Post",
-          "purpose": "This group is for learning English.",
-          "kind": "Type of post",
-          "text": "Your post",
-          "pictures": "Add pictures",
-          "removePicture": "Remove picture",
-          "record": "Record",
-          "stopRecording": "Stop",
-          "removeRecording": "Remove recording",
-          "recordHint": "One recording, up to {seconds} seconds",
-          "discardTitle": "Discard this post?"
-        },
-        "like": "Like",
-        "comments": "Comments",
-        "save": "Save",
-        "openImage": "Open picture"
-      },
-      "comment": {
-        "placeholder": "Add a comment",
-        "replyTo": "Reply to {name}",
-        "reply": "Reply",
-        "cancelReply": "Cancel reply",
-        "none": "No comments yet."
-      },
-      "saved": "Saved posts",
-      "savedNone": "No saved posts yet.",
-      "deleteTitle": "Delete this?",
-      "deleteBody": "This cannot be undone.",
-      "deleteYes": "Delete",
-      "deleteNo": "Cancel",
-      "report": {
-        "title": "Report",
-        "reason": {
-          "offTopic": "Not about learning English",
-          "politics": "Politics or social disputes",
-          "ads": "Advertising",
-          "dating": "Dating or flirting",
-          "harassment": "Harassment",
-          "other": "Other"
-        },
-        "note": "Add a note (optional)",
-        "send": "Send report",
-        "done": "Thanks. We will take a look."
-      },
-      "review": {
-        "pending": "Waiting for review. Only you can see this.",
-        "rejected": "Not approved. Only you can see this.",
-        "hidden": "Hidden by KaziSpace. Only you can see this."
-      },
-      "error": {
-        "ageRequired": "Add your birth year and month to post or comment.",
-        "muted": "You cannot post or comment until {time}.",
-        "rate": "You have written a lot. Please try again later.",
-        "audio": "The recording could not be used. Record up to 60 seconds."
-      }
-    },
-    "unread": "Unread"
-  },
-  "scenes": {
-    "title": "Scenes",
-    "subtitle": "Get something done in English: pick a scene and talk it through.",
-    "left": "{n, plural, one {# scene left today} other {# scenes left today}}",
-    "noneLeft": "You've used today's scenes. Come back tomorrow.",
-    "empty": "No scenes yet.",
-    "unavailable": "Scenes aren't available right now. Please try again later.",
-    "openMe": "Go to Me",
-    "sessionEnded": "This scene has ended.",
-    "turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
-    "goalsMet": "{met} of {total} goals done",
-    "cardLevel": {
-      "a2": "A2",
-      "b1": "B1",
-      "b2": "B2"
-    },
-    "goal": {
-      "met": "Done",
-      "partial": "Partly done",
-      "notMet": "Not done",
-      "unknown": "Couldn't tell"
-    },
-    "card": {
-      "you": "You are",
-      "them": "You talk to",
-      "goals": "Get these done",
-      "expressions": "Useful expressions",
-      "canDo": "After this you can",
-      "time": "15 minutes at most"
-    },
-    "start": "Start",
-    "disclaimer": {
-      "title": "Before you start",
-      "what": "This is spoken English practice. You talk to an AI playing a part in an everyday scene, and afterwards you see what you got done.",
-      "not": "The other side is an AI, not a real person and not a professional. What it says in the scene is made up for practice: prices, times and offers are not real. The review is there to help you practise; it is not an exam result. You can end at any time.",
-      "help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
-      "agree": "I understand, start",
-      "later": "Not now"
-    },
-    "aiLabel": "AI role",
-    "end": "End",
-    "turn": "Turn {n} of {total}",
-    "youSpoke": "You spoke",
-    "suggest": "You could say",
-    "goals": {
-      "open": "Goals"
-    },
-    "mic": {
-      "talk": "Tap to talk",
-      "done": "Done",
-      "remaining": "{s}s left"
-    },
-    "consent": {
-      "title": "Turn on the microphone",
-      "body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted within 30 days.",
-      "allow": "Turn on microphone",
-      "later": "Not now"
-    },
-    "taskDone": {
-      "title": "You got everything done",
-      "body": "End here and see your review, or keep talking to practise more.",
-      "end": "End now",
-      "continue": "Keep going"
-    },
-    "closing": {
-      "wait": "Wrapping up…"
-    },
-    "done": "Done",
-    "review": {
-      "title": "Your review",
-      "open": "See your review",
-      "wait": "Putting your review together…",
-      "failed": "We couldn't put this review together. Here is what you said.",
-      "yourLines": "What you said",
-      "none": "This scene has no review.",
-      "lastTime": "Last time: {met} of {total} goals done",
-      "fixes": "Better ways to say it",
-      "expressions": "Expressions you used",
-      "neverSaid": "Not mentioned",
-      "unknown": "We couldn't tell from what was said",
-      "again": "Practise this scene again",
-      "other": "Choose another scene"
-    },
-    "result": {
-      "passed": "Done",
-      "notDone": "Not finished",
-      "cannotJudge": "Couldn't be judged"
-    },
-    "grade": {
-      "excellent": "Excellent",
-      "good": "Good",
-      "needsWork": "Needs work"
-    },
-    "custom": {
-      "open": "Make your own scene",
-      "pitch": "Say where you are and what you need to do, and AI writes a conversation for you to practise.",
-      "example": "For example: buying cold medicine at a pharmacy · telling your landlord the hot water is off",
-      "mine": "My scenes",
-      "where": "Where are you?",
-      "what": "What do you want to do there?",
-      "own": "Or write your own",
-      "level": "Level",
-      "draft": "Write the tasks",
-      "drafting": "Writing…",
-      "pick": "Tick the tasks you want to practise",
-      "make": "Make this scene",
-      "again": "Write them again",
-      "aiNote": "This scene is written by AI from what you chose.",
-      "limit": "You've made today's scenes. Come back tomorrow.",
-      "failed": "We couldn't write this scene. Try again, or say it another way.",
-      "delete": "Delete this scene",
-      "deleteTitle": "Delete this scene?",
-      "deleteBody": "It leaves your scenes. Your past practice stays in the practice records.",
-      "deleteYes": "Delete"
-    },
-    "records": {
-      "open": "Practice records",
-      "empty": "No practice yet.",
-      "more": "Show older practice",
-      "removed": "A scene that is no longer offered",
-      "expired": "Review no longer kept",
-      "clear": "Clear practice records",
-      "clearTitle": "Clear all practice records?",
-      "clearBody": "This deletes every scene, review and record you have. It can't be undone.",
-      "clearYes": "Clear",
-      "clearNo": "Cancel"
-    }
-  },
-  "common": {
-    "seeAll": "See all",
-    "cancel": "Cancel",
-    "close": "Close",
-    "tryAgain": "Try again",
-    "done": "Done"
-  },
-  "plans": {
-    "title": "Plans",
-    "account": "Your account",
-    "balanceLabel": "Credits",
-    "validUntil": "Valid until {date}",
-    "periodEnded": "Your plan period has ended. Buy the next period below.",
-    "noPlan": "No paid plan",
-    "empty": "No plans are on sale right now.",
-    "loadFailed": "Could not load the plans.",
-    "unavailable": "This plan is not available any more.",
-    "nextPeriodPaid": "Your next period is already paid for.",
-    "buy": "Buy",
-    "subscribe": "Subscribe",
-    "perMonth": "{credits} credits per month",
-    "once": "{credits} credits, once",
-    "neverExpires": "Credits never expire",
-    "finePrint": "A subscription does not renew by itself. When it ends, buy the next period here.",
-    "family": {
-      "starter": "Starter",
-      "pro": "Pro",
-      "max": "Max"
-    },
-    "pack": {
-      "name": "Credit pack"
-    }
-  },
-  "checkout": {
-    "payTitle": "Pay for your order",
-    "payNow": "Pay now",
-    "redirecting": "Taking you to the payment page…",
-    "returnNoOrder": "We could not tell which order you were paying for. Check your payments to see its status.",
-    "qrAlt": "Payment QR code. Scan it with WeChat on your phone.",
-    "scanInstruction": "Open WeChat on your phone and scan this code to pay.",
-    "expiresIn": "Time left: {time}",
-    "expiresInAnnounce": "About {minutes} minutes left to pay",
-    "expired": "This order has expired",
-    "cancel": "Cancel order",
-    "creating": "Creating your order…",
-    "payWith": "Pay with {method}",
-    "chooseMethod": "Choose how to pay",
-    "method": {
-      "native_qr": "WeChat Pay (scan a QR code)",
-      "jsapi": "WeChat Pay",
-      "redirect": "Online payment",
-      "alipay": "Alipay",
-      "stripe": "Card (Apple Pay or Google Pay where available)"
-    },
-    "useMiniProgram": "To pay on a phone, open KaziSpace in the WeChat Mini Program.",
-    "useDesktop": "To pay, open KaziSpace in a desktop browser.",
-    "methodUnavailable": "No payment method is available here right now.",
-    "channelDown": "Payment is unavailable right now. Nothing was charged. Please try again.",
-    "networkError": "Network problem. Please check your connection and try again.",
-    "genericError": "Something went wrong. Please try again.",
-    "loadFailed": "Could not load this order.",
-    "notFound": "This order was not found",
-    "startedElsewhere": "This order was started somewhere else. Pay it there, or cancel it here.",
-    "checking": "Checking your payment…",
-    "waiting": "Waiting for your payment…",
-    "offlineWaiting": "You are offline. We will check again when you are back.",
-    "receivedTitle": "Payment received",
-    "received": "We have your payment and are adding your credits.",
-    "receivedSlow": "This is taking longer than usual. Your payment is safe; you can check its status in Payments.",
-    "doneTitle": "Payment complete",
-    "nextPeriodTitle": "Next period paid",
-    "paidLate": "Your payment arrived after the order expired. It has been applied.",
-    "creditsAdded": "{credits} credits added",
-    "newBalance": "New balance: {balance}",
-    "nextPeriodStarts": "Your next period starts on {date}",
-    "validUntil": "Valid until {date}",
-    "viewPayments": "View payments",
-    "buyAgain": "Buy again",
-    "cancelledTitle": "Order cancelled",
-    "failed": "The payment did not go through",
-    "needsHelpTitle": "We are checking your order",
-    "needsHelp": "We received your payment. Your credits are being checked by hand.",
-    "orderNumber": "Order number",
-    "contactSupport": "If you need help, contact support and quote the order number.",
-    "refunded": "This order was refunded"
-  },
-  "payments": {
-    "title": "Payments",
-    "plansLink": "Plans",
-    "empty": "You have no orders yet.",
-    "pastOrder": "Plan no longer sold",
-    "loadFailed": "Could not load your payments.",
-    "orderNumber": "Order number",
-    "amount": "Amount",
-    "created": "Created",
-    "paid": "Paid",
-    "loadMore": "Show more",
-    "state": {
-      "awaiting_payment": "Awaiting payment",
-      "received": "Payment received",
-      "done": "Complete",
-      "expired": "Expired",
-      "cancelled": "Cancelled",
-      "needs_help": "Being checked",
-      "failed": "Failed",
-      "refunded": "Refunded"
-    }
-  },
-  "voice": {
-    "settings": "Microphone settings",
-    "language": "Recognition language",
-    "languageAuto": "Auto-detect",
-    "holdToRecord": "Hold to record",
-    "holdToRecordOn": "Press and hold, release to send",
-    "holdToRecordOff": "Tap to start, tap again to send",
-    "tapToRecord": "Tap to record",
-    "tapToSend": "Tap to send",
-    "holdToTalk": "Hold to talk",
-    "releaseToSend": "Release to send",
-    "releaseToCancel": "Release to cancel",
-    "releaseToStop": "Release to stop",
-    "slideToCancel": "Slide up to cancel",
-    "holdHint": "Hold to talk, release to send",
-    "cancel": "Cancel",
-    "send": "Send"
-  },
-  "listening": {
-    "title": "Easy Listening",
-    "tab": {
-      "recommended": "For you",
-      "all": "All",
-      "radio": "Radio",
-      "history": "History"
-    },
-    "aiContent": "AI-generated, reviewed by people",
-    "all": {
-      "empty": "Nothing matches these filters."
-    },
-    "attemptPending": "Finishing your last attempt…",
-    "attribution": {
-      "adapted": "Adapted from"
-    },
-    "bandFallback": "No {band} level for this one",
-    "captions": {
-      "chinese": "Chinese",
-      "hide": "Hide captions",
-      "show": "Captions"
-    },
-    "charge": {
-      "used": "Used 1 credit. {n, plural, one {# credit} other {# credits}} left."
-    },
-    "dictation": {
-      "sentenceOf": "Sentence {n} of {total}",
-      "fillOne": "Fill in at least one blank to submit.",
-      "previous": "Previous sentence",
-      "playAgain": "Play again",
-      "next": "Next sentence",
-      "bank": "Word bank",
-      "typeInstead": "Type instead",
-      "useBank": "Pick from words",
-      "blank": "Blank {n}",
-      "expected": "Should be: {text}"
-    },
-    "done": "Done",
-    "listened": "Listened",
-    "feedback": {
-      "aiLabel": "AI-generated",
-      "buy": "Buy credits",
-      "gaveUp": "Your feedback is still being written. Open this practice again later to see it.",
-      "insufficient": "Not enough credits for personal feedback this time.",
-      "loading": "Writing your feedback…"
-    },
-    "filter": {
-      "all": "All"
-    },
-    "firstChargeNote": "Listening is free. When personal feedback is written for you, checking your answers uses 1 credit.",
-    "firstChargeOk": "Got it",
-    "history": {
-      "empty": "Practice you finish will appear here.",
-      "replayAll": "Play my practice in a row",
-      "replayProgress": "{current} of {total}",
-      "score": "{correct} of {total} right",
-      "withdrawn": "No longer available"
-    },
-    "itemGone": "This practice is no longer available.",
-    "kind": {
-      "dictation": "Dictation",
-      "explainer": "Everyday science",
-      "quote": "Quote of the day",
-      "scene": "Everyday conversation"
-    },
-    "listenFirst": "Tip: listen to the end before you answer",
-    "planRequired": {
-      "action": "See plans",
-      "body": "Easy Listening: listen, practise, and get instant feedback. Available with a plan."
-    },
-    "player": {
-      "aigcLabel": "This audio is AI-generated",
-      "back5": "Back 5 seconds",
-      "pause": "Pause",
-      "play": "Play",
-      "speed": "Speed {rate}"
-    },
-    "recommended": {
-      "done": "You've done everything here.",
-      "goAll": "See all practice"
-    },
-    "replayLine": "Replay this line",
-    "result": {
-      "correct": "Correct",
-      "wrong": "Wrong"
-    },
-    "retry": "Try again",
-    "source": "Source: {title} ({source})",
-    "stats": {
-      "dictation": "Dictation right: {percent}%",
-      "minutes": "{n, plural, one {# minute} other {# minutes}} listened",
-      "questions": "Questions right: {percent}%",
-      "streak": "{n, plural, one {# day} other {# days}} in a row",
-      "words": "{n, plural, one {# saved word} other {# saved words}}"
-    },
-    "submit": "Check answers",
-    "words": {
-      "add": "Add to word list",
-      "added": "In your word list",
-      "empty": "No saved words yet. Add words from a practice page.",
-      "full": "Your word list is full. Remove some words first.",
-      "remove": "Remove from word list",
-      "removeFailed": "Couldn't remove it. Try again.",
-      "removed": "Removed",
-      "title": "Word list"
-    },
-    "retryCharged": "Try again (1 credit)"
-  }
+	"login": {
+		"title": "Log in",
+		"phoneLabel": "Phone number",
+		"phoneCountryLabel": "Country / region code",
+		"phoneCountry": {
+			"us": "United States",
+			"kz": "Kazakhstan",
+			"uz": "Uzbekistan",
+			"cn": "China"
+		},
+		"phoneInvalid": "Enter a valid phone number for the selected country.",
+		"otpRegionHostFailed": "Failed to pin OTP region host",
+		"sendCodeFailed": "Failed to send code",
+		"networkError": "Network error",
+		"invalidCode": "Invalid code",
+		"sendCode": "Send Code",
+		"sending": "Sending...",
+		"otpLabel": "Verification Code",
+		"otpPlaceholder": "000000",
+		"verify": "Verify",
+		"verifying": "Verifying...",
+		"back": "← Back",
+		"sessionExpiredTitle": "Session Expired",
+		"sessionExpiredContent": "Your session has expired. Please log in again to continue.",
+		"reLogin": "Log In",
+		"cancel": "Cancel",
+		"regionNotice": "Mainland China numbers (+86) are stored in China; other numbers are stored on the international cluster. This cannot be changed after registration.",
+		"signUpTitle": "Sign up",
+		"haveAccount": "Already have an account?",
+		"switchToLogIn": "Log in",
+		"noAccount": "New to KaziSpace?",
+		"switchToSignUp": "Sign up",
+		"entering": "Opening KaziSpace…",
+		"tagline": "Your AI partner for learning English",
+		"wechat": {
+			"loginWithWechat": "Log in with WeChat",
+			"scanToLogin": "WeChat QR",
+			"usePhone": "Use phone",
+			"scanHint": "Open WeChat and scan to continue.",
+			"notConfigured": "WeChat login is not configured yet.",
+			"startFailed": "Could not start WeChat login. Please try again.",
+			"exchangeFailed": "WeChat did not return a usable identity. Please try again.",
+			"callbackInvalid": "This WeChat sign-in link is invalid or has expired. Please start again.",
+			"bindIntro": "This WeChat account is new to KaziSpace. Verify a phone number to finish.",
+			"phoneMustBeCn": "WeChat login only supports mainland China numbers (+86).",
+			"bindExpired": "This WeChat sign-in has expired. Please scan again.",
+			"identityAlreadyExists": "This WeChat account is already linked to another KaziSpace account. Log in with WeChat instead."
+		}
+	},
+	"mine": {
+		"title": "Profile",
+		"editProfileTitle": "Edit Profile",
+		"upgradePlanToast": "Launching billing and package subscriptions...",
+		"tgLinkingToast": "Connecting Telegram Bot...",
+		"logoutConfirmTitle": "Logout Confirmation",
+		"logoutConfirmContent": "Are you sure you want to sign out of KaziSpace?",
+		"logoutToast": "Successfully logged out",
+		"langChangedToast": "Language changed to: {lang}",
+		"langChangeFailedToast": "UI language updated locally, but server sync failed. Try again later.",
+		"confirmOk": "OK",
+		"confirmCancel": "Cancel",
+		"freeTrialBadge": "Free Trial",
+		"proBadge": "Pro Plan",
+		"sprintBadge": "Sprint Active",
+		"buyCreditsLabel": "Buy Credits",
+		"streakLabel": "Streak Days",
+		"streakUnit": "days",
+		"upgradeButton": "Upgrade Plan / Buy Credits",
+		"profilePreferencesGroupTitle": "Profile",
+		"bindTelegramLabel": "Link Telegram Account",
+		"tgUnlinked": "Unlinked",
+		"tgLinked": "Linked",
+		"billingServicesGroupTitle": "Payments",
+		"subscriptionPlansLabel": "Subscription",
+		"creditsLedgerLabel": "Balance and history",
+		"systemSettingsGroupTitle": "Settings",
+		"interfaceLanguageLabel": "Interface Language",
+		"hapticFeedbackLabel": "Haptic Feedback",
+		"logoutLabel": "Sign out",
+		"userNo": "ID {userNo}",
+		"billingLoading": "Opening subscription checkout...",
+		"ledgerLoading": "Retrieving credit audit logs...",
+		"linkedAccountsGroupTitle": "Linked accounts",
+		"clearRadioData": "Clear personal radio data",
+		"notifications": "Notifications",
+		"notificationSettings": {
+			"learning": "Learning",
+			"learningHint": "Reports that are ready and practice reminders.",
+			"reward": "Benefits",
+			"rewardHint": "Credits and free uses added to your account.",
+			"activity": "Activities",
+			"activityHint": "Events run by KaziSpace.",
+			"security": "Account security",
+			"securityHint": "Always on, so you know about changes to your account.",
+			"note": "A type you turn off is no longer sent. Announcements and messages about your subscription are always sent."
+		},
+		"paymentsLabel": "Payments",
+		"clearListening": {
+			"row": "Clear Buddy Dialogue data",
+			"confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
+			"cleared": "Buddy Dialogue data cleared",
+			"failed": "Couldn't clear your Buddy Dialogue data. Try again."
+		},
+		"clearFunListening": {
+			"body": "This deletes your Easy Listening answers and history, time listened and word list. It can't be undone. Credits already used aren't returned.",
+			"cleared": "Cleared",
+			"confirm": "Clear",
+			"failed": "Couldn't clear. Try again later.",
+			"row": "Clear Easy Listening data",
+			"title": "Clear Easy Listening data?"
+		},
+		"memory": {
+			"row": "My memory",
+			"title": "My memory",
+			"intro": "What KaziSpace remembers about you: your English level, what you've practised, and facts you've shared. You can correct or delete any fact here.",
+			"on": "On",
+			"off": "Off",
+			"switch": "Remember new things about me",
+			"switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
+			"switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
+			"category": {
+				"identity": "About you",
+				"work": "Work",
+				"education": "Education",
+				"location": "Where you live",
+				"interest": "Interests",
+				"preference": "Preferences",
+				"contact": "Contact",
+				"other": "Other"
+			},
+			"attribute": {
+				"name": "Name",
+				"nickname": "Nickname",
+				"age": "Age",
+				"birth_year": "Birth year",
+				"gender": "Gender",
+				"hometown": "Hometown",
+				"marital_status": "Relationship",
+				"children": "Children",
+				"pet": "Pet",
+				"job_title": "Job",
+				"employer": "Employer",
+				"industry": "Industry",
+				"work_years": "Years of work",
+				"work_mode": "Way of working",
+				"school": "School",
+				"major": "Subject",
+				"degree": "Degree",
+				"graduation_year": "Graduation year",
+				"studying": "Studying now",
+				"city": "City",
+				"district": "Area",
+				"moving_plan": "Moving plans",
+				"hobby": "Hobby",
+				"sport": "Sport",
+				"music": "Music",
+				"reading": "Reading",
+				"show": "Shows and films",
+				"food": "Food",
+				"drink": "Drinks",
+				"learning_style": "How you like to learn",
+				"schedule": "When you practise",
+				"communication": "How you like to talk",
+				"goal": "Goal",
+				"health_note": "Health",
+				"language_level": "Language level"
+			},
+			"correct": "Correct",
+			"correctTitle": "Correct this",
+			"correctHint": "Write it the way it is true now.",
+			"save": "Save",
+			"delete": "Delete",
+			"deleteConfirm": "Delete this? KaziSpace will no longer remember it. This can't be undone.",
+			"deleted": "Deleted",
+			"restore": "Restore",
+			"showMore": "Show more",
+			"empty": {
+				"active": "Nothing remembered yet. When you tell Kazi about yourself, it shows up here."
+			},
+			"loadFailed": "Couldn't load your memory.",
+			"actionFailed": "Couldn't save the change. Try again.",
+			"english": {
+				"title": "Your English",
+				"details": "Open your ability passport",
+				"empty": "Practise in the Exam tab or in chat, and your level will show here."
+			},
+			"footprint": {
+				"title": "What you've practised",
+				"listening": "{minutes, plural, one {# minute} other {# minutes}} listened · {finished, plural, one {# practice} other {# practices}} done · {words, plural, one {# word} other {# words}} saved",
+				"scenes": "Last: {title}, {date}",
+				"exam": "You've done grammar or vocabulary practice",
+				"partial": "Some of your practice could not be loaded. Open the feature to see it.",
+				"empty": "Nothing practised yet."
+			},
+			"about": {
+				"title": "About you",
+				"unavailable": "Facts about you can't be shown right now."
+			},
+			"paused": {
+				"row": "Paused: not mentioned for a long time ({count})",
+				"hint": "KaziSpace doesn't use these now. Restore one to use it again."
+			}
+		}
+	},
+	"profile": {
+		"birthLabel": "Birth year and month",
+		"birthYearLabel": "Year",
+		"birthMonthLabel": "Month",
+		"birthUnset": "Not set",
+		"birthPromptTitle": "When were you born?",
+		"birthWhy": "We ask for your birth year and month so we can follow the rules for younger users: English practice isn't available under 14 and has a daily time limit for ages 14–17. We keep only the year and month (not the day), plus your time zone so the limits follow your local time.",
+		"birthEditAnytime": "You can change it anytime in Me › Edit Profile.",
+		"birthLater": "Later",
+		"birthSave": "Save",
+		"birthSaved": "Saved",
+		"birthInvalid": "Choose both a year and a month, not later than this month.",
+		"title": "Edit Profile",
+		"displayNameLabel": "Display Name",
+		"displayNamePlaceholder": "Enter your nickname/name",
+		"countryLabel": "Country / Region",
+		"englishLevelLabel": "English level",
+		"currentStatusLabel": "Current Status",
+		"educationLabel": "Education",
+		"educationPlaceholder": "Describe your school, degree, major...",
+		"saveButton": "Save Changes",
+		"cancelButton": "Cancel",
+		"saveSuccess": "Profile updated successfully",
+		"saveFailed": "Could not save profile. Please try again.",
+		"saveNothing": "Change at least one field before saving",
+		"saving": "Saving…",
+		"loginRequired": "Sign in to edit your profile",
+		"signIn": "Sign in",
+		"displayNameReadOnly": "Display name is managed by your account channel",
+		"countryUnset": "Select country",
+		"englishLevelUnset": "Select level (optional)",
+		"weeklyHoursLabel": "Weekly study time",
+		"weeklyHoursUnset": "Choose hours per week",
+		"weeklyHoursHint": "How much time you can practise each week, so your practice fits it.",
+		"weeklyHoursOptions": {
+			"five": "Up to 5 hours",
+			"ten": "5–10 hours",
+			"fifteen": "10–15 hours",
+			"twenty": "15–20 hours",
+			"thirty": "20+ hours"
+		},
+		"completionBannerTitle": "A few basics are still missing",
+		"completionBannerHint": "Fill in the items below so we can suggest the right practice for you.",
+		"gateContextGeneral": "A complete profile helps us suggest the right practice and plan for your exam.",
+		"preferenceMismatchHint": "Your profile language preference is {lang}. Switch the interface to match?",
+		"preferenceMismatchAction": "Switch to {lang}",
+		"missingFields": {
+			"primary_country": "Country / region",
+			"primary_locale": "App language (change in Mine → Language)",
+			"english_level": "English level",
+			"weekly_hours_budget": "Weekly study time"
+		},
+		"englishLevels": {
+			"beginner": "Beginner",
+			"intermediate": "Intermediate",
+			"advanced": "Advanced",
+			"fluent": "Fluent"
+		},
+		"nativeLanguageLabel": "Native language",
+		"nativeLanguageUnset": "Not set",
+		"nativeLanguageOptions": {
+			"zh": "中文",
+			"ru": "Русский",
+			"kk": "Қазақша",
+			"uz": "Oʻzbekcha",
+			"en": "English",
+			"other": "Other"
+		},
+		"confirmText": "Confirm",
+		"cancelText": "Cancel",
+		"countries": {
+			"kz": "Kazakhstan (KZ)",
+			"uz": "Uzbekistan (UZ)",
+			"cn": "China (CN)",
+			"other": "Other Country"
+		},
+		"statuses": {
+			"student": "Student"
+		}
+	},
+	"billing": {
+		"subscriptionTitle": "Upgrade to PRO",
+		"creditsTitle": "Buy Credits",
+		"proTab": "PRO Subscription",
+		"proTabDesc": "Unlock unlimited AI practice and full feedback on writing and speaking.",
+		"proMonthlyName": "PRO Monthly",
+		"proAnnualName": "PRO Annual",
+		"savePercentage": "Save 40%",
+		"billedAnnually": "Billed annually",
+		"proFeature1": "Unlimited Level Sprint",
+		"proFeature2": "Adaptive practice for your exam",
+		"proFeature3": "Instant feedback on writing and speaking",
+		"proFeature4": "Your English passport, kept up to date",
+		"payNow": "Purchase Now",
+		"simulatePayment": "Simulate Stripe Payment",
+		"cardInputTitle": "Enter Card Details",
+		"cardNumber": "Card Number",
+		"cardNumberPlaceholder": "4242 4242 4242 4242",
+		"cardExpiry": "Expiry Date",
+		"cardExpiryPlaceholder": "MM/YY",
+		"cardCvv": "CVC/CVV",
+		"cardCvvPlaceholder": "123",
+		"paymentSuccess": "Payment completed successfully!",
+		"paymentFailed": "Payment simulation cancelled.",
+		"confirmPayment": "Confirm Payment"
+	},
+	"ledger": {
+		"title": "Credits Ledger",
+		"balanceSummary": "Credits Summary",
+		"allFilter": "All",
+		"consumptionFilter": "Usage",
+		"rechargeFilter": "Recharge",
+		"emptyState": "No transaction logs found",
+		"comingSoon": "Transaction history coming soon",
+		"typeWelcomeGift": "Welcome Gift Reward",
+		"typeProRecharge": "PRO Subscription Reward",
+		"detailPrice": "Paid {price}",
+		"detailFree": "System Grant",
+		"remaining": "Balance: {count}"
+	},
+	"nav": {
+		"chat": "Chat",
+		"space": "Spaces",
+		"studio": "Studio",
+		"me": "Me",
+		"primary": "Main navigation",
+		"backTo": "Back to {destination}",
+		"exam": "Exam",
+		"radio": "Radio",
+		"scenes": "Scenes",
+		"messages": "Messages",
+		"messagesUnread": "Messages, unread messages",
+		"listening": "Listening"
+	},
+	"sessionNav": {
+		"iconRail": "Session navigation",
+		"clinic": "Serík",
+		"clinicTitle": "Serík",
+		"agents": "Agents",
+		"files": "Files",
+		"search": "Search",
+		"creditsRailAria": "Credits: {amount}. Open credits page",
+		"creditsLowAria": "Low credits: {amount}. Top up",
+		"creditsSignIn": "Sign in to view credits",
+		"panelTitle": "Sessions",
+		"collapsePanel": "Collapse panel",
+		"openPanel": "Open session list",
+		"comingSoon": "Coming soon",
+		"clinicInlineHint": "Start from the chat with Serík",
+		"workspace": "Workspace",
+		"badgeInProgress": "In progress",
+		"badgeResumable": "Resume",
+		"badgeArchived": "Archived",
+		"badgeCompleted": "Completed",
+		"badgeNotStarted": "Not started",
+		"pipelineFeedbackPending": "Awaiting feedback",
+		"pipelinePrep": "Preparing",
+		"pipelineReview": "Review",
+		"pipelineCompleted": "Completed",
+		"refreshFailed": "Could not refresh active sessions",
+		"tabAgent": "Agents",
+		"tabSession": "Sessions",
+		"newSession": "New session",
+		"exitSession": "End session",
+		"expandHistory": "Show session history",
+		"collapseHistory": "Hide session history",
+		"confirmAbandonTitle": "Start a new session?",
+		"confirmAbandonBody": "Your current {agent} session is still in progress. Starting new will archive it.",
+		"confirmAbandonAction": "Start new",
+		"confirmAbandonCancel": "Cancel",
+		"confirmAbandonFallbackAgent": "task",
+		"newSessionStarted": "New {agent} session started",
+		"newSessionFailed": "Could not start a new session",
+		"exitSessionDone": "Session ended",
+		"exitSessionFailed": "Could not end session",
+		"globalFileLibrary": "File library",
+		"globalSearch": "Search sessions",
+		"sessionFiles": "Session files",
+		"sessionSearch": "Search in session",
+		"searchPlaceholder": "Search…",
+		"panelSearchPlaceholder": "Search this list…",
+		"noFiles": "No files yet",
+		"noFilesHint": "Files you upload through chat will appear here",
+		"allFiles": "All",
+		"categoryDocument": "Documents",
+		"categoryRecording": "Recordings",
+		"downloadFile": "Download",
+		"deleteFile": "Delete",
+		"deleteConfirmTitle": "Delete file?",
+		"deleteConfirmBody": "This will permanently remove \"{name}\". This action cannot be undone.",
+		"deleteConfirmAction": "Delete",
+		"deleteConfirmCancel": "Cancel",
+		"deleteFailed": "Could not delete file",
+		"loadFilesFailed": "Could not load files",
+		"filesLoginRequired": "Sign in to see your files",
+		"filesLoginCta": "Sign in",
+		"noSearchResults": "No results",
+		"searchInSession": "Search messages in this session",
+		"backToClinic": "Back to Serík",
+		"moreActions": "More actions",
+		"closeDrawer": "Close",
+		"filePreviewUnavailable": "File preview is not available yet",
+		"tabSpaces": "Spaces",
+		"newSpace": "New space"
+	},
+	"spaces": {
+		"pickerTitle": "New space",
+		"closePicker": "Close",
+		"templateBlank": "Blank chat",
+		"templateBlankDesc": "Free-form conversation with no preset workflow",
+		"templateJobSprint": "Job sprint",
+		"templateIelts": "IELTS prep",
+		"templateIeltsDesc": "Speaking and writing practice with score tracking",
+		"browseMoreComingSoon": "Browse more templates (coming soon)",
+		"loadingTemplates": "Loading templates…",
+		"comingSoonSection": "Coming soon",
+		"createFailed": "Could not create space",
+		"spaceNotReady": "This space is not ready yet. Refresh the page or try again later.",
+		"loading": "Loading…",
+		"historyLoadFailed": "Could not load conversation history",
+		"loadFailed": "Could not load space",
+		"apiNotReadyHint": "Ensure backend SPACES_ENABLED is on",
+		"emptyState": "Send a message to start",
+		"blankWelcome": "Free-form chat with no preset workflow. Send a message to begin.",
+		"ieltsWelcome": "Share your study goals. Use the side panel for English passport and progress tools.",
+		"unsupportedTemplate": "This space template is not supported yet",
+		"unsupportedTemplateHint": "Create a different space type from the sidebar.",
+		"composerPlaceholder": "Type a message…",
+		"composerMuted": "This space is archived or in trash — restore to continue chatting.",
+		"scrollToLatest": "Jump to latest messages",
+		"starter": {
+			"regionLabel": "Suggested starters",
+			"examplesHeading": "You could ask",
+			"tryThese": "Try these",
+			"collapse": "Collapse",
+			"draftReplaced": "Composer draft replaced with starter prompt",
+			"blank": {
+				"caps": {
+					"ask": {
+						"label": "Ask anything",
+						"insert": "I have a question: ",
+						"desc": "Open-ended free-form chat"
+					},
+					"translate": {
+						"label": "Translate",
+						"insert": "Translate the following and keep technical terms accurate:\n\n",
+						"desc": "Translation and polish"
+					},
+					"write": {
+						"label": "Writing help",
+						"insert": "Help me write ",
+						"desc": "Draft emails, notes, or copy"
+					},
+					"brainstorm": {
+						"label": "Brainstorm",
+						"insert": "Brainstorm ideas for ",
+						"desc": "Ideation and options"
+					},
+					"explain": {
+						"label": "Explain a concept",
+						"insert": "Explain in plain language: ",
+						"desc": "Simple explanations"
+					}
+				},
+				"examples": {
+					"transformer": "Explain how Transformers work in plain language, assuming I only have high-school math.",
+					"transformerShort": "Explain Transformers",
+					"email": "Help me write a professional email explaining a project delay and apologizing politely.",
+					"emailShort": "Delay apology email",
+					"translatePaste": "Translate the following English into Chinese and keep technical terms accurate:\n\n",
+					"translatePasteShort": "EN → ZH (precise terms)"
+				}
+			},
+			"ielts": {
+				"caps": {
+					"speaking": {
+						"label": "Speaking practice",
+						"insert": "Let's practice IELTS speaking. You are the examiner. Start with Part ",
+						"desc": "Speaking exam practice"
+					},
+					"writing": {
+						"label": "Writing feedback",
+						"insert": "Please mark this IELTS Task 2 essay and suggest a higher-band rewrite:\n\n",
+						"desc": "Writing correction"
+					},
+					"plan": {
+						"label": "Study plan",
+						"insert": "Help me build an IELTS study plan targeting band ",
+						"desc": "Prep schedule"
+					},
+					"grammar": {
+						"label": "Grammar fix",
+						"insert": "Correct the grammar in the following and explain the mistakes:\n\n",
+						"desc": "Grammar correction"
+					},
+					"topics": {
+						"label": "Topic ideas",
+						"insert": "Give me IELTS speaking topic ideas and sample outlines for ",
+						"desc": "Topic expansion"
+					}
+				},
+				"examples": {
+					"speakingPart2": "I am the candidate; you are the IELTS speaking examiner. Pick a random Part 2 cue card, then score me on the four criteria.",
+					"speakingPart2Short": "Speaking Part 2 mock",
+					"task2": "Please mark this Task 2 essay and give a higher-band rewrite:\n\n",
+					"task2Short": "Mark Task 2",
+					"eightWeek": "Build an 8-week IELTS plan for band 7.0 with about 10 hours per week.",
+					"eightWeekShort": "8-week study plan"
+				}
+			}
+		},
+		"voiceUploadFailed": "Voice recognition failed. Please try again.",
+		"voiceEmpty": "Didn't catch that — please try again.",
+		"voiceFallback": "Couldn't understand that — type it out or try recording again.",
+		"voiceTranscribing": "Transcribing…",
+		"voiceTimeout": "Voice recognition timed out. Please try again.",
+		"voiceTooLong": "Recording is too long (max {seconds}s). Try a shorter clip.",
+		"voiceMaxDurationReached": "Recording stopped — max {seconds}s reached.",
+		"send": "Send",
+		"attachFile": "Attach file",
+		"attachPhoto": "Photo or Video",
+		"attachDocument": "Document",
+		"attachCamera": "Camera",
+		"attachmentPreviewRemove": "Remove attachment",
+		"uploading": "Uploading…",
+		"fileTooLarge": "File must be under {limit}",
+		"fileTypeNotSupported": "This file type is not supported",
+		"holdToTalk": "Hold to talk",
+		"voiceMicDenied": "Microphone access denied",
+		"voiceMicUnavailable": "Microphone unavailable — check that one is connected and not in use by another app",
+		"voiceRecordingUnsupported": "Voice recording is not supported in this browser",
+		"voiceHoldHint": "Hold to talk, release to send",
+		"recording": "Recording…",
+		"releaseToSend": "Release to send",
+		"releaseToCancel": "Release to cancel",
+		"slideToCancelHint": "Slide up to cancel",
+		"replyStillGenerating": "Reply is still generating — reopen this space in a moment if it does not appear.",
+		"lifecycleComplete": "Mark complete",
+		"lifecycleArchive": "Archive",
+		"lifecycleRestore": "Restore",
+		"lifecycleDelete": "Delete",
+		"lifecycleDeleteConfirm": "Move this space to trash? You can restore it within 7 days.",
+		"lifecycleDeleteTitle": "Delete space",
+		"lifecycleDeleteCancel": "Cancel",
+		"lifecycleDeleteAction": "Delete",
+		"filterActive": "Current",
+		"filterArchived": "Archived",
+		"spaceActions": "Space actions",
+		"lifecycleFailed": "Could not update space",
+		"lifecycleCompleteOk": "Space marked complete",
+		"lifecycleArchiveOk": "Space archived",
+		"lifecycleRestoreOk": "Space restored",
+		"lifecycleDeleteOk": "Space moved to trash",
+		"nudgeDefaultReason": "Ready for a focused {template} space? One tap to create it.",
+		"nudgeCta": "Create {template}",
+		"nudgeDismiss": "Not now",
+		"nudgeCreateFailed": "Could not create space",
+		"nudgeGenericTemplate": "this space",
+		"statusLabel": "Status: {status}"
+	},
+	"chat": {
+		"deepSearch": "Deep Search",
+		"deepSearchOnHint": "On: searches dig deeper and answer with a sourced report.",
+		"deepSearchOffHint": "Off: searches answer short. Say “deep research …” to go deep anyway.",
+		"answerLanguage": {
+			"label": "Answer language",
+			"en": "English",
+			"zh": "中文",
+			"failed": "Couldn't change the answer language. Try again."
+		},
+		"searchPrefsSaveFailed": "Couldn’t save your search setting. Please try again.",
+		"title": "{name} · AI partner for learning English",
+		"backToClinic": "← Back to Serík",
+		"status": {
+			"online": "Online",
+			"offline": "Offline"
+		},
+		"welcome": {
+			"greeting": "👋 Hi! I'm {name}, your AI partner for learning English.",
+			"prompt": "Tell me which exam you are preparing for, or what you would like to practise:",
+			"title": "Welcome to KaziSpace",
+			"desc": "Your AI partner for learning English"
+		},
+		"input": {
+			"placeholder": "Ask about English, or say what you'd like to practise…"
+		},
+		"processing": "Processing…",
+		"processingSearch": "Looking it up…",
+		"sources": "Sources",
+		"capability": {
+			"search": "Look up",
+			"playbookHint": "Playbook: {id}",
+			"playbookUnbound": "General search (no vertical playbook)"
+		},
+		"messageActions": {
+			"quote": "Quote",
+			"thumbsUp": "Helpful",
+			"thumbsDown": "Not helpful",
+			"copy": "Copy",
+			"saveDocument": "Save as document",
+			"quoted": "Quoted into the input",
+			"feedbackThanksUp": "Thanks for the feedback",
+			"feedbackThanksDown": "Feedback noted",
+			"feedbackRecorded": "Feedback recorded",
+			"feedbackUnavailable": "Feedback is available after the reply is saved",
+			"feedbackNotReady": "Please wait until the reply finishes",
+			"feedbackFailed": "Could not send feedback",
+			"feedbackNeedReason": "Pick at least one reason",
+			"feedbackNoteTooLong": "Note must be 500 characters or fewer",
+			"feedbackReasonsLabel": "Why was this unhelpful?",
+			"feedbackReasonsHint": "Select one or more reasons",
+			"feedbackNotePlaceholder": "Optional note (internal)",
+			"feedbackCancel": "Cancel",
+			"feedbackSubmit": "Submit",
+			"reasons": {
+				"off_topic": "Off-topic",
+				"inaccurate": "Inaccurate",
+				"shallow": "Not deep enough",
+				"other": "Other"
+			},
+			"copied": "Copied",
+			"copyFailed": "Copy failed",
+			"savedDocument": "Downloaded as Markdown",
+			"saveFailed": "Could not save document"
+		},
+		"actions": {
+			"upgrade_pro": "Upgrade to Pro",
+			"return_to_clinic": "Back to Serík",
+			"english_tutor": "Practice English",
+			"complete_profile": "Complete profile"
+		},
+		"inSpacePrompts": {
+			"english_tutor": "I want to practice English"
+		}
+	},
+	"referral": {
+		"accept": "Open {agentName}",
+		"dismiss": "Or keep chatting here",
+		"defaultReason": "It looks like {name} could help — want to switch?"
+	},
+	"paywall": {
+		"close": "Close",
+		"proTitle": "Upgrade to PRO",
+		"proDescription": "This feature requires a PRO subscription. Upgrade to unlock unlimited practice.",
+		"creditsTitle": "Need more credits",
+		"creditsDescription": "You've run out of credits for this action. Buy a pack or upgrade your plan.",
+		"upgradePro": "View PRO plans",
+		"buyCredits": "Buy credits",
+		"continueFree": "Continue with free tier"
+	},
+	"errors": {
+		"profileIncomplete": "Add a few profile details to unlock personalized features — you can keep chatting here.",
+		"llmBusy": "The AI is busy right now. Please try again in a moment.",
+		"llmBusyWithRetry": "The AI is busy right now. Please try again in {seconds}s.",
+		"comingSoon": "Coming soon",
+		"failedReturnToClinic": "Failed to return to Serík",
+		"failedActivateExpert": "Failed to activate expert"
+	},
+	"agentSessions": {
+		"sessionHistory": "Session history",
+		"sessionHistoryFor": "{agentName} sessions",
+		"closeHistory": "Close history",
+		"newSession": "New session",
+		"sessionsLoading": "Loading sessions…",
+		"sessionsEmpty": "No past sessions yet",
+		"sessionActive": "Active",
+		"sessionExited": "Ended",
+		"sessionArchived": "Archived",
+		"sessionCurrent": "Current",
+		"readOnlyBanner": "This session is read-only. Return to your current session to continue chatting.",
+		"sessionLoadFailed": "Could not load session history",
+		"sessionSwitching": "Loading session…"
+	},
+	"clinic": {
+		"comingSoon": "Coming soon",
+		"openAgent": "Open",
+		"loginToContinue": "Sign in to continue",
+		"loginToChat": "Sign in to send messages",
+		"voiceUploadFailed": "Voice recognition failed. Please try again.",
+		"voiceEmpty": "Didn't catch that — please try again.",
+		"guestBanner": "Sign in to save chat history and unlock specialists",
+		"signIn": "Sign in",
+		"englishLevelLabel": "English level (optional)",
+		"englishLevel": {
+			"basic": "Basic",
+			"intermediate": "Intermediate",
+			"fluent": "Fluent"
+		},
+		"starter": {
+			"regionLabel": "Suggested starters",
+			"tryThese": "Try these",
+			"collapse": "Collapse",
+			"caps": {
+				"ask": {
+					"label": "Ask anything",
+					"insert": "I have a question: ",
+					"desc": "Questions about English or your exam"
+				},
+				"grammar": {
+					"label": "Practise grammar",
+					"insert": "Give me a few grammar questions at my level",
+					"desc": "Short sets at your level"
+				},
+				"speaking": {
+					"label": "Practise speaking",
+					"insert": "Ask me a speaking question and mark my answer",
+					"desc": "A question, your answer, feedback"
+				},
+				"writing": {
+					"label": "Mark my writing",
+					"insert": "Mark this and show me a better version: ",
+					"desc": "A score and a better version"
+				}
+			},
+			"examples": {
+				"quickGrammar": "Give me 5 quick grammar questions at my level",
+				"quickGrammarShort": "Quick grammar",
+				"speakingPart2": "Give me an IELTS Speaking Part 2 topic, then mark my answer",
+				"speakingPart2Short": "Speaking Part 2",
+				"usefulWords": "Teach me 5 useful words for my exam, with example sentences",
+				"usefulWordsShort": "5 useful words"
+			}
+		},
+		"switching": "Switching expert…",
+		"switchExpert": "Choose an expert",
+		"closeSwitcher": "Close",
+		"switchHint": "Selecting another expert will switch your session",
+		"activateFailed": "Could not open expert",
+		"deactivateFailed": "Could not return to Serík",
+		"agentErrorFallback": "Expert unavailable — returned to Serík",
+		"layerAria": "Current workspace layer",
+		"layerClinic": "Serík",
+		"layerClinicActive": "Practising English with Serík",
+		"layerAgentActive": "Expert session in progress",
+		"layerResolving": "Restoring your session…",
+		"historyLoading": "Loading conversation…",
+		"historyLoadFailed": "Could not load conversation history",
+		"switchConfirmTitle": "Switch expert?",
+		"switchConfirmBody": "You're currently with {currentName}. Leave and open {targetName}?",
+		"switchConfirmAction": "Switch to {targetName}",
+		"switchConfirmCancel": "Stay here",
+		"activeSessionsTitle": "Continue where you left off",
+		"activeSessionsContinue": "Continue {agent}",
+		"parkInProgress": "{agent} in progress",
+		"parkContinue": "Continue",
+		"parkResumed": "Resumed {agent}",
+		"parkResumeFailed": "Could not resume the task"
+	},
+	"subscription": {
+		"title": "Upgrade to PRO",
+		"proTab": "PRO Subscription",
+		"proMonthlyName": "PRO Monthly",
+		"savePercentage": "Save 40%",
+		"payNow": "Purchase Now"
+	},
+	"credits": {
+		"balance": "Balance",
+		"bucket": {
+			"subscription": "From your subscription",
+			"purchased": "Bought",
+			"bonus": "Bonus"
+		},
+		"subscriptionUntil": "Subscription credits until {date}",
+		"historyLink": "Credit history",
+		"buy": "Buy credits",
+		"loadFailed": "Could not load your credits.",
+		"history": {
+			"title": "Credit history",
+			"today": "Today",
+			"yesterday": "Yesterday",
+			"balanceAfter": "Balance {amount}",
+			"order": "Order {orderId}",
+			"usageCount": "{count, plural, one {# time} other {# times}}",
+			"loadMore": "Show earlier",
+			"empty": "No credit activity yet.",
+			"loadFailed": "Could not load your credit history."
+		},
+		"entry": {
+			"subscription_credits": "Subscription credits",
+			"purchase": "Purchase",
+			"signup_gift": "Welcome credits",
+			"bonus": "Bonus",
+			"subscription_expired": "Subscription credits expired",
+			"refund_taken_back": "Refund: credits taken back",
+			"adjustment": "Adjustment"
+		},
+		"feature": {
+			"chat_turn": "AI chat",
+			"web_search": "Web search",
+			"file_parse": "Reading files",
+			"job_analysis": "Job analysis",
+			"long_review": "In-depth review",
+			"assessment_report": "English assessment report",
+			"cv_builder_generate": "CV",
+			"mock_interview_turn": "Mock interview",
+			"voice": "Voice",
+			"deep_research": "Deep research",
+			"fun_listening_attempt": "Easy Listening",
+			"audio_station": "Personal radio",
+			"buddy": "Buddy Dialogue",
+			"other": "Other"
+		},
+		"title": "Credits"
+	},
+	"nba": {
+		"sectionTitle": "Suggested next step",
+		"cta": "Continue",
+		"default": {
+			"title": "Your next step",
+			"description": "Keep practising English with KaziSpace."
+		},
+		"complete_profile": {
+			"title": "Complete your profile",
+			"description": "Answer a few questions so we can recommend the best next step for you."
+		},
+		"upgrade_to_unlock_more": {
+			"title": "Unlock more with Pro",
+			"description": "Upgrade for unlimited practice and full feedback on writing and speaking."
+		},
+		"use_pro_to_accelerate_results": {
+			"title": "Keep growing with Pro",
+			"description": "Use Pro to practise more and get full feedback."
+		},
+		"pay_upgrade": {
+			"title": "Upgrade your plan",
+			"description": "Unlock Pro for more practice and full feedback."
+		},
+		"start_assessment": {
+			"title": "See your level",
+			"description": "Do one short set and see where you stand."
+		},
+		"practice_weak_area": {
+			"title": "Practise your weak spot",
+			"description": "Choose the skill you find hardest and do a short set."
+		},
+		"continue_practice": {
+			"title": "Continue today's Level Sprint",
+			"description": "A few minutes keeps your rhythm going."
+		},
+		"return_to_practice": {
+			"title": "Back for 5 minutes",
+			"description": "One short set to get back into it."
+		}
+	},
+	"hub": {
+		"workspaceExpand": "Show workspace",
+		"workspaceCollapse": "Hide workspace",
+		"escalationSwitching": "Switching expert…",
+		"escalationFailed": "Could not switch expert. Try again.",
+		"sessionStaleMessage": "This session was updated in another tab.",
+		"sessionStaleRefresh": "Refresh",
+		"sessionStaleDismiss": "Dismiss"
+	},
+	"workflow": {
+		"trackAria": "Session progress",
+		"progressLabel": "Progress"
+	},
+	"english": {
+		"loading": "Loading…",
+		"featureDisabled": "English passport is not enabled yet.",
+		"backToClinic": "Back to Serík",
+		"loginBanner": "Sign in to save your English practice and track your passport.",
+		"signIn": "Sign in",
+		"chatLoading": "Opening your English session…",
+		"chatOpenFailed": "Could not open your English session. You can still use the links on the right.",
+		"chatEmptyReply": "…",
+		"workspaceTitle": "English tools",
+		"workspaceHint": "Your passport details and progress are here; use the shortcuts below for common actions.",
+		"workspaceLinks": {
+			"onboarding": "Set up passport",
+			"passportDetail": "Passport dashboard",
+			"growth": "Growth history"
+		},
+		"quickActionNav": "Opening {action}…",
+		"quickActions": {
+			"assessment": "Quick 5-min test",
+			"training": "Workplace speaking",
+			"passport": "View my passport"
+		},
+		"passportPage": {
+			"back": "← Back to English coach"
+		},
+		"onboardingPage": {
+			"back": "← Back to English coach"
+		},
+		"passport": {
+			"title": "English proficiency passport",
+			"levelUnknown": "In progress",
+			"trainingSessions": "{count} training sessions",
+			"levelProgress": "Progress in current level",
+			"levelLocked": "Level locked at L{level}. Keep training to raise your real score.",
+			"dimensionsTitle": "Four dimensions",
+			"backToClinic": "Back to Serík",
+			"dimensions": {
+				"speaking": "Speaking",
+				"writing": "Writing",
+				"listening": "Listening",
+				"reading": "Reading"
+			},
+			"cta": {
+				"startTraining": "Start today's training",
+				"retakeAssessment": "Retake assessment",
+				"viewHistory": "Growth history",
+				"continue": "Continue"
+			}
+		},
+		"assessment": {
+			"title": "Quick assessment",
+			"back": "← Back to English",
+			"progress": "Step {current} of {total}",
+			"startRecording": "Start recording",
+			"stopRecording": "Stop",
+			"recordingReady": "Recording ready",
+			"recordingRequired": "Record audio or type a short answer",
+			"micDenied": "Microphone access was denied. Use the text field below or allow mic in browser settings.",
+			"textFallbackPlaceholder": "Optional: type what you said (if mic fails)",
+			"writingPlaceholder": "Write 80–100 words in English…",
+			"next": "Next",
+			"finish": "Finish assessment",
+			"scoring": "Analyzing your answers…",
+			"submitFailed": "Could not submit. Try again.",
+			"ahaTitle": "Your English level",
+			"quickDisclaimer": "Based on speaking + writing. A full test improves accuracy.",
+			"startTraining": "Start speaking practice",
+			"viewPassport": "View passport"
+		},
+		"training": {
+			"title": "Workplace speaking",
+			"back": "← Back to passport",
+			"scenarioHint": "Practice intro + project story (5–8 min)",
+			"prompt": "Introduce yourself and describe a recent project in English.",
+			"startRecording": "Start recording",
+			"stopRecording": "Stop",
+			"recordingReady": "Recording ready",
+			"recordingRequired": "Record your answer first",
+			"micDenied": "Microphone access was denied. Allow mic in browser settings and try again.",
+			"audioRequired": "Audio upload is required for speaking practice",
+			"textFallbackPlaceholder": "Optional transcript if mic fails",
+			"submit": "Submit answer",
+			"scoring": "Getting feedback…",
+			"submitFailed": "Could not submit. Try again.",
+			"feedbackTitle": "Session feedback",
+			"speakingDelta": "Speaking +{delta} this session",
+			"backToPassport": "Back to passport"
+		},
+		"growth": {
+			"featureDisabled": "English passport is not enabled yet.",
+			"pageTitle": "Growth history",
+			"subtitle": "How your English passport level changes over time.",
+			"back": "← Back to passport",
+			"backToPassport": "Back to passport",
+			"empty": "Complete your first training to see history here.",
+			"levelCurve": "Level history",
+			"levelCurveHint": "After each assessment or training",
+			"levelScore": "L{level} · {score} composite",
+			"eventLabel": "Event {n} · {type}",
+			"maxLevelHint": "Scale up to L{max}"
+		},
+		"ability": {
+			"title": "Ability",
+			"hint": "0–6 scale · updates after each graded attempt",
+			"overall": "Overall",
+			"outOf": "/ 6",
+			"modality": {
+				"writing": "Writing",
+				"speaking": "Speaking",
+				"grammar": "Grammar",
+				"vocabulary": "Vocabulary"
+			},
+			"modalityEmpty": "No graded attempts yet.",
+			"latest": "Latest attempt",
+			"dimensionsAverage": "Skills · average of up to your last 3 attempts",
+			"trendLine": "{name} score trend",
+			"empty": "No scores yet. Finish one writing or speaking task and your ability will show here.",
+			"error": "Couldn't load your ability scores.",
+			"area": {
+				"grammar": "Grammar",
+				"vocabulary": "Vocabulary",
+				"writing": "Writing",
+				"speaking": "Speaking",
+				"reading": "Reading"
+			},
+			"weak": {
+				"title": "Practise next",
+				"hint": "Lowest mastery first · counts after 3 attempts",
+				"mastery": "Mastery {percent}%",
+				"evidence": "{count, plural, one {# attempt} other {# attempts}}",
+				"practice": "Practise this",
+				"practiceAria": "Practise this: {name}",
+				"empty": "Once a skill has 3 attempts, the ones to work on most will show here."
+			},
+			"trendCaption": "Overall · last 15 days",
+			"trendEmpty": "Your overall score will show here, day by day, once you have one.",
+			"objective": {
+				"practised": "{count, plural, one {# question practised} other {# questions practised}}",
+				"reference": "Few questions yet · for reference only",
+				"empty": "Answer a few more questions to see this score.",
+				"placing": "Finding your level",
+				"progress": "{done} of {needed} questions. At {needed} you'll see your score and level."
+			},
+			"change": {
+				"since": "since {date}",
+				"up": "Up {delta} since {date}",
+				"down": "Down {delta} since {date}",
+				"flat": "No change since {date}"
+			},
+			"detail": {
+				"open": "{name}: see each day",
+				"hint": "Tap a day to see its score",
+				"day": "{date}: {score}",
+				"noScore": "{date}: no score yet"
+			},
+			"level": "{level}",
+			"levelNote": "Levels are estimates from your practice, not exam results."
+		},
+		"envelope": {
+			"lowConfidenceBanner": "Scores are indicative only for this review.",
+			"aiSyntheticDisclaimer": "This prompt was AI-generated for practice.",
+			"submitRevision": "Submit revised draft",
+			"examPickerTitle": "Choose exam",
+			"wordLimit": "Up to {count} words",
+			"essayOriginal": "Your draft",
+			"essayRewrite": "Suggested rewrite",
+			"rewriteExample": "Try: {text}",
+			"writingScorecardTitle": "Writing score",
+			"speakingRadarTitle": "Speaking profile",
+			"modelAnswerTitle": "Model answer",
+			"progressSummaryTitle": "Progress",
+			"progressTrend": "Trend",
+			"progressCurrentEstimate": "Current estimate",
+			"progressWindow": "Last {count} sessions",
+			"progressWindowRange": "Earlier avg {from} → recent avg {to} ({delta})",
+			"progressWindowDelta": "Δ {delta}",
+			"progressTrendValues": {
+				"improving": "Improving",
+				"stable": "Stable",
+				"declining": "Declining"
+			},
+			"dimensions": {
+				"task_response": "Task response",
+				"coherence": "Coherence",
+				"lexical": "Vocabulary",
+				"grammar": "Grammar",
+				"fluency": "Fluency",
+				"pronunciation": "Pronunciation",
+				"task_achievement": "Task response",
+				"coherence_cohesion": "Coherence",
+				"lexical_resource": "Vocabulary",
+				"vocabulary": "Vocabulary",
+				"grammatical_range": "Grammar",
+				"fluency_coherence": "Fluency"
+			}
+		},
+		"form": {
+			"open": "Open editor",
+			"reopen": "Edit and resubmit",
+			"words": "{count} words",
+			"minWords": "Aim for at least {min} words",
+			"chars": "{count}/{max} characters",
+			"cancel": "Cancel",
+			"dropSet": "Cancel",
+			"dropConfirmTitle": "Drop this set?",
+			"dropConfirmBody": "Your answers on this set will not be saved or graded.",
+			"dropConfirmYes": "Drop this set",
+			"dropConfirmNo": "Keep answering",
+			"dropSent": "Dropped this set",
+			"close": "Close",
+			"record": "Record answer",
+			"stop": "Stop and submit",
+			"transcribing": "Transcribing…",
+			"typeInstead": "Type your answer instead",
+			"typePlaceholder": "Type your answer…",
+			"essayPlaceholder": "Write your essay here…",
+			"frozen": "This form is closed — answer the latest message.",
+			"objectiveAnswered": "{count} of {total} answered",
+			"clozePlaceholder": "Type the missing word",
+			"objectiveKind": {
+				"mcq": "Multiple choice",
+				"cloze": "Fill in the blank",
+				"error_correction": "Find the error"
+			},
+			"passageOpen": "Answer the passage",
+			"passageReopen": "Continue answering",
+			"passageText": "Passage",
+			"passageOptions": "Options",
+			"passageBlank": "Blank {n}",
+			"passageJumpToBlank": "Go to blank {n}",
+			"passageBackToText": "Blank {n}: back to the passage",
+			"passageFillPlaceholder": "Type 1–3 words",
+			"passageKind": {
+				"passage_cloze": "Cloze",
+				"grammar_fill": "Grammar fill-in",
+				"reading_comprehension": "Reading comprehension",
+				"seven_choose_five": "Seven-choose-five"
+			},
+			"passageEmptyWarning": "{count, plural, one {# blank is} other {# blanks are}} still empty and will be marked wrong.",
+			"passageSubmitAnyway": "Submit anyway"
+		}
+	},
+	"tma": {
+		"launching": "Opening KaziSpace…",
+		"authFailed": "Telegram sign-in failed",
+		"useOtpLogin": "Sign in with phone",
+		"openInTelegramTitle": "Open in Telegram",
+		"openInTelegramDesc": "This experience works best inside the KaziSpace Telegram bot. Open the bot and tap the menu button.",
+		"continueInBrowser": "Continue in browser",
+		"backToBot": "← Back to bot"
+	},
+	"errorBoundary": {
+		"title": "Something went wrong",
+		"description": "An unexpected error occurred. You can try again or go back to Serík.",
+		"backToClinic": "Back to Serík"
+	},
+	"states": {
+		"retry": "Try again",
+		"notSent": "Not sent",
+		"queued": "Waiting to send",
+		"slow": "This is taking longer than usual.",
+		"busy": "The AI is busy right now. Try again in {seconds}s.",
+		"offline": "You're offline. Messages will send when you're back online."
+	},
+	"studio": {
+		"archived": "Archived",
+		"views": "{count, plural, one {# view} other {# views}}",
+		"archive": "Archive",
+		"restoreHint": "Tap to restore",
+		"actionFailed": "Couldn't save that change. Try again.",
+		"start": {
+			"title": "Get started",
+			"draftReplaced": "Your draft was replaced"
+		},
+		"sections": {
+			"radio": "Personal radio",
+			"classroom": "My classroom"
+		},
+		"comingSoon": "Coming soon",
+		"subtitle": "What you made in chat, ready to work on",
+		"objects": {
+			"english": "English",
+			"older": "Older ({count})",
+			"pastBadge": "Past",
+			"generationFailed": "Generation failed",
+			"signInRequired": "Sign in to see what you've made."
+		},
+		"preview": {
+			"loading": "Loading preview…",
+			"unavailable": "There's no preview for this.",
+			"openFailed": "Couldn't open this. Try again from Studio.",
+			"close": "Close panel"
+		}
+	},
+	"home": {
+		"meta": {
+			"title": "KaziSpace — your AI partner for learning English",
+			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English and IELTS."
+		},
+		"nav": {
+			"features": "Features",
+			"tech": "Technology",
+			"modes": "Ways to practise"
+		},
+		"signUp": "Sign up",
+		"logIn": "Log in",
+		"openApp": "Open KaziSpace",
+		"hero": {
+			"title": "A few minutes a day. Real progress in English.",
+			"body": "Your AI partner for learning English. A few minutes at a time, on what you need most.",
+			"imageAlt": "A virtual English tutor helping a learner practise on their phone",
+			"eyebrow": "Level Sprint"
+		},
+		"exams": {
+			"title": "Exams",
+			"cambridge": "Cambridge English",
+			"ielts": "IELTS",
+			"gaokao": "Gaokao English",
+			"cet": "CET-4 and CET-6",
+			"kaoyan": "Postgraduate entrance exam"
+		},
+		"features": {
+			"title": "Why it works",
+			"micro": {
+				"title": "Level Sprint",
+				"body": "Minutes a set, any time."
+			},
+			"adaptive": {
+				"title": "Adaptive practice",
+				"body": "Difficulty follows how you do."
+			},
+			"feedback": {
+				"title": "Instant feedback",
+				"body": "Marked at once, with a better version."
+			}
+		},
+		"tech": {
+			"title": "Under the hood",
+			"native": {
+				"title": "AI native",
+				"body": "Built around AI from day one, not a chat box added on."
+			},
+			"memory": {
+				"title": "Human-like memory",
+				"body": "Remembers your level, your mistakes and your goal."
+			},
+			"react": {
+				"title": "Thinks as it acts",
+				"body": "ReAct: it reasons between steps and adjusts as you answer."
+			}
+		},
+		"modes": {
+			"title": "Four ways to practise",
+			"titleThree": "Three ways to practise",
+			"exam": {
+				"title": "Exam practice",
+				"body": "Writing marked to the exam's criteria."
+			},
+			"live": {
+				"title": "Call the host",
+				"body": "Speak live with a radio host."
+			},
+			"buddy": {
+				"title": "Buddy Dialogue",
+				"body": "Speak live with an AI buddy."
+			},
+			"stories": {
+				"title": "Easy stories",
+				"body": "Stories at your level; your voice steers."
+			},
+			"scenes": {
+				"title": "Scene dialogues",
+				"body": "Ordering food, asking the way, travelling."
+			}
+		},
+		"platforms": {
+			"title": "Use it where you are",
+			"web": "Web",
+			"webBody": "In any browser, on your computer or phone.",
+			"telegram": "Telegram mini app",
+			"wechat": "WeChat mini program",
+			"miniBody": "Open it inside the app you already use.",
+			"scan": "Scan to open"
+		},
+		"closing": {
+			"title": "Start today's Level Sprint"
+		},
+		"footer": {
+			"company": "Company",
+			"contact": "Contact",
+			"legal": "Legal",
+			"terms": "Terms of service",
+			"privacy": "Privacy policy",
+			"language": "Language",
+			"copyright": "© {year} {company}. All rights reserved."
+		},
+		"china": {
+			"meta": {
+				"title": "KaziSpace — English progress you can see",
+				"description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+			},
+			"nav": {
+				"levels": "Levels",
+				"modes": "Ways to practise",
+				"progress": "Progress",
+				"tech": "Technology"
+			},
+			"start": "Start practising",
+			"signupGift": "100 free credits when you sign up. Practise first, decide later.",
+			"hero": {
+				"eyebrow": "A1 to C2, one level at a time",
+				"title": "English progress you can see",
+				"body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
+				"imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
+			},
+			"exams": {
+				"title": "Studying for an exam? Start with writing, grammar and vocabulary"
+			},
+			"levels": {
+				"title": "English deserves a level-up path too",
+				"live": {
+					"title": "A level that follows your practice",
+					"body": "Your level takes shape as you practise. The more you practise, the surer it gets."
+				},
+				"graded": {
+					"title": "Practice at your level",
+					"body": "Too easy and you nod off; too hard and you run. AI picks questions around your level, with a harder one now and then to test yourself."
+				},
+				"up": {
+					"title": "See yourself level up",
+					"body": "See what went wrong and how to fix it as soon as you answer. Your scores update too, so you know what is rising and what is holding you back."
+				}
+			},
+			"modes": {
+				"title": "Six ways to practise, none of them sleepy",
+				"sprint": {
+					"title": "Level Sprint",
+					"body": "One set in the time it takes to get a coffee, one step closer to the next level."
+				},
+				"exam": {
+					"title": "Exam practice",
+					"body": "Writing marked to the exam's criteria, grammar and vocabulary at your level. Get the exam-day nerves out of the way here first."
+				},
+				"buddy": {
+					"title": "Buddy Dialogue",
+					"body": "Chat in Chinese or English. Got it wrong? It won't laugh, it just helps you sound more natural."
+				},
+				"scenes": {
+					"title": "Scene dialogues",
+					"body": "Order a coffee, check in to a hotel, sit an interview. Slip up here, stay calm out there."
+				},
+				"listening": {
+					"title": "Easy Listening",
+					"body": "Everyday conversations and handy facts. Learn something new and train your ear on the way."
+				},
+				"search": {
+					"title": "English search",
+					"body": "Ask anything as usual and get the answer in English at your level. Stuck? Switch to Chinese in one tap."
+				}
+			},
+			"progress": {
+				"title": "Don't guess your progress. Open it and look",
+				"body": "Your last 15 days, a score for every skill and the weak points to fix first, all in your Ability passport.",
+				"note": "A small dip is fine. Every good curve needs a little drama.",
+				"sample": "Example"
+			},
+			"tech": {
+				"title": "How it knows your level",
+				"native": {
+					"title": "AI native",
+					"body": "AI sets the questions, talks with you and marks your work, even at 2 a.m."
+				},
+				"memory": {
+					"title": "Human-like memory",
+					"body": "It remembers the mistakes you forgot."
+				},
+				"react": {
+					"title": "Thinks as it acts",
+					"body": "It works out what you need first, then picks what to practise next."
+				}
+			},
+			"founder": {
+				"title": "We know English, and why learners in China get stuck",
+				"body": "Our founder graduated from Tsinghua University and went on to study in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
+			},
+			"platforms": {
+				"title": "Practise wherever suits you",
+				"webBody": "Open a browser and start, on a computer or a phone.",
+				"miniBody": "Open it in WeChat and start. No extra app to install."
+			},
+			"closing": {
+				"title": "Practise one set first, then scroll your phone in peace"
+			}
+		}
+	},
+	"radio": {
+		"studio": {
+			"title": "Your private English radio",
+			"subtitle": "Listen, choose, and steer the story with your voice",
+			"open": "Open radio",
+			"continueTitle": "Pick up where you left off",
+			"continue": "Continue",
+			"progress": "Choice {n}",
+			"lastListened": "Last listened {date}"
+		},
+		"home": {
+			"greeting": "Welcome back to your private station",
+			"continueSection": "Continue listening",
+			"stories": "Stories",
+			"programs": "Programs",
+			"history": "Listened",
+			"overwritten": "Replaced by a new story",
+			"newStory": "New story",
+			"newStoryCost": "New story · {n, plural, one {# credit} other {# credits}}",
+			"minutes": "{n} min",
+			"more": "More options",
+			"replay": "Replay",
+			"delete": "Delete",
+			"deleteConfirm": "Delete \"{title}\"? Its progress and replay will be gone.",
+			"storiesEmpty": "No stories yet. New ones are on the way.",
+			"programsEmpty": "No programs yet.",
+			"storyUnavailable": "This story is unavailable for now",
+			"refreshed": "Your radio memory was cleared — home refreshed",
+			"filter": {
+				"genre": "Genre",
+				"suspense": "Suspense",
+				"atLeast": "At least {n}",
+				"age": "Age",
+				"level": "Level",
+				"any": "Any",
+				"clear": "Clear filters",
+				"empty": "No stories match these filters",
+				"reset": "The filters changed, so yours were cleared"
+			},
+			"sort": {
+				"title": "Sort",
+				"default": "Recommended",
+				"suspense": "Most suspense first",
+				"popularity": "Most popular",
+				"novelty": "New",
+				"completionRate": "Most finished",
+				"updated": "Recently updated"
+			}
+		},
+		"level": {
+			"question": "Roughly what's your English level?",
+			"A2": "Beginner: simple everyday sentences",
+			"B1": "I can handle everyday conversations",
+			"B2": "I follow most English shows",
+			"C1": "I use English fluently at work"
+		},
+		"settings": {
+			"title": "Radio settings",
+			"band": "Difficulty",
+			"enRatio": "English share",
+			"voice": {
+				"title": "Host voice",
+				"usF": "US female",
+				"usM": "US male",
+				"gbF": "UK female",
+				"gbM": "UK male",
+				"preview": "Play sample"
+			},
+			"speed": "Speed",
+			"speedHint": "Starts at 1×. Your position is saved to your account.",
+			"bgm": "Background music",
+			"bgmLevel": "Music volume",
+			"listenWindow": "Listen for my answer at choices",
+			"clearMemory": "Clear radio memory",
+			"clearMemoryConfirm": "This deletes your stories in progress, your listening history and your radio settings. Today's used limits won't reset.",
+			"clearMemoryAction": "Clear",
+			"cleared": "Radio memory cleared",
+			"clearFailed": "Couldn't clear your radio data. Try again.",
+			"saveFailed": "Couldn't save that change. Try again."
+		},
+		"cancel": "Cancel",
+		"player": {
+			"title": "Player",
+			"more": "More options",
+			"repeat": "Replay sentence",
+			"speed": "Speed {rate}",
+			"speedLocked": "Pause to change the speed",
+			"speedLevel": "Your level {rate}",
+			"play": "Play",
+			"pause": "Pause",
+			"continue": "Continue",
+			"save": "Save",
+			"saved": "Saved",
+			"captions": "Captions",
+			"choice": "Choice {key}: {label}",
+			"explain": "Explain this sentence",
+			"explainCost": "Explain this sentence · {n, plural, one {# credit} other {# credits}}",
+			"aigcLabel": "This audio is AI-generated.",
+			"aigcCover": "This image is AI-generated."
+		},
+		"mic": {
+			"speak": "Speak",
+			"listening": "{count, plural, =2 {Listening… say A or B} other {Listening… say A, B or C}}",
+			"recording": "Recording",
+			"done": "Done",
+			"cancel": "Cancel",
+			"denied": "OK — just tap a choice on the screen.",
+			"regionDisabled": "Voice isn't available here — tap a choice",
+			"noDevice": "No microphone found — tap a choice",
+			"blockedHelp": {
+				"title": "Microphone is blocked",
+				"body": "To answer by voice, allow the microphone in your settings. You can always tap a choice instead.",
+				"ios": "In Safari, tap \"aA\" in the address bar, then Website Settings → Microphone → Allow. Or open Settings → Safari → Microphone.",
+				"android": "Tap the icon to the left of the address bar, then Permissions → Microphone → Allow.",
+				"desktop": "Click the icon to the left of the address bar, open Site settings and allow the microphone.",
+				"telegram": "Open your phone's Settings → Telegram → Microphone and turn it on."
+			}
+		},
+		"consent": {
+			"title": "Choose with your voice",
+			"body": "You can just say your choice, like \"B\" or \"the second one\". We only listen at choices and never keep the recording.",
+			"allow": "Turn on microphone",
+			"deny": "I'll tap instead"
+		},
+		"notice": {
+			"paused": "Paused · progress saved",
+			"youSaid": "You said",
+			"handoffAction": "Continue in chat",
+			"stay": "Stay here",
+			"gotIt": "Got it",
+			"subscribe": "See plans",
+			"keepListening": "Keep listening",
+			"close": "Close",
+			"synced": "Synced to your latest progress",
+			"moreEnglish": "More English from the next part",
+			"moreNative": "Less English from the next part"
+		},
+		"handoff": {
+			"draftReplaced": "Your draft was replaced with what you said on the radio"
+		},
+		"offer": {
+			"upgrade": "Level up",
+			"downgrade": "Make it easier",
+			"decline": "No thanks"
+		},
+		"saveLimit": {
+			"title": "You can keep up to 3 stories in progress",
+			"choose": "Choose one to replace",
+			"confirm": "Progress in \"{title}\" will be replaced.",
+			"overwrite": "Replace and start"
+		},
+		"summary": {
+			"ending": "You reached an ending: {name}",
+			"phrases": "Phrases you heard",
+			"asked": "You asked",
+			"next": "Next story",
+			"replay": "Replay this story",
+			"home": "Radio home"
+		},
+		"replay": {
+			"title": "Replay",
+			"play": "Play sentence",
+			"youChose": "You chose {key}: {label}",
+			"viaVoice": "By voice",
+			"viaTap": "By tap",
+			"undone": "Undone"
+		},
+		"tts": {
+			"failed": "Text only for this part — you can still tap a choice"
+		},
+		"region": {
+			"ttsDisabled": "New stories aren't available in your region yet; saved stories and programs still play"
+		},
+		"offline": "You're offline — press play once you're back",
+		"contentMissing": "This part can't be found right now. Back to the radio home — your progress is kept.",
+		"rating": {
+			"question": "How was it?",
+			"up": "I liked it",
+			"down": "Not for me",
+			"reasonsTitle": "What didn't work? (optional)",
+			"reason": {
+				"tooHard": "Too hard",
+				"tooEasy": "Too easy",
+				"boring": "Boring",
+				"voice": "The host's voice",
+				"enRatio": "The English–Chinese mix"
+			},
+			"thanks": "Thanks, this helps us choose what to play",
+			"failed": "Couldn't save your rating. Try again."
+		},
+		"genre": {
+			"mystery": "Mystery",
+			"adventure": "Adventure",
+			"comedy": "Comedy",
+			"dailyLife": "Everyday life",
+			"scifi": "Sci-fi",
+			"history": "History"
+		},
+		"age": {
+			"kids": "Kids",
+			"teens": "Teens",
+			"adults": "Adults"
+		},
+		"live": {
+			"section": "Live with a host",
+			"subtitle": "Tell the host about your day in Chinese or English, and leave with one English sentence of your own.",
+			"left": "{n, plural, one {# session left today} other {# sessions left today}}",
+			"noneLeft": "You've used today's sessions. Come back tomorrow.",
+			"question": "Tonight's question",
+			"start": "Go live",
+			"choose": "Choose a topic",
+			"empty": "No topics tonight.",
+			"unavailable": "Live isn't available right now. Please try again later.",
+			"sessionEnded": "This session has ended.",
+			"disclaimer": {
+				"title": "Before you start",
+				"what": "Welcome to Live. This is an English speaking show: tell us about your day in Chinese or English, and the AI host will help you turn it into a natural English sentence.",
+				"not": "The host is an AI, not a doctor or any other professional. This is not a medical service, and nothing said here replaces seeing a doctor or getting professional help. You can end at any time.",
+				"help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
+				"agree": "I understand, start",
+				"later": "Not now"
+			},
+			"aiLabel": "AI host",
+			"end": "End",
+			"mic": {
+				"talk": "Tap to talk",
+				"done": "Done",
+				"remaining": "{s}s left"
+			},
+			"replay": "Replay",
+			"slower": "Slower",
+			"yourSentence": "Your sentence",
+			"resumeEnglish": "Hear your English sentence",
+			"card": {
+				"title": "Tonight's sentence",
+				"note": "This card isn't saved."
+			},
+			"done": "Done",
+			"consent": {
+				"title": "Turn on the microphone",
+				"body": "Live is a voice show: tap the microphone and talk to the host. Your recording is only turned into text so the host can answer you. The audio isn't saved, and the text is deleted within a day.",
+				"allow": "Turn on microphone",
+				"later": "Not now"
+			}
+		},
+		"mysteryTrial": {
+			"section": "Mystery cases · preview",
+			"title": "Four short cases you solve by listening",
+			"body": "Home, dorm, workshop, office. Pick the level closest to yours. Opens in a new window; the pages are large, so Wi-Fi is best."
+		},
+		"cases": {
+			"section": "Mystery cases",
+			"caseNumber": "Case {episode}",
+			"status": {
+				"new": "Not heard",
+				"inProgress": "In progress",
+				"solved": "Solved",
+				"unsolved": "Not solved"
+			},
+			"level": "Level",
+			"unavailable": "This case isn't available right now.",
+			"resume": {
+				"question": "You were partway through this case.",
+				"continue": "Keep listening",
+				"restart": "From the start"
+			},
+			"accuse": "Who did it?",
+			"ending": {
+				"solved": "Case solved",
+				"half": "Right person, but you missed how it was done",
+				"wrong": "Wrong person"
+			},
+			"again": "Listen again"
+		},
+		"serial": {
+			"section": "Serial stories",
+			"empty": "No serial stories yet.",
+			"episodes": "{n, plural, one {# episode} other {# episodes}}",
+			"episodeNumber": "Season {season} · Episode {episode}",
+			"continueEpisode": "Continue · S{season} E{episode}",
+			"start": "Start from episode 1",
+			"allEpisodes": "All episodes",
+			"nextEpisode": "Next episode",
+			"current": "You are here",
+			"missing": "This story can't be found right now.",
+			"commentaryLabel": "Host",
+			"recapLabel": "Previously",
+			"skipCommentary": "Skip commentary",
+			"mode": {
+				"label": "Commentary",
+				"immersive": "Immersive",
+				"balanced": "Balanced",
+				"intensive": "Intensive",
+				"immersiveHint": "The story with almost no interruptions.",
+				"balancedHint": "The story with short explanations at key points.",
+				"intensiveHint": "The story with every explanation: words, grammar, background."
+			},
+			"season": "Season {season}"
+		},
+		"planRequired": {
+			"body": "Personal radio is part of a paid plan. Upgrade to listen to interactive English stories and programs.",
+			"action": "Upgrade plan"
+		}
+	},
+	"buddy": {
+		"section": "Buddy Dialogue",
+		"subtitle": "Tell your AI buddy about your day in Chinese or English, and leave with one English sentence of your own.",
+		"left": "{n, plural, one {# session left today} other {# sessions left today}}",
+		"noneLeft": "You've used today's sessions. Come back tomorrow.",
+		"question": "Tonight's question",
+		"start": "Start talking",
+		"choose": "Choose a topic",
+		"empty": "No topics tonight.",
+		"unavailable": "Buddy Dialogue isn't available right now. Please try again later.",
+		"sessionEnded": "This session has ended.",
+		"disclaimer": {
+			"title": "Before you start",
+			"what": "Welcome to Buddy Dialogue. This is English speaking practice: tell your AI buddy about your day in Chinese or English, and it will help you turn it into a natural English sentence.",
+			"not": "Your buddy is an AI, not a doctor or any other professional. This is not a medical service, and nothing said here replaces seeing a doctor or getting professional help. You can end at any time.",
+			"help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
+			"agree": "I understand, start",
+			"later": "Not now"
+		},
+		"aiLabel": "AI buddy",
+		"end": "End",
+		"mic": {
+			"talk": "Tap to talk",
+			"done": "Done",
+			"remaining": "{s}s left"
+		},
+		"replay": "Replay",
+		"slower": "Slower",
+		"yourSentence": "Your sentence",
+		"resumeEnglish": "Hear your English sentence",
+		"card": {
+			"title": "Tonight's sentence",
+			"note": "This card isn't saved."
+		},
+		"done": "Done",
+		"consent": {
+			"title": "Turn on the microphone",
+			"body": "Buddy Dialogue works by voice: tap the microphone and talk to your AI buddy. Your recording is only turned into text so your buddy can answer you. The audio isn't saved, and the text is deleted within a day.",
+			"allow": "Turn on microphone",
+			"later": "Not now"
+		}
+	},
+	"exam": {
+		"modes": "Exam mode",
+		"mode": {
+			"chat": "Ask Anything",
+			"form": "Level Sprint",
+			"passport": "Ability passport"
+		},
+		"form": {
+			"examsHeading": "Exams",
+			"historyHeading": "Past sets",
+			"inProgress": "In progress",
+			"continue": "Continue",
+			"drop": "Drop this set",
+			"backToList": "Back to the list",
+			"locked": "Finish or drop the set in progress to start another.",
+			"noList": "Tell the tutor which exam you are preparing for in Chat.",
+			"loadFailed": "Could not load the practice list.",
+			"startFailed": "Could not start the set. Try again.",
+			"turnFailed": "The tutor did not answer. Try again.",
+			"dropFailed": "Could not drop the set. Try again.",
+			"cambridge": "Cambridge English",
+			"cambridgeNote": "Not official · not authorised by Cambridge",
+			"exams": {
+				"ielts": "IELTS",
+				"cet4": "CET-4",
+				"cet6": "CET-6",
+				"cky": "Postgraduate English (CKY)",
+				"gaokao": "Gaokao English",
+				"pet": "B1 Preliminary (PET)",
+				"fce": "B2 First (FCE)",
+				"cae": "C1 Advanced (CAE)"
+			},
+			"types": {
+				"grammar": "Grammar",
+				"vocabulary": "Vocabulary",
+				"reading": "Reading",
+				"writing": "Writing",
+				"speaking": "Speaking"
+			}
+		},
+		"startLevel": {
+			"title": "How is your English now?",
+			"hint": "This picks your first questions. After that, your level follows your practice.",
+			"beginner": "Just starting",
+			"beginnerHint": "I know some words and simple sentences",
+			"basic": "I can get by",
+			"basicHint": "I can say simple everyday things, but I get stuck in a longer chat",
+			"fluent": "Fairly fluent",
+			"fluentHint": "I can read articles and hold a conversation",
+			"skip": "Skip",
+			"failed": "That didn't save. Please try again."
+		},
+		"passport": {
+			"empty": "No passport level yet. Practise once and it starts here.",
+			"practise": "Practise in Chat",
+			"sprint": "Go to Level Sprint"
+		}
+	},
+	"messages": {
+		"tabs": "Message types",
+		"tab": {
+			"system": "System",
+			"feedback": "Feedback",
+			"community": "Community"
+		},
+		"tabUnread": "{tab}, unread",
+		"markAllRead": "Mark all as read",
+		"system": {
+			"empty": "No system messages yet.",
+			"kind": {
+				"learning": "Learning",
+				"reward": "Benefits",
+				"activity": "Activities",
+				"announcement": "Announcements",
+				"security": "Account security",
+				"account": "Subscription"
+			},
+			"more": "More actions",
+			"delete": "Delete",
+			"clear": "Clear all",
+			"clearTitle": "Clear all system messages?",
+			"clearBody": "Account security messages are kept. This cannot be undone.",
+			"clearYes": "Clear",
+			"clearNo": "Cancel"
+		},
+		"feedback": {
+			"faq": "Frequently asked questions",
+			"faqEmpty": "No questions here yet.",
+			"mine": "My feedback",
+			"mineEmpty": "You have not sent any feedback yet.",
+			"new": "Send feedback",
+			"stillNeedHelp": "Still need help?",
+			"category": {
+				"bug": "Bug",
+				"suggestion": "Feature suggestion",
+				"question": "Question about using the app",
+				"experience": "Opinion on the experience",
+				"courseAi": "Courses and AI features",
+				"other": "Other"
+			},
+			"status": {
+				"open": "Waiting",
+				"inProgress": "In progress",
+				"replied": "Replied",
+				"closed": "Closed"
+			},
+			"form": {
+				"title": "Send feedback",
+				"category": "What is it about?",
+				"related": "These answers may help",
+				"text": "Describe it",
+				"textPlaceholder": "What happened, and what did you expect?",
+				"counter": "{count}/{max}",
+				"screenshots": "Screenshots (optional)",
+				"addScreenshot": "Add a screenshot",
+				"removeScreenshot": "Remove screenshot",
+				"screenshotHint": "Up to {max} images, JPEG or PNG, {size} MB each",
+				"send": "Send",
+				"discardTitle": "Discard this feedback?",
+				"discardBody": "What you wrote will not be saved.",
+				"discardYes": "Discard",
+				"discardNo": "Keep writing"
+			},
+			"thread": {
+				"me": "You",
+				"staff": "KaziSpace",
+				"replyPlaceholder": "Add a message",
+				"close": "Close feedback",
+				"closeTitle": "Close this feedback?",
+				"closeBody": "You will not be able to add to it. You can always send new feedback.",
+				"closeYes": "Close",
+				"closeNo": "Cancel",
+				"closed": "This feedback is closed. If you still need help, send new feedback.",
+				"autoClose": "If you do not reply within {days} days, this feedback is closed.",
+				"openImage": "Open screenshot",
+				"imageGone": "Image no longer available"
+			},
+			"error": {
+				"tooManyOpen": "You have {max} feedback items still open. Please wait for a reply, or close one.",
+				"dailyLimit": "You have sent a lot of feedback. Please try again later.",
+				"attachment": "A screenshot could not be used. Use JPEG or PNG images of up to {size} MB.",
+				"closed": "This feedback was closed. Send new feedback to continue."
+			}
+		},
+		"community": {
+			"reminders": "Replies and notices",
+			"remindersEmpty": "No replies or notices yet.",
+			"boards": "Public boards",
+			"boardsEmpty": "No public boards yet.",
+			"groups": "Groups",
+			"groupsEmpty": "You have not joined a group yet.",
+			"popularNew": "New popular posts in your groups",
+			"name": {
+				"title": "Community name",
+				"hint": "2 to 24 characters. Others see this name on your posts and comments.",
+				"save": "Save",
+				"invalid": "Use 2 to 24 characters.",
+				"taken": "This name is taken."
+			},
+			"deletedAccount": "Deleted account",
+			"group": {
+				"find": "Find a group",
+				"search": "Search groups",
+				"kind": {
+					"university": "University",
+					"city": "City or region"
+				},
+				"noneFound": "No groups found.",
+				"members": "{count} members",
+				"rules": "Group rules",
+				"join": "Join",
+				"ask": "Ask to join",
+				"waiting": "Waiting for approval",
+				"leave": "Leave group",
+				"leaveTitle": "Leave this group?",
+				"leaveBody": "Your posts and comments stay in the group.",
+				"leaveYes": "Leave",
+				"leaveNo": "Cancel",
+				"limit": "You are already in {group}. Leave it to join another group of this type.",
+				"limitUnnamed": "You are already in a group of this type. Leave it to join another.",
+				"removed": "You were removed from this group.",
+				"joinToTakePart": "Join this group to post, comment or like.",
+				"openOther": "Open that group"
+			},
+			"request": {
+				"new": "Ask for a new group",
+				"title": "Ask for a new group",
+				"send": "Send request",
+				"waiting": "Waiting for review",
+				"rejected": "Not approved",
+				"oneAtATime": "You already have a request waiting for review.",
+				"exists": "A group with this name exists or has already been asked for.",
+				"adultOnly": "Only adults can ask for a new group.",
+				"kind": "Type of group",
+				"name": "Group name",
+				"nameEn": "Name in English (optional)",
+				"region": "Region or city (optional)",
+				"intro": "About the group (optional)"
+			},
+			"post": {
+				"write": "Write a post",
+				"search": "Search this group",
+				"filter": {
+					"all": "All",
+					"popular": "Popular"
+				},
+				"kind": {
+					"question": "Question",
+					"share": "Share",
+					"checkin": "Check-in",
+					"buddy": "Study partner"
+				},
+				"popular": "Popular",
+				"none": "No posts yet.",
+				"gone": "This post is no longer available.",
+				"form": {
+					"title": "New post",
+					"send": "Post",
+					"purpose": "This group is for learning English.",
+					"kind": "Type of post",
+					"text": "Your post",
+					"pictures": "Add pictures",
+					"removePicture": "Remove picture",
+					"record": "Record",
+					"stopRecording": "Stop",
+					"removeRecording": "Remove recording",
+					"recordHint": "One recording, up to {seconds} seconds",
+					"discardTitle": "Discard this post?"
+				},
+				"like": "Like",
+				"comments": "Comments",
+				"save": "Save",
+				"openImage": "Open picture"
+			},
+			"comment": {
+				"placeholder": "Add a comment",
+				"replyTo": "Reply to {name}",
+				"reply": "Reply",
+				"cancelReply": "Cancel reply",
+				"none": "No comments yet."
+			},
+			"saved": "Saved posts",
+			"savedNone": "No saved posts yet.",
+			"deleteTitle": "Delete this?",
+			"deleteBody": "This cannot be undone.",
+			"deleteYes": "Delete",
+			"deleteNo": "Cancel",
+			"report": {
+				"title": "Report",
+				"reason": {
+					"offTopic": "Not about learning English",
+					"politics": "Politics or social disputes",
+					"ads": "Advertising",
+					"dating": "Dating or flirting",
+					"harassment": "Harassment",
+					"other": "Other"
+				},
+				"note": "Add a note (optional)",
+				"send": "Send report",
+				"done": "Thanks. We will take a look."
+			},
+			"review": {
+				"pending": "Waiting for review. Only you can see this.",
+				"rejected": "Not approved. Only you can see this.",
+				"hidden": "Hidden by KaziSpace. Only you can see this."
+			},
+			"error": {
+				"ageRequired": "Add your birth year and month to post or comment.",
+				"muted": "You cannot post or comment until {time}.",
+				"rate": "You have written a lot. Please try again later.",
+				"audio": "The recording could not be used. Record up to 60 seconds."
+			}
+		},
+		"unread": "Unread"
+	},
+	"scenes": {
+		"title": "Scenes",
+		"subtitle": "Get something done in English: pick a scene and talk it through.",
+		"left": "{n, plural, one {# scene left today} other {# scenes left today}}",
+		"noneLeft": "You've used today's scenes. Come back tomorrow.",
+		"empty": "No scenes yet.",
+		"unavailable": "Scenes aren't available right now. Please try again later.",
+		"openMe": "Go to Me",
+		"sessionEnded": "This scene has ended.",
+		"turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
+		"goalsMet": "{met} of {total} goals done",
+		"cardLevel": {
+			"a2": "A2",
+			"b1": "B1",
+			"b2": "B2"
+		},
+		"goal": {
+			"met": "Done",
+			"partial": "Partly done",
+			"notMet": "Not done",
+			"unknown": "Couldn't tell"
+		},
+		"card": {
+			"you": "You are",
+			"them": "You talk to",
+			"goals": "Get these done",
+			"expressions": "Useful expressions",
+			"canDo": "After this you can",
+			"time": "15 minutes at most"
+		},
+		"start": "Start",
+		"disclaimer": {
+			"title": "Before you start",
+			"what": "This is spoken English practice. You talk to an AI playing a part in an everyday scene, and afterwards you see what you got done.",
+			"not": "The other side is an AI, not a real person and not a professional. What it says in the scene is made up for practice: prices, times and offers are not real. The review is there to help you practise; it is not an exam result. You can end at any time.",
+			"help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
+			"agree": "I understand, start",
+			"later": "Not now"
+		},
+		"aiLabel": "AI role",
+		"end": "End",
+		"turn": "Turn {n} of {total}",
+		"youSpoke": "You spoke",
+		"suggest": "You could say",
+		"goals": {
+			"open": "Goals"
+		},
+		"mic": {
+			"talk": "Tap to talk",
+			"done": "Done",
+			"remaining": "{s}s left"
+		},
+		"consent": {
+			"title": "Turn on the microphone",
+			"body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted within 30 days.",
+			"allow": "Turn on microphone",
+			"later": "Not now"
+		},
+		"taskDone": {
+			"title": "You got everything done",
+			"body": "End here and see your review, or keep talking to practise more.",
+			"end": "End now",
+			"continue": "Keep going"
+		},
+		"closing": {
+			"wait": "Wrapping up…"
+		},
+		"done": "Done",
+		"review": {
+			"title": "Your review",
+			"open": "See your review",
+			"wait": "Putting your review together…",
+			"failed": "We couldn't put this review together. Here is what you said.",
+			"yourLines": "What you said",
+			"none": "This scene has no review.",
+			"lastTime": "Last time: {met} of {total} goals done",
+			"fixes": "Better ways to say it",
+			"expressions": "Expressions you used",
+			"neverSaid": "Not mentioned",
+			"unknown": "We couldn't tell from what was said",
+			"again": "Practise this scene again",
+			"other": "Choose another scene"
+		},
+		"result": {
+			"passed": "Done",
+			"notDone": "Not finished",
+			"cannotJudge": "Couldn't be judged"
+		},
+		"grade": {
+			"excellent": "Excellent",
+			"good": "Good",
+			"needsWork": "Needs work"
+		},
+		"custom": {
+			"open": "Make your own scene",
+			"pitch": "Say where you are and what you need to do, and AI writes a conversation for you to practise.",
+			"example": "For example: buying cold medicine at a pharmacy · telling your landlord the hot water is off",
+			"mine": "My scenes",
+			"where": "Where are you?",
+			"what": "What do you want to do there?",
+			"own": "Or write your own",
+			"level": "Level",
+			"draft": "Write the tasks",
+			"drafting": "Writing…",
+			"pick": "Tick the tasks you want to practise",
+			"make": "Make this scene",
+			"again": "Write them again",
+			"aiNote": "This scene is written by AI from what you chose.",
+			"limit": "You've made today's scenes. Come back tomorrow.",
+			"failed": "We couldn't write this scene. Try again, or say it another way.",
+			"delete": "Delete this scene",
+			"deleteTitle": "Delete this scene?",
+			"deleteBody": "It leaves your scenes. Your past practice stays in the practice records.",
+			"deleteYes": "Delete"
+		},
+		"records": {
+			"open": "Practice records",
+			"empty": "No practice yet.",
+			"more": "Show older practice",
+			"removed": "A scene that is no longer offered",
+			"expired": "Review no longer kept",
+			"clear": "Clear practice records",
+			"clearTitle": "Clear all practice records?",
+			"clearBody": "This deletes every scene, review and record you have. It can't be undone.",
+			"clearYes": "Clear",
+			"clearNo": "Cancel"
+		}
+	},
+	"common": {
+		"seeAll": "See all",
+		"cancel": "Cancel",
+		"close": "Close",
+		"tryAgain": "Try again",
+		"done": "Done"
+	},
+	"plans": {
+		"title": "Plans",
+		"account": "Your account",
+		"balanceLabel": "Credits",
+		"validUntil": "Valid until {date}",
+		"periodEnded": "Your plan period has ended. Buy the next period below.",
+		"noPlan": "No paid plan",
+		"empty": "No plans are on sale right now.",
+		"loadFailed": "Could not load the plans.",
+		"unavailable": "This plan is not available any more.",
+		"nextPeriodPaid": "Your next period is already paid for.",
+		"buy": "Buy",
+		"subscribe": "Subscribe",
+		"perMonth": "{credits} credits per month",
+		"once": "{credits} credits, once",
+		"neverExpires": "Credits never expire",
+		"finePrint": "A subscription does not renew by itself. When it ends, buy the next period here.",
+		"family": {
+			"starter": "Starter",
+			"pro": "Pro",
+			"max": "Max"
+		},
+		"pack": {
+			"name": "Credit pack"
+		}
+	},
+	"checkout": {
+		"payTitle": "Pay for your order",
+		"payNow": "Pay now",
+		"redirecting": "Taking you to the payment page…",
+		"returnNoOrder": "We could not tell which order you were paying for. Check your payments to see its status.",
+		"qrAlt": "Payment QR code. Scan it with WeChat on your phone.",
+		"scanInstruction": "Open WeChat on your phone and scan this code to pay.",
+		"expiresIn": "Time left: {time}",
+		"expiresInAnnounce": "About {minutes} minutes left to pay",
+		"expired": "This order has expired",
+		"cancel": "Cancel order",
+		"creating": "Creating your order…",
+		"payWith": "Pay with {method}",
+		"chooseMethod": "Choose how to pay",
+		"method": {
+			"native_qr": "WeChat Pay (scan a QR code)",
+			"jsapi": "WeChat Pay",
+			"redirect": "Online payment",
+			"alipay": "Alipay",
+			"stripe": "Card (Apple Pay or Google Pay where available)"
+		},
+		"useMiniProgram": "To pay on a phone, open KaziSpace in the WeChat Mini Program.",
+		"useDesktop": "To pay, open KaziSpace in a desktop browser.",
+		"methodUnavailable": "No payment method is available here right now.",
+		"channelDown": "Payment is unavailable right now. Nothing was charged. Please try again.",
+		"networkError": "Network problem. Please check your connection and try again.",
+		"genericError": "Something went wrong. Please try again.",
+		"loadFailed": "Could not load this order.",
+		"notFound": "This order was not found",
+		"startedElsewhere": "This order was started somewhere else. Pay it there, or cancel it here.",
+		"checking": "Checking your payment…",
+		"waiting": "Waiting for your payment…",
+		"offlineWaiting": "You are offline. We will check again when you are back.",
+		"receivedTitle": "Payment received",
+		"received": "We have your payment and are adding your credits.",
+		"receivedSlow": "This is taking longer than usual. Your payment is safe; you can check its status in Payments.",
+		"doneTitle": "Payment complete",
+		"nextPeriodTitle": "Next period paid",
+		"paidLate": "Your payment arrived after the order expired. It has been applied.",
+		"creditsAdded": "{credits} credits added",
+		"newBalance": "New balance: {balance}",
+		"nextPeriodStarts": "Your next period starts on {date}",
+		"validUntil": "Valid until {date}",
+		"viewPayments": "View payments",
+		"buyAgain": "Buy again",
+		"cancelledTitle": "Order cancelled",
+		"failed": "The payment did not go through",
+		"needsHelpTitle": "We are checking your order",
+		"needsHelp": "We received your payment. Your credits are being checked by hand.",
+		"orderNumber": "Order number",
+		"contactSupport": "If you need help, contact support and quote the order number.",
+		"refunded": "This order was refunded"
+	},
+	"payments": {
+		"title": "Payments",
+		"plansLink": "Plans",
+		"empty": "You have no orders yet.",
+		"pastOrder": "Plan no longer sold",
+		"loadFailed": "Could not load your payments.",
+		"orderNumber": "Order number",
+		"amount": "Amount",
+		"created": "Created",
+		"paid": "Paid",
+		"loadMore": "Show more",
+		"state": {
+			"awaiting_payment": "Awaiting payment",
+			"received": "Payment received",
+			"done": "Complete",
+			"expired": "Expired",
+			"cancelled": "Cancelled",
+			"needs_help": "Being checked",
+			"failed": "Failed",
+			"refunded": "Refunded"
+		}
+	},
+	"voice": {
+		"settings": "Microphone settings",
+		"language": "Recognition language",
+		"languageAuto": "Auto-detect",
+		"holdToRecord": "Hold to record",
+		"holdToRecordOn": "Press and hold, release to send",
+		"holdToRecordOff": "Tap to start, tap again to send",
+		"tapToRecord": "Tap to record",
+		"tapToSend": "Tap to send",
+		"holdToTalk": "Hold to talk",
+		"releaseToSend": "Release to send",
+		"releaseToCancel": "Release to cancel",
+		"releaseToStop": "Release to stop",
+		"slideToCancel": "Slide up to cancel",
+		"holdHint": "Hold to talk, release to send",
+		"cancel": "Cancel",
+		"send": "Send"
+	},
+	"listening": {
+		"title": "Easy Listening",
+		"tab": {
+			"recommended": "For you",
+			"all": "All",
+			"radio": "Radio",
+			"history": "History"
+		},
+		"aiContent": "AI-generated, reviewed by people",
+		"all": {
+			"empty": "Nothing matches these filters."
+		},
+		"attemptPending": "Finishing your last attempt…",
+		"attribution": {
+			"adapted": "Adapted from"
+		},
+		"bandFallback": "No {band} level for this one",
+		"captions": {
+			"chinese": "Chinese",
+			"hide": "Hide captions",
+			"show": "Captions"
+		},
+		"charge": {
+			"used": "Used 1 credit. {n, plural, one {# credit} other {# credits}} left."
+		},
+		"dictation": {
+			"sentenceOf": "Sentence {n} of {total}",
+			"fillOne": "Fill in at least one blank to submit.",
+			"previous": "Previous sentence",
+			"playAgain": "Play again",
+			"next": "Next sentence",
+			"bank": "Word bank",
+			"typeInstead": "Type instead",
+			"useBank": "Pick from words",
+			"blank": "Blank {n}",
+			"expected": "Should be: {text}"
+		},
+		"done": "Done",
+		"listened": "Listened",
+		"feedback": {
+			"aiLabel": "AI-generated",
+			"buy": "Buy credits",
+			"gaveUp": "Your feedback is still being written. Open this practice again later to see it.",
+			"insufficient": "Not enough credits for personal feedback this time.",
+			"loading": "Writing your feedback…"
+		},
+		"filter": {
+			"all": "All"
+		},
+		"firstChargeNote": "Listening is free. When personal feedback is written for you, checking your answers uses 1 credit.",
+		"firstChargeOk": "Got it",
+		"history": {
+			"empty": "Practice you finish will appear here.",
+			"replayAll": "Play my practice in a row",
+			"replayProgress": "{current} of {total}",
+			"score": "{correct} of {total} right",
+			"withdrawn": "No longer available"
+		},
+		"itemGone": "This practice is no longer available.",
+		"kind": {
+			"dictation": "Dictation",
+			"explainer": "Everyday science",
+			"quote": "Quote of the day",
+			"scene": "Everyday conversation"
+		},
+		"listenFirst": "Tip: listen to the end before you answer",
+		"planRequired": {
+			"action": "See plans",
+			"body": "Easy Listening: listen, practise, and get instant feedback. Available with a plan."
+		},
+		"player": {
+			"aigcLabel": "This audio is AI-generated",
+			"back5": "Back 5 seconds",
+			"pause": "Pause",
+			"play": "Play",
+			"speed": "Speed {rate}"
+		},
+		"recommended": {
+			"done": "You've done everything here.",
+			"goAll": "See all practice"
+		},
+		"replayLine": "Replay this line",
+		"result": {
+			"correct": "Correct",
+			"wrong": "Wrong"
+		},
+		"retry": "Try again",
+		"source": "Source: {title} ({source})",
+		"stats": {
+			"dictation": "Dictation right: {percent}%",
+			"minutes": "{n, plural, one {# minute} other {# minutes}} listened",
+			"questions": "Questions right: {percent}%",
+			"streak": "{n, plural, one {# day} other {# days}} in a row",
+			"words": "{n, plural, one {# saved word} other {# saved words}}"
+		},
+		"submit": "Check answers",
+		"words": {
+			"add": "Add to word list",
+			"added": "In your word list",
+			"empty": "No saved words yet. Add words from a practice page.",
+			"full": "Your word list is full. Remove some words first.",
+			"remove": "Remove from word list",
+			"removeFailed": "Couldn't remove it. Try again.",
+			"removed": "Removed",
+			"title": "Word list"
+		},
+		"retryCharged": "Try again (1 credit)"
+	}
 }

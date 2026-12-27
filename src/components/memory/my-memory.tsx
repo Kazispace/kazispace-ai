@@ -120,7 +120,9 @@ export function MyMemory({ locale }: { locale: string }) {
     async (which: Tab, cursor: string | null) => {
       setTabs((cur) => ({
         ...cur,
-        [which]: cursor ? { ...cur[which], more: true } : { ...EMPTY, load: 'loading' },
+        // A re-read of a list already shown (after Restore) keeps its items until the answer arrives, so the paused
+        // row and the button just pressed stay put (my-memory.md 0.4). Only a first read shows loading.
+        [which]: cursor ? { ...cur[which], more: true } : cur[which].load === 'ready' ? cur[which] : { ...EMPTY, load: 'loading' },
       }));
       const res = await listMemory(which, cursor);
       if (offGuard(res)) return;

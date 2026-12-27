@@ -264,8 +264,15 @@ describe('the My memory screen', () => {
     await render(<MyMemory locale="en" />);
     await click(q('my-memory-paused-row')!);
     api.listMemory.mockClear();
+    let answer: (v: unknown) => void = () => {};
+    api.listMemory.mockImplementation(() => new Promise((r) => (answer = r)));
     await click(q('my-memory-restore')!);
     expect(api.listMemory.mock.calls).toEqual(expect.arrayContaining([['active', null], ['archived', null]]));
+    // while the lists are read again, the row stays expanded with its items (no flash, focus kept)
+    expect(q('my-memory-paused-row')!.getAttribute('aria-expanded')).toBe('true');
+    expect(q('my-memory-panel-archived')!.querySelector('[data-testid="my-memory-restore"]')).not.toBeNull();
+    expect(q('my-memory-loading')).toBeNull();
+    answer(ok({ items: [], next_cursor: null }));
   });
 
   it('Show more reads the next page with the cursor and adds it below', async () => {

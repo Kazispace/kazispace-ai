@@ -1,2247 +1,2247 @@
 {
-  "login": {
-    "title": "欢迎回来，接着升级",
-    "phoneLabel": "手机号",
-    "phoneCountryLabel": "国家/地区区号",
-    "phoneCountry": {
-      "us": "美国",
-      "kz": "哈萨克斯坦",
-      "uz": "乌兹别克斯坦",
-      "cn": "中国"
-    },
-    "phoneInvalid": "请输入所选国家对应的有效手机号",
-    "otpRegionHostFailed": "验证码区域主机绑定失败",
-    "sendCodeFailed": "发送验证码失败",
-    "networkError": "网络错误",
-    "invalidCode": "验证码不对或已过期，请重新输入",
-    "sendCode": "发送验证码",
-    "sending": "发送中…",
-    "otpLabel": "验证码",
-    "otpPlaceholder": "000000",
-    "verify": "验证",
-    "verifying": "验证中…",
-    "back": "← 返回",
-    "sessionExpiredTitle": "会话已过期",
-    "sessionExpiredContent": "你的登录已过期，请重新登录。",
-    "reLogin": "重新登录",
-    "cancel": "取消",
-    "regionNotice": "中国大陆手机号（+86）的数据保存在中国；其他号码保存在国际集群。注册后不可更改。",
-    "signUpTitle": "注册一下，开始升级",
-    "haveAccount": "已有账号？",
-    "switchToLogIn": "登录",
-    "noAccount": "第一次来？",
-    "switchToSignUp": "先注册",
-    "entering": "正在进入…",
-    "tagline": "看得见的英语进步",
-    "wechat": {
-      "loginWithWechat": "微信登录",
-      "scanToLogin": "微信扫码登录",
-      "usePhone": "手机号登录",
-      "scanHint": "请打开微信扫描二维码",
-      "notConfigured": "微信登录尚未配置",
-      "startFailed": "启动微信登录失败，请重试",
-      "exchangeFailed": "微信未返回有效身份，请重试",
-      "callbackInvalid": "该微信登录链接已失效或过期，请重新开始",
-      "bindIntro": "这个微信账号还没有绑定 KaziSpace，请验证手机号完成绑定",
-      "phoneMustBeCn": "微信登录仅支持中国大陆手机号（+86）",
-      "bindExpired": "本次微信登录已过期，请重新扫码",
-      "identityAlreadyExists": "该微信已绑定其他账号，请改用微信登录"
-    }
-  },
-  "mine": {
-    "title": "个人中心",
-    "editProfileTitle": "编辑资料",
-    "upgradePlanToast": "正在打开订阅与套餐…",
-    "tgLinkingToast": "正在连接 Telegram…",
-    "logoutConfirmTitle": "退出登录",
-    "logoutConfirmContent": "确定要退出 KaziSpace 吗？",
-    "logoutToast": "已成功退出",
-    "langChangedToast": "语言已切换为：{lang}",
-    "langChangeFailedToast": "界面语言已切换，但同步到服务器失败，请稍后重试",
-    "confirmOk": "确定",
-    "confirmCancel": "取消",
-    "freeTrialBadge": "免费试用",
-    "proBadge": "Pro 会员",
-    "sprintBadge": "冲刺进行中",
-    "buyCreditsLabel": "购买积分",
-    "streakLabel": "连续天数",
-    "streakUnit": "天",
-    "upgradeButton": "升级套餐 / 购买积分",
-    "profilePreferencesGroupTitle": "个人资料",
-    "bindTelegramLabel": "绑定 Telegram",
-    "tgUnlinked": "未绑定",
-    "tgLinked": "已绑定",
-    "billingServicesGroupTitle": "支付",
-    "subscriptionPlansLabel": "订阅",
-    "creditsLedgerLabel": "余额与明细",
-    "systemSettingsGroupTitle": "设置",
-    "interfaceLanguageLabel": "界面语言",
-    "hapticFeedbackLabel": "触觉反馈",
-    "logoutLabel": "退出登录",
-    "userNo": "ID {userNo}",
-    "billingLoading": "正在打开订阅…",
-    "ledgerLoading": "正在加载积分记录…",
-    "linkedAccountsGroupTitle": "关联账号",
-    "clearRadioData": "清除个人电台数据",
-    "notifications": "通知设置",
-    "notificationSettings": {
-      "learning": "学习通知",
-      "learningHint": "报告生成与练习提醒。",
-      "reward": "奖励通知",
-      "rewardHint": "积分与免费次数到账。",
-      "activity": "活动通知",
-      "activityHint": "KaziSpace 举办的活动。",
-      "security": "安全通知",
-      "securityHint": "始终开启，方便你了解账号的变动。",
-      "note": "关闭某一类后，这一类不再发送。公告和订阅相关的消息始终发送。"
-    },
-    "paymentsLabel": "支付记录",
-    "clearListening": {
-      "row": "清除好友对话记录",
-      "confirm": "会删除好友对话保存的内容和相关设置。今天已用的次数不会因此恢复。",
-      "cleared": "好友对话记录已清除",
-      "failed": "没能清除好友对话记录，请重试。"
-    },
-    "clearFunListening": {
-      "body": "将删除你在轻松听力里的作答与历史记录、听力时长和生词本，无法恢复。已使用的积分不退回。",
-      "cleared": "已清除",
-      "confirm": "清除",
-      "failed": "没能清除，请稍后再试",
-      "row": "清除轻松听力记录",
-      "title": "清除轻松听力记录？"
-    },
-    "memory": {
-      "row": "我的记忆",
-      "title": "我的记忆",
-      "intro": "KaziSpace 记住的关于你的一切：你的英语水平、你练过什么，还有你说过的关于自己的事。关于你的每一条都可以改正或删除。",
-      "on": "开",
-      "off": "关",
-      "switch": "记住关于我的新信息",
-      "switchOnHint": "练习时你提到的事，比如工作、兴趣，KaziSpace 会记住。",
-      "switchOffHint": "不再记住新的信息。已经记住的仍会使用，直到你删除。",
-      "category": {
-        "identity": "关于你",
-        "work": "工作",
-        "education": "教育",
-        "location": "居住地",
-        "interest": "兴趣",
-        "preference": "偏好",
-        "contact": "联系方式",
-        "other": "其他"
-      },
-      "attribute": {
-        "name": "名字",
-        "nickname": "昵称",
-        "age": "年龄",
-        "birth_year": "出生年份",
-        "gender": "性别",
-        "hometown": "家乡",
-        "marital_status": "感情状况",
-        "children": "孩子",
-        "pet": "宠物",
-        "job_title": "职业",
-        "employer": "工作单位",
-        "industry": "行业",
-        "work_years": "工作年限",
-        "work_mode": "工作方式",
-        "school": "学校",
-        "major": "专业",
-        "degree": "学位",
-        "graduation_year": "毕业年份",
-        "studying": "在读",
-        "city": "城市",
-        "district": "区域",
-        "moving_plan": "搬家打算",
-        "hobby": "爱好",
-        "sport": "运动",
-        "music": "音乐",
-        "reading": "阅读",
-        "show": "影视",
-        "food": "饮食",
-        "drink": "饮品",
-        "learning_style": "学习方式",
-        "schedule": "练习时间",
-        "communication": "交流方式",
-        "goal": "目标",
-        "health_note": "健康",
-        "language_level": "语言水平"
-      },
-      "correct": "改正",
-      "correctTitle": "改正这一条",
-      "correctHint": "按现在的真实情况写。",
-      "save": "保存",
-      "delete": "删除",
-      "deleteConfirm": "删除这一条？KaziSpace 将不再记得它，且无法撤销。",
-      "deleted": "已删除",
-      "restore": "恢复",
-      "showMore": "显示更多",
-      "empty": {
-        "active": "还没有记住任何事。你和 Kazi 聊起自己时，会显示在这里。"
-      },
-      "loadFailed": "无法加载你的记忆。",
-      "actionFailed": "保存失败，请重试。",
-      "english": {
-        "title": "你的英语",
-        "details": "去看能力护照",
-        "empty": "在考试或对话里练一练，你的水平就会显示在这里。"
-      },
-      "footprint": {
-        "title": "学习足迹",
-        "listening": "听了 {minutes} 分钟 · 做完 {finished} 条 · 生词 {words} 个",
-        "scenes": "最近一次：{title}，{date}",
-        "exam": "做过语法或词汇练习",
-        "partial": "有些练习记录没能读出来，可以到对应功能里查看。",
-        "empty": "还没有练习记录。"
-      },
-      "about": {
-        "title": "关于你",
-        "unavailable": "「关于你」现在显示不了。"
-      },
-      "paused": {
-        "row": "很久没提到，已停用（{count} 条）",
-        "hint": "这些现在不会用到。恢复后会重新使用。"
-      }
-    }
-  },
-  "profile": {
-    "birthLabel": "出生年月",
-    "birthYearLabel": "年",
-    "birthMonthLabel": "月",
-    "birthUnset": "未填写",
-    "birthPromptTitle": "请填写你的出生年月",
-    "birthWhy": "我们需要出生年月来执行未成年人规则：英语练习暂不向不满 14 岁的用户提供，14–17 岁每天有练习时长限制。我们只保存出生的年和月（不含日），以及你所在的时区，用来按当地时间计算。",
-    "birthEditAnytime": "之后可随时在「我的」›「编辑资料」里修改。",
-    "birthLater": "稍后",
-    "birthSave": "保存",
-    "birthSaved": "已保存",
-    "birthInvalid": "请同时选择年和月，且不能晚于本月。",
-    "title": "编辑资料",
-    "displayNameLabel": "昵称",
-    "displayNamePlaceholder": "输入昵称",
-    "countryLabel": "国家 / 地区",
-    "englishLevelLabel": "英语水平",
-    "currentStatusLabel": "当前状态",
-    "educationLabel": "教育背景",
-    "educationPlaceholder": "学校、专业、学历…",
-    "saveButton": "保存更改",
-    "cancelButton": "取消",
-    "saveSuccess": "资料已更新",
-    "saveFailed": "保存失败，请重试",
-    "saveNothing": "请至少修改一个字段后再保存",
-    "saving": "保存中…",
-    "loginRequired": "请先登录以编辑资料",
-    "signIn": "登录",
-    "displayNameReadOnly": "昵称暂时不能在这里修改",
-    "countryUnset": "选择国家",
-    "englishLevelUnset": "选择水平（可选）",
-    "weeklyHoursLabel": "每周学习时间",
-    "weeklyHoursUnset": "选择每周小时数",
-    "weeklyHoursHint": "我们会按这个时间安排练习。",
-    "weeklyHoursOptions": {
-      "five": "5 小时以内",
-      "ten": "5–10 小时",
-      "fifteen": "10–15 小时",
-      "twenty": "15–20 小时",
-      "thirty": "20 小时以上"
-    },
-    "completionBannerTitle": "还有几项基础信息未填",
-    "completionBannerHint": "补全以下项目，我们好为你推荐合适的练习。",
-    "gateContextGeneral": "完善资料有助于我们推荐合适的练习和备考规划。",
-    "preferenceMismatchHint": "资料语言偏好为 {lang}，与当前界面不一致。",
-    "preferenceMismatchAction": "切换到 {lang}",
-    "missingFields": {
-      "primary_country": "国家 / 地区",
-      "primary_locale": "应用语言（我的 → 语言）",
-      "english_level": "英语水平",
-      "weekly_hours_budget": "每周学习时间"
-    },
-    "englishLevels": {
-      "beginner": "初级",
-      "intermediate": "中级",
-      "advanced": "高级",
-      "fluent": "流利"
-    },
-    "nativeLanguageLabel": "母语",
-    "nativeLanguageUnset": "未设置",
-    "nativeLanguageOptions": {
-      "zh": "中文",
-      "ru": "Русский",
-      "kk": "Қазақша",
-      "uz": "Oʻzbekcha",
-      "en": "English",
-      "other": "其他"
-    },
-    "confirmText": "确认",
-    "cancelText": "取消",
-    "countries": {
-      "kz": "哈萨克斯坦 (KZ)",
-      "uz": "乌兹别克斯坦 (UZ)",
-      "cn": "中国 (CN)",
-      "other": "其他国家"
-    },
-    "statuses": {
-      "student": "学生"
-    }
-  },
-  "billing": {
-    "subscriptionTitle": "升级 PRO",
-    "creditsTitle": "购买积分",
-    "proTab": "PRO 订阅",
-    "proTabDesc": "解锁无限 AI 练习，以及写作和口语的完整反馈。",
-    "proMonthlyName": "PRO 月度版",
-    "proAnnualName": "PRO 年度版",
-    "savePercentage": "节省 40%",
-    "billedAnnually": "按年计费",
-    "proFeature1": "无限次等级速炼",
-    "proFeature2": "针对你的考试的适应性练习",
-    "proFeature3": "写作和口语即时反馈",
-    "proFeature4": "持续更新的英语护照",
-    "payNow": "立即购买",
-    "simulatePayment": "模拟 Stripe 支付",
-    "cardInputTitle": "输入银行卡信息",
-    "cardNumber": "卡号",
-    "cardNumberPlaceholder": "4242 4242 4242 4242",
-    "cardExpiry": "有效期",
-    "cardExpiryPlaceholder": "MM/YY",
-    "cardCvv": "安全码（CVC/CVV）",
-    "cardCvvPlaceholder": "123",
-    "paymentSuccess": "支付成功！",
-    "paymentFailed": "已取消支付模拟。",
-    "confirmPayment": "确认支付"
-  },
-  "ledger": {
-    "title": "积分明细",
-    "balanceSummary": "积分概览",
-    "allFilter": "全部",
-    "consumptionFilter": "消耗",
-    "rechargeFilter": "充值",
-    "emptyState": "暂无交易记录",
-    "comingSoon": "交易记录即将推出",
-    "typeWelcomeGift": "新人礼包奖励",
-    "typeProRecharge": "PRO 订阅赠送",
-    "detailPrice": "支付 {price}",
-    "detailFree": "系统发放",
-    "remaining": "余额：{count}"
-  },
-  "nav": {
-    "chat": "对话",
-    "space": "空间",
-    "studio": "工作室",
-    "me": "我的",
-    "primary": "主导航",
-    "backTo": "返回{destination}",
-    "exam": "考试",
-    "radio": "电台",
-    "scenes": "场景",
-    "messages": "消息",
-    "messagesUnread": "消息，有未读消息",
-    "listening": "听练"
-  },
-  "sessionNav": {
-    "iconRail": "会话导航",
-    "clinic": "Serík",
-    "clinicTitle": "Serík",
-    "agents": "专家",
-    "files": "文件",
-    "search": "搜索",
-    "creditsRailAria": "积分 {amount}，打开积分页",
-    "creditsLowAria": "积分偏低 {amount}，建议充值",
-    "creditsSignIn": "登录查看积分",
-    "panelTitle": "会话",
-    "collapsePanel": "收起列表",
-    "openPanel": "打开会话列表",
-    "comingSoon": "即将推出",
-    "clinicInlineHint": "请在和 Serík 的对话中启动",
-    "workspace": "工作区",
-    "badgeInProgress": "进行中",
-    "badgeResumable": "可继续",
-    "badgeArchived": "已归档",
-    "badgeCompleted": "已完成",
-    "badgeNotStarted": "未开始",
-    "pipelineFeedbackPending": "待反馈",
-    "pipelinePrep": "准备中",
-    "pipelineReview": "确认中",
-    "pipelineCompleted": "已完成",
-    "refreshFailed": "无法刷新进行中会话",
-    "tabAgent": "专家",
-    "tabSession": "会话",
-    "newSession": "新建会话",
-    "exitSession": "结束会话",
-    "expandHistory": "展开历史",
-    "collapseHistory": "收起历史",
-    "confirmAbandonTitle": "新建会话？",
-    "confirmAbandonBody": "当前 {agent} 会话仍在进行中，新建将归档当前会话。",
-    "confirmAbandonAction": "新建",
-    "confirmAbandonCancel": "取消",
-    "confirmAbandonFallbackAgent": "任务",
-    "newSessionStarted": "已新建 {agent} 会话",
-    "newSessionFailed": "无法新建会话",
-    "exitSessionDone": "会话已结束",
-    "exitSessionFailed": "无法结束会话",
-    "globalFileLibrary": "文件库",
-    "globalSearch": "搜索会话",
-    "sessionFiles": "本会话文件",
-    "sessionSearch": "会话内搜索",
-    "searchPlaceholder": "搜索…",
-    "panelSearchPlaceholder": "搜索本列表…",
-    "noFiles": "暂无文件",
-    "noFilesHint": "通过对话上传的文件将显示在这里",
-    "allFiles": "全部",
-    "categoryDocument": "文档",
-    "categoryRecording": "录音",
-    "downloadFile": "下载",
-    "deleteFile": "删除",
-    "deleteConfirmTitle": "确认删除？",
-    "deleteConfirmBody": "将永久删除「{name}」，此操作不可撤销。",
-    "deleteConfirmAction": "删除",
-    "deleteConfirmCancel": "取消",
-    "deleteFailed": "删除文件失败",
-    "loadFilesFailed": "无法加载文件列表",
-    "filesLoginRequired": "登录后查看你的文件",
-    "filesLoginCta": "去登录",
-    "noSearchResults": "无匹配结果",
-    "searchInSession": "搜索本会话消息",
-    "backToClinic": "回到 Serík",
-    "moreActions": "更多操作",
-    "closeDrawer": "关闭",
-    "filePreviewUnavailable": "暂无法预览该文件",
-    "tabSpaces": "空间",
-    "newSpace": "新建空间"
-  },
-  "spaces": {
-    "pickerTitle": "新建空间",
-    "closePicker": "关闭",
-    "templateBlank": "空白对话",
-    "templateBlankDesc": "自由对话，无预设工作流",
-    "templateJobSprint": "求职冲刺",
-    "templateIelts": "雅思备考",
-    "templateIeltsDesc": "口语/写作练习与成绩跟踪",
-    "browseMoreComingSoon": "浏览更多模板（即将推出）",
-    "loadingTemplates": "加载模板…",
-    "comingSoonSection": "即将推出",
-    "createFailed": "无法创建空间",
-    "spaceNotReady": "空间尚未就绪，请刷新页面或稍后再试。",
-    "loading": "加载中…",
-    "historyLoadFailed": "无法加载对话历史",
-    "loadFailed": "无法加载空间",
-    "apiNotReadyHint": "请确认后端已开启 SPACES_ENABLED",
-    "emptyState": "发送消息开始对话",
-    "blankWelcome": "自由对话，无预设工作流。发送消息开始。",
-    "ieltsWelcome": "说说你的备考目标。可在侧栏打开英语练习护照与成长记录。",
-    "unsupportedTemplate": "该空间模板暂不支持",
-    "unsupportedTemplateHint": "请从侧栏新建其他类型的空间。",
-    "composerPlaceholder": "问题丢过来，或者说说今天想练什么…",
-    "composerMuted": "此空间已归档或在回收站中——恢复后可继续对话。",
-    "scrollToLatest": "跳转到最新消息",
-    "starter": {
-      "regionLabel": "推荐提问",
-      "examplesHeading": "你可以试试",
-      "tryThese": "试试这些",
-      "collapse": "收起",
-      "draftReplaced": "已用推荐提示替换输入框草稿",
-      "blank": {
-        "caps": {
-          "ask": {
-            "label": "自由提问",
-            "insert": "我想问：",
-            "desc": "开放式自由对话"
-          },
-          "translate": {
-            "label": "翻译润色",
-            "insert": "请翻译以下内容，并保持专业术语准确：\n\n",
-            "desc": "翻译与润色"
-          },
-          "write": {
-            "label": "写作助手",
-            "insert": "帮我写",
-            "desc": "邮件、文案或笔记"
-          },
-          "brainstorm": {
-            "label": "头脑风暴",
-            "insert": "帮我头脑风暴：",
-            "desc": "发散想法与选项"
-          },
-          "explain": {
-            "label": "解释概念",
-            "insert": "用大白话解释：",
-            "desc": "通俗讲解"
-          }
-        },
-        "examples": {
-          "transformer": "用大白话解释 Transformer 的工作原理，假设我只有高中数学基础。",
-          "transformerShort": "解释 Transformer",
-          "email": "帮我写一封商务邮件，说明项目延期并致歉，语气专业礼貌。",
-          "emailShort": "写延期致歉邮件",
-          "translatePaste": "翻译下面这段英文为中文，保持专业术语准确：\n\n",
-          "translatePasteShort": "英译中（术语准确）"
-        }
-      },
-      "ielts": {
-        "caps": {
-          "speaking": {
-            "label": "口语练习",
-            "insert": "我们练习雅思口语，你当考官，从 Part ",
-            "desc": "口语考试练习"
-          },
-          "writing": {
-            "label": "写作批改",
-            "insert": "请批改这篇雅思 Task 2 作文并给出升分改写：\n\n",
-            "desc": "写作批改"
-          },
-          "plan": {
-            "label": "备考规划",
-            "insert": "帮我制定雅思备考计划，目标分数 ",
-            "desc": "学习计划"
-          },
-          "grammar": {
-            "label": "语法纠错",
-            "insert": "请纠正以下语法并解释错误：\n\n",
-            "desc": "语法纠正"
-          },
-          "topics": {
-            "label": "话题拓展",
-            "insert": "给我一些雅思口语话题与提纲，主题是",
-            "desc": "话题拓展"
-          }
-        },
-        "examples": {
-          "speakingPart2": "我当考生，你当雅思口语考官，Part 2 随机抽题，结束后按四维打分。",
-          "speakingPart2Short": "口语 Part 2 模考",
-          "task2": "批改这篇 Task 2 作文并给出升分改写：\n\n",
-          "task2Short": "批改 Task 2",
-          "eightWeek": "帮我制定 8 周雅思备考计划，每周可投入 10 小时，目标 7.0。",
-          "eightWeekShort": "8 周备考计划"
-        }
-      }
-    },
-    "voiceUploadFailed": "语音识别失败，请重试",
-    "voiceEmpty": "没有听清，请再试一次",
-    "voiceFallback": "没听清——请打字或重新录音",
-    "voiceTranscribing": "正在转写…",
-    "voiceTimeout": "语音识别超时，请重试",
-    "voiceTooLong": "录音过长（最多 {seconds} 秒），请缩短后重试",
-    "voiceMaxDurationReached": "已达最长 {seconds} 秒，录音已停止",
-    "send": "发送",
-    "attachFile": "添加附件",
-    "attachPhoto": "照片或视频",
-    "attachDocument": "文档",
-    "attachCamera": "拍照",
-    "attachmentPreviewRemove": "移除附件",
-    "uploading": "上传中…",
-    "fileTooLarge": "文件不能超过 {limit}",
-    "fileTypeNotSupported": "不支持该文件类型",
-    "holdToTalk": "按住说话",
-    "voiceMicDenied": "麦克风权限被拒绝",
-    "voiceMicUnavailable": "麦克风不可用——请确认已连接且未被其他应用占用",
-    "voiceRecordingUnsupported": "此浏览器不支持录音",
-    "voiceHoldHint": "按住说话，松手发送",
-    "recording": "录音中…",
-    "releaseToSend": "松手发送",
-    "releaseToCancel": "松手取消",
-    "slideToCancelHint": "上滑取消",
-    "replyStillGenerating": "回复仍在生成中——若未出现，请稍后重新打开此空间。",
-    "lifecycleComplete": "标记完成",
-    "lifecycleArchive": "归档",
-    "lifecycleRestore": "恢复",
-    "lifecycleDelete": "删除",
-    "lifecycleDeleteConfirm": "将此空间移入回收站？7 天内可恢复。",
-    "lifecycleDeleteTitle": "删除空间",
-    "lifecycleDeleteCancel": "取消",
-    "lifecycleDeleteAction": "删除",
-    "filterActive": "当前",
-    "filterArchived": "已归档",
-    "spaceActions": "空间操作",
-    "lifecycleFailed": "无法更新空间",
-    "lifecycleCompleteOk": "空间已标记完成",
-    "lifecycleArchiveOk": "空间已归档",
-    "lifecycleRestoreOk": "空间已恢复",
-    "lifecycleDeleteOk": "空间已移入回收站",
-    "nudgeDefaultReason": "准备好进入「{template}」专属空间了吗？一键创建即可开始。",
-    "nudgeCta": "创建{template}",
-    "nudgeDismiss": "暂不需要",
-    "nudgeCreateFailed": "无法创建空间",
-    "nudgeGenericTemplate": "此空间",
-    "statusLabel": "状态：{status}"
-  },
-  "chat": {
-    "deepSearch": "深度搜索",
-    "deepSearchOnHint": "开：搜索会查得更深，给出带来源的报告。",
-    "deepSearchOffHint": "关：搜索给简短回答。说「帮我深入研究…」仍会深度搜索。",
-    "answerLanguage": {
-      "label": "回答语言",
-      "en": "English",
-      "zh": "中文",
-      "failed": "回答语言没改成，请再试一次。"
-    },
-    "searchPrefsSaveFailed": "搜索设置没保存上，请再试一次。",
-    "title": "{name} · AI 英语学习伙伴",
-    "backToClinic": "← 返回 Serík",
-    "welcome": {
-      "greeting": "👋 你好！我是 {name}，你的 AI 英语学习伙伴。",
-      "prompt": "说说你在准备哪个考试，或者想练什么：",
-      "title": "欢迎使用 KaziSpace",
-      "desc": "你的 AI 英语学习伙伴"
-    },
-    "input": {
-      "placeholder": "问英语问题，或者说说你想练什么…"
-    },
-    "processing": "处理中…",
-    "processingSearch": "正在查询资料…",
-    "sources": "来源",
-    "capability": {
-      "search": "查询资料",
-      "playbookHint": "策略：{id}",
-      "playbookUnbound": "通用检索（未绑定垂直策略）"
-    },
-    "messageActions": {
-      "quote": "引用",
-      "thumbsUp": "有帮助",
-      "thumbsDown": "没帮助",
-      "copy": "复制",
-      "saveDocument": "转成文档",
-      "quoted": "已引用到输入框",
-      "feedbackThanksUp": "感谢反馈",
-      "feedbackThanksDown": "已收到反馈",
-      "feedbackRecorded": "已记录",
-      "feedbackUnavailable": "回复保存后即可反馈",
-      "feedbackNotReady": "请等回复完成后再反馈",
-      "feedbackFailed": "反馈发送失败",
-      "feedbackNeedReason": "请至少选择一个原因",
-      "feedbackNoteTooLong": "备注不能超过 500 字",
-      "feedbackReasonsLabel": "哪里不合适？",
-      "feedbackReasonsHint": "可多选",
-      "feedbackNotePlaceholder": "可选备注（仅内部）",
-      "feedbackCancel": "取消",
-      "feedbackSubmit": "提交",
-      "reasons": {
-        "off_topic": "答非所问",
-        "inaccurate": "信息不准确",
-        "shallow": "不够深入",
-        "other": "其他"
-      },
-      "copied": "已复制",
-      "copyFailed": "复制失败",
-      "savedDocument": "已下载为 Markdown 文档",
-      "saveFailed": "保存文档失败"
-    },
-    "inSpacePrompts": {
-      "english_tutor": "我想练习英语"
-    }
-  },
-  "referral": {
-    "accept": "打开{agentName}",
-    "dismiss": "或继续在这里聊天",
-    "defaultReason": "看起来 {name} 可以帮到你——要切换过去吗？"
-  },
-  "paywall": {
-    "close": "关闭",
-    "proTitle": "升级 PRO",
-    "proDescription": "此功能需要 PRO 订阅。升级即可解锁无限练习。",
-    "creditsTitle": "积分不足",
-    "creditsDescription": "积分不够了。购买积分包后就能继续。",
-    "upgradePro": "查看 PRO 套餐",
-    "buyCredits": "购买积分",
-    "continueFree": "继续使用免费版"
-  },
-  "errors": {
-    "network": "网络错误，请重试。",
-    "profileIncomplete": "请先完善资料以使用此功能。",
-    "llmBusy": "AI 当前繁忙，请稍后重试。",
-    "llmBusyWithRetry": "AI 当前繁忙，请约 {seconds} 秒后重试。",
-    "comingSoon": "即将上线",
-    "failedReturnToClinic": "返回 Serík 失败",
-    "failedActivateExpert": "专家激活失败"
-  },
-  "agentSessions": {
-    "sessionHistory": "会话历史",
-    "sessionHistoryFor": "{agentName} 会话",
-    "closeHistory": "关闭历史",
-    "newSession": "新建会话",
-    "sessionsLoading": "加载会话中…",
-    "sessionsEmpty": "暂无历史会话",
-    "sessionActive": "进行中",
-    "sessionExited": "已结束",
-    "sessionArchived": "已归档",
-    "sessionCurrent": "当前",
-    "readOnlyBanner": "此会话仅可查看。返回当前会话以继续对话。",
-    "sessionLoadFailed": "无法加载会话",
-    "sessionSwitching": "正在加载会话…"
-  },
-  "clinic": {
-    "comingSoon": "即将推出",
-    "openAgent": "打开",
-    "loginToContinue": "登录后继续",
-    "loginToChat": "登录后发送消息",
-    "voiceUploadFailed": "语音识别失败，请重试",
-    "voiceEmpty": "没有听清，请再试一次",
-    "guestBanner": "登录以保存聊天记录并解锁专家",
-    "signIn": "登录",
-    "englishLevelLabel": "英语水平（可选）",
-    "englishLevel": {
-      "basic": "基础",
-      "intermediate": "中级",
-      "fluent": "流利"
-    },
-    "starter": {
-      "regionLabel": "推荐开场",
-      "tryThese": "试试这些",
-      "collapse": "收起",
-      "caps": {
-        "ask": {
-          "label": "随便问问",
-          "insert": "我有个问题：",
-          "desc": "关于英语或考试的任何问题"
-        },
-        "grammar": {
-          "label": "练语法",
-          "insert": "给我出几道适合我水平的语法题",
-          "desc": "适合你水平的小练习"
-        },
-        "speaking": {
-          "label": "练口语",
-          "insert": "问我一道口语题，并给我的回答打分",
-          "desc": "一道题，你来答，马上反馈"
-        },
-        "writing": {
-          "label": "批改写作",
-          "insert": "帮我批改这段，并给一个更好的版本：",
-          "desc": "评分和改进示范"
-        }
-      },
-      "examples": {
-        "quickGrammar": "给我 5 道适合我水平的语法小题",
-        "quickGrammarShort": "语法小练",
-        "speakingPart2": "给我一道雅思口语 Part 2 题目，然后给我的回答打分",
-        "speakingPart2Short": "口语 Part 2",
-        "usefulWords": "教我 5 个考试常用词，配上例句",
-        "usefulWordsShort": "5 个常用词"
-      }
-    },
-    "switching": "正在切换专家…",
-    "switchExpert": "选择专家",
-    "closeSwitcher": "关闭",
-    "switchHint": "选择其他专家将切换当前会话",
-    "activateFailed": "无法打开专家",
-    "deactivateFailed": "无法返回 Serík",
-    "agentErrorFallback": "专家不可用 — 已返回 Serík",
-    "backToClinic": "返回 Serík",
-    "switchAgent": "切换专家",
-    "layerAria": "当前工作区层级",
-    "layerClinic": "Serík",
-    "layerClinicActive": "和 Serík 练英语",
-    "layerAgentActive": "专家会话进行中",
-    "layerResolving": "正在恢复你的会话…",
-    "historyLoading": "正在加载对话…",
-    "historyLoadFailed": "无法加载对话历史",
-    "switchConfirmTitle": "切换专家？",
-    "switchConfirmBody": "你正在与 {currentName} 对话。要离开并打开 {targetName} 吗？",
-    "switchConfirmAction": "切换到 {targetName}",
-    "switchConfirmCancel": "留在这里",
-    "activeSessionsTitle": "继续上次的进度",
-    "activeSessionsContinue": "继续 {agent}",
-    "parkInProgress": "{agent} 任务进行中",
-    "parkContinue": "可继续",
-    "parkResumed": "已继续 {agent}",
-    "parkResumeFailed": "无法继续任务"
-  },
-  "subscription": {
-    "title": "升级 PRO",
-    "proTab": "PRO 订阅",
-    "proMonthlyName": "PRO 月度版",
-    "savePercentage": "节省 40%",
-    "payNow": "立即购买"
-  },
-  "credits": {
-    "balance": "积分余额",
-    "bucket": {
-      "subscription": "订阅积分",
-      "purchased": "购买的积分",
-      "bonus": "赠送积分"
-    },
-    "subscriptionUntil": "订阅积分有效期至 {date}",
-    "historyLink": "积分明细",
-    "buy": "购买积分",
-    "loadFailed": "积分加载失败。",
-    "history": {
-      "title": "积分明细",
-      "today": "今天",
-      "yesterday": "昨天",
-      "balanceAfter": "余额 {amount}",
-      "order": "订单 {orderId}",
-      "usageCount": "{count, plural, other {# 次}}",
-      "loadMore": "查看更早",
-      "empty": "还没有积分记录。",
-      "loadFailed": "积分明细加载失败。"
-    },
-    "entry": {
-      "subscription_credits": "订阅积分到账",
-      "purchase": "购买",
-      "signup_gift": "新用户赠送",
-      "bonus": "赠送",
-      "subscription_expired": "订阅积分到期清零",
-      "refund_taken_back": "退款扣回",
-      "adjustment": "调整"
-    },
-    "feature": {
-      "chat_turn": "AI 对话",
-      "web_search": "联网搜索",
-      "file_parse": "文件解析",
-      "job_analysis": "岗位分析",
-      "long_review": "深度复盘",
-      "assessment_report": "英语能力评测报告",
-      "cv_builder_generate": "简历",
-      "mock_interview_turn": "模拟面试",
-      "voice": "语音",
-      "deep_research": "深度研究",
-      "fun_listening_attempt": "轻松听力",
-      "audio_station": "个人电台",
-      "buddy": "好友对话",
-      "other": "其他"
-    },
-    "title": "积分"
-  },
-  "nba": {
-    "sectionTitle": "建议的下一步",
-    "cta": "继续",
-    "default": {
-      "title": "你的下一步",
-      "description": "继续在 KaziSpace 练英语。"
-    },
-    "complete_profile": {
-      "title": "完善你的资料",
-      "description": "回答几个问题，我们将为你推荐最合适的下一步。"
-    },
-    "upgrade_to_unlock_more": {
-      "title": "用 Pro 解锁更多",
-      "description": "升级后无限练习，写作和口语都有完整反馈。"
-    },
-    "use_pro_to_accelerate_results": {
-      "title": "借助 Pro 持续提升",
-      "description": "用 Pro 多练习，拿到完整反馈。"
-    },
-    "pay_upgrade": {
-      "title": "升级你的套餐",
-      "description": "解锁 Pro，练得更多、反馈更全。"
-    },
-    "start_assessment": {
-      "title": "看看你的水平",
-      "description": "先做一组题，看看你的水平。"
-    },
-    "practice_weak_area": {
-      "title": "练你的薄弱项",
-      "description": "挑你觉得最难的一项，做一组短练习。"
-    },
-    "continue_practice": {
-      "title": "继续今天的等级速炼",
-      "description": "花几分钟，保持练习节奏。"
-    },
-    "return_to_practice": {
-      "title": "回来练 5 分钟",
-      "description": "做一组短练习，重新进入状态。"
-    }
-  },
-  "hub": {
-    "workspaceExpand": "展开工作区",
-    "workspaceCollapse": "收起工作区",
-    "escalationSwitching": "正在切换专家…",
-    "escalationFailed": "切换专家失败，请重试。",
-    "sessionStaleMessage": "此会话已在其他标签页更新。",
-    "sessionStaleRefresh": "刷新",
-    "sessionStaleDismiss": "忽略"
-  },
-  "workflow": {
-    "trackAria": "会话进度",
-    "progressLabel": "进度"
-  },
-  "english": {
-    "passportPage": {
-      "back": "← 返回英语教练"
-    },
-    "onboardingPage": {
-      "back": "← 返回英语教练"
-    },
-    "workspaceTitle": "英语工具",
-    "workspaceHint": "护照详情和成长记录在此；常用操作请用下方快捷按钮。",
-    "workspaceLinks": {
-      "onboarding": "设置英语护照",
-      "passportDetail": "护照仪表盘",
-      "growth": "成长记录"
-    },
-    "ability": {
-      "title": "能力",
-      "hint": "0–6 分 · 每次判分后更新",
-      "overall": "总分",
-      "outOf": "/ 6",
-      "modality": {
-        "writing": "写作",
-        "speaking": "口语",
-        "grammar": "语法",
-        "vocabulary": "词汇"
-      },
-      "modalityEmpty": "还没有判过分。",
-      "latest": "最近一次",
-      "dimensionsAverage": "分项 · 最近至多 3 次的平均",
-      "trendLine": "{name}分数走势",
-      "empty": "还没有分数。完成一次写作或口语练习后，这里会显示你的能力分。",
-      "error": "能力分加载失败。",
-      "area": {
-        "grammar": "语法",
-        "vocabulary": "词汇",
-        "writing": "写作",
-        "speaking": "口语",
-        "reading": "阅读"
-      },
-      "weak": {
-        "title": "最需要练的点",
-        "hint": "按掌握度从低到高 · 练够 3 次才计入",
-        "mastery": "掌握度 {percent}%",
-        "evidence": "{count} 次练习",
-        "practice": "练这个",
-        "practiceAria": "练这个：{name}",
-        "empty": "某个点练够 3 次后，这里会列出最需要练的点。"
-      },
-      "trendCaption": "总分 · 最近 15 天",
-      "trendEmpty": "有了总分之后，这里会按天画出它的变化。",
-      "objective": {
-        "practised": "{count, plural, other {已做 # 道}}",
-        "reference": "练习较少，仅供参考",
-        "empty": "多做几道题就能看到这项分数。",
-        "placing": "定级中",
-        "progress": "已练 {done} / {needed} 题，练满就能看到分数和级别。"
-      },
-      "change": {
-        "since": "自 {date} 以来",
-        "up": "自 {date} 以来提升 {delta}",
-        "down": "自 {date} 以来下降 {delta}",
-        "flat": "自 {date} 以来持平"
-      },
-      "detail": {
-        "open": "查看{name}每天的分数",
-        "hint": "点某一天，查看当天的分数",
-        "day": "{date}：{score}",
-        "noScore": "{date}：还没有分数"
-      },
-      "level": "{level} 级",
-      "levelNote": "等级是练习估计，不是考试成绩。"
-    },
-    "envelope": {
-      "lowConfidenceBanner": "本次评分仅供参考",
-      "aiSyntheticDisclaimer": "本题为 AI 生成练习材料",
-      "submitRevision": "提交修改稿",
-      "examPickerTitle": "选择考试",
-      "wordLimit": "不超过 {count} 词",
-      "essayOriginal": "你的原文",
-      "essayRewrite": "修改建议",
-      "rewriteExample": "可改为：{text}",
-      "writingScorecardTitle": "写作评分",
-      "speakingRadarTitle": "口语维度",
-      "modelAnswerTitle": "参考答案",
-      "progressSummaryTitle": "学习进度",
-      "progressTrend": "趋势",
-      "progressCurrentEstimate": "当前估分",
-      "progressWindow": "近 {count} 次",
-      "progressWindowRange": "前期均值 {from} → 近期均值 {to}（{delta}）",
-      "progressWindowDelta": "变化 {delta}",
-      "progressTrendValues": {
-        "improving": "上升",
-        "stable": "稳定",
-        "declining": "下降"
-      },
-      "dimensions": {
-        "task_response": "任务回应",
-        "coherence": "连贯性",
-        "lexical": "词汇",
-        "grammar": "语法",
-        "fluency": "流利度",
-        "pronunciation": "发音",
-        "task_achievement": "任务回应",
-        "coherence_cohesion": "连贯性",
-        "lexical_resource": "词汇",
-        "vocabulary": "词汇",
-        "grammatical_range": "语法",
-        "fluency_coherence": "流利度"
-      }
-    },
-    "form": {
-      "open": "打开编辑器",
-      "reopen": "修改后重新提交",
-      "words": "{count} 词",
-      "minWords": "建议至少 {min} 词",
-      "chars": "{count}/{max} 字符",
-      "cancel": "取消",
-      "dropSet": "取消",
-      "dropConfirmTitle": "放弃这一组？",
-      "dropConfirmBody": "这一组的作答不会保存，也不判分。",
-      "dropConfirmYes": "放弃这一组",
-      "dropConfirmNo": "继续作答",
-      "dropSent": "不做这一组了",
-      "close": "关闭",
-      "record": "录音作答",
-      "stop": "停止并提交",
-      "transcribing": "识别中…",
-      "typeInstead": "改为打字作答",
-      "typePlaceholder": "输入你的回答…",
-      "essayPlaceholder": "在这里写作文…",
-      "frozen": "这组题已结束，请看最新的一条消息。",
-      "objectiveAnswered": "已作答 {count}/{total}",
-      "clozePlaceholder": "填入空缺的词",
-      "objectiveKind": {
-        "mcq": "选择",
-        "cloze": "填空",
-        "error_correction": "改错"
-      },
-      "passageOpen": "作答这篇",
-      "passageReopen": "继续作答",
-      "passageText": "原文",
-      "passageOptions": "选项",
-      "passageBlank": "第 {n} 空",
-      "passageJumpToBlank": "跳到第 {n} 空",
-      "passageBackToText": "第 {n} 空：回到原文",
-      "passageFillPlaceholder": "填 1–3 个词",
-      "passageKind": {
-        "passage_cloze": "完形填空",
-        "grammar_fill": "语法填空",
-        "reading_comprehension": "阅读理解",
-        "seven_choose_five": "七选五"
-      },
-      "passageEmptyWarning": "还有 {count} 空没作答，提交后按错判。",
-      "passageSubmitAnyway": "仍然提交"
-    }
-  },
-  "tma": {
-    "launching": "正在打开 KaziSpace…",
-    "authFailed": "Telegram 登录失败",
-    "useOtpLogin": "使用手机号登录",
-    "openInTelegramTitle": "在 Telegram 中打开",
-    "openInTelegramDesc": "此功能在 KaziSpace Telegram 机器人内体验最佳。请打开机器人并点击菜单按钮。",
-    "continueInBrowser": "在浏览器中继续",
-    "backToBot": "← 返回机器人"
-  },
-  "errorBoundary": {
-    "title": "页面出了点问题",
-    "description": "请重试，或返回 Serík。",
-    "backToClinic": "返回 Serík"
-  },
-  "states": {
-    "retry": "重试",
-    "notSent": "未发送",
-    "queued": "等待发送",
-    "slow": "这比平时要久一些。",
-    "busy": "AI 当前繁忙，请 {seconds} 秒后重试。",
-    "offline": "你已离线。恢复联网后，消息会自动发送。"
-  },
-  "studio": {
-    "archived": "已归档",
-    "views": "{count, plural, other {# 次浏览}}",
-    "archive": "归档",
-    "restoreHint": "点按即可恢复",
-    "actionFailed": "没能保存这次修改，请再试一次。",
-    "start": {
-      "title": "快速开始",
-      "draftReplaced": "已替换你之前输入的内容"
-    },
-    "sections": {
-      "radio": "个人电台",
-      "classroom": "我的教室"
-    },
-    "comingSoon": "即将上线",
-    "subtitle": "在对话里做出的内容，随时接着做",
-    "objects": {
-      "english": "英语",
-      "older": "更早的（{count}）",
-      "pastBadge": "历史",
-      "generationFailed": "生成失败",
-      "signInRequired": "登录后查看你做出的内容"
-    },
-    "preview": {
-      "loading": "加载预览…",
-      "unavailable": "暂无法预览。",
-      "openFailed": "无法打开，请在工作室里重试。",
-      "close": "关闭面板"
-    }
-  },
-  "home": {
-    "meta": {
-      "title": "KaziSpace — 你的 AI 英语学习伙伴",
-      "description": "等级速炼，难度随你调整，答完马上有反馈。备考剑桥英语和雅思。"
-    },
-    "nav": {
-      "features": "产品特色",
-      "tech": "技术",
-      "modes": "练法"
-    },
-    "signUp": "注册",
-    "logIn": "登录",
-    "openApp": "打开 KaziSpace",
-    "hero": {
-      "title": "每天几分钟，英语真进步",
-      "body": "你的 AI 英语学习伙伴。每次几分钟，练你最需要的。",
-      "imageAlt": "虚拟英语老师在手机上陪学习者练习",
-      "eyebrow": "等级速炼"
-    },
-    "exams": {
-      "title": "支持的考试",
-      "cambridge": "剑桥英语",
-      "ielts": "雅思",
-      "gaokao": "高考英语",
-      "cet": "四六级",
-      "kaoyan": "考研英语"
-    },
-    "features": {
-      "title": "产品特色",
-      "micro": {
-        "title": "等级速炼",
-        "body": "几分钟一组，随时练"
-      },
-      "adaptive": {
-        "title": "适应性练习",
-        "body": "难度跟着你走"
-      },
-      "feedback": {
-        "title": "及时反馈",
-        "body": "答完即评，附改进示范"
-      }
-    },
-    "tech": {
-      "title": "背后的技术",
-      "native": {
-        "title": "AI 原生",
-        "body": "为 AI 而生，不是加一个聊天框"
-      },
-      "memory": {
-        "title": "类人记忆",
-        "body": "记得你的水平、错题和目标"
-      },
-      "react": {
-        "title": "边执行边思考",
-        "body": "ReAct：先想再做，随你调整"
-      }
-    },
-    "modes": {
-      "title": "四种练法",
-      "titleThree": "三种练法",
-      "exam": {
-        "title": "考试专项",
-        "body": "写作按考试标准评分"
-      },
-      "live": {
-        "title": "主播连线",
-        "body": "和主播实时开口说"
-      },
-      "buddy": {
-        "title": "好友对话",
-        "body": "和 AI 好友实时开口说"
-      },
-      "stories": {
-        "title": "轻松故事",
-        "body": "按水平讲，声音选剧情"
-      },
-      "scenes": {
-        "title": "场景对话",
-        "body": "点餐、问路、旅行"
-      }
-    },
-    "platforms": {
-      "title": "在你常用的地方使用",
-      "web": "网页",
-      "webBody": "电脑或手机的浏览器都能用。",
-      "telegram": "Telegram 小程序",
-      "wechat": "微信小程序",
-      "miniBody": "在你常用的 App 里直接打开。",
-      "scan": "扫码打开"
-    },
-    "closing": {
-      "title": "从今天的等级速炼开始"
-    },
-    "footer": {
-      "company": "公司",
-      "contact": "联系我们",
-      "legal": "法律信息",
-      "terms": "用户协议",
-      "privacy": "隐私政策",
-      "language": "语言",
-      "copyright": "© {year} {company} 版权所有"
-    },
-    "china": {
-      "meta": {
-        "title": "KaziSpace — 看得见的英语进步",
-        "description": "AI 英语分级练习：按你的水平出题，级别随练习更新，答完马上有反馈，还能练对话、听力和英文搜索。支持剑桥英语、雅思、高考英语、四六级和考研英语。"
-      },
-      "nav": {
-        "levels": "分级",
-        "modes": "练法",
-        "progress": "进步",
-        "tech": "技术"
-      },
-      "start": "马上开练",
-      "signupGift": "注册送 100 积分，先练再说",
-      "hero": {
-        "eyebrow": "A1 到 C2，一级一级往上练",
-        "title": "看得见的英语进步",
-        "body": "打游戏都知道自己几级，学英语怎么能靠感觉？AI 帮你定级、按级出题，每天练几分钟，级别跟着练习更新。",
-        "imageAlt": "招聘会上，一位年轻女生自信微笑着和面试官交谈，身后是许多求职的年轻人（AI 生成图片）"
-      },
-      "exams": {
-        "title": "正在备考？写作、语法、词汇，先练起来"
-      },
-      "levels": {
-        "title": "学英语，也该有条升级路线",
-        "live": {
-          "title": "级别跟着练习走",
-          "body": "边练边定级。练得越多，定得越准。"
-        },
-        "graded": {
-          "title": "按级练习",
-          "body": "太简单会困，太难想逃。AI 按你的水平挑题，偶尔来道高一级的，试试身手。"
-        },
-        "up": {
-          "title": "看见升级",
-          "body": "答完就知道错在哪、怎么改。能力分跟着更新，哪项涨了、哪项拖后腿，一眼看清。"
-        }
-      },
-      "modes": {
-        "title": "六种练法，总有一种不犯困",
-        "sprint": {
-          "title": "等级速炼",
-          "body": "等杯咖啡的工夫，练完一组，离下一级近一点。"
-        },
-        "exam": {
-          "title": "考试专项",
-          "body": "写作按考试标准评分，语法、词汇按级练。考场上的慌，先在这儿慌完。"
-        },
-        "buddy": {
-          "title": "好友对话",
-          "body": "中文英文都能聊。说错了？它不笑，只帮你说得更地道。"
-        },
-        "scenes": {
-          "title": "场景对话",
-          "body": "点咖啡、住酒店、去面试。先在这儿出糗，出门就不慌。"
-        },
-        "listening": {
-          "title": "轻松听力",
-          "body": "生活对话、冷知识，听完长见识，顺便练了听力。"
-        },
-        "search": {
-          "title": "英文搜索",
-          "body": "想查什么照常问，答案用英文写，难度按你的级别来。看不懂？一键换中文。"
-        }
-      },
-      "progress": {
-        "title": "进步不靠感觉，打开就能看见",
-        "body": "近 15 天的能力曲线、每一项的得分、最该补的弱点，都记在你的「能力护照」里。",
-        "note": "偶尔掉一点也别慌，曲线嘛，总要有点剧情。",
-        "sample": "示例"
-      },
-      "tech": {
-        "title": "它为什么懂你几级",
-        "native": {
-          "title": "AI 原生",
-          "body": "出题、陪聊、批改，AI 全程在线，凌晨两点也不嫌你烦。"
-        },
-        "memory": {
-          "title": "类人记忆",
-          "body": "你忘了的错题，它都替你记着。"
-        },
-        "react": {
-          "title": "边执行边思考",
-          "body": "先想清楚你缺什么，再决定下一步练什么。"
-        }
-      },
-      "founder": {
-        "title": "懂英语，更懂中国学生为什么卡在这一级",
-        "body": "创始人毕业于清华大学，后赴美国深造，太清楚中国学生学英语会卡在哪：单词背了，用不出来；题会做，话不会说。所以有了 KaziSpace：少一点死磕，多一点开口，每一步都有反馈。"
-      },
-      "platforms": {
-        "title": "哪儿顺手，就在哪儿练",
-        "webBody": "打开浏览器就能练，电脑手机都行。",
-        "miniBody": "微信里点开就练，不用再装一个 App。"
-      },
-      "closing": {
-        "title": "先练一组，再心安理得地刷手机"
-      }
-    }
-  },
-  "radio": {
-    "studio": {
-      "title": "你的私人英语电台",
-      "subtitle": "听故事、选剧情，用声音推进",
-      "open": "打开电台",
-      "continueTitle": "上次听到这里",
-      "continue": "继续",
-      "progress": "第 {n} 个选择",
-      "lastListened": "上次收听：{date}"
-    },
-    "home": {
-      "greeting": "欢迎回到你的私人电台",
-      "continueSection": "继续听",
-      "stories": "故事",
-      "programs": "节目",
-      "history": "听过的",
-      "overwritten": "已被新故事替换",
-      "newStory": "开新故事",
-      "newStoryCost": "开新故事 · {n, plural, other {# 积分}}",
-      "minutes": "{n} 分钟",
-      "more": "更多操作",
-      "replay": "回放",
-      "delete": "删除",
-      "deleteConfirm": "删除《{title}》？它的进度和回放都会被删掉。",
-      "storiesEmpty": "还没有故事，新故事正在路上。",
-      "programsEmpty": "还没有节目。",
-      "storyUnavailable": "这个故事暂时下架了",
-      "refreshed": "电台记忆已清除，已为你刷新首页",
-      "filter": {
-        "genre": "题材",
-        "suspense": "悬疑度",
-        "atLeast": "至少 {n}",
-        "age": "适合年龄",
-        "level": "难度",
-        "any": "不限",
-        "clear": "清除筛选",
-        "empty": "没有符合条件的故事",
-        "reset": "筛选项有更新，已为你清除"
-      },
-      "sort": {
-        "title": "排序",
-        "default": "推荐",
-        "suspense": "悬疑度高的在前",
-        "popularity": "最受欢迎",
-        "novelty": "新上架",
-        "completionRate": "听完率高",
-        "updated": "最近更新"
-      }
-    },
-    "level": {
-      "question": "你觉得自己英语大概什么水平？",
-      "A2": "刚入门：能听懂简单的日常句子",
-      "B1": "能应付日常交流",
-      "B2": "英文剧大部分能听懂",
-      "C1": "工作中能流利使用英语"
-    },
-    "settings": {
-      "title": "电台设置",
-      "band": "难度",
-      "enRatio": "英文占比",
-      "voice": {
-        "title": "主播音色",
-        "usF": "美式女声",
-        "usM": "美式男声",
-        "gbF": "英式女声",
-        "gbM": "英式男声",
-        "preview": "试听"
-      },
-      "speed": "语速",
-      "speedHint": "默认 1×；拖动后的位置会保存到你的账号。",
-      "bgm": "背景音乐",
-      "bgmLevel": "音乐音量",
-      "listenWindow": "在选项处自动听我说",
-      "clearMemory": "清除电台记忆",
-      "clearMemoryConfirm": "会删除进行中的故事、收听记录和电台设置。今天已用的次数不会因此恢复。",
-      "clearMemoryAction": "清除",
-      "cleared": "电台记忆已清除",
-      "clearFailed": "没能清除电台数据，请重试。",
-      "saveFailed": "没能保存这项修改，请重试。"
-    },
-    "cancel": "取消",
-    "player": {
-      "title": "播放页",
-      "more": "更多操作",
-      "repeat": "重听这句",
-      "speed": "倍速 {rate}",
-      "speedLocked": "暂停后可以调节语速",
-      "speedLevel": "你的水平 {rate}",
-      "play": "播放",
-      "pause": "暂停",
-      "continue": "继续",
-      "save": "保存",
-      "saved": "已保存",
-      "captions": "字幕",
-      "choice": "选项 {key}：{label}",
-      "explain": "解释这句",
-      "explainCost": "解释这句 · {n, plural, other {# 积分}}",
-      "aigcLabel": "本音频由人工智能生成",
-      "aigcCover": "本图片由人工智能生成"
-    },
-    "mic": {
-      "speak": "说话",
-      "listening": "{count, plural, =2 {在听…可以说 A 或 B} other {在听…可以说 A、B 或 C}}",
-      "recording": "正在收音",
-      "done": "说完了",
-      "cancel": "取消",
-      "denied": "好的，那你点一下屏幕上的选项就行。",
-      "regionDisabled": "这里暂时不能用语音，点选项就行",
-      "noDevice": "没有找到麦克风，点选项就行",
-      "blockedHelp": {
-        "title": "麦克风被系统关掉了",
-        "body": "想用语音选择的话，去设置里给这个应用打开麦克风；不打开也可以直接点选项。",
-        "ios": "在 Safari 地址栏点「aA」→ 网站设置 → 麦克风 → 允许；或打开 设置 → Safari → 麦克风。",
-        "android": "点地址栏左侧的图标 → 权限 → 麦克风 → 允许。",
-        "desktop": "点地址栏左侧的图标 → 网站设置 → 允许使用麦克风。",
-        "telegram": "打开手机的 设置 → Telegram → 麦克风，把它打开。"
-      }
-    },
-    "consent": {
-      "title": "用声音选择剧情",
-      "body": "接下来你可以直接说出你的选择，比如「B」或「第二个」。只在选项处收音，录音不会保存。",
-      "allow": "打开麦克风",
-      "deny": "只用点的"
-    },
-    "notice": {
-      "paused": "已暂停 · 进度已保存",
-      "youSaid": "你说的是",
-      "handoffAction": "去聊天里继续说",
-      "stay": "留在电台",
-      "gotIt": "知道了",
-      "subscribe": "看看订阅",
-      "keepListening": "继续听",
-      "close": "关闭",
-      "synced": "已同步到最新进度",
-      "moreEnglish": "英文多一点了，下一段开始",
-      "moreNative": "中文多一点了，下一段开始"
-    },
-    "handoff": {
-      "draftReplaced": "已用你在电台说的话替换了输入框里的草稿"
-    },
-    "offer": {
-      "upgrade": "升一档",
-      "downgrade": "换简单一档",
-      "decline": "不用了"
-    },
-    "saveLimit": {
-      "title": "最多同时保留 3 个故事进度",
-      "choose": "选一个替换",
-      "confirm": "《{title}》的进度会被新故事替换。",
-      "overwrite": "覆盖并开始"
-    },
-    "summary": {
-      "ending": "你走到了结局：{name}",
-      "phrases": "这次听到的短语",
-      "asked": "你问过的",
-      "next": "听下一条",
-      "replay": "回放这一条",
-      "home": "电台首页"
-    },
-    "replay": {
-      "title": "回放",
-      "play": "播放这句",
-      "youChose": "你选了 {key}：{label}",
-      "viaVoice": "语音",
-      "viaTap": "点按",
-      "undone": "已撤回"
-    },
-    "tts": {
-      "failed": "这一段暂时只能看文字，选项照样可以点"
-    },
-    "region": {
-      "ttsDisabled": "这个地区暂时不能开新故事，已有的故事和节目都还能听"
-    },
-    "offline": "网络断开了，联网后点播放继续",
-    "contentMissing": "这一段暂时找不到了。先回到电台首页，你的进度还在。",
-    "rating": {
-      "question": "觉得怎么样？",
-      "up": "喜欢",
-      "down": "不太喜欢",
-      "reasonsTitle": "哪里不好？（可选）",
-      "reason": {
-        "tooHard": "太难",
-        "tooEasy": "太简单",
-        "boring": "内容无聊",
-        "voice": "主播声音不好听",
-        "enRatio": "中英比例不合适"
-      },
-      "thanks": "谢谢，这能帮我们挑更好的内容",
-      "failed": "评价没保存上，请再试一次。"
-    },
-    "genre": {
-      "mystery": "悬疑",
-      "adventure": "冒险",
-      "comedy": "喜剧",
-      "dailyLife": "日常",
-      "scifi": "科幻",
-      "history": "历史"
-    },
-    "age": {
-      "kids": "儿童",
-      "teens": "青少年",
-      "adults": "成人"
-    },
-    "live": {
-      "section": "主播连线",
-      "subtitle": "用中文或英文说说你的一天，带走一句属于你的英文。",
-      "left": "{n, plural, other {今天还可以连线 # 次}}",
-      "noneLeft": "今天的连线次数用完了，明天再来吧。",
-      "question": "今晚的话题",
-      "start": "开始连线",
-      "choose": "选个话题",
-      "empty": "今晚还没有话题。",
-      "unavailable": "现在暂时连不上，请稍后再试。",
-      "sessionEnded": "这一期已经结束了。",
-      "disclaimer": {
-        "title": "开始之前",
-        "what": "欢迎来到连线时间。这是一档英语口语节目：你用中文或英文说说自己的事，AI 主播帮你把它变成一句地道的英文。",
-        "not": "主播是 AI，不是医生，也不是专业人士；这里不是医疗服务，说的话不能代替就医或专业帮助。你随时可以结束。",
-        "help": "如果你现在有伤害自己的念头，请马上联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
-        "agree": "我知道了，开始",
-        "later": "先不了"
-      },
-      "aiLabel": "AI 主播",
-      "end": "结束",
-      "mic": {
-        "talk": "点一下，开始说",
-        "done": "说完了",
-        "remaining": "还剩 {s} 秒"
-      },
-      "replay": "重听",
-      "slower": "慢一点",
-      "yourSentence": "你的英文",
-      "resumeEnglish": "继续听你的英语句子",
-      "card": {
-        "title": "今晚属于你的一句",
-        "note": "这张卡不会保存。"
-      },
-      "done": "完成",
-      "consent": {
-        "title": "打开麦克风",
-        "body": "连线是一档用声音参与的节目：点麦克风，跟主播说说话。录音只会被转成文字，让主播回应你；录音本身不保存，文字最多保留一天。",
-        "allow": "打开麦克风",
-        "later": "先不了"
-      }
-    },
-    "mysteryTrial": {
-      "section": "悬疑探案 · 试听",
-      "title": "四个小案子，听懂了就能破",
-      "body": "家里、宿舍、车间、办公室。选一个和你水平接近的级别。在新窗口打开，每页较大，建议用 Wi-Fi。"
-    },
-    "cases": {
-      "section": "悬疑探案",
-      "caseNumber": "第 {episode} 案",
-      "status": {
-        "new": "未听",
-        "inProgress": "听到一半",
-        "solved": "已破案",
-        "unsolved": "没破"
-      },
-      "level": "级别",
-      "unavailable": "这个案子暂时听不了。",
-      "resume": {
-        "question": "这个案子你上次听到一半。",
-        "continue": "接着听",
-        "restart": "从头听"
-      },
-      "accuse": "是谁干的？",
-      "ending": {
-        "solved": "破案了",
-        "half": "抓对了人，但没看出手法",
-        "wrong": "指错了人"
-      },
-      "again": "再听一遍"
-    },
-    "serial": {
-      "section": "连载故事",
-      "empty": "暂时还没有连载故事。",
-      "episodes": "共 {n} 集",
-      "episodeNumber": "第 {season} 季 · 第 {episode} 集",
-      "continueEpisode": "继续听 · 第 {season} 季第 {episode} 集",
-      "start": "从第 1 集开始",
-      "allEpisodes": "全部剧集",
-      "nextEpisode": "下一集",
-      "current": "听到这里",
-      "missing": "暂时找不到这个故事。",
-      "commentaryLabel": "主播",
-      "recapLabel": "前情回顾",
-      "skipCommentary": "跳过讲解",
-      "mode": {
-        "label": "讲解",
-        "immersive": "沉浸",
-        "balanced": "均衡",
-        "intensive": "精讲",
-        "immersiveHint": "几乎不打断，专心听故事。",
-        "balancedHint": "在关键处做简短讲解。",
-        "intensiveHint": "完整讲解：词汇、语法和背景。"
-      },
-      "season": "第 {season} 季"
-    },
-    "planRequired": {
-      "body": "个人电台是付费套餐的功能。升级后即可收听互动英语故事和节目。",
-      "action": "升级套餐"
-    }
-  },
-  "buddy": {
-    "section": "好友对话",
-    "subtitle": "用中文或英文聊聊你的一天，带走一句属于你的英文。",
-    "left": "{n, plural, other {今天还可以对话 # 次}}",
-    "noneLeft": "今天聊够啦，让嗓子歇歇，明天接着聊。",
-    "question": "今天的话题",
-    "start": "开始对话",
-    "choose": "选个话题",
-    "empty": "今天还没有话题。",
-    "unavailable": "现在暂时连不上，请稍后再试。",
-    "sessionEnded": "这次对话已经结束了。",
-    "disclaimer": {
-      "title": "开始之前",
-      "what": "欢迎来到好友对话。这是一个英语口语练习：你用中文或英文说说自己的事，AI 好友帮你把它变成一句地道的英文。",
-      "not": "AI 好友不是医生，也不是专业人士；这里不是医疗服务，说的话不能代替就医或专业帮助。你随时可以结束。",
-      "help": "如果你现在有伤害自己的念头，请马上联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
-      "agree": "我知道了，开始",
-      "later": "先不了"
-    },
-    "aiLabel": "AI 好友",
-    "end": "结束",
-    "mic": {
-      "talk": "点一下，开始说",
-      "done": "说完了",
-      "remaining": "还剩 {s} 秒"
-    },
-    "replay": "重听",
-    "slower": "慢一点",
-    "yourSentence": "你的英文",
-    "resumeEnglish": "继续听你的英语句子",
-    "card": {
-      "title": "今天属于你的一句",
-      "note": "这张卡不会保存。"
-    },
-    "done": "完成",
-    "consent": {
-      "title": "打开麦克风",
-      "body": "好友对话靠声音进行：点麦克风，跟 AI 好友说说话。录音只会被转成文字，让 AI 好友回应你；录音本身不保存，文字最多保留一天。",
-      "allow": "打开麦克风",
-      "later": "先不了"
-    }
-  },
-  "exam": {
-    "modes": "考试模式",
-    "mode": {
-      "chat": "随心问",
-      "form": "等级速炼",
-      "passport": "能力护照"
-    },
-    "form": {
-      "examsHeading": "考试",
-      "historyHeading": "做过的题集",
-      "inProgress": "进行中",
-      "continue": "继续",
-      "drop": "放弃这一组",
-      "backToList": "回到列表",
-      "locked": "先做完或放弃进行中的这一组，才能开始新的一组。",
-      "noList": "请先在对话里告诉 Serík 你要备考哪个考试。",
-      "loadFailed": "练习列表加载失败。",
-      "startFailed": "没能开始这一组，请重试。",
-      "turnFailed": "Serík 没有回复，请重试。",
-      "dropFailed": "没能放弃这一组，请重试。",
-      "cambridge": "剑桥英语",
-      "cambridgeNote": "非剑桥官方 · 未获剑桥授权",
-      "exams": {
-        "ielts": "雅思 IELTS",
-        "cet4": "大学英语四级",
-        "cet6": "大学英语六级",
-        "cky": "考研英语",
-        "gaokao": "高考英语",
-        "pet": "B1 Preliminary（PET）",
-        "fce": "B2 First（FCE）",
-        "cae": "C1 Advanced（CAE）"
-      },
-      "types": {
-        "grammar": "语法",
-        "vocabulary": "词汇",
-        "reading": "阅读",
-        "writing": "写作",
-        "speaking": "口语"
-      }
-    },
-    "startLevel": {
-      "title": "你的英语现在怎么样？",
-      "hint": "我们按这个挑第一组题，之后级别跟着你的练习走。",
-      "beginner": "刚起步",
-      "beginnerHint": "认识一些单词和简单句子",
-      "basic": "能简单交流",
-      "basicHint": "能说简单的日常句子，多聊几句就卡住",
-      "fluent": "比较熟练",
-      "fluentHint": "能读文章，也能和人聊起来",
-      "skip": "跳过",
-      "failed": "没有保存成功，请再试一次。"
-    },
-    "passport": {
-      "empty": "这里还空着。练一组，进步就从这儿开始记。",
-      "practise": "去对话里练习",
-      "sprint": "去等级速炼"
-    }
-  },
-  "messages": {
-    "tabs": "消息类型",
-    "tab": {
-      "system": "系统消息",
-      "feedback": "产品反馈",
-      "community": "社区交流"
-    },
-    "tabUnread": "{tab}，有未读",
-    "markAllRead": "全部标为已读",
-    "system": {
-      "empty": "暂无系统消息。",
-      "kind": {
-        "learning": "学习",
-        "reward": "权益",
-        "activity": "活动",
-        "announcement": "公告",
-        "security": "账号安全",
-        "account": "订阅"
-      },
-      "more": "更多操作",
-      "delete": "删除",
-      "clear": "清空",
-      "clearTitle": "清空全部系统消息？",
-      "clearBody": "账号安全消息会保留。清空后无法恢复。",
-      "clearYes": "清空",
-      "clearNo": "取消"
-    },
-    "feedback": {
-      "faq": "高频问题",
-      "faqEmpty": "暂无高频问题。",
-      "mine": "我的反馈",
-      "mineEmpty": "你还没有提交过反馈。",
-      "new": "提交反馈",
-      "stillNeedHelp": "还需要帮助？",
-      "category": {
-        "bug": "Bug",
-        "suggestion": "功能建议",
-        "question": "使用疑问",
-        "experience": "体验意见",
-        "courseAi": "课程与 AI 功能",
-        "other": "其他"
-      },
-      "status": {
-        "open": "待处理",
-        "inProgress": "处理中",
-        "replied": "已回复",
-        "closed": "已关闭"
-      },
-      "form": {
-        "title": "提交反馈",
-        "category": "想反馈哪一类？",
-        "related": "这些回答可能有帮助",
-        "text": "描述一下",
-        "textPlaceholder": "发生了什么？你原本期望的是什么？",
-        "counter": "{count}/{max}",
-        "screenshots": "截图（可选）",
-        "addScreenshot": "添加截图",
-        "removeScreenshot": "移除截图",
-        "screenshotHint": "最多 {max} 张，JPEG 或 PNG，每张不超过 {size} MB",
-        "send": "提交",
-        "discardTitle": "放弃这条反馈？",
-        "discardBody": "你写的内容不会保存。",
-        "discardYes": "放弃",
-        "discardNo": "继续写"
-      },
-      "thread": {
-        "me": "我",
-        "staff": "KaziSpace",
-        "replyPlaceholder": "补充说明",
-        "close": "关闭反馈",
-        "closeTitle": "关闭这条反馈？",
-        "closeBody": "关闭后不能再补充。你随时可以提交新的反馈。",
-        "closeYes": "关闭",
-        "closeNo": "取消",
-        "closed": "这条反馈已关闭。如果还需要帮助，请提交新的反馈。",
-        "autoClose": "如果 {days} 天内没有回复，这条反馈会关闭。",
-        "openImage": "查看截图",
-        "imageGone": "图片已不可用"
-      },
-      "error": {
-        "tooManyOpen": "你有 {max} 条反馈还未关闭。请等待回复，或先关闭一条。",
-        "dailyLimit": "你提交的反馈较多，请稍后再试。",
-        "attachment": "有一张截图无法使用。请使用不超过 {size} MB 的 JPEG 或 PNG 图片。",
-        "closed": "这条反馈已关闭。请提交新的反馈继续。"
-      }
-    },
-    "community": {
-      "reminders": "回复与通知",
-      "remindersEmpty": "暂无回复或通知。",
-      "boards": "公共版块",
-      "boardsEmpty": "暂无公共版块。",
-      "groups": "群组",
-      "groupsEmpty": "你还没有加入群组。",
-      "popularNew": "你的群组里有新的热门帖",
-      "name": {
-        "title": "社区昵称",
-        "hint": "2 到 24 个字符。别人会在你的帖子和评论上看到这个名字。",
-        "save": "保存",
-        "invalid": "请使用 2 到 24 个字符。",
-        "taken": "这个昵称已被使用。"
-      },
-      "deletedAccount": "已注销的账号",
-      "group": {
-        "find": "查找群组",
-        "search": "搜索群组",
-        "kind": {
-          "university": "大学",
-          "city": "城市或地区"
-        },
-        "noneFound": "没有找到群组。",
-        "members": "{count} 位成员",
-        "rules": "群规",
-        "join": "加入",
-        "ask": "申请加入",
-        "waiting": "等待通过",
-        "leave": "退出群组",
-        "leaveTitle": "退出这个群组？",
-        "leaveBody": "你的帖子和评论会保留在群里。",
-        "leaveYes": "退出",
-        "leaveNo": "取消",
-        "limit": "你已经在「{group}」里。要加入同类的另一个群，请先退出它。",
-        "limitUnnamed": "你已经在一个同类的群组里。要加入另一个，请先退出它。",
-        "removed": "你已被移出这个群组。",
-        "joinToTakePart": "加入这个群组后才能发帖、评论或点赞。",
-        "openOther": "打开那个群组"
-      },
-      "request": {
-        "new": "申请新建群组",
-        "title": "申请新建群组",
-        "send": "提交申请",
-        "waiting": "等待审核",
-        "rejected": "未通过",
-        "oneAtATime": "你已有一个申请在等待审核。",
-        "exists": "同名的群组已存在，或已有人申请。",
-        "adultOnly": "只有成年用户可以申请新建群组。",
-        "kind": "群组类型",
-        "name": "群组名称",
-        "nameEn": "英文名称（选填）",
-        "region": "地区或城市（选填）",
-        "intro": "群组介绍（选填）"
-      },
-      "post": {
-        "write": "发帖",
-        "search": "在本群内搜索",
-        "filter": {
-          "all": "全部",
-          "popular": "热门"
-        },
-        "kind": {
-          "question": "提问",
-          "share": "分享",
-          "checkin": "打卡",
-          "buddy": "找学习搭子"
-        },
-        "popular": "热门",
-        "none": "还没有帖子。",
-        "gone": "这条帖子已不可用。",
-        "form": {
-          "title": "发帖",
-          "send": "发布",
-          "purpose": "这个群组用于学习英语。",
-          "kind": "帖子类型",
-          "text": "帖子内容",
-          "pictures": "添加图片",
-          "removePicture": "移除图片",
-          "record": "录音",
-          "stopRecording": "停止",
-          "removeRecording": "移除录音",
-          "recordHint": "一段录音，最长 {seconds} 秒",
-          "discardTitle": "放弃这篇帖子？"
-        },
-        "like": "赞",
-        "comments": "评论",
-        "save": "收藏",
-        "openImage": "查看图片"
-      },
-      "comment": {
-        "placeholder": "写评论",
-        "replyTo": "回复 {name}",
-        "reply": "回复",
-        "cancelReply": "取消回复",
-        "none": "还没有评论。"
-      },
-      "saved": "我的收藏",
-      "savedNone": "还没有收藏的帖子。",
-      "deleteTitle": "确定删除？",
-      "deleteBody": "删除后无法恢复。",
-      "deleteYes": "删除",
-      "deleteNo": "取消",
-      "report": {
-        "title": "举报",
-        "reason": {
-          "offTopic": "与英语学习无关",
-          "politics": "时政或社会争议",
-          "ads": "广告",
-          "dating": "交友或搭讪",
-          "harassment": "骚扰",
-          "other": "其他"
-        },
-        "note": "补充说明（可选）",
-        "send": "提交举报",
-        "done": "谢谢，我们会查看。"
-      },
-      "review": {
-        "pending": "等待审核。只有你能看到。",
-        "rejected": "未通过审核。只有你能看到。",
-        "hidden": "已被 KaziSpace 隐藏。只有你能看到。"
-      },
-      "error": {
-        "ageRequired": "补填出生年月后才能发帖或评论。",
-        "muted": "{time} 之前你不能发帖或评论。",
-        "rate": "你发布的内容较多，请稍后再试。",
-        "audio": "这段录音无法使用。请录制不超过 60 秒的录音。"
-      }
-    },
-    "unread": "未读"
-  },
-  "scenes": {
-    "title": "场景",
-    "subtitle": "选个场景，开口用英语把事办成。",
-    "left": "{n, plural, other {今天还可以练 # 场}}",
-    "noneLeft": "今天的次数用完啦，明天再来闯。",
-    "empty": "还没有场景。",
-    "unavailable": "场景现在用不了，请稍后再试。",
-    "openMe": "去「我的」",
-    "sessionEnded": "这一场已经结束了。",
-    "turns": "{n, plural, other {最多 # 个回合}}",
-    "goalsMet": "办成 {met} / {total} 件事",
-    "cardLevel": {
-      "a2": "A2",
-      "b1": "B1",
-      "b2": "B2"
-    },
-    "goal": {
-      "met": "办成了",
-      "partial": "办成了一部分",
-      "notMet": "没办成",
-      "unknown": "判断不了"
-    },
-    "card": {
-      "you": "你是",
-      "them": "对方是",
-      "goals": "要办成这几件事",
-      "expressions": "用得上的说法",
-      "canDo": "练完你能",
-      "time": "最长 15 分钟"
-    },
-    "start": "开始",
-    "disclaimer": {
-      "title": "开始之前",
-      "what": "这是英语口语练习。你会和一个扮演角色的 AI 在日常场景里对话，结束后可以看到你办成了什么。",
-      "not": "对方是 AI，不是真人，也不是专业人士。它在场景里说的内容是为练习编的：价格、时间、承诺都不是真的。复盘只是帮你练习，不是考试成绩。你可以随时结束。",
-      "help": "如果你此刻有伤害自己的念头，请联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
-      "agree": "我知道了，开始",
-      "later": "先不了"
-    },
-    "aiLabel": "AI 角色",
-    "end": "结束",
-    "turn": "第 {n} / {total} 回合",
-    "youSpoke": "你说了一段",
-    "suggest": "你可以这样说",
-    "goals": {
-      "open": "目标"
-    },
-    "mic": {
-      "talk": "点一下说话",
-      "done": "说完了",
-      "remaining": "还剩 {s} 秒"
-    },
-    "consent": {
-      "title": "打开麦克风",
-      "body": "场景要开口说：点麦克风，然后说话。你的录音只会被转成文字，用来让角色回答你、给你做复盘。录音不保存，文字会在 30 天内删除。",
-      "allow": "打开麦克风",
-      "later": "先不了"
-    },
-    "taskDone": {
-      "title": "事情都办成了",
-      "body": "可以现在结束、看复盘，也可以继续聊，多练一会儿。",
-      "end": "现在结束",
-      "continue": "继续练"
-    },
-    "closing": {
-      "wait": "正在收尾…"
-    },
-    "done": "完成",
-    "review": {
-      "title": "复盘",
-      "open": "看复盘",
-      "wait": "正在整理复盘…",
-      "failed": "这次的复盘没能整理出来。下面是你说过的话。",
-      "yourLines": "你说过的话",
-      "none": "这一场没有复盘。",
-      "lastTime": "上次：办成 {met} / {total} 件事",
-      "fixes": "更自然的说法",
-      "expressions": "你用到的说法",
-      "neverSaid": "全程没提到",
-      "unknown": "从说的内容里判断不出来",
-      "again": "再练一次这个场景",
-      "other": "换一个场景"
-    },
-    "result": {
-      "passed": "办成了",
-      "notDone": "没办完",
-      "cannotJudge": "这次判断不了"
-    },
-    "grade": {
-      "excellent": "优秀",
-      "good": "良好",
-      "needsWork": "还得练练"
-    },
-    "custom": {
-      "open": "自定义场景",
-      "pitch": "告诉 AI 你在哪儿、要办什么事，它马上陪你练。",
-      "example": "比如：药店买感冒药 · 跟房东说热水坏了",
-      "mine": "我的场景",
-      "where": "你在哪儿？",
-      "what": "你想在那儿做什么？",
-      "own": "或者自己写",
-      "level": "难度",
-      "draft": "生成任务",
-      "drafting": "正在生成…",
-      "pick": "勾选你想练的任务",
-      "make": "生成场景",
-      "again": "重新生成",
-      "aiNote": "这个场景由 AI 根据你的选择生成。",
-      "limit": "今天的自定义场景已用完，明天再来。",
-      "failed": "这个场景没写出来。再试一次，或者换个说法。",
-      "delete": "删除这个场景",
-      "deleteTitle": "删除这个场景？",
-      "deleteBody": "它会从你的场景里移除。之前的练习仍保留在练习记录里。",
-      "deleteYes": "删除"
-    },
-    "records": {
-      "open": "练习记录",
-      "empty": "还没有练习。",
-      "more": "显示更早的练习",
-      "removed": "一个已下线的场景",
-      "expired": "复盘已不再保留",
-      "clear": "清除场景练习记录",
-      "clearTitle": "清除全部练习记录？",
-      "clearBody": "这会删除你所有的场景、复盘和记录，无法恢复。",
-      "clearYes": "清除",
-      "clearNo": "取消"
-    }
-  },
-  "common": {
-    "seeAll": "查看全部",
-    "cancel": "取消",
-    "close": "关闭",
-    "tryAgain": "重试",
-    "done": "完成"
-  },
-  "plans": {
-    "title": "套餐",
-    "account": "我的账号",
-    "balanceLabel": "积分",
-    "validUntil": "有效期至 {date}",
-    "periodEnded": "当前套餐周期已结束，请在下方购买下一周期。",
-    "noPlan": "暂无付费套餐",
-    "empty": "目前没有在售套餐。",
-    "loadFailed": "套餐加载失败。",
-    "unavailable": "该套餐已不可购买。",
-    "nextPeriodPaid": "下一周期已付款。",
-    "buy": "购买",
-    "subscribe": "订阅",
-    "perMonth": "每月 {credits} 积分",
-    "once": "{credits} 积分，一次性",
-    "neverExpires": "积分永不过期",
-    "finePrint": "订阅不会自动续费。到期后请在此购买下一周期。",
-    "family": {
-      "starter": "入门版",
-      "pro": "专业版",
-      "max": "旗舰版"
-    },
-    "pack": {
-      "name": "积分包"
-    }
-  },
-  "checkout": {
-    "payTitle": "支付订单",
-    "payNow": "立即支付",
-    "redirecting": "正在前往支付页面…",
-    "returnNoOrder": "我们无法确定你刚才支付的是哪一笔订单。请到支付记录查看状态。",
-    "qrAlt": "支付二维码，请用手机微信扫码。",
-    "scanInstruction": "请用手机微信扫描此二维码完成支付。",
-    "expiresIn": "剩余时间：{time}",
-    "expiresInAnnounce": "约剩 {minutes} 分钟支付时间",
-    "expired": "订单已过期",
-    "cancel": "取消订单",
-    "creating": "正在创建订单…",
-    "payWith": "使用{method}支付",
-    "chooseMethod": "选择支付方式",
-    "method": {
-      "native_qr": "微信支付（扫码）",
-      "jsapi": "微信支付",
-      "redirect": "在线支付",
-      "alipay": "支付宝",
-      "stripe": "银行卡（支持时可用 Apple Pay / Google Pay）"
-    },
-    "useMiniProgram": "如需在手机上支付，请打开微信小程序中的 KaziSpace。",
-    "useDesktop": "如需支付，请在电脑浏览器中打开 KaziSpace。",
-    "methodUnavailable": "当前暂无可用的支付方式。",
-    "channelDown": "支付暂时不可用，未产生扣款，请稍后重试。",
-    "networkError": "网络异常，请检查网络后重试。",
-    "genericError": "出错了，请重试。",
-    "loadFailed": "订单加载失败。",
-    "notFound": "未找到该订单",
-    "startedElsewhere": "这笔订单是在别处发起的，请在原处支付，或在此取消。",
-    "checking": "正在确认支付结果…",
-    "waiting": "正在等待你的支付…",
-    "offlineWaiting": "当前离线，恢复网络后会自动重新查询。",
-    "receivedTitle": "已收到付款",
-    "received": "已收到你的付款，正在为你添加积分。",
-    "receivedSlow": "比平时耗时更久。你的付款是安全的，可以在“支付记录”中查看状态。",
-    "doneTitle": "支付成功",
-    "nextPeriodTitle": "下一周期已付款",
-    "paidLate": "你的付款在订单过期后到账，已正常处理。",
-    "creditsAdded": "已到账 {credits} 积分",
-    "newBalance": "当前余额：{balance}",
-    "nextPeriodStarts": "下一周期从 {date} 开始",
-    "validUntil": "有效期至 {date}",
-    "viewPayments": "查看支付记录",
-    "buyAgain": "重新购买",
-    "cancelledTitle": "订单已取消",
-    "failed": "支付未成功",
-    "needsHelpTitle": "我们正在核对你的订单",
-    "needsHelp": "已收到你的付款，积分正在人工核对中。",
-    "orderNumber": "订单号",
-    "contactSupport": "如需帮助，请联系客服并提供订单号。",
-    "refunded": "该订单已退款"
-  },
-  "payments": {
-    "title": "支付记录",
-    "plansLink": "套餐",
-    "empty": "你还没有订单。",
-    "pastOrder": "已下架的套餐",
-    "loadFailed": "支付记录加载失败。",
-    "orderNumber": "订单号",
-    "amount": "金额",
-    "created": "创建时间",
-    "paid": "支付时间",
-    "loadMore": "加载更多",
-    "state": {
-      "awaiting_payment": "待支付",
-      "received": "已收款",
-      "done": "已完成",
-      "expired": "已过期",
-      "cancelled": "已取消",
-      "needs_help": "核对中",
-      "failed": "失败",
-      "refunded": "已退款"
-    }
-  },
-  "voice": {
-    "settings": "麦克风设置",
-    "language": "识别语言",
-    "languageAuto": "自动识别",
-    "holdToRecord": "按住录音",
-    "holdToRecordOn": "按住说话，松手发送",
-    "holdToRecordOff": "点一下开始，再点一下发送",
-    "tapToRecord": "点击录音",
-    "tapToSend": "点击发送",
-    "holdToTalk": "按住说话",
-    "releaseToSend": "松手发送",
-    "releaseToCancel": "松手取消",
-    "releaseToStop": "松手停止",
-    "slideToCancel": "上滑取消",
-    "holdHint": "按住说话，松手发送",
-    "cancel": "取消",
-    "send": "发送"
-  },
-  "listening": {
-    "title": "轻松听力",
-    "tab": {
-      "recommended": "推荐练习",
-      "all": "所有练习",
-      "radio": "电台",
-      "history": "历史记录"
-    },
-    "aiContent": "内容由 AI 生成，经人工审核",
-    "all": {
-      "empty": "没有符合筛选条件的练习"
-    },
-    "attemptPending": "上一次作答正在收尾",
-    "attribution": {
-      "adapted": "改写自"
-    },
-    "bandFallback": "本栏目没有 {band} 档",
-    "captions": {
-      "chinese": "中文",
-      "hide": "收起字幕",
-      "show": "字幕"
-    },
-    "charge": {
-      "used": "本次练习使用 1 积分，{n, plural, other {剩余 # 积分}}"
-    },
-    "dictation": {
-      "sentenceOf": "第 {n} / {total} 句",
-      "fillOne": "至少填一个空才能提交。",
-      "previous": "上一句",
-      "playAgain": "再听一遍",
-      "next": "下一句",
-      "bank": "词库",
-      "typeInstead": "改为输入",
-      "useBank": "点选单词",
-      "blank": "第 {n} 空",
-      "expected": "应为：{text}"
-    },
-    "done": "已答题",
-    "listened": "已听过",
-    "feedback": {
-      "aiLabel": "AI 生成",
-      "buy": "购买积分",
-      "gaveUp": "反馈还在生成，稍后重新打开本题即可看到。",
-      "insufficient": "积分不足，本次没有生成个性化反馈",
-      "loading": "正在生成反馈…"
-    },
-    "filter": {
-      "all": "全部"
-    },
-    "firstChargeNote": "听是免费的；生成个性化反馈时，每次提交答案使用 1 积分。",
-    "firstChargeOk": "知道了",
-    "history": {
-      "empty": "做过的练习会出现在这里",
-      "replayAll": "连播做过的练习",
-      "replayProgress": "第 {current} / {total} 条",
-      "score": "答对 {correct} / {total}",
-      "withdrawn": "已下架"
-    },
-    "itemGone": "这条练习已下架",
-    "kind": {
-      "dictation": "听写",
-      "explainer": "生活常识讲解",
-      "quote": "每日一句",
-      "scene": "场景对话"
-    },
-    "listenFirst": "建议先听完再作答",
-    "planRequired": {
-      "action": "查看套餐",
-      "body": "轻松听力：边听边练，即时反馈。开通套餐后即可使用。"
-    },
-    "player": {
-      "aigcLabel": "本音频由人工智能生成",
-      "back5": "回退 5 秒",
-      "pause": "暂停",
-      "play": "播放",
-      "speed": "倍速 {rate}"
-    },
-    "recommended": {
-      "done": "推荐的都练完了",
-      "goAll": "去所有练习"
-    },
-    "replayLine": "重听这一句",
-    "result": {
-      "correct": "正确",
-      "wrong": "错误"
-    },
-    "retry": "再练一次",
-    "source": "来源：{title}（{source}）",
-    "stats": {
-      "dictation": "听写正确率 {percent}%",
-      "minutes": "{n, plural, other {累计听了 # 分钟}}",
-      "questions": "答题正确率 {percent}%",
-      "streak": "{n, plural, other {连续 # 天}}",
-      "words": "{n, plural, other {生词 # 个}}"
-    },
-    "submit": "提交答案",
-    "words": {
-      "add": "加入生词本",
-      "added": "已在生词本",
-      "empty": "一个生词都没有？练习时遇到不认识的，收进来再说。",
-      "full": "生词本满了，请先删掉一些",
-      "remove": "从生词本删除",
-      "removeFailed": "没能删除，请再试一次",
-      "removed": "已删除",
-      "title": "生词本"
-    },
-    "retryCharged": "再练一次（1 积分）"
-  }
+	"login": {
+		"title": "欢迎回来，接着升级",
+		"phoneLabel": "手机号",
+		"phoneCountryLabel": "国家/地区区号",
+		"phoneCountry": {
+			"us": "美国",
+			"kz": "哈萨克斯坦",
+			"uz": "乌兹别克斯坦",
+			"cn": "中国"
+		},
+		"phoneInvalid": "请输入所选国家对应的有效手机号",
+		"otpRegionHostFailed": "验证码区域主机绑定失败",
+		"sendCodeFailed": "发送验证码失败",
+		"networkError": "网络错误",
+		"invalidCode": "验证码不对或已过期，请重新输入",
+		"sendCode": "发送验证码",
+		"sending": "发送中…",
+		"otpLabel": "验证码",
+		"otpPlaceholder": "000000",
+		"verify": "验证",
+		"verifying": "验证中…",
+		"back": "← 返回",
+		"sessionExpiredTitle": "会话已过期",
+		"sessionExpiredContent": "你的登录已过期，请重新登录。",
+		"reLogin": "重新登录",
+		"cancel": "取消",
+		"regionNotice": "中国大陆手机号（+86）的数据保存在中国；其他号码保存在国际集群。注册后不可更改。",
+		"signUpTitle": "注册一下，开始升级",
+		"haveAccount": "已有账号？",
+		"switchToLogIn": "登录",
+		"noAccount": "第一次来？",
+		"switchToSignUp": "先注册",
+		"entering": "正在进入…",
+		"tagline": "看得见的英语进步",
+		"wechat": {
+			"loginWithWechat": "微信登录",
+			"scanToLogin": "微信扫码登录",
+			"usePhone": "手机号登录",
+			"scanHint": "请打开微信扫描二维码",
+			"notConfigured": "微信登录尚未配置",
+			"startFailed": "启动微信登录失败，请重试",
+			"exchangeFailed": "微信未返回有效身份，请重试",
+			"callbackInvalid": "该微信登录链接已失效或过期，请重新开始",
+			"bindIntro": "这个微信账号还没有绑定 KaziSpace，请验证手机号完成绑定",
+			"phoneMustBeCn": "微信登录仅支持中国大陆手机号（+86）",
+			"bindExpired": "本次微信登录已过期，请重新扫码",
+			"identityAlreadyExists": "该微信已绑定其他账号，请改用微信登录"
+		}
+	},
+	"mine": {
+		"title": "个人中心",
+		"editProfileTitle": "编辑资料",
+		"upgradePlanToast": "正在打开订阅与套餐…",
+		"tgLinkingToast": "正在连接 Telegram…",
+		"logoutConfirmTitle": "退出登录",
+		"logoutConfirmContent": "确定要退出 KaziSpace 吗？",
+		"logoutToast": "已成功退出",
+		"langChangedToast": "语言已切换为：{lang}",
+		"langChangeFailedToast": "界面语言已切换，但同步到服务器失败，请稍后重试",
+		"confirmOk": "确定",
+		"confirmCancel": "取消",
+		"freeTrialBadge": "免费试用",
+		"proBadge": "Pro 会员",
+		"sprintBadge": "冲刺进行中",
+		"buyCreditsLabel": "购买积分",
+		"streakLabel": "连续天数",
+		"streakUnit": "天",
+		"upgradeButton": "升级套餐 / 购买积分",
+		"profilePreferencesGroupTitle": "个人资料",
+		"bindTelegramLabel": "绑定 Telegram",
+		"tgUnlinked": "未绑定",
+		"tgLinked": "已绑定",
+		"billingServicesGroupTitle": "支付",
+		"subscriptionPlansLabel": "订阅",
+		"creditsLedgerLabel": "余额与明细",
+		"systemSettingsGroupTitle": "设置",
+		"interfaceLanguageLabel": "界面语言",
+		"hapticFeedbackLabel": "触觉反馈",
+		"logoutLabel": "退出登录",
+		"userNo": "ID {userNo}",
+		"billingLoading": "正在打开订阅…",
+		"ledgerLoading": "正在加载积分记录…",
+		"linkedAccountsGroupTitle": "关联账号",
+		"clearRadioData": "清除个人电台数据",
+		"notifications": "通知设置",
+		"notificationSettings": {
+			"learning": "学习通知",
+			"learningHint": "报告生成与练习提醒。",
+			"reward": "奖励通知",
+			"rewardHint": "积分与免费次数到账。",
+			"activity": "活动通知",
+			"activityHint": "KaziSpace 举办的活动。",
+			"security": "安全通知",
+			"securityHint": "始终开启，方便你了解账号的变动。",
+			"note": "关闭某一类后，这一类不再发送。公告和订阅相关的消息始终发送。"
+		},
+		"paymentsLabel": "支付记录",
+		"clearListening": {
+			"row": "清除好友对话记录",
+			"confirm": "会删除好友对话保存的内容和相关设置。今天已用的次数不会因此恢复。",
+			"cleared": "好友对话记录已清除",
+			"failed": "没能清除好友对话记录，请重试。"
+		},
+		"clearFunListening": {
+			"body": "将删除你在轻松听力里的作答与历史记录、听力时长和生词本，无法恢复。已使用的积分不退回。",
+			"cleared": "已清除",
+			"confirm": "清除",
+			"failed": "没能清除，请稍后再试",
+			"row": "清除轻松听力记录",
+			"title": "清除轻松听力记录？"
+		},
+		"memory": {
+			"row": "我的记忆",
+			"title": "我的记忆",
+			"intro": "KaziSpace 记住的关于你的一切：你的英语水平、你练过什么，还有你说过的关于自己的事。关于你的每一条都可以改正或删除。",
+			"on": "开",
+			"off": "关",
+			"switch": "记住关于我的新信息",
+			"switchOnHint": "练习时你提到的事，比如工作、兴趣，KaziSpace 会记住。",
+			"switchOffHint": "不再记住新的信息。已经记住的仍会使用，直到你删除。",
+			"category": {
+				"identity": "关于你",
+				"work": "工作",
+				"education": "教育",
+				"location": "居住地",
+				"interest": "兴趣",
+				"preference": "偏好",
+				"contact": "联系方式",
+				"other": "其他"
+			},
+			"attribute": {
+				"name": "名字",
+				"nickname": "昵称",
+				"age": "年龄",
+				"birth_year": "出生年份",
+				"gender": "性别",
+				"hometown": "家乡",
+				"marital_status": "感情状况",
+				"children": "孩子",
+				"pet": "宠物",
+				"job_title": "职业",
+				"employer": "工作单位",
+				"industry": "行业",
+				"work_years": "工作年限",
+				"work_mode": "工作方式",
+				"school": "学校",
+				"major": "专业",
+				"degree": "学位",
+				"graduation_year": "毕业年份",
+				"studying": "在读",
+				"city": "城市",
+				"district": "区域",
+				"moving_plan": "搬家打算",
+				"hobby": "爱好",
+				"sport": "运动",
+				"music": "音乐",
+				"reading": "阅读",
+				"show": "影视",
+				"food": "饮食",
+				"drink": "饮品",
+				"learning_style": "学习方式",
+				"schedule": "练习时间",
+				"communication": "交流方式",
+				"goal": "目标",
+				"health_note": "健康",
+				"language_level": "语言水平"
+			},
+			"correct": "改正",
+			"correctTitle": "改正这一条",
+			"correctHint": "按现在的真实情况写。",
+			"save": "保存",
+			"delete": "删除",
+			"deleteConfirm": "删除这一条？KaziSpace 将不再记得它，且无法撤销。",
+			"deleted": "已删除",
+			"restore": "恢复",
+			"showMore": "显示更多",
+			"empty": {
+				"active": "还没有记住任何事。你和 Kazi 聊起自己时，会显示在这里。"
+			},
+			"loadFailed": "无法加载你的记忆。",
+			"actionFailed": "保存失败，请重试。",
+			"english": {
+				"title": "你的英语",
+				"details": "去看能力护照",
+				"empty": "在考试或对话里练一练，你的水平就会显示在这里。"
+			},
+			"footprint": {
+				"title": "学习足迹",
+				"listening": "听了 {minutes} 分钟 · 做完 {finished} 条 · 生词 {words} 个",
+				"scenes": "最近一次：{title}，{date}",
+				"exam": "做过语法或词汇练习",
+				"partial": "有些练习记录没能读出来，可以到对应功能里查看。",
+				"empty": "还没有练习记录。"
+			},
+			"about": {
+				"title": "关于你",
+				"unavailable": "「关于你」现在显示不了。"
+			},
+			"paused": {
+				"row": "很久没提到，已停用（{count} 条）",
+				"hint": "这些现在不会用到。恢复后会重新使用。"
+			}
+		}
+	},
+	"profile": {
+		"birthLabel": "出生年月",
+		"birthYearLabel": "年",
+		"birthMonthLabel": "月",
+		"birthUnset": "未填写",
+		"birthPromptTitle": "请填写你的出生年月",
+		"birthWhy": "我们需要出生年月来执行未成年人规则：英语练习暂不向不满 14 岁的用户提供，14–17 岁每天有练习时长限制。我们只保存出生的年和月（不含日），以及你所在的时区，用来按当地时间计算。",
+		"birthEditAnytime": "之后可随时在「我的」›「编辑资料」里修改。",
+		"birthLater": "稍后",
+		"birthSave": "保存",
+		"birthSaved": "已保存",
+		"birthInvalid": "请同时选择年和月，且不能晚于本月。",
+		"title": "编辑资料",
+		"displayNameLabel": "昵称",
+		"displayNamePlaceholder": "输入昵称",
+		"countryLabel": "国家 / 地区",
+		"englishLevelLabel": "英语水平",
+		"currentStatusLabel": "当前状态",
+		"educationLabel": "教育背景",
+		"educationPlaceholder": "学校、专业、学历…",
+		"saveButton": "保存更改",
+		"cancelButton": "取消",
+		"saveSuccess": "资料已更新",
+		"saveFailed": "保存失败，请重试",
+		"saveNothing": "请至少修改一个字段后再保存",
+		"saving": "保存中…",
+		"loginRequired": "请先登录以编辑资料",
+		"signIn": "登录",
+		"displayNameReadOnly": "昵称暂时不能在这里修改",
+		"countryUnset": "选择国家",
+		"englishLevelUnset": "选择水平（可选）",
+		"weeklyHoursLabel": "每周学习时间",
+		"weeklyHoursUnset": "选择每周小时数",
+		"weeklyHoursHint": "我们会按这个时间安排练习。",
+		"weeklyHoursOptions": {
+			"five": "5 小时以内",
+			"ten": "5–10 小时",
+			"fifteen": "10–15 小时",
+			"twenty": "15–20 小时",
+			"thirty": "20 小时以上"
+		},
+		"completionBannerTitle": "还有几项基础信息未填",
+		"completionBannerHint": "补全以下项目，我们好为你推荐合适的练习。",
+		"gateContextGeneral": "完善资料有助于我们推荐合适的练习和备考规划。",
+		"preferenceMismatchHint": "资料语言偏好为 {lang}，与当前界面不一致。",
+		"preferenceMismatchAction": "切换到 {lang}",
+		"missingFields": {
+			"primary_country": "国家 / 地区",
+			"primary_locale": "应用语言（我的 → 语言）",
+			"english_level": "英语水平",
+			"weekly_hours_budget": "每周学习时间"
+		},
+		"englishLevels": {
+			"beginner": "初级",
+			"intermediate": "中级",
+			"advanced": "高级",
+			"fluent": "流利"
+		},
+		"nativeLanguageLabel": "母语",
+		"nativeLanguageUnset": "未设置",
+		"nativeLanguageOptions": {
+			"zh": "中文",
+			"ru": "Русский",
+			"kk": "Қазақша",
+			"uz": "Oʻzbekcha",
+			"en": "English",
+			"other": "其他"
+		},
+		"confirmText": "确认",
+		"cancelText": "取消",
+		"countries": {
+			"kz": "哈萨克斯坦 (KZ)",
+			"uz": "乌兹别克斯坦 (UZ)",
+			"cn": "中国 (CN)",
+			"other": "其他国家"
+		},
+		"statuses": {
+			"student": "学生"
+		}
+	},
+	"billing": {
+		"subscriptionTitle": "升级 PRO",
+		"creditsTitle": "购买积分",
+		"proTab": "PRO 订阅",
+		"proTabDesc": "解锁无限 AI 练习，以及写作和口语的完整反馈。",
+		"proMonthlyName": "PRO 月度版",
+		"proAnnualName": "PRO 年度版",
+		"savePercentage": "节省 40%",
+		"billedAnnually": "按年计费",
+		"proFeature1": "无限次等级速炼",
+		"proFeature2": "针对你的考试的适应性练习",
+		"proFeature3": "写作和口语即时反馈",
+		"proFeature4": "持续更新的英语护照",
+		"payNow": "立即购买",
+		"simulatePayment": "模拟 Stripe 支付",
+		"cardInputTitle": "输入银行卡信息",
+		"cardNumber": "卡号",
+		"cardNumberPlaceholder": "4242 4242 4242 4242",
+		"cardExpiry": "有效期",
+		"cardExpiryPlaceholder": "MM/YY",
+		"cardCvv": "安全码（CVC/CVV）",
+		"cardCvvPlaceholder": "123",
+		"paymentSuccess": "支付成功！",
+		"paymentFailed": "已取消支付模拟。",
+		"confirmPayment": "确认支付"
+	},
+	"ledger": {
+		"title": "积分明细",
+		"balanceSummary": "积分概览",
+		"allFilter": "全部",
+		"consumptionFilter": "消耗",
+		"rechargeFilter": "充值",
+		"emptyState": "暂无交易记录",
+		"comingSoon": "交易记录即将推出",
+		"typeWelcomeGift": "新人礼包奖励",
+		"typeProRecharge": "PRO 订阅赠送",
+		"detailPrice": "支付 {price}",
+		"detailFree": "系统发放",
+		"remaining": "余额：{count}"
+	},
+	"nav": {
+		"chat": "对话",
+		"space": "空间",
+		"studio": "工作室",
+		"me": "我的",
+		"primary": "主导航",
+		"backTo": "返回{destination}",
+		"exam": "考试",
+		"radio": "电台",
+		"scenes": "场景",
+		"messages": "消息",
+		"messagesUnread": "消息，有未读消息",
+		"listening": "听练"
+	},
+	"sessionNav": {
+		"iconRail": "会话导航",
+		"clinic": "Serík",
+		"clinicTitle": "Serík",
+		"agents": "专家",
+		"files": "文件",
+		"search": "搜索",
+		"creditsRailAria": "积分 {amount}，打开积分页",
+		"creditsLowAria": "积分偏低 {amount}，建议充值",
+		"creditsSignIn": "登录查看积分",
+		"panelTitle": "会话",
+		"collapsePanel": "收起列表",
+		"openPanel": "打开会话列表",
+		"comingSoon": "即将推出",
+		"clinicInlineHint": "请在和 Serík 的对话中启动",
+		"workspace": "工作区",
+		"badgeInProgress": "进行中",
+		"badgeResumable": "可继续",
+		"badgeArchived": "已归档",
+		"badgeCompleted": "已完成",
+		"badgeNotStarted": "未开始",
+		"pipelineFeedbackPending": "待反馈",
+		"pipelinePrep": "准备中",
+		"pipelineReview": "确认中",
+		"pipelineCompleted": "已完成",
+		"refreshFailed": "无法刷新进行中会话",
+		"tabAgent": "专家",
+		"tabSession": "会话",
+		"newSession": "新建会话",
+		"exitSession": "结束会话",
+		"expandHistory": "展开历史",
+		"collapseHistory": "收起历史",
+		"confirmAbandonTitle": "新建会话？",
+		"confirmAbandonBody": "当前 {agent} 会话仍在进行中，新建将归档当前会话。",
+		"confirmAbandonAction": "新建",
+		"confirmAbandonCancel": "取消",
+		"confirmAbandonFallbackAgent": "任务",
+		"newSessionStarted": "已新建 {agent} 会话",
+		"newSessionFailed": "无法新建会话",
+		"exitSessionDone": "会话已结束",
+		"exitSessionFailed": "无法结束会话",
+		"globalFileLibrary": "文件库",
+		"globalSearch": "搜索会话",
+		"sessionFiles": "本会话文件",
+		"sessionSearch": "会话内搜索",
+		"searchPlaceholder": "搜索…",
+		"panelSearchPlaceholder": "搜索本列表…",
+		"noFiles": "暂无文件",
+		"noFilesHint": "通过对话上传的文件将显示在这里",
+		"allFiles": "全部",
+		"categoryDocument": "文档",
+		"categoryRecording": "录音",
+		"downloadFile": "下载",
+		"deleteFile": "删除",
+		"deleteConfirmTitle": "确认删除？",
+		"deleteConfirmBody": "将永久删除「{name}」，此操作不可撤销。",
+		"deleteConfirmAction": "删除",
+		"deleteConfirmCancel": "取消",
+		"deleteFailed": "删除文件失败",
+		"loadFilesFailed": "无法加载文件列表",
+		"filesLoginRequired": "登录后查看你的文件",
+		"filesLoginCta": "去登录",
+		"noSearchResults": "无匹配结果",
+		"searchInSession": "搜索本会话消息",
+		"backToClinic": "回到 Serík",
+		"moreActions": "更多操作",
+		"closeDrawer": "关闭",
+		"filePreviewUnavailable": "暂无法预览该文件",
+		"tabSpaces": "空间",
+		"newSpace": "新建空间"
+	},
+	"spaces": {
+		"pickerTitle": "新建空间",
+		"closePicker": "关闭",
+		"templateBlank": "空白对话",
+		"templateBlankDesc": "自由对话，无预设工作流",
+		"templateJobSprint": "求职冲刺",
+		"templateIelts": "雅思备考",
+		"templateIeltsDesc": "口语/写作练习与成绩跟踪",
+		"browseMoreComingSoon": "浏览更多模板（即将推出）",
+		"loadingTemplates": "加载模板…",
+		"comingSoonSection": "即将推出",
+		"createFailed": "无法创建空间",
+		"spaceNotReady": "空间尚未就绪，请刷新页面或稍后再试。",
+		"loading": "加载中…",
+		"historyLoadFailed": "无法加载对话历史",
+		"loadFailed": "无法加载空间",
+		"apiNotReadyHint": "请确认后端已开启 SPACES_ENABLED",
+		"emptyState": "发送消息开始对话",
+		"blankWelcome": "自由对话，无预设工作流。发送消息开始。",
+		"ieltsWelcome": "说说你的备考目标。可在侧栏打开英语练习护照与成长记录。",
+		"unsupportedTemplate": "该空间模板暂不支持",
+		"unsupportedTemplateHint": "请从侧栏新建其他类型的空间。",
+		"composerPlaceholder": "问题丢过来，或者说说今天想练什么…",
+		"composerMuted": "此空间已归档或在回收站中——恢复后可继续对话。",
+		"scrollToLatest": "跳转到最新消息",
+		"starter": {
+			"regionLabel": "推荐提问",
+			"examplesHeading": "你可以试试",
+			"tryThese": "试试这些",
+			"collapse": "收起",
+			"draftReplaced": "已用推荐提示替换输入框草稿",
+			"blank": {
+				"caps": {
+					"ask": {
+						"label": "自由提问",
+						"insert": "我想问：",
+						"desc": "开放式自由对话"
+					},
+					"translate": {
+						"label": "翻译润色",
+						"insert": "请翻译以下内容，并保持专业术语准确：\n\n",
+						"desc": "翻译与润色"
+					},
+					"write": {
+						"label": "写作助手",
+						"insert": "帮我写",
+						"desc": "邮件、文案或笔记"
+					},
+					"brainstorm": {
+						"label": "头脑风暴",
+						"insert": "帮我头脑风暴：",
+						"desc": "发散想法与选项"
+					},
+					"explain": {
+						"label": "解释概念",
+						"insert": "用大白话解释：",
+						"desc": "通俗讲解"
+					}
+				},
+				"examples": {
+					"transformer": "用大白话解释 Transformer 的工作原理，假设我只有高中数学基础。",
+					"transformerShort": "解释 Transformer",
+					"email": "帮我写一封商务邮件，说明项目延期并致歉，语气专业礼貌。",
+					"emailShort": "写延期致歉邮件",
+					"translatePaste": "翻译下面这段英文为中文，保持专业术语准确：\n\n",
+					"translatePasteShort": "英译中（术语准确）"
+				}
+			},
+			"ielts": {
+				"caps": {
+					"speaking": {
+						"label": "口语练习",
+						"insert": "我们练习雅思口语，你当考官，从 Part ",
+						"desc": "口语考试练习"
+					},
+					"writing": {
+						"label": "写作批改",
+						"insert": "请批改这篇雅思 Task 2 作文并给出升分改写：\n\n",
+						"desc": "写作批改"
+					},
+					"plan": {
+						"label": "备考规划",
+						"insert": "帮我制定雅思备考计划，目标分数 ",
+						"desc": "学习计划"
+					},
+					"grammar": {
+						"label": "语法纠错",
+						"insert": "请纠正以下语法并解释错误：\n\n",
+						"desc": "语法纠正"
+					},
+					"topics": {
+						"label": "话题拓展",
+						"insert": "给我一些雅思口语话题与提纲，主题是",
+						"desc": "话题拓展"
+					}
+				},
+				"examples": {
+					"speakingPart2": "我当考生，你当雅思口语考官，Part 2 随机抽题，结束后按四维打分。",
+					"speakingPart2Short": "口语 Part 2 模考",
+					"task2": "批改这篇 Task 2 作文并给出升分改写：\n\n",
+					"task2Short": "批改 Task 2",
+					"eightWeek": "帮我制定 8 周雅思备考计划，每周可投入 10 小时，目标 7.0。",
+					"eightWeekShort": "8 周备考计划"
+				}
+			}
+		},
+		"voiceUploadFailed": "语音识别失败，请重试",
+		"voiceEmpty": "没有听清，请再试一次",
+		"voiceFallback": "没听清——请打字或重新录音",
+		"voiceTranscribing": "正在转写…",
+		"voiceTimeout": "语音识别超时，请重试",
+		"voiceTooLong": "录音过长（最多 {seconds} 秒），请缩短后重试",
+		"voiceMaxDurationReached": "已达最长 {seconds} 秒，录音已停止",
+		"send": "发送",
+		"attachFile": "添加附件",
+		"attachPhoto": "照片或视频",
+		"attachDocument": "文档",
+		"attachCamera": "拍照",
+		"attachmentPreviewRemove": "移除附件",
+		"uploading": "上传中…",
+		"fileTooLarge": "文件不能超过 {limit}",
+		"fileTypeNotSupported": "不支持该文件类型",
+		"holdToTalk": "按住说话",
+		"voiceMicDenied": "麦克风权限被拒绝",
+		"voiceMicUnavailable": "麦克风不可用——请确认已连接且未被其他应用占用",
+		"voiceRecordingUnsupported": "此浏览器不支持录音",
+		"voiceHoldHint": "按住说话，松手发送",
+		"recording": "录音中…",
+		"releaseToSend": "松手发送",
+		"releaseToCancel": "松手取消",
+		"slideToCancelHint": "上滑取消",
+		"replyStillGenerating": "回复仍在生成中——若未出现，请稍后重新打开此空间。",
+		"lifecycleComplete": "标记完成",
+		"lifecycleArchive": "归档",
+		"lifecycleRestore": "恢复",
+		"lifecycleDelete": "删除",
+		"lifecycleDeleteConfirm": "将此空间移入回收站？7 天内可恢复。",
+		"lifecycleDeleteTitle": "删除空间",
+		"lifecycleDeleteCancel": "取消",
+		"lifecycleDeleteAction": "删除",
+		"filterActive": "当前",
+		"filterArchived": "已归档",
+		"spaceActions": "空间操作",
+		"lifecycleFailed": "无法更新空间",
+		"lifecycleCompleteOk": "空间已标记完成",
+		"lifecycleArchiveOk": "空间已归档",
+		"lifecycleRestoreOk": "空间已恢复",
+		"lifecycleDeleteOk": "空间已移入回收站",
+		"nudgeDefaultReason": "准备好进入「{template}」专属空间了吗？一键创建即可开始。",
+		"nudgeCta": "创建{template}",
+		"nudgeDismiss": "暂不需要",
+		"nudgeCreateFailed": "无法创建空间",
+		"nudgeGenericTemplate": "此空间",
+		"statusLabel": "状态：{status}"
+	},
+	"chat": {
+		"deepSearch": "深度搜索",
+		"deepSearchOnHint": "开：搜索会查得更深，给出带来源的报告。",
+		"deepSearchOffHint": "关：搜索给简短回答。说「帮我深入研究…」仍会深度搜索。",
+		"answerLanguage": {
+			"label": "回答语言",
+			"en": "English",
+			"zh": "中文",
+			"failed": "回答语言没改成，请再试一次。"
+		},
+		"searchPrefsSaveFailed": "搜索设置没保存上，请再试一次。",
+		"title": "{name} · AI 英语学习伙伴",
+		"backToClinic": "← 返回 Serík",
+		"welcome": {
+			"greeting": "👋 你好！我是 {name}，你的 AI 英语学习伙伴。",
+			"prompt": "说说你在准备哪个考试，或者想练什么：",
+			"title": "欢迎使用 KaziSpace",
+			"desc": "你的 AI 英语学习伙伴"
+		},
+		"input": {
+			"placeholder": "问英语问题，或者说说你想练什么…"
+		},
+		"processing": "处理中…",
+		"processingSearch": "正在查询资料…",
+		"sources": "来源",
+		"capability": {
+			"search": "查询资料",
+			"playbookHint": "策略：{id}",
+			"playbookUnbound": "通用检索（未绑定垂直策略）"
+		},
+		"messageActions": {
+			"quote": "引用",
+			"thumbsUp": "有帮助",
+			"thumbsDown": "没帮助",
+			"copy": "复制",
+			"saveDocument": "转成文档",
+			"quoted": "已引用到输入框",
+			"feedbackThanksUp": "感谢反馈",
+			"feedbackThanksDown": "已收到反馈",
+			"feedbackRecorded": "已记录",
+			"feedbackUnavailable": "回复保存后即可反馈",
+			"feedbackNotReady": "请等回复完成后再反馈",
+			"feedbackFailed": "反馈发送失败",
+			"feedbackNeedReason": "请至少选择一个原因",
+			"feedbackNoteTooLong": "备注不能超过 500 字",
+			"feedbackReasonsLabel": "哪里不合适？",
+			"feedbackReasonsHint": "可多选",
+			"feedbackNotePlaceholder": "可选备注（仅内部）",
+			"feedbackCancel": "取消",
+			"feedbackSubmit": "提交",
+			"reasons": {
+				"off_topic": "答非所问",
+				"inaccurate": "信息不准确",
+				"shallow": "不够深入",
+				"other": "其他"
+			},
+			"copied": "已复制",
+			"copyFailed": "复制失败",
+			"savedDocument": "已下载为 Markdown 文档",
+			"saveFailed": "保存文档失败"
+		},
+		"inSpacePrompts": {
+			"english_tutor": "我想练习英语"
+		}
+	},
+	"referral": {
+		"accept": "打开{agentName}",
+		"dismiss": "或继续在这里聊天",
+		"defaultReason": "看起来 {name} 可以帮到你——要切换过去吗？"
+	},
+	"paywall": {
+		"close": "关闭",
+		"proTitle": "升级 PRO",
+		"proDescription": "此功能需要 PRO 订阅。升级即可解锁无限练习。",
+		"creditsTitle": "积分不足",
+		"creditsDescription": "积分不够了。购买积分包后就能继续。",
+		"upgradePro": "查看 PRO 套餐",
+		"buyCredits": "购买积分",
+		"continueFree": "继续使用免费版"
+	},
+	"errors": {
+		"network": "网络错误，请重试。",
+		"profileIncomplete": "请先完善资料以使用此功能。",
+		"llmBusy": "AI 当前繁忙，请稍后重试。",
+		"llmBusyWithRetry": "AI 当前繁忙，请约 {seconds} 秒后重试。",
+		"comingSoon": "即将上线",
+		"failedReturnToClinic": "返回 Serík 失败",
+		"failedActivateExpert": "专家激活失败"
+	},
+	"agentSessions": {
+		"sessionHistory": "会话历史",
+		"sessionHistoryFor": "{agentName} 会话",
+		"closeHistory": "关闭历史",
+		"newSession": "新建会话",
+		"sessionsLoading": "加载会话中…",
+		"sessionsEmpty": "暂无历史会话",
+		"sessionActive": "进行中",
+		"sessionExited": "已结束",
+		"sessionArchived": "已归档",
+		"sessionCurrent": "当前",
+		"readOnlyBanner": "此会话仅可查看。返回当前会话以继续对话。",
+		"sessionLoadFailed": "无法加载会话",
+		"sessionSwitching": "正在加载会话…"
+	},
+	"clinic": {
+		"comingSoon": "即将推出",
+		"openAgent": "打开",
+		"loginToContinue": "登录后继续",
+		"loginToChat": "登录后发送消息",
+		"voiceUploadFailed": "语音识别失败，请重试",
+		"voiceEmpty": "没有听清，请再试一次",
+		"guestBanner": "登录以保存聊天记录并解锁专家",
+		"signIn": "登录",
+		"englishLevelLabel": "英语水平（可选）",
+		"englishLevel": {
+			"basic": "基础",
+			"intermediate": "中级",
+			"fluent": "流利"
+		},
+		"starter": {
+			"regionLabel": "推荐开场",
+			"tryThese": "试试这些",
+			"collapse": "收起",
+			"caps": {
+				"ask": {
+					"label": "随便问问",
+					"insert": "我有个问题：",
+					"desc": "关于英语或考试的任何问题"
+				},
+				"grammar": {
+					"label": "练语法",
+					"insert": "给我出几道适合我水平的语法题",
+					"desc": "适合你水平的小练习"
+				},
+				"speaking": {
+					"label": "练口语",
+					"insert": "问我一道口语题，并给我的回答打分",
+					"desc": "一道题，你来答，马上反馈"
+				},
+				"writing": {
+					"label": "批改写作",
+					"insert": "帮我批改这段，并给一个更好的版本：",
+					"desc": "评分和改进示范"
+				}
+			},
+			"examples": {
+				"quickGrammar": "给我 5 道适合我水平的语法小题",
+				"quickGrammarShort": "语法小练",
+				"speakingPart2": "给我一道雅思口语 Part 2 题目，然后给我的回答打分",
+				"speakingPart2Short": "口语 Part 2",
+				"usefulWords": "教我 5 个考试常用词，配上例句",
+				"usefulWordsShort": "5 个常用词"
+			}
+		},
+		"switching": "正在切换专家…",
+		"switchExpert": "选择专家",
+		"closeSwitcher": "关闭",
+		"switchHint": "选择其他专家将切换当前会话",
+		"activateFailed": "无法打开专家",
+		"deactivateFailed": "无法返回 Serík",
+		"agentErrorFallback": "专家不可用 — 已返回 Serík",
+		"backToClinic": "返回 Serík",
+		"switchAgent": "切换专家",
+		"layerAria": "当前工作区层级",
+		"layerClinic": "Serík",
+		"layerClinicActive": "和 Serík 练英语",
+		"layerAgentActive": "专家会话进行中",
+		"layerResolving": "正在恢复你的会话…",
+		"historyLoading": "正在加载对话…",
+		"historyLoadFailed": "无法加载对话历史",
+		"switchConfirmTitle": "切换专家？",
+		"switchConfirmBody": "你正在与 {currentName} 对话。要离开并打开 {targetName} 吗？",
+		"switchConfirmAction": "切换到 {targetName}",
+		"switchConfirmCancel": "留在这里",
+		"activeSessionsTitle": "继续上次的进度",
+		"activeSessionsContinue": "继续 {agent}",
+		"parkInProgress": "{agent} 任务进行中",
+		"parkContinue": "可继续",
+		"parkResumed": "已继续 {agent}",
+		"parkResumeFailed": "无法继续任务"
+	},
+	"subscription": {
+		"title": "升级 PRO",
+		"proTab": "PRO 订阅",
+		"proMonthlyName": "PRO 月度版",
+		"savePercentage": "节省 40%",
+		"payNow": "立即购买"
+	},
+	"credits": {
+		"balance": "积分余额",
+		"bucket": {
+			"subscription": "订阅积分",
+			"purchased": "购买的积分",
+			"bonus": "赠送积分"
+		},
+		"subscriptionUntil": "订阅积分有效期至 {date}",
+		"historyLink": "积分明细",
+		"buy": "购买积分",
+		"loadFailed": "积分加载失败。",
+		"history": {
+			"title": "积分明细",
+			"today": "今天",
+			"yesterday": "昨天",
+			"balanceAfter": "余额 {amount}",
+			"order": "订单 {orderId}",
+			"usageCount": "{count, plural, other {# 次}}",
+			"loadMore": "查看更早",
+			"empty": "还没有积分记录。",
+			"loadFailed": "积分明细加载失败。"
+		},
+		"entry": {
+			"subscription_credits": "订阅积分到账",
+			"purchase": "购买",
+			"signup_gift": "新用户赠送",
+			"bonus": "赠送",
+			"subscription_expired": "订阅积分到期清零",
+			"refund_taken_back": "退款扣回",
+			"adjustment": "调整"
+		},
+		"feature": {
+			"chat_turn": "AI 对话",
+			"web_search": "联网搜索",
+			"file_parse": "文件解析",
+			"job_analysis": "岗位分析",
+			"long_review": "深度复盘",
+			"assessment_report": "英语能力评测报告",
+			"cv_builder_generate": "简历",
+			"mock_interview_turn": "模拟面试",
+			"voice": "语音",
+			"deep_research": "深度研究",
+			"fun_listening_attempt": "轻松听力",
+			"audio_station": "个人电台",
+			"buddy": "好友对话",
+			"other": "其他"
+		},
+		"title": "积分"
+	},
+	"nba": {
+		"sectionTitle": "建议的下一步",
+		"cta": "继续",
+		"default": {
+			"title": "你的下一步",
+			"description": "继续在 KaziSpace 练英语。"
+		},
+		"complete_profile": {
+			"title": "完善你的资料",
+			"description": "回答几个问题，我们将为你推荐最合适的下一步。"
+		},
+		"upgrade_to_unlock_more": {
+			"title": "用 Pro 解锁更多",
+			"description": "升级后无限练习，写作和口语都有完整反馈。"
+		},
+		"use_pro_to_accelerate_results": {
+			"title": "借助 Pro 持续提升",
+			"description": "用 Pro 多练习，拿到完整反馈。"
+		},
+		"pay_upgrade": {
+			"title": "升级你的套餐",
+			"description": "解锁 Pro，练得更多、反馈更全。"
+		},
+		"start_assessment": {
+			"title": "看看你的水平",
+			"description": "先做一组题，看看你的水平。"
+		},
+		"practice_weak_area": {
+			"title": "练你的薄弱项",
+			"description": "挑你觉得最难的一项，做一组短练习。"
+		},
+		"continue_practice": {
+			"title": "继续今天的等级速炼",
+			"description": "花几分钟，保持练习节奏。"
+		},
+		"return_to_practice": {
+			"title": "回来练 5 分钟",
+			"description": "做一组短练习，重新进入状态。"
+		}
+	},
+	"hub": {
+		"workspaceExpand": "展开工作区",
+		"workspaceCollapse": "收起工作区",
+		"escalationSwitching": "正在切换专家…",
+		"escalationFailed": "切换专家失败，请重试。",
+		"sessionStaleMessage": "此会话已在其他标签页更新。",
+		"sessionStaleRefresh": "刷新",
+		"sessionStaleDismiss": "忽略"
+	},
+	"workflow": {
+		"trackAria": "会话进度",
+		"progressLabel": "进度"
+	},
+	"english": {
+		"passportPage": {
+			"back": "← 返回英语教练"
+		},
+		"onboardingPage": {
+			"back": "← 返回英语教练"
+		},
+		"workspaceTitle": "英语工具",
+		"workspaceHint": "护照详情和成长记录在此；常用操作请用下方快捷按钮。",
+		"workspaceLinks": {
+			"onboarding": "设置英语护照",
+			"passportDetail": "护照仪表盘",
+			"growth": "成长记录"
+		},
+		"ability": {
+			"title": "能力",
+			"hint": "0–6 分 · 每次判分后更新",
+			"overall": "总分",
+			"outOf": "/ 6",
+			"modality": {
+				"writing": "写作",
+				"speaking": "口语",
+				"grammar": "语法",
+				"vocabulary": "词汇"
+			},
+			"modalityEmpty": "还没有判过分。",
+			"latest": "最近一次",
+			"dimensionsAverage": "分项 · 最近至多 3 次的平均",
+			"trendLine": "{name}分数走势",
+			"empty": "还没有分数。完成一次写作或口语练习后，这里会显示你的能力分。",
+			"error": "能力分加载失败。",
+			"area": {
+				"grammar": "语法",
+				"vocabulary": "词汇",
+				"writing": "写作",
+				"speaking": "口语",
+				"reading": "阅读"
+			},
+			"weak": {
+				"title": "最需要练的点",
+				"hint": "按掌握度从低到高 · 练够 3 次才计入",
+				"mastery": "掌握度 {percent}%",
+				"evidence": "{count} 次练习",
+				"practice": "练这个",
+				"practiceAria": "练这个：{name}",
+				"empty": "某个点练够 3 次后，这里会列出最需要练的点。"
+			},
+			"trendCaption": "总分 · 最近 15 天",
+			"trendEmpty": "有了总分之后，这里会按天画出它的变化。",
+			"objective": {
+				"practised": "{count, plural, other {已做 # 道}}",
+				"reference": "练习较少，仅供参考",
+				"empty": "多做几道题就能看到这项分数。",
+				"placing": "定级中",
+				"progress": "已练 {done} / {needed} 题，练满就能看到分数和级别。"
+			},
+			"change": {
+				"since": "自 {date} 以来",
+				"up": "自 {date} 以来提升 {delta}",
+				"down": "自 {date} 以来下降 {delta}",
+				"flat": "自 {date} 以来持平"
+			},
+			"detail": {
+				"open": "查看{name}每天的分数",
+				"hint": "点某一天，查看当天的分数",
+				"day": "{date}：{score}",
+				"noScore": "{date}：还没有分数"
+			},
+			"level": "{level} 级",
+			"levelNote": "等级是练习估计，不是考试成绩。"
+		},
+		"envelope": {
+			"lowConfidenceBanner": "本次评分仅供参考",
+			"aiSyntheticDisclaimer": "本题为 AI 生成练习材料",
+			"submitRevision": "提交修改稿",
+			"examPickerTitle": "选择考试",
+			"wordLimit": "不超过 {count} 词",
+			"essayOriginal": "你的原文",
+			"essayRewrite": "修改建议",
+			"rewriteExample": "可改为：{text}",
+			"writingScorecardTitle": "写作评分",
+			"speakingRadarTitle": "口语维度",
+			"modelAnswerTitle": "参考答案",
+			"progressSummaryTitle": "学习进度",
+			"progressTrend": "趋势",
+			"progressCurrentEstimate": "当前估分",
+			"progressWindow": "近 {count} 次",
+			"progressWindowRange": "前期均值 {from} → 近期均值 {to}（{delta}）",
+			"progressWindowDelta": "变化 {delta}",
+			"progressTrendValues": {
+				"improving": "上升",
+				"stable": "稳定",
+				"declining": "下降"
+			},
+			"dimensions": {
+				"task_response": "任务回应",
+				"coherence": "连贯性",
+				"lexical": "词汇",
+				"grammar": "语法",
+				"fluency": "流利度",
+				"pronunciation": "发音",
+				"task_achievement": "任务回应",
+				"coherence_cohesion": "连贯性",
+				"lexical_resource": "词汇",
+				"vocabulary": "词汇",
+				"grammatical_range": "语法",
+				"fluency_coherence": "流利度"
+			}
+		},
+		"form": {
+			"open": "打开编辑器",
+			"reopen": "修改后重新提交",
+			"words": "{count} 词",
+			"minWords": "建议至少 {min} 词",
+			"chars": "{count}/{max} 字符",
+			"cancel": "取消",
+			"dropSet": "取消",
+			"dropConfirmTitle": "放弃这一组？",
+			"dropConfirmBody": "这一组的作答不会保存，也不判分。",
+			"dropConfirmYes": "放弃这一组",
+			"dropConfirmNo": "继续作答",
+			"dropSent": "不做这一组了",
+			"close": "关闭",
+			"record": "录音作答",
+			"stop": "停止并提交",
+			"transcribing": "识别中…",
+			"typeInstead": "改为打字作答",
+			"typePlaceholder": "输入你的回答…",
+			"essayPlaceholder": "在这里写作文…",
+			"frozen": "这组题已结束，请看最新的一条消息。",
+			"objectiveAnswered": "已作答 {count}/{total}",
+			"clozePlaceholder": "填入空缺的词",
+			"objectiveKind": {
+				"mcq": "选择",
+				"cloze": "填空",
+				"error_correction": "改错"
+			},
+			"passageOpen": "作答这篇",
+			"passageReopen": "继续作答",
+			"passageText": "原文",
+			"passageOptions": "选项",
+			"passageBlank": "第 {n} 空",
+			"passageJumpToBlank": "跳到第 {n} 空",
+			"passageBackToText": "第 {n} 空：回到原文",
+			"passageFillPlaceholder": "填 1–3 个词",
+			"passageKind": {
+				"passage_cloze": "完形填空",
+				"grammar_fill": "语法填空",
+				"reading_comprehension": "阅读理解",
+				"seven_choose_five": "七选五"
+			},
+			"passageEmptyWarning": "还有 {count} 空没作答，提交后按错判。",
+			"passageSubmitAnyway": "仍然提交"
+		}
+	},
+	"tma": {
+		"launching": "正在打开 KaziSpace…",
+		"authFailed": "Telegram 登录失败",
+		"useOtpLogin": "使用手机号登录",
+		"openInTelegramTitle": "在 Telegram 中打开",
+		"openInTelegramDesc": "此功能在 KaziSpace Telegram 机器人内体验最佳。请打开机器人并点击菜单按钮。",
+		"continueInBrowser": "在浏览器中继续",
+		"backToBot": "← 返回机器人"
+	},
+	"errorBoundary": {
+		"title": "页面出了点问题",
+		"description": "请重试，或返回 Serík。",
+		"backToClinic": "返回 Serík"
+	},
+	"states": {
+		"retry": "重试",
+		"notSent": "未发送",
+		"queued": "等待发送",
+		"slow": "这比平时要久一些。",
+		"busy": "AI 当前繁忙，请 {seconds} 秒后重试。",
+		"offline": "你已离线。恢复联网后，消息会自动发送。"
+	},
+	"studio": {
+		"archived": "已归档",
+		"views": "{count, plural, other {# 次浏览}}",
+		"archive": "归档",
+		"restoreHint": "点按即可恢复",
+		"actionFailed": "没能保存这次修改，请再试一次。",
+		"start": {
+			"title": "快速开始",
+			"draftReplaced": "已替换你之前输入的内容"
+		},
+		"sections": {
+			"radio": "个人电台",
+			"classroom": "我的教室"
+		},
+		"comingSoon": "即将上线",
+		"subtitle": "在对话里做出的内容，随时接着做",
+		"objects": {
+			"english": "英语",
+			"older": "更早的（{count}）",
+			"pastBadge": "历史",
+			"generationFailed": "生成失败",
+			"signInRequired": "登录后查看你做出的内容"
+		},
+		"preview": {
+			"loading": "加载预览…",
+			"unavailable": "暂无法预览。",
+			"openFailed": "无法打开，请在工作室里重试。",
+			"close": "关闭面板"
+		}
+	},
+	"home": {
+		"meta": {
+			"title": "KaziSpace — 你的 AI 英语学习伙伴",
+			"description": "等级速炼，难度随你调整，答完马上有反馈。备考剑桥英语和雅思。"
+		},
+		"nav": {
+			"features": "产品特色",
+			"tech": "技术",
+			"modes": "练法"
+		},
+		"signUp": "注册",
+		"logIn": "登录",
+		"openApp": "打开 KaziSpace",
+		"hero": {
+			"title": "每天几分钟，英语真进步",
+			"body": "你的 AI 英语学习伙伴。每次几分钟，练你最需要的。",
+			"imageAlt": "虚拟英语老师在手机上陪学习者练习",
+			"eyebrow": "等级速炼"
+		},
+		"exams": {
+			"title": "支持的考试",
+			"cambridge": "剑桥英语",
+			"ielts": "雅思",
+			"gaokao": "高考英语",
+			"cet": "四六级",
+			"kaoyan": "考研英语"
+		},
+		"features": {
+			"title": "产品特色",
+			"micro": {
+				"title": "等级速炼",
+				"body": "几分钟一组，随时练"
+			},
+			"adaptive": {
+				"title": "适应性练习",
+				"body": "难度跟着你走"
+			},
+			"feedback": {
+				"title": "及时反馈",
+				"body": "答完即评，附改进示范"
+			}
+		},
+		"tech": {
+			"title": "背后的技术",
+			"native": {
+				"title": "AI 原生",
+				"body": "为 AI 而生，不是加一个聊天框"
+			},
+			"memory": {
+				"title": "类人记忆",
+				"body": "记得你的水平、错题和目标"
+			},
+			"react": {
+				"title": "边执行边思考",
+				"body": "ReAct：先想再做，随你调整"
+			}
+		},
+		"modes": {
+			"title": "四种练法",
+			"titleThree": "三种练法",
+			"exam": {
+				"title": "考试专项",
+				"body": "写作按考试标准评分"
+			},
+			"live": {
+				"title": "主播连线",
+				"body": "和主播实时开口说"
+			},
+			"buddy": {
+				"title": "好友对话",
+				"body": "和 AI 好友实时开口说"
+			},
+			"stories": {
+				"title": "轻松故事",
+				"body": "按水平讲，声音选剧情"
+			},
+			"scenes": {
+				"title": "场景对话",
+				"body": "点餐、问路、旅行"
+			}
+		},
+		"platforms": {
+			"title": "在你常用的地方使用",
+			"web": "网页",
+			"webBody": "电脑或手机的浏览器都能用。",
+			"telegram": "Telegram 小程序",
+			"wechat": "微信小程序",
+			"miniBody": "在你常用的 App 里直接打开。",
+			"scan": "扫码打开"
+		},
+		"closing": {
+			"title": "从今天的等级速炼开始"
+		},
+		"footer": {
+			"company": "公司",
+			"contact": "联系我们",
+			"legal": "法律信息",
+			"terms": "用户协议",
+			"privacy": "隐私政策",
+			"language": "语言",
+			"copyright": "© {year} {company} 版权所有"
+		},
+		"china": {
+			"meta": {
+				"title": "KaziSpace — 看得见的英语进步",
+				"description": "AI 英语分级练习：按你的水平出题，级别随练习更新，答完马上有反馈，还能练对话、听力和英文搜索。支持剑桥英语、雅思、高考英语、四六级和考研英语。"
+			},
+			"nav": {
+				"levels": "分级",
+				"modes": "练法",
+				"progress": "进步",
+				"tech": "技术"
+			},
+			"start": "马上开练",
+			"signupGift": "注册送 100 积分，先练再说",
+			"hero": {
+				"eyebrow": "A1 到 C2，一级一级往上练",
+				"title": "看得见的英语进步",
+				"body": "打游戏都知道自己几级，学英语怎么能靠感觉？AI 帮你定级、按级出题，每天练几分钟，级别跟着练习更新。",
+				"imageAlt": "招聘会上，一位年轻女生自信微笑着和面试官交谈，身后是许多求职的年轻人（AI 生成图片）"
+			},
+			"exams": {
+				"title": "正在备考？写作、语法、词汇，先练起来"
+			},
+			"levels": {
+				"title": "学英语，也该有条升级路线",
+				"live": {
+					"title": "级别跟着练习走",
+					"body": "边练边定级。练得越多，定得越准。"
+				},
+				"graded": {
+					"title": "按级练习",
+					"body": "太简单会困，太难想逃。AI 按你的水平挑题，偶尔来道高一级的，试试身手。"
+				},
+				"up": {
+					"title": "看见升级",
+					"body": "答完就知道错在哪、怎么改。能力分跟着更新，哪项涨了、哪项拖后腿，一眼看清。"
+				}
+			},
+			"modes": {
+				"title": "六种练法，总有一种不犯困",
+				"sprint": {
+					"title": "等级速炼",
+					"body": "等杯咖啡的工夫，练完一组，离下一级近一点。"
+				},
+				"exam": {
+					"title": "考试专项",
+					"body": "写作按考试标准评分，语法、词汇按级练。考场上的慌，先在这儿慌完。"
+				},
+				"buddy": {
+					"title": "好友对话",
+					"body": "中文英文都能聊。说错了？它不笑，只帮你说得更地道。"
+				},
+				"scenes": {
+					"title": "场景对话",
+					"body": "点咖啡、住酒店、去面试。先在这儿出糗，出门就不慌。"
+				},
+				"listening": {
+					"title": "轻松听力",
+					"body": "生活对话、冷知识，听完长见识，顺便练了听力。"
+				},
+				"search": {
+					"title": "英文搜索",
+					"body": "想查什么照常问，答案用英文写，难度按你的级别来。看不懂？一键换中文。"
+				}
+			},
+			"progress": {
+				"title": "进步不靠感觉，打开就能看见",
+				"body": "近 15 天的能力曲线、每一项的得分、最该补的弱点，都记在你的「能力护照」里。",
+				"note": "偶尔掉一点也别慌，曲线嘛，总要有点剧情。",
+				"sample": "示例"
+			},
+			"tech": {
+				"title": "它为什么懂你几级",
+				"native": {
+					"title": "AI 原生",
+					"body": "出题、陪聊、批改，AI 全程在线，凌晨两点也不嫌你烦。"
+				},
+				"memory": {
+					"title": "类人记忆",
+					"body": "你忘了的错题，它都替你记着。"
+				},
+				"react": {
+					"title": "边执行边思考",
+					"body": "先想清楚你缺什么，再决定下一步练什么。"
+				}
+			},
+			"founder": {
+				"title": "懂英语，更懂中国学生为什么卡在这一级",
+				"body": "创始人毕业于清华大学，后赴美国深造，太清楚中国学生学英语会卡在哪：单词背了，用不出来；题会做，话不会说。所以有了 KaziSpace：少一点死磕，多一点开口，每一步都有反馈。"
+			},
+			"platforms": {
+				"title": "哪儿顺手，就在哪儿练",
+				"webBody": "打开浏览器就能练，电脑手机都行。",
+				"miniBody": "微信里点开就练，不用再装一个 App。"
+			},
+			"closing": {
+				"title": "先练一组，再心安理得地刷手机"
+			}
+		}
+	},
+	"radio": {
+		"studio": {
+			"title": "你的私人英语电台",
+			"subtitle": "听故事、选剧情，用声音推进",
+			"open": "打开电台",
+			"continueTitle": "上次听到这里",
+			"continue": "继续",
+			"progress": "第 {n} 个选择",
+			"lastListened": "上次收听：{date}"
+		},
+		"home": {
+			"greeting": "欢迎回到你的私人电台",
+			"continueSection": "继续听",
+			"stories": "故事",
+			"programs": "节目",
+			"history": "听过的",
+			"overwritten": "已被新故事替换",
+			"newStory": "开新故事",
+			"newStoryCost": "开新故事 · {n, plural, other {# 积分}}",
+			"minutes": "{n} 分钟",
+			"more": "更多操作",
+			"replay": "回放",
+			"delete": "删除",
+			"deleteConfirm": "删除《{title}》？它的进度和回放都会被删掉。",
+			"storiesEmpty": "还没有故事，新故事正在路上。",
+			"programsEmpty": "还没有节目。",
+			"storyUnavailable": "这个故事暂时下架了",
+			"refreshed": "电台记忆已清除，已为你刷新首页",
+			"filter": {
+				"genre": "题材",
+				"suspense": "悬疑度",
+				"atLeast": "至少 {n}",
+				"age": "适合年龄",
+				"level": "难度",
+				"any": "不限",
+				"clear": "清除筛选",
+				"empty": "没有符合条件的故事",
+				"reset": "筛选项有更新，已为你清除"
+			},
+			"sort": {
+				"title": "排序",
+				"default": "推荐",
+				"suspense": "悬疑度高的在前",
+				"popularity": "最受欢迎",
+				"novelty": "新上架",
+				"completionRate": "听完率高",
+				"updated": "最近更新"
+			}
+		},
+		"level": {
+			"question": "你觉得自己英语大概什么水平？",
+			"A2": "刚入门：能听懂简单的日常句子",
+			"B1": "能应付日常交流",
+			"B2": "英文剧大部分能听懂",
+			"C1": "工作中能流利使用英语"
+		},
+		"settings": {
+			"title": "电台设置",
+			"band": "难度",
+			"enRatio": "英文占比",
+			"voice": {
+				"title": "主播音色",
+				"usF": "美式女声",
+				"usM": "美式男声",
+				"gbF": "英式女声",
+				"gbM": "英式男声",
+				"preview": "试听"
+			},
+			"speed": "语速",
+			"speedHint": "默认 1×；拖动后的位置会保存到你的账号。",
+			"bgm": "背景音乐",
+			"bgmLevel": "音乐音量",
+			"listenWindow": "在选项处自动听我说",
+			"clearMemory": "清除电台记忆",
+			"clearMemoryConfirm": "会删除进行中的故事、收听记录和电台设置。今天已用的次数不会因此恢复。",
+			"clearMemoryAction": "清除",
+			"cleared": "电台记忆已清除",
+			"clearFailed": "没能清除电台数据，请重试。",
+			"saveFailed": "没能保存这项修改，请重试。"
+		},
+		"cancel": "取消",
+		"player": {
+			"title": "播放页",
+			"more": "更多操作",
+			"repeat": "重听这句",
+			"speed": "倍速 {rate}",
+			"speedLocked": "暂停后可以调节语速",
+			"speedLevel": "你的水平 {rate}",
+			"play": "播放",
+			"pause": "暂停",
+			"continue": "继续",
+			"save": "保存",
+			"saved": "已保存",
+			"captions": "字幕",
+			"choice": "选项 {key}：{label}",
+			"explain": "解释这句",
+			"explainCost": "解释这句 · {n, plural, other {# 积分}}",
+			"aigcLabel": "本音频由人工智能生成",
+			"aigcCover": "本图片由人工智能生成"
+		},
+		"mic": {
+			"speak": "说话",
+			"listening": "{count, plural, =2 {在听…可以说 A 或 B} other {在听…可以说 A、B 或 C}}",
+			"recording": "正在收音",
+			"done": "说完了",
+			"cancel": "取消",
+			"denied": "好的，那你点一下屏幕上的选项就行。",
+			"regionDisabled": "这里暂时不能用语音，点选项就行",
+			"noDevice": "没有找到麦克风，点选项就行",
+			"blockedHelp": {
+				"title": "麦克风被系统关掉了",
+				"body": "想用语音选择的话，去设置里给这个应用打开麦克风；不打开也可以直接点选项。",
+				"ios": "在 Safari 地址栏点「aA」→ 网站设置 → 麦克风 → 允许；或打开 设置 → Safari → 麦克风。",
+				"android": "点地址栏左侧的图标 → 权限 → 麦克风 → 允许。",
+				"desktop": "点地址栏左侧的图标 → 网站设置 → 允许使用麦克风。",
+				"telegram": "打开手机的 设置 → Telegram → 麦克风，把它打开。"
+			}
+		},
+		"consent": {
+			"title": "用声音选择剧情",
+			"body": "接下来你可以直接说出你的选择，比如「B」或「第二个」。只在选项处收音，录音不会保存。",
+			"allow": "打开麦克风",
+			"deny": "只用点的"
+		},
+		"notice": {
+			"paused": "已暂停 · 进度已保存",
+			"youSaid": "你说的是",
+			"handoffAction": "去聊天里继续说",
+			"stay": "留在电台",
+			"gotIt": "知道了",
+			"subscribe": "看看订阅",
+			"keepListening": "继续听",
+			"close": "关闭",
+			"synced": "已同步到最新进度",
+			"moreEnglish": "英文多一点了，下一段开始",
+			"moreNative": "中文多一点了，下一段开始"
+		},
+		"handoff": {
+			"draftReplaced": "已用你在电台说的话替换了输入框里的草稿"
+		},
+		"offer": {
+			"upgrade": "升一档",
+			"downgrade": "换简单一档",
+			"decline": "不用了"
+		},
+		"saveLimit": {
+			"title": "最多同时保留 3 个故事进度",
+			"choose": "选一个替换",
+			"confirm": "《{title}》的进度会被新故事替换。",
+			"overwrite": "覆盖并开始"
+		},
+		"summary": {
+			"ending": "你走到了结局：{name}",
+			"phrases": "这次听到的短语",
+			"asked": "你问过的",
+			"next": "听下一条",
+			"replay": "回放这一条",
+			"home": "电台首页"
+		},
+		"replay": {
+			"title": "回放",
+			"play": "播放这句",
+			"youChose": "你选了 {key}：{label}",
+			"viaVoice": "语音",
+			"viaTap": "点按",
+			"undone": "已撤回"
+		},
+		"tts": {
+			"failed": "这一段暂时只能看文字，选项照样可以点"
+		},
+		"region": {
+			"ttsDisabled": "这个地区暂时不能开新故事，已有的故事和节目都还能听"
+		},
+		"offline": "网络断开了，联网后点播放继续",
+		"contentMissing": "这一段暂时找不到了。先回到电台首页，你的进度还在。",
+		"rating": {
+			"question": "觉得怎么样？",
+			"up": "喜欢",
+			"down": "不太喜欢",
+			"reasonsTitle": "哪里不好？（可选）",
+			"reason": {
+				"tooHard": "太难",
+				"tooEasy": "太简单",
+				"boring": "内容无聊",
+				"voice": "主播声音不好听",
+				"enRatio": "中英比例不合适"
+			},
+			"thanks": "谢谢，这能帮我们挑更好的内容",
+			"failed": "评价没保存上，请再试一次。"
+		},
+		"genre": {
+			"mystery": "悬疑",
+			"adventure": "冒险",
+			"comedy": "喜剧",
+			"dailyLife": "日常",
+			"scifi": "科幻",
+			"history": "历史"
+		},
+		"age": {
+			"kids": "儿童",
+			"teens": "青少年",
+			"adults": "成人"
+		},
+		"live": {
+			"section": "主播连线",
+			"subtitle": "用中文或英文说说你的一天，带走一句属于你的英文。",
+			"left": "{n, plural, other {今天还可以连线 # 次}}",
+			"noneLeft": "今天的连线次数用完了，明天再来吧。",
+			"question": "今晚的话题",
+			"start": "开始连线",
+			"choose": "选个话题",
+			"empty": "今晚还没有话题。",
+			"unavailable": "现在暂时连不上，请稍后再试。",
+			"sessionEnded": "这一期已经结束了。",
+			"disclaimer": {
+				"title": "开始之前",
+				"what": "欢迎来到连线时间。这是一档英语口语节目：你用中文或英文说说自己的事，AI 主播帮你把它变成一句地道的英文。",
+				"not": "主播是 AI，不是医生，也不是专业人士；这里不是医疗服务，说的话不能代替就医或专业帮助。你随时可以结束。",
+				"help": "如果你现在有伤害自己的念头，请马上联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
+				"agree": "我知道了，开始",
+				"later": "先不了"
+			},
+			"aiLabel": "AI 主播",
+			"end": "结束",
+			"mic": {
+				"talk": "点一下，开始说",
+				"done": "说完了",
+				"remaining": "还剩 {s} 秒"
+			},
+			"replay": "重听",
+			"slower": "慢一点",
+			"yourSentence": "你的英文",
+			"resumeEnglish": "继续听你的英语句子",
+			"card": {
+				"title": "今晚属于你的一句",
+				"note": "这张卡不会保存。"
+			},
+			"done": "完成",
+			"consent": {
+				"title": "打开麦克风",
+				"body": "连线是一档用声音参与的节目：点麦克风，跟主播说说话。录音只会被转成文字，让主播回应你；录音本身不保存，文字最多保留一天。",
+				"allow": "打开麦克风",
+				"later": "先不了"
+			}
+		},
+		"mysteryTrial": {
+			"section": "悬疑探案 · 试听",
+			"title": "四个小案子，听懂了就能破",
+			"body": "家里、宿舍、车间、办公室。选一个和你水平接近的级别。在新窗口打开，每页较大，建议用 Wi-Fi。"
+		},
+		"cases": {
+			"section": "悬疑探案",
+			"caseNumber": "第 {episode} 案",
+			"status": {
+				"new": "未听",
+				"inProgress": "听到一半",
+				"solved": "已破案",
+				"unsolved": "没破"
+			},
+			"level": "级别",
+			"unavailable": "这个案子暂时听不了。",
+			"resume": {
+				"question": "这个案子你上次听到一半。",
+				"continue": "接着听",
+				"restart": "从头听"
+			},
+			"accuse": "是谁干的？",
+			"ending": {
+				"solved": "破案了",
+				"half": "抓对了人，但没看出手法",
+				"wrong": "指错了人"
+			},
+			"again": "再听一遍"
+		},
+		"serial": {
+			"section": "连载故事",
+			"empty": "暂时还没有连载故事。",
+			"episodes": "共 {n} 集",
+			"episodeNumber": "第 {season} 季 · 第 {episode} 集",
+			"continueEpisode": "继续听 · 第 {season} 季第 {episode} 集",
+			"start": "从第 1 集开始",
+			"allEpisodes": "全部剧集",
+			"nextEpisode": "下一集",
+			"current": "听到这里",
+			"missing": "暂时找不到这个故事。",
+			"commentaryLabel": "主播",
+			"recapLabel": "前情回顾",
+			"skipCommentary": "跳过讲解",
+			"mode": {
+				"label": "讲解",
+				"immersive": "沉浸",
+				"balanced": "均衡",
+				"intensive": "精讲",
+				"immersiveHint": "几乎不打断，专心听故事。",
+				"balancedHint": "在关键处做简短讲解。",
+				"intensiveHint": "完整讲解：词汇、语法和背景。"
+			},
+			"season": "第 {season} 季"
+		},
+		"planRequired": {
+			"body": "个人电台是付费套餐的功能。升级后即可收听互动英语故事和节目。",
+			"action": "升级套餐"
+		}
+	},
+	"buddy": {
+		"section": "好友对话",
+		"subtitle": "用中文或英文聊聊你的一天，带走一句属于你的英文。",
+		"left": "{n, plural, other {今天还可以对话 # 次}}",
+		"noneLeft": "今天聊够啦，让嗓子歇歇，明天接着聊。",
+		"question": "今天的话题",
+		"start": "开始对话",
+		"choose": "选个话题",
+		"empty": "今天还没有话题。",
+		"unavailable": "现在暂时连不上，请稍后再试。",
+		"sessionEnded": "这次对话已经结束了。",
+		"disclaimer": {
+			"title": "开始之前",
+			"what": "欢迎来到好友对话。这是一个英语口语练习：你用中文或英文说说自己的事，AI 好友帮你把它变成一句地道的英文。",
+			"not": "AI 好友不是医生，也不是专业人士；这里不是医疗服务，说的话不能代替就医或专业帮助。你随时可以结束。",
+			"help": "如果你现在有伤害自己的念头，请马上联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
+			"agree": "我知道了，开始",
+			"later": "先不了"
+		},
+		"aiLabel": "AI 好友",
+		"end": "结束",
+		"mic": {
+			"talk": "点一下，开始说",
+			"done": "说完了",
+			"remaining": "还剩 {s} 秒"
+		},
+		"replay": "重听",
+		"slower": "慢一点",
+		"yourSentence": "你的英文",
+		"resumeEnglish": "继续听你的英语句子",
+		"card": {
+			"title": "今天属于你的一句",
+			"note": "这张卡不会保存。"
+		},
+		"done": "完成",
+		"consent": {
+			"title": "打开麦克风",
+			"body": "好友对话靠声音进行：点麦克风，跟 AI 好友说说话。录音只会被转成文字，让 AI 好友回应你；录音本身不保存，文字最多保留一天。",
+			"allow": "打开麦克风",
+			"later": "先不了"
+		}
+	},
+	"exam": {
+		"modes": "考试模式",
+		"mode": {
+			"chat": "随心问",
+			"form": "等级速炼",
+			"passport": "能力护照"
+		},
+		"form": {
+			"examsHeading": "考试",
+			"historyHeading": "做过的题集",
+			"inProgress": "进行中",
+			"continue": "继续",
+			"drop": "放弃这一组",
+			"backToList": "回到列表",
+			"locked": "先做完或放弃进行中的这一组，才能开始新的一组。",
+			"noList": "请先在对话里告诉 Serík 你要备考哪个考试。",
+			"loadFailed": "练习列表加载失败。",
+			"startFailed": "没能开始这一组，请重试。",
+			"turnFailed": "Serík 没有回复，请重试。",
+			"dropFailed": "没能放弃这一组，请重试。",
+			"cambridge": "剑桥英语",
+			"cambridgeNote": "非剑桥官方 · 未获剑桥授权",
+			"exams": {
+				"ielts": "雅思 IELTS",
+				"cet4": "大学英语四级",
+				"cet6": "大学英语六级",
+				"cky": "考研英语",
+				"gaokao": "高考英语",
+				"pet": "B1 Preliminary（PET）",
+				"fce": "B2 First（FCE）",
+				"cae": "C1 Advanced（CAE）"
+			},
+			"types": {
+				"grammar": "语法",
+				"vocabulary": "词汇",
+				"reading": "阅读",
+				"writing": "写作",
+				"speaking": "口语"
+			}
+		},
+		"startLevel": {
+			"title": "你的英语现在怎么样？",
+			"hint": "我们按这个挑第一组题，之后级别跟着你的练习走。",
+			"beginner": "刚起步",
+			"beginnerHint": "认识一些单词和简单句子",
+			"basic": "能简单交流",
+			"basicHint": "能说简单的日常句子，多聊几句就卡住",
+			"fluent": "比较熟练",
+			"fluentHint": "能读文章，也能和人聊起来",
+			"skip": "跳过",
+			"failed": "没有保存成功，请再试一次。"
+		},
+		"passport": {
+			"empty": "这里还空着。练一组，进步就从这儿开始记。",
+			"practise": "去对话里练习",
+			"sprint": "去等级速炼"
+		}
+	},
+	"messages": {
+		"tabs": "消息类型",
+		"tab": {
+			"system": "系统消息",
+			"feedback": "产品反馈",
+			"community": "社区交流"
+		},
+		"tabUnread": "{tab}，有未读",
+		"markAllRead": "全部标为已读",
+		"system": {
+			"empty": "暂无系统消息。",
+			"kind": {
+				"learning": "学习",
+				"reward": "权益",
+				"activity": "活动",
+				"announcement": "公告",
+				"security": "账号安全",
+				"account": "订阅"
+			},
+			"more": "更多操作",
+			"delete": "删除",
+			"clear": "清空",
+			"clearTitle": "清空全部系统消息？",
+			"clearBody": "账号安全消息会保留。清空后无法恢复。",
+			"clearYes": "清空",
+			"clearNo": "取消"
+		},
+		"feedback": {
+			"faq": "高频问题",
+			"faqEmpty": "暂无高频问题。",
+			"mine": "我的反馈",
+			"mineEmpty": "你还没有提交过反馈。",
+			"new": "提交反馈",
+			"stillNeedHelp": "还需要帮助？",
+			"category": {
+				"bug": "Bug",
+				"suggestion": "功能建议",
+				"question": "使用疑问",
+				"experience": "体验意见",
+				"courseAi": "课程与 AI 功能",
+				"other": "其他"
+			},
+			"status": {
+				"open": "待处理",
+				"inProgress": "处理中",
+				"replied": "已回复",
+				"closed": "已关闭"
+			},
+			"form": {
+				"title": "提交反馈",
+				"category": "想反馈哪一类？",
+				"related": "这些回答可能有帮助",
+				"text": "描述一下",
+				"textPlaceholder": "发生了什么？你原本期望的是什么？",
+				"counter": "{count}/{max}",
+				"screenshots": "截图（可选）",
+				"addScreenshot": "添加截图",
+				"removeScreenshot": "移除截图",
+				"screenshotHint": "最多 {max} 张，JPEG 或 PNG，每张不超过 {size} MB",
+				"send": "提交",
+				"discardTitle": "放弃这条反馈？",
+				"discardBody": "你写的内容不会保存。",
+				"discardYes": "放弃",
+				"discardNo": "继续写"
+			},
+			"thread": {
+				"me": "我",
+				"staff": "KaziSpace",
+				"replyPlaceholder": "补充说明",
+				"close": "关闭反馈",
+				"closeTitle": "关闭这条反馈？",
+				"closeBody": "关闭后不能再补充。你随时可以提交新的反馈。",
+				"closeYes": "关闭",
+				"closeNo": "取消",
+				"closed": "这条反馈已关闭。如果还需要帮助，请提交新的反馈。",
+				"autoClose": "如果 {days} 天内没有回复，这条反馈会关闭。",
+				"openImage": "查看截图",
+				"imageGone": "图片已不可用"
+			},
+			"error": {
+				"tooManyOpen": "你有 {max} 条反馈还未关闭。请等待回复，或先关闭一条。",
+				"dailyLimit": "你提交的反馈较多，请稍后再试。",
+				"attachment": "有一张截图无法使用。请使用不超过 {size} MB 的 JPEG 或 PNG 图片。",
+				"closed": "这条反馈已关闭。请提交新的反馈继续。"
+			}
+		},
+		"community": {
+			"reminders": "回复与通知",
+			"remindersEmpty": "暂无回复或通知。",
+			"boards": "公共版块",
+			"boardsEmpty": "暂无公共版块。",
+			"groups": "群组",
+			"groupsEmpty": "你还没有加入群组。",
+			"popularNew": "你的群组里有新的热门帖",
+			"name": {
+				"title": "社区昵称",
+				"hint": "2 到 24 个字符。别人会在你的帖子和评论上看到这个名字。",
+				"save": "保存",
+				"invalid": "请使用 2 到 24 个字符。",
+				"taken": "这个昵称已被使用。"
+			},
+			"deletedAccount": "已注销的账号",
+			"group": {
+				"find": "查找群组",
+				"search": "搜索群组",
+				"kind": {
+					"university": "大学",
+					"city": "城市或地区"
+				},
+				"noneFound": "没有找到群组。",
+				"members": "{count} 位成员",
+				"rules": "群规",
+				"join": "加入",
+				"ask": "申请加入",
+				"waiting": "等待通过",
+				"leave": "退出群组",
+				"leaveTitle": "退出这个群组？",
+				"leaveBody": "你的帖子和评论会保留在群里。",
+				"leaveYes": "退出",
+				"leaveNo": "取消",
+				"limit": "你已经在「{group}」里。要加入同类的另一个群，请先退出它。",
+				"limitUnnamed": "你已经在一个同类的群组里。要加入另一个，请先退出它。",
+				"removed": "你已被移出这个群组。",
+				"joinToTakePart": "加入这个群组后才能发帖、评论或点赞。",
+				"openOther": "打开那个群组"
+			},
+			"request": {
+				"new": "申请新建群组",
+				"title": "申请新建群组",
+				"send": "提交申请",
+				"waiting": "等待审核",
+				"rejected": "未通过",
+				"oneAtATime": "你已有一个申请在等待审核。",
+				"exists": "同名的群组已存在，或已有人申请。",
+				"adultOnly": "只有成年用户可以申请新建群组。",
+				"kind": "群组类型",
+				"name": "群组名称",
+				"nameEn": "英文名称（选填）",
+				"region": "地区或城市（选填）",
+				"intro": "群组介绍（选填）"
+			},
+			"post": {
+				"write": "发帖",
+				"search": "在本群内搜索",
+				"filter": {
+					"all": "全部",
+					"popular": "热门"
+				},
+				"kind": {
+					"question": "提问",
+					"share": "分享",
+					"checkin": "打卡",
+					"buddy": "找学习搭子"
+				},
+				"popular": "热门",
+				"none": "还没有帖子。",
+				"gone": "这条帖子已不可用。",
+				"form": {
+					"title": "发帖",
+					"send": "发布",
+					"purpose": "这个群组用于学习英语。",
+					"kind": "帖子类型",
+					"text": "帖子内容",
+					"pictures": "添加图片",
+					"removePicture": "移除图片",
+					"record": "录音",
+					"stopRecording": "停止",
+					"removeRecording": "移除录音",
+					"recordHint": "一段录音，最长 {seconds} 秒",
+					"discardTitle": "放弃这篇帖子？"
+				},
+				"like": "赞",
+				"comments": "评论",
+				"save": "收藏",
+				"openImage": "查看图片"
+			},
+			"comment": {
+				"placeholder": "写评论",
+				"replyTo": "回复 {name}",
+				"reply": "回复",
+				"cancelReply": "取消回复",
+				"none": "还没有评论。"
+			},
+			"saved": "我的收藏",
+			"savedNone": "还没有收藏的帖子。",
+			"deleteTitle": "确定删除？",
+			"deleteBody": "删除后无法恢复。",
+			"deleteYes": "删除",
+			"deleteNo": "取消",
+			"report": {
+				"title": "举报",
+				"reason": {
+					"offTopic": "与英语学习无关",
+					"politics": "时政或社会争议",
+					"ads": "广告",
+					"dating": "交友或搭讪",
+					"harassment": "骚扰",
+					"other": "其他"
+				},
+				"note": "补充说明（可选）",
+				"send": "提交举报",
+				"done": "谢谢，我们会查看。"
+			},
+			"review": {
+				"pending": "等待审核。只有你能看到。",
+				"rejected": "未通过审核。只有你能看到。",
+				"hidden": "已被 KaziSpace 隐藏。只有你能看到。"
+			},
+			"error": {
+				"ageRequired": "补填出生年月后才能发帖或评论。",
+				"muted": "{time} 之前你不能发帖或评论。",
+				"rate": "你发布的内容较多，请稍后再试。",
+				"audio": "这段录音无法使用。请录制不超过 60 秒的录音。"
+			}
+		},
+		"unread": "未读"
+	},
+	"scenes": {
+		"title": "场景",
+		"subtitle": "选个场景，开口用英语把事办成。",
+		"left": "{n, plural, other {今天还可以练 # 场}}",
+		"noneLeft": "今天的次数用完啦，明天再来闯。",
+		"empty": "还没有场景。",
+		"unavailable": "场景现在用不了，请稍后再试。",
+		"openMe": "去「我的」",
+		"sessionEnded": "这一场已经结束了。",
+		"turns": "{n, plural, other {最多 # 个回合}}",
+		"goalsMet": "办成 {met} / {total} 件事",
+		"cardLevel": {
+			"a2": "A2",
+			"b1": "B1",
+			"b2": "B2"
+		},
+		"goal": {
+			"met": "办成了",
+			"partial": "办成了一部分",
+			"notMet": "没办成",
+			"unknown": "判断不了"
+		},
+		"card": {
+			"you": "你是",
+			"them": "对方是",
+			"goals": "要办成这几件事",
+			"expressions": "用得上的说法",
+			"canDo": "练完你能",
+			"time": "最长 15 分钟"
+		},
+		"start": "开始",
+		"disclaimer": {
+			"title": "开始之前",
+			"what": "这是英语口语练习。你会和一个扮演角色的 AI 在日常场景里对话，结束后可以看到你办成了什么。",
+			"not": "对方是 AI，不是真人，也不是专业人士。它在场景里说的内容是为练习编的：价格、时间、承诺都不是真的。复盘只是帮你练习，不是考试成绩。你可以随时结束。",
+			"help": "如果你此刻有伤害自己的念头，请联系身边信任的人，或拨打 12356 心理援助热线、当地急救电话。",
+			"agree": "我知道了，开始",
+			"later": "先不了"
+		},
+		"aiLabel": "AI 角色",
+		"end": "结束",
+		"turn": "第 {n} / {total} 回合",
+		"youSpoke": "你说了一段",
+		"suggest": "你可以这样说",
+		"goals": {
+			"open": "目标"
+		},
+		"mic": {
+			"talk": "点一下说话",
+			"done": "说完了",
+			"remaining": "还剩 {s} 秒"
+		},
+		"consent": {
+			"title": "打开麦克风",
+			"body": "场景要开口说：点麦克风，然后说话。你的录音只会被转成文字，用来让角色回答你、给你做复盘。录音不保存，文字会在 30 天内删除。",
+			"allow": "打开麦克风",
+			"later": "先不了"
+		},
+		"taskDone": {
+			"title": "事情都办成了",
+			"body": "可以现在结束、看复盘，也可以继续聊，多练一会儿。",
+			"end": "现在结束",
+			"continue": "继续练"
+		},
+		"closing": {
+			"wait": "正在收尾…"
+		},
+		"done": "完成",
+		"review": {
+			"title": "复盘",
+			"open": "看复盘",
+			"wait": "正在整理复盘…",
+			"failed": "这次的复盘没能整理出来。下面是你说过的话。",
+			"yourLines": "你说过的话",
+			"none": "这一场没有复盘。",
+			"lastTime": "上次：办成 {met} / {total} 件事",
+			"fixes": "更自然的说法",
+			"expressions": "你用到的说法",
+			"neverSaid": "全程没提到",
+			"unknown": "从说的内容里判断不出来",
+			"again": "再练一次这个场景",
+			"other": "换一个场景"
+		},
+		"result": {
+			"passed": "办成了",
+			"notDone": "没办完",
+			"cannotJudge": "这次判断不了"
+		},
+		"grade": {
+			"excellent": "优秀",
+			"good": "良好",
+			"needsWork": "还得练练"
+		},
+		"custom": {
+			"open": "自定义场景",
+			"pitch": "告诉 AI 你在哪儿、要办什么事，它马上陪你练。",
+			"example": "比如：药店买感冒药 · 跟房东说热水坏了",
+			"mine": "我的场景",
+			"where": "你在哪儿？",
+			"what": "你想在那儿做什么？",
+			"own": "或者自己写",
+			"level": "难度",
+			"draft": "生成任务",
+			"drafting": "正在生成…",
+			"pick": "勾选你想练的任务",
+			"make": "生成场景",
+			"again": "重新生成",
+			"aiNote": "这个场景由 AI 根据你的选择生成。",
+			"limit": "今天的自定义场景已用完，明天再来。",
+			"failed": "这个场景没写出来。再试一次，或者换个说法。",
+			"delete": "删除这个场景",
+			"deleteTitle": "删除这个场景？",
+			"deleteBody": "它会从你的场景里移除。之前的练习仍保留在练习记录里。",
+			"deleteYes": "删除"
+		},
+		"records": {
+			"open": "练习记录",
+			"empty": "还没有练习。",
+			"more": "显示更早的练习",
+			"removed": "一个已下线的场景",
+			"expired": "复盘已不再保留",
+			"clear": "清除场景练习记录",
+			"clearTitle": "清除全部练习记录？",
+			"clearBody": "这会删除你所有的场景、复盘和记录，无法恢复。",
+			"clearYes": "清除",
+			"clearNo": "取消"
+		}
+	},
+	"common": {
+		"seeAll": "查看全部",
+		"cancel": "取消",
+		"close": "关闭",
+		"tryAgain": "重试",
+		"done": "完成"
+	},
+	"plans": {
+		"title": "套餐",
+		"account": "我的账号",
+		"balanceLabel": "积分",
+		"validUntil": "有效期至 {date}",
+		"periodEnded": "当前套餐周期已结束，请在下方购买下一周期。",
+		"noPlan": "暂无付费套餐",
+		"empty": "目前没有在售套餐。",
+		"loadFailed": "套餐加载失败。",
+		"unavailable": "该套餐已不可购买。",
+		"nextPeriodPaid": "下一周期已付款。",
+		"buy": "购买",
+		"subscribe": "订阅",
+		"perMonth": "每月 {credits} 积分",
+		"once": "{credits} 积分，一次性",
+		"neverExpires": "积分永不过期",
+		"finePrint": "订阅不会自动续费。到期后请在此购买下一周期。",
+		"family": {
+			"starter": "入门版",
+			"pro": "专业版",
+			"max": "旗舰版"
+		},
+		"pack": {
+			"name": "积分包"
+		}
+	},
+	"checkout": {
+		"payTitle": "支付订单",
+		"payNow": "立即支付",
+		"redirecting": "正在前往支付页面…",
+		"returnNoOrder": "我们无法确定你刚才支付的是哪一笔订单。请到支付记录查看状态。",
+		"qrAlt": "支付二维码，请用手机微信扫码。",
+		"scanInstruction": "请用手机微信扫描此二维码完成支付。",
+		"expiresIn": "剩余时间：{time}",
+		"expiresInAnnounce": "约剩 {minutes} 分钟支付时间",
+		"expired": "订单已过期",
+		"cancel": "取消订单",
+		"creating": "正在创建订单…",
+		"payWith": "使用{method}支付",
+		"chooseMethod": "选择支付方式",
+		"method": {
+			"native_qr": "微信支付（扫码）",
+			"jsapi": "微信支付",
+			"redirect": "在线支付",
+			"alipay": "支付宝",
+			"stripe": "银行卡（支持时可用 Apple Pay / Google Pay）"
+		},
+		"useMiniProgram": "如需在手机上支付，请打开微信小程序中的 KaziSpace。",
+		"useDesktop": "如需支付，请在电脑浏览器中打开 KaziSpace。",
+		"methodUnavailable": "当前暂无可用的支付方式。",
+		"channelDown": "支付暂时不可用，未产生扣款，请稍后重试。",
+		"networkError": "网络异常，请检查网络后重试。",
+		"genericError": "出错了，请重试。",
+		"loadFailed": "订单加载失败。",
+		"notFound": "未找到该订单",
+		"startedElsewhere": "这笔订单是在别处发起的，请在原处支付，或在此取消。",
+		"checking": "正在确认支付结果…",
+		"waiting": "正在等待你的支付…",
+		"offlineWaiting": "当前离线，恢复网络后会自动重新查询。",
+		"receivedTitle": "已收到付款",
+		"received": "已收到你的付款，正在为你添加积分。",
+		"receivedSlow": "比平时耗时更久。你的付款是安全的，可以在“支付记录”中查看状态。",
+		"doneTitle": "支付成功",
+		"nextPeriodTitle": "下一周期已付款",
+		"paidLate": "你的付款在订单过期后到账，已正常处理。",
+		"creditsAdded": "已到账 {credits} 积分",
+		"newBalance": "当前余额：{balance}",
+		"nextPeriodStarts": "下一周期从 {date} 开始",
+		"validUntil": "有效期至 {date}",
+		"viewPayments": "查看支付记录",
+		"buyAgain": "重新购买",
+		"cancelledTitle": "订单已取消",
+		"failed": "支付未成功",
+		"needsHelpTitle": "我们正在核对你的订单",
+		"needsHelp": "已收到你的付款，积分正在人工核对中。",
+		"orderNumber": "订单号",
+		"contactSupport": "如需帮助，请联系客服并提供订单号。",
+		"refunded": "该订单已退款"
+	},
+	"payments": {
+		"title": "支付记录",
+		"plansLink": "套餐",
+		"empty": "你还没有订单。",
+		"pastOrder": "已下架的套餐",
+		"loadFailed": "支付记录加载失败。",
+		"orderNumber": "订单号",
+		"amount": "金额",
+		"created": "创建时间",
+		"paid": "支付时间",
+		"loadMore": "加载更多",
+		"state": {
+			"awaiting_payment": "待支付",
+			"received": "已收款",
+			"done": "已完成",
+			"expired": "已过期",
+			"cancelled": "已取消",
+			"needs_help": "核对中",
+			"failed": "失败",
+			"refunded": "已退款"
+		}
+	},
+	"voice": {
+		"settings": "麦克风设置",
+		"language": "识别语言",
+		"languageAuto": "自动识别",
+		"holdToRecord": "按住录音",
+		"holdToRecordOn": "按住说话，松手发送",
+		"holdToRecordOff": "点一下开始，再点一下发送",
+		"tapToRecord": "点击录音",
+		"tapToSend": "点击发送",
+		"holdToTalk": "按住说话",
+		"releaseToSend": "松手发送",
+		"releaseToCancel": "松手取消",
+		"releaseToStop": "松手停止",
+		"slideToCancel": "上滑取消",
+		"holdHint": "按住说话，松手发送",
+		"cancel": "取消",
+		"send": "发送"
+	},
+	"listening": {
+		"title": "轻松听力",
+		"tab": {
+			"recommended": "推荐练习",
+			"all": "所有练习",
+			"radio": "电台",
+			"history": "历史记录"
+		},
+		"aiContent": "内容由 AI 生成，经人工审核",
+		"all": {
+			"empty": "没有符合筛选条件的练习"
+		},
+		"attemptPending": "上一次作答正在收尾",
+		"attribution": {
+			"adapted": "改写自"
+		},
+		"bandFallback": "本栏目没有 {band} 档",
+		"captions": {
+			"chinese": "中文",
+			"hide": "收起字幕",
+			"show": "字幕"
+		},
+		"charge": {
+			"used": "本次练习使用 1 积分，{n, plural, other {剩余 # 积分}}"
+		},
+		"dictation": {
+			"sentenceOf": "第 {n} / {total} 句",
+			"fillOne": "至少填一个空才能提交。",
+			"previous": "上一句",
+			"playAgain": "再听一遍",
+			"next": "下一句",
+			"bank": "词库",
+			"typeInstead": "改为输入",
+			"useBank": "点选单词",
+			"blank": "第 {n} 空",
+			"expected": "应为：{text}"
+		},
+		"done": "已答题",
+		"listened": "已听过",
+		"feedback": {
+			"aiLabel": "AI 生成",
+			"buy": "购买积分",
+			"gaveUp": "反馈还在生成，稍后重新打开本题即可看到。",
+			"insufficient": "积分不足，本次没有生成个性化反馈",
+			"loading": "正在生成反馈…"
+		},
+		"filter": {
+			"all": "全部"
+		},
+		"firstChargeNote": "听是免费的；生成个性化反馈时，每次提交答案使用 1 积分。",
+		"firstChargeOk": "知道了",
+		"history": {
+			"empty": "做过的练习会出现在这里",
+			"replayAll": "连播做过的练习",
+			"replayProgress": "第 {current} / {total} 条",
+			"score": "答对 {correct} / {total}",
+			"withdrawn": "已下架"
+		},
+		"itemGone": "这条练习已下架",
+		"kind": {
+			"dictation": "听写",
+			"explainer": "生活常识讲解",
+			"quote": "每日一句",
+			"scene": "场景对话"
+		},
+		"listenFirst": "建议先听完再作答",
+		"planRequired": {
+			"action": "查看套餐",
+			"body": "轻松听力：边听边练，即时反馈。开通套餐后即可使用。"
+		},
+		"player": {
+			"aigcLabel": "本音频由人工智能生成",
+			"back5": "回退 5 秒",
+			"pause": "暂停",
+			"play": "播放",
+			"speed": "倍速 {rate}"
+		},
+		"recommended": {
+			"done": "推荐的都练完了",
+			"goAll": "去所有练习"
+		},
+		"replayLine": "重听这一句",
+		"result": {
+			"correct": "正确",
+			"wrong": "错误"
+		},
+		"retry": "再练一次",
+		"source": "来源：{title}（{source}）",
+		"stats": {
+			"dictation": "听写正确率 {percent}%",
+			"minutes": "{n, plural, other {累计听了 # 分钟}}",
+			"questions": "答题正确率 {percent}%",
+			"streak": "{n, plural, other {连续 # 天}}",
+			"words": "{n, plural, other {生词 # 个}}"
+		},
+		"submit": "提交答案",
+		"words": {
+			"add": "加入生词本",
+			"added": "已在生词本",
+			"empty": "一个生词都没有？练习时遇到不认识的，收进来再说。",
+			"full": "生词本满了，请先删掉一些",
+			"remove": "从生词本删除",
+			"removeFailed": "没能删除，请再试一次",
+			"removed": "已删除",
+			"title": "生词本"
+		},
+		"retryCharged": "再练一次（1 积分）"
+	}
 }
