@@ -1,1445 +1,1444 @@
 {
-	"login": {
-		"title": "Kirish",
-		"phoneLabel": "Telefon raqami",
-		"phoneCountryLabel": "Mamlakat/hudud kodi",
-		"phoneCountry": {
-			"us": "AQSH",
-			"kz": "Qozog'iston",
-			"uz": "O'zbekiston",
-			"cn": "Xitoy"
-		},
-		"phoneInvalid": "Tanlangan mamlakat uchun yaroqli telefon raqamini kiriting.",
-		"otpRegionHostFailed": "OTP mintaqaviy hostini biriktirib bo'lmadi",
-		"sendCodeFailed": "Kodni yuborib bo'lmadi",
-		"networkError": "Tarmoq xatosi",
-		"invalidCode": "Kod noto'g'ri",
-		"sendCode": "Kod olish",
-		"sending": "Yuborilmoqda...",
-		"otpLabel": "Tasdiqlash kodi",
-		"otpPlaceholder": "000000",
-		"verify": "Kirish",
-		"verifying": "Tekshirilmoqda...",
-		"back": "← Orqaga",
-		"sessionExpiredTitle": "Seans muddati tugadi",
-		"sessionExpiredContent": "Sizning seansingiz muddati tugadi. Davom etish uchun qayta kiring.",
-		"reLogin": "Kirish",
-		"cancel": "Bekor qilish",
-		"regionNotice": "Xitoy materigi (+86) raqamlari Xitoyda saqlanadi; boshqalari xalqaro klasterda. Ro‘yxatdan o‘tgach o‘zgartirib bo‘lmaydi.",
-		"signUpTitle": "Sign up",
-		"haveAccount": "Already have an account?",
-		"switchToLogIn": "Log in",
-		"noAccount": "New to KaziSpace?",
-		"switchToSignUp": "Sign up",
-		"entering": "Opening KaziSpace…",
-		"tagline": "Ingliz tilini o'rganishda AI hamrohingiz"
-	},
-	"mine": {
-		"title": "Profil",
-		"editProfileTitle": "Profilni tahrirlash",
-		"upgradePlanToast": "Billing va obunalarni ishga tushirish...",
-		"tgLinkingToast": "Telegram-botni ulash...",
-		"logoutConfirmTitle": "Tizimdan chiqish",
-		"logoutConfirmContent": "KaziSpace tizimidan chiqishni tasdiqlaysizmi?",
-		"logoutToast": "Tizimdan muvaffaqiyatli chiqdingiz",
-		"langChangedToast": "Til o'zgartirildi: {lang}",
-		"langChangeFailedToast": "Interfeys tili o'zgartirildi, lekin serverga sinxronlash muvaffaqiyatsiz",
-		"confirmOk": "OK",
-		"confirmCancel": "Bekor qilish",
-		"freeTrialBadge": "Sinov muddati",
-		"proBadge": "Pro-tarif",
-		"sprintBadge": "Sprint faol",
-		"buyCreditsLabel": "Kreditlar sotib olish",
-		"streakLabel": "Kun ketma-ket",
-		"streakUnit": "kun",
-		"upgradeButton": "Tarifni yaxshilash / Kreditlar sotib olish",
-		"bindTelegramLabel": "Telegram akkauntini ulash",
-		"tgUnlinked": "Ulanmagan",
-		"tgLinked": "Ulangan",
-		"interfaceLanguageLabel": "Interfeys tili",
-		"hapticFeedbackLabel": "Vibratsiyali teskari aloqa",
-		"logoutLabel": "Chiqish",
-		"userNo": "ID {userNo}",
-		"billingLoading": "Tarifni tanlashga o'tish...",
-		"ledgerLoading": "Kreditlar auditini yuklash...",
-		"profilePreferencesGroupTitle": "Profil",
-		"systemSettingsGroupTitle": "Sozlamalar",
-		"billingServicesGroupTitle": "To'lovlar",
-		"subscriptionPlansLabel": "Obuna",
-		"creditsLedgerLabel": "Balans va tarix",
-		"linkedAccountsGroupTitle": "Bog'langan akkauntlar",
-		"clearRadioData": "Clear personal radio data",
-		"notifications": "Notifications",
-		"notificationSettings": {
-			"learning": "O‘qish",
-			"learningHint": "Tayyor hisobotlar va mashg‘ulot eslatmalari.",
-			"reward": "Bonuslar",
-			"rewardHint": "Akkauntingizga qo‘shilgan kreditlar va bepul imkoniyatlar.",
-			"activity": "Tadbirlar",
-			"activityHint": "KaziSpace o‘tkazadigan tadbirlar.",
-			"security": "Akkaunt xavfsizligi",
-			"securityHint": "Akkauntdagi o‘zgarishlardan xabardor bo‘lishingiz uchun doim yoqilgan.",
-			"note": "O‘chirilgan xabar turi endi yuborilmaydi. E’lonlar va obuna haqidagi xabarlar doim yuboriladi."
-		},
-		"clearListening": {
-			"row": "Clear Buddy Dialogue data",
-			"confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
-			"cleared": "Buddy Dialogue data cleared",
-			"failed": "Couldn't clear your Buddy Dialogue data. Try again."
-		},
-		"clearFunListening": {
-			"body": "This deletes your Easy Listening answers and history, time listened and word list. It can't be undone. Credits already used aren't returned.",
-			"cleared": "Cleared",
-			"confirm": "Clear",
-			"failed": "Couldn't clear. Try again later.",
-			"row": "Clear Easy Listening data",
-			"title": "Clear Easy Listening data?"
-		},
-		"memory": {
-			"row": "My memory",
-			"title": "My memory",
-			"intro": "What KaziSpace remembers about you: your English level, what you've practised, and facts you've shared. You can correct or delete any fact here.",
-			"on": "On",
-			"off": "Off",
-			"switch": "Remember new things about me",
-			"switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
-			"switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
-			"tabs": {
-				"active": "Remembered",
-				"archived": "Faded"
-			},
-			"category": {
-				"identity": "About you",
-				"work": "Work",
-				"education": "Education",
-				"location": "Where you live",
-				"interest": "Interests",
-				"preference": "Preferences",
-				"contact": "Contact",
-				"other": "Other"
-			},
-			"attribute": {
-				"name": "Name",
-				"nickname": "Nickname",
-				"age": "Age",
-				"birth_year": "Birth year",
-				"gender": "Gender",
-				"hometown": "Hometown",
-				"marital_status": "Relationship",
-				"children": "Children",
-				"pet": "Pet",
-				"job_title": "Job",
-				"employer": "Employer",
-				"industry": "Industry",
-				"work_years": "Years of work",
-				"work_mode": "Way of working",
-				"school": "School",
-				"major": "Subject",
-				"degree": "Degree",
-				"graduation_year": "Graduation year",
-				"studying": "Studying now",
-				"city": "City",
-				"district": "Area",
-				"moving_plan": "Moving plans",
-				"hobby": "Hobby",
-				"sport": "Sport",
-				"music": "Music",
-				"reading": "Reading",
-				"show": "Shows and films",
-				"food": "Food",
-				"drink": "Drinks",
-				"learning_style": "How you like to learn",
-				"schedule": "When you practise",
-				"communication": "How you like to talk",
-				"goal": "Goal",
-				"health_note": "Health",
-				"language_level": "Language level"
-			},
-			"correct": "Correct",
-			"correctTitle": "Correct this",
-			"correctHint": "Write it the way it is true now.",
-			"save": "Save",
-			"delete": "Delete",
-			"deleteConfirm": "Delete this? KaziSpace will no longer remember it. This can't be undone.",
-			"deleted": "Deleted",
-			"restore": "Restore",
-			"showMore": "Show more",
-			"empty": {
-				"active": "Nothing remembered yet. When you tell Kazi about yourself, it shows up here.",
-				"archived": "Nothing has faded. Things that don't come up for a long time move here."
-			},
-			"loadFailed": "Couldn't load your memory.",
-			"actionFailed": "Couldn't save the change. Try again.",
-			"english": {
-				"title": "Your English",
-				"details": "Open your ability passport",
-				"empty": "Practise in the Exam tab or in chat, and your level will show here."
-			},
-			"footprint": {
-				"title": "What you've practised",
-				"listening": "{minutes, plural, one {# minute} other {# minutes}} listened · {finished, plural, one {# practice} other {# practices}} done · {words, plural, one {# word} other {# words}} saved",
-				"scenes": "Last: {title}, {date}",
-				"exam": "You've done grammar or vocabulary practice",
-				"partial": "Some of your practice could not be loaded. Open the feature to see it.",
-				"empty": "Nothing practised yet."
-			},
-			"about": {
-				"title": "About you",
-				"unavailable": "Facts about you can't be shown right now."
-			}
-		}
-	},
-	"profile": {
-		"title": "Profilni tahrirlash",
-		"displayNameLabel": "Foydalanuvchi ismi",
-		"displayNamePlaceholder": "Ismingiz yoki taxallusingizni kiriting",
-		"countryLabel": "Mamlakat / Hudud",
-		"englishLevelLabel": "Ingliz tili darajasi",
-		"currentStatusLabel": "Hozirgi holat",
-		"educationLabel": "Ma'lumotingiz",
-		"educationPlaceholder": "O'qish joyi, mutaxassislik, daraja...",
-		"saveButton": "O'zgarishlarni saqlash",
-		"cancelButton": "Bekor qilish",
-		"saveSuccess": "Profil muvaffaqiyatli yangilandi",
-		"saveFailed": "Profilni saqlab bo'lmadi. Qayta urinib ko'ring.",
-		"saveNothing": "Saqlashdan oldin kamida bitta maydonni o'zgartiring",
-		"saving": "Saqlanmoqda…",
-		"loginRequired": "Profilni tahrirlash uchun tizimga kiring",
-		"signIn": "Kirish",
-		"displayNameReadOnly": "Ism hisob kanali orqali boshqariladi",
-		"countryUnset": "Mamlakatni tanlang",
-		"englishLevelUnset": "Darajani tanlang (ixtiyoriy)",
-		"weeklyHoursLabel": "Haftalik o'qish vaqti",
-		"weeklyHoursUnset": "Haftasiga soatni tanlang",
-		"weeklyHoursHint": "Haftasiga qancha vaqt mashq qila olishingiz — mashq shunga moslashadi.",
-		"weeklyHoursOptions": {
-			"five": "5 soatgacha",
-			"ten": "5–10 soat",
-			"fifteen": "10–15 soat",
-			"twenty": "15–20 soat",
-			"thirty": "20 soatdan ko'p"
-		},
-		"completionBannerTitle": "Bir nechta asosiy maydonlar to'ldirilmagan",
-		"completionBannerHint": "Sizga mos mashqni taklif qilishimiz uchun quyidagi maydonlarni to'ldiring.",
-		"gateContextGeneral": "To'liq profil sizga mos mashq va imtihon rejasini taklif qilishga yordam beradi.",
-		"preferenceMismatchHint": "Profil til afzalligi: {lang}. Interfeysni moslashtirasizmi?",
-		"preferenceMismatchAction": "{lang} ga o'tish",
-		"missingFields": {
-			"primary_country": "Mamlakat / mintaqa",
-			"primary_locale": "Ilova tili («Mening» → Til)",
-			"english_level": "Ingliz tili darajasi",
-			"weekly_hours_budget": "Haftalik o'qish vaqti"
-		},
-		"englishLevels": {
-			"beginner": "Boshlang'ich",
-			"intermediate": "O'rta",
-			"advanced": "Yuqori",
-			"fluent": "Erkin"
-		},
-		"confirmText": "Tasdiqlash",
-		"cancelText": "Bekor qilish",
-		"countries": {
-			"kz": "Qozogʻiston (KZ)",
-			"uz": "Oʻzbekiston (UZ)",
-			"cn": "Xitoy (CN)",
-			"other": "Boshqa mamlakat"
-		},
-		"statuses": {
-			"student": "Talaba"
-		}
-	},
-	"billing": {
-		"subscriptionTitle": "PRO'ga o'tish",
-		"creditsTitle": "Kreditlar sotib olish",
-		"proTab": "PRO obunasi",
-		"proTabDesc": "Cheksiz AI mashq hamda yozuv va nutq bo'yicha to'liq fikr-mulohaza.",
-		"proMonthlyName": "Oylik PRO",
-		"proAnnualName": "Yillik PRO",
-		"savePercentage": "Tejamkorlik 40%",
-		"billedAnnually": "Yiliga bir marta yechish",
-		"proFeature1": "Cheksiz Level Sprint",
-		"proFeature2": "Imtihoningiz uchun moslashuvchan mashq",
-		"proFeature3": "Yozuv va nutq bo'yicha darhol fikr-mulohaza",
-		"proFeature4": "Doim yangilanib turadigan ingliz tili pasportingiz",
-		"payNow": "Hozir sotib olish",
-		"simulatePayment": "Stripe to'lov simulyatsiyasi",
-		"cardInputTitle": "Karta ma'lumotlarini kiriting",
-		"cardNumber": "Karta raqami",
-		"cardNumberPlaceholder": "4242 4242 4242 4242",
-		"cardExpiry": "Muddati",
-		"cardExpiryPlaceholder": "OO/YY",
-		"cardCvv": "CVC/CVV kodi",
-		"cardCvvPlaceholder": "123",
-		"paymentSuccess": "To'lov muvaffaqiyatli yakunlandi!",
-		"paymentFailed": "To'lov simulyatsiyasi rad etildi.",
-		"confirmPayment": "To'lovni tasdiqlash"
-	},
-	"ledger": {
-		"title": "Balans tarixi",
-		"balanceSummary": "Kreditlar balansi",
-		"allFilter": "Barchasi",
-		"consumptionFilter": "Xarajat",
-		"rechargeFilter": "To'ldirish",
-		"emptyState": "Tranzaksiyalar tarixi bo'sh",
-		"comingSoon": "Tranzaksiyalar tarixi tez orada",
-		"typeWelcomeGift": "Ro'yxatdan o'tish sovg'asi",
-		"typeProRecharge": "PRO-obuna bonusi",
-		"detailPrice": "{price} to'landi",
-		"detailFree": "Tizim tomonidan berildi",
-		"remaining": "Qoldiq: {count}"
-	},
-	"nav": {
-		"chat": "Chat",
-		"space": "Joylar",
-		"studio": "Studiya",
-		"me": "Profil",
-		"primary": "Asosiy navigatsiya",
-		"backTo": "Orqaga: {destination}",
-		"exam": "Imtihon",
-		"radio": "Radio",
-		"scenes": "Vaziyatlar",
-		"messages": "Xabarlar",
-		"messagesUnread": "Xabarlar, o‘qilmaganlari bor",
-		"listening": "Listening"
-	},
-	"chat": {
-		"title": "{name} · ingliz tilini o'rganishda AI hamroh",
-		"backToClinic": "← Serík'ka qaytish",
-		"status": {
-			"online": "Onlayn",
-			"offline": "Oflayn"
-		},
-		"welcome": {
-			"greeting": "👋 Assalomu alaykum! Men — {name}, ingliz tilini o'rganishda AI hamrohingizman.",
-			"prompt": "Qaysi imtihonga tayyorlanayotganingizni yoki nimani mashq qilmoqchi ekaningizni ayting:",
-			"title": "Xush kelibsiz",
-			"desc": "Ingliz tilini o'rganishda AI hamrohingiz"
-		},
-		"input": {
-			"placeholder": "Ingliz tili haqida so'rang yoki nimani mashq qilmoqchi ekaningizni ayting…"
-		},
-		"actions": {
-			"upgrade_pro": "Pro ga o'tish",
-			"return_to_clinic": "Serík'ka qaytish",
-			"english_tutor": "Ingliz amaliyoti",
-			"complete_profile": "Profilni to'ldirish"
-		},
-		"inSpacePrompts": {
-			"english_tutor": "Ingliz tilini mashq qilmoqchiman"
-		}
-	},
-	"referral": {
-		"accept": "{agentName} ochish",
-		"dismiss": "Bu yerda suhbatni davom ettirish",
-		"defaultReason": "{name} yordam bera oladi — o'tamizmi?"
-	},
-	"paywall": {
-		"close": "Yopish",
-		"proTitle": "PRO ga o'tish",
-		"proDescription": "Bu funksiya PRO obunasi bilan mavjud. Cheksiz mashq uchun yangilang.",
-		"creditsTitle": "Kreditlar yetarli emas",
-		"creditsDescription": "Kreditlar tugadi. Paket sotib oling yoki rejani yangilang.",
-		"upgradePro": "PRO rejalari",
-		"buyCredits": "Kredit sotib olish",
-		"continueFree": "Bepul davom etish"
-	},
-	"errors": {
-		"profileIncomplete": "Shaxsiylashtirish uchun profilni to'ldiring — bu yerda suhbatni davom ettira olasiz.",
-		"comingSoon": "Tez orada",
-		"failedReturnToClinic": "Serík'ka qaytib bo'lmadi",
-		"failedActivateExpert": "Ekspertni faollashtirib bo'lmadi"
-	},
-	"sessionNav": {
-		"confirmAbandonTitle": "Yangi sessiya boshlansinmi?",
-		"confirmAbandonBody": "Joriy {agent} sessiyasi hali davom etmoqda. Yangisini boshlash uni arxivlaydi.",
-		"confirmAbandonAction": "Yangi boshlash",
-		"confirmAbandonCancel": "Bekor qilish",
-		"confirmAbandonFallbackAgent": "vazifa",
-		"clinic": "Serík"
-	},
-	"agentSessions": {
-		"sessionHistory": "Sessiya tarixi",
-		"sessionHistoryFor": "{agentName} sessiyalari",
-		"closeHistory": "Tarixni yopish",
-		"newSession": "Yangi sessiya",
-		"sessionsLoading": "Sessiyalar yuklanmoqda…",
-		"sessionsEmpty": "Oldingi sessiyalar yo'q",
-		"sessionActive": "Faol",
-		"sessionExited": "Tugagan",
-		"sessionArchived": "Arxiv",
-		"sessionCurrent": "Joriy",
-		"readOnlyBanner": "Bu sessiya faqat ko'rish uchun. Suhbatni davom ettirish uchun joriy sessiyaga qayting.",
-		"sessionLoadFailed": "Sessiyani yuklab bo'lmadi",
-		"sessionSwitching": "Sessiya yuklanmoqda…"
-	},
-	"clinic": {
-		"comingSoon": "Tez orada",
-		"openAgent": "Ochish",
-		"loginToContinue": "Davom etish uchun kiring",
-		"loginToChat": "Xabar yuborish uchun kiring",
-		"guestBanner": "Tarixni saqlash va mutaxassislarni ochish uchun kiring",
-		"signIn": "Kirish",
-		"englishLevelLabel": "Ingliz tili darajasi (ixtiyoriy)",
-		"englishLevel": {
-			"basic": "Boshlang'ich",
-			"intermediate": "O'rta",
-			"fluent": "Erkin"
-		},
-		"starter": {
-			"regionLabel": "Boshlash uchun takliflar",
-			"tryThese": "Bularni sinab ko'ring",
-			"collapse": "Yig'ish",
-			"caps": {
-				"ask": {
-					"label": "Istalgan savol",
-					"insert": "Savolim bor: ",
-					"desc": "Ingliz tili yoki imtihon haqidagi savollar"
-				},
-				"grammar": {
-					"label": "Grammatika",
-					"insert": "Darajamga mos bir nechta grammatika savolini bering",
-					"desc": "Darajangizga mos qisqa to'plamlar"
-				},
-				"speaking": {
-					"label": "Og'zaki nutq",
-					"insert": "Menga og'zaki savol bering va javobimni baholang",
-					"desc": "Savol, javobingiz, fikr-mulohaza"
-				},
-				"writing": {
-					"label": "Yozuvimni tekshirish",
-					"insert": "Buni tekshirib, yaxshilangan variantini ko'rsating: ",
-					"desc": "Baho va yaxshilangan variant"
-				}
-			},
-			"examples": {
-				"quickGrammar": "Darajamga mos 5 ta qisqa grammatika savolini bering",
-				"quickGrammarShort": "Tezkor grammatika",
-				"speakingPart2": "IELTS Speaking Part 2 mavzusini bering va javobimni baholang",
-				"speakingPart2Short": "Speaking Part 2",
-				"usefulWords": "Imtihonim uchun 5 ta foydali so'zni misol gaplar bilan o'rgating",
-				"usefulWordsShort": "5 ta foydali so'z"
-			}
-		},
-		"switching": "Mutaxassis almashtirilmoqda…",
-		"switchExpert": "Mutaxassis tanlang",
-		"closeSwitcher": "Yopish",
-		"switchHint": "Boshqa mutaxassis tanlansa, sessiya almashtiriladi",
-		"activateFailed": "Mutaxassisni ochib bo'lmadi",
-		"deactivateFailed": "Serík'ka qaytib bo'lmadi",
-		"agentErrorFallback": "Mutaxassis mavjud emas — Serík'ka qaytdi",
-		"layerAria": "Joriy ish maydoni qatlami",
-		"layerClinic": "Serík",
-		"layerClinicActive": "Serík bilan ingliz tilini mashq qilish",
-		"layerAgentActive": "Mutaxassis sessiyasi faol",
-		"layerResolving": "Sessiyangiz tiklanmoqda…",
-		"historyLoading": "Suhbat yuklanmoqda…",
-		"historyLoadFailed": "Suhbat tarixini yuklab bo‘lmadi",
-		"switchConfirmTitle": "Mutaxassisni almashtirasizmi?",
-		"switchConfirmBody": "Hozir {currentName} faol. Chiqib, {targetName} ochilsinmi?",
-		"switchConfirmAction": "{targetName} ga o'tish",
-		"switchConfirmCancel": "Shu yerda qolish",
-		"parkInProgress": "{agent} vazifasi davom etmoqda",
-		"parkContinue": "Davom etish",
-		"parkResumed": "{agent} davom ettirildi",
-		"parkResumeFailed": "Vazifani davom ettirib bo'lmadi"
-	},
-	"subscription": {
-		"title": "PRO'ga o'tish",
-		"proTab": "PRO obuna",
-		"proMonthlyName": "PRO oylik",
-		"savePercentage": "40% tejash",
-		"payNow": "Hozir sotib olish"
-	},
-	"credits": {
-		"balance": "Balance",
-		"bucket": {
-			"subscription": "From your subscription",
-			"purchased": "Bought",
-			"bonus": "Bonus"
-		},
-		"subscriptionUntil": "Subscription credits until {date}",
-		"historyLink": "Credit history",
-		"buy": "Buy credits",
-		"loadFailed": "Could not load your credits.",
-		"history": {
-			"title": "Credit history",
-			"today": "Today",
-			"yesterday": "Yesterday",
-			"balanceAfter": "Balance {amount}",
-			"order": "Order {orderId}",
-			"usageCount": "{count, plural, one {# time} other {# times}}",
-			"loadMore": "Show earlier",
-			"empty": "No credit activity yet.",
-			"loadFailed": "Could not load your credit history."
-		},
-		"entry": {
-			"subscription_credits": "Subscription credits",
-			"purchase": "Purchase",
-			"signup_gift": "Welcome credits",
-			"bonus": "Bonus",
-			"subscription_expired": "Subscription credits expired",
-			"refund_taken_back": "Refund: credits taken back",
-			"adjustment": "Adjustment"
-		},
-		"feature": {
-			"chat_turn": "AI chat",
-			"web_search": "Web search",
-			"file_parse": "Reading files",
-			"job_analysis": "Job analysis",
-			"long_review": "In-depth review",
-			"assessment_report": "English assessment report",
-			"cv_builder_generate": "CV",
-			"mock_interview_turn": "Mock interview",
-			"voice": "Voice",
-			"deep_research": "Deep research",
-			"fun_listening_attempt": "Easy Listening",
-			"audio_station": "Personal radio",
-			"buddy": "Buddy Dialogue",
-			"other": "Other"
-		},
-		"title": "Credits"
-	},
-	"nba": {
-		"sectionTitle": "Tavsiya etilgan qadam",
-		"cta": "Davom etish",
-		"default": {
-			"title": "Keyingi qadamingiz",
-			"description": "KaziSpace'da ingliz tilini mashq qilishni davom ettiring."
-		},
-		"complete_profile": {
-			"title": "Profilni to'ldiring",
-			"description": "Bir nechta savolga javob bering — eng yaxshi keyingi qadamni tavsiya qilamiz."
-		},
-		"upgrade_to_unlock_more": {
-			"title": "Pro bilan ko'proq imkoniyat",
-			"description": "Cheksiz mashq hamda yozuv va nutq bo'yicha to'liq fikr-mulohaza uchun yangilang."
-		},
-		"use_pro_to_accelerate_results": {
-			"title": "Pro bilan o'sishni davom eting",
-			"description": "Pro bilan ko'proq mashq qiling va to'liq fikr-mulohaza oling."
-		},
-		"pay_upgrade": {
-			"title": "Tarifni yangilang",
-			"description": "Ko'proq mashq va to'liq fikr-mulohaza uchun Pro'ni oching."
-		},
-		"start_assessment": {
-			"title": "Darajangizni biling",
-			"description": "Bitta qisqa to'plamni bajaring va darajangizni biling."
-		},
-		"practice_weak_area": {
-			"title": "Zaif tomoningizni mashq qiling",
-			"description": "O'zingizga eng qiyin ko'nikmani tanlang va qisqa to'plamni bajaring."
-		},
-		"continue_practice": {
-			"title": "Continue today's Level Sprint",
-			"description": "Bir necha daqiqa — va mashq ritmi saqlanadi."
-		},
-		"return_to_practice": {
-			"title": "5 daqiqaga qayting",
-			"description": "Ritmga qaytish uchun bitta qisqa to'plam."
-		}
-	},
-	"hub": {
-		"workspaceExpand": "Ish maydonini ko'rsatish",
-		"workspaceCollapse": "Ish maydonini yashirish",
-		"escalationSwitching": "Mutaxassis almashtirilmoqda…",
-		"escalationFailed": "Mutaxassisni almashtirib bo'lmadi. Qayta urinib ko'ring."
-	},
-	"workflow": {
-		"trackAria": "Sessiya progressi",
-		"progressLabel": "Progress"
-	},
-	"english": {
-		"loading": "Yuklanmoqda…",
-		"featureDisabled": "Ingliz pasporti hali yoqilmagan.",
-		"backToClinic": "Serík'ka",
-		"passport": {
-			"title": "Ingliz pasporti",
-			"levelUnknown": "Jarayonda",
-			"trainingSessions": "{count} mashq",
-			"levelProgress": "Joriy darajadagi progress",
-			"levelLocked": "Daraja L{level} qulflangan. Haqiqiy ballni oshirish uchun mashq qiling.",
-			"dimensionsTitle": "To'rt o'lchov",
-			"backToClinic": "Serík'ka",
-			"dimensions": {
-				"speaking": "Gapirish",
-				"writing": "Yozish",
-				"listening": "Tinglash",
-				"reading": "O'qish"
-			},
-			"cta": {
-				"startTraining": "Mashqni boshlash",
-				"retakeAssessment": "Qayta test",
-				"viewHistory": "O'sish tarixi",
-				"continue": "Davom etish"
-			}
-		},
-		"assessment": {
-			"title": "Tezkor test",
-			"back": "← Inglizga",
-			"progress": "Qadam {current} / {total}",
-			"startRecording": "Yozishni boshlash",
-			"stopRecording": "To'xtatish",
-			"recordingReady": "Yozuv tayyor",
-			"recordingRequired": "Audio yozing yoki matn kiriting",
-			"micDenied": "Mikrofonga ruxsat berilmadi. Quyida matn kiriting yoki brauzer sozlamalarida mikrofonni yoqing.",
-			"textFallbackPlaceholder": "Mikrofon ishlamasa matn",
-			"writingPlaceholder": "80–100 so'z yozing…",
-			"next": "Keyingi",
-			"finish": "Testni tugatish",
-			"scoring": "Javoblar tahlil qilinmoqda…",
-			"submitFailed": "Yuborish muvaffaqiyatsiz.",
-			"ahaTitle": "Ingliz darajangiz",
-			"quickDisclaimer": "Gapirish + yozish bo'yicha. To'liq test aniqroq.",
-			"startTraining": "Speaking mashqi",
-			"viewPassport": "Pasportni ko'rish"
-		},
-		"training": {
-			"title": "Ish speaking",
-			"back": "← Pasportga",
-			"scenarioHint": "O'zini tanishtirish + loyiha (5–8 daq)",
-			"prompt": "O'zingizni tanishtiring va yaqinda loyihani inglizcha tasvirlang.",
-			"startRecording": "Yozishni boshlash",
-			"stopRecording": "To'xtatish",
-			"recordingReady": "Yozuv tayyor",
-			"recordingRequired": "Avval javob yozing",
-			"micDenied": "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida mikrofonni yoqing va qayta urinib ko'ring.",
-			"audioRequired": "Speaking uchun audio kerak",
-			"textFallbackPlaceholder": "Ixtiyoriy transkript",
-			"submit": "Yuborish",
-			"scoring": "Fikr-mulohaza…",
-			"submitFailed": "Yuborish muvaffaqiyatsiz.",
-			"feedbackTitle": "Sessiya fikri",
-			"speakingDelta": "Gapirish +{delta} bu sessiyada",
-			"backToPassport": "Pasportga"
-		},
-		"growth": {
-			"featureDisabled": "Ingliz pasporti hali yoqilmagan.",
-			"pageTitle": "O'sish tarixi",
-			"subtitle": "Pasport darajasining o'zgarishi.",
-			"back": "← Pasportga",
-			"backToPassport": "Pasportga",
-			"empty": "Tarix uchun birinchi mashqni tugating.",
-			"levelCurve": "Daraja tarixi",
-			"levelCurveHint": "Testlar va mashqlardan keyin",
-			"levelScore": "L{level} · {score}",
-			"eventLabel": "Hodisa {n} · {type}",
-			"maxLevelHint": "L{max} gacha"
-		},
-		"envelope": {
-			"lowConfidenceBanner": "Bu baho faqat ko'rsatkich.",
-			"aiSyntheticDisclaimer": "Bu mashq AI tomonidan yaratilgan.",
-			"submitRevision": "Tuzatilgan matnni yuborish",
-			"examPickerTitle": "Imtihonni tanlang",
-			"wordLimit": "{count} so'zgacha",
-			"essayOriginal": "Sizning matn",
-			"essayRewrite": "Tavsiya etilgan tuzatish",
-			"rewriteExample": "Masalan: {text}",
-			"writingScorecardTitle": "Yozish bahosi",
-			"speakingRadarTitle": "Gapirish profili",
-			"modelAnswerTitle": "Namuna javob",
-			"progressSummaryTitle": "Jarayon",
-			"progressTrend": "Trend",
-			"progressCurrentEstimate": "Joriy baho",
-			"progressWindow": "So'nggi {count} sessiya",
-			"progressWindowRange": "Oldingi o'rtacha {from} → so'nggi o'rtacha {to} ({delta})",
-			"progressWindowDelta": "Δ {delta}",
-			"progressTrendValues": {
-				"improving": "O'sish",
-				"stable": "Barqaror",
-				"declining": "Pasayish"
-			},
-			"dimensions": {
-				"task_response": "Vazifa",
-				"coherence": "Izchillik",
-				"lexical": "Lug'at",
-				"grammar": "Grammatika",
-				"fluency": "Oqimlilik",
-				"pronunciation": "Talaffuz",
-				"task_achievement": "Vazifa",
-				"coherence_cohesion": "Izchillik",
-				"lexical_resource": "Lug'at",
-				"vocabulary": "Lug'at",
-				"grammatical_range": "Grammatika",
-				"fluency_coherence": "Oqimlilik"
-			}
-		},
-		"workspaceHint": "Pasport ma'lumotlari va o'sish shu yerda; tez-tez bajariladigan amallar uchun quyidagi tugmalardan foydalaning.",
-		"ability": {
-			"title": "Ability",
-			"hint": "0–6 scale · updates after each graded attempt",
-			"overall": "Overall",
-			"outOf": "/ 6",
-			"modality": {
-				"writing": "Writing",
-				"speaking": "Speaking",
-				"grammar": "Grammar",
-				"vocabulary": "Vocabulary"
-			},
-			"modalityEmpty": "No graded attempts yet.",
-			"latest": "Latest attempt",
-			"dimensionsAverage": "Skills · average of up to your last 3 attempts",
-			"empty": "No scores yet. Finish one writing or speaking task and your ability will show here.",
-			"error": "Couldn't load your ability scores.",
-			"weak": {
-				"title": "Practise next",
-				"hint": "Lowest mastery first · counts after 3 attempts",
-				"mastery": "Mastery {percent}%",
-				"evidence": "{count, plural, one {# attempt} other {# attempts}}",
-				"empty": "Once a skill has 3 attempts, the ones to work on most will show here."
-			},
-			"trendCaption": "Overall · last 15 days",
-			"trendEmpty": "Your overall score will show here, day by day, once you have one.",
-			"objective": {
-				"practised": "{count, plural, one {# question practised} other {# questions practised}}",
-				"reference": "Few questions yet · for reference only",
-				"empty": "Answer a few more questions to see this score.",
-				"placing": "Finding your level",
-				"progress": "{done} of {needed} questions. At {needed} you'll see your score and level."
-			},
-			"change": {
-				"since": "since {date}",
-				"up": "Up {delta} since {date}",
-				"down": "Down {delta} since {date}",
-				"flat": "No change since {date}"
-			},
-			"detail": {
-				"open": "{name}: see each day",
-				"hint": "Tap a day to see its score",
-				"day": "{date}: {score}",
-				"noScore": "{date}: no score yet"
-			},
-			"level": "{level}",
-			"levelNote": "Levels are estimates from your practice, not exam results."
-		}
-	},
-	"tma": {
-		"launching": "KaziSpace ochilmoqda…",
-		"authFailed": "Telegram orqali kirish muvaffaqiyatsiz",
-		"useOtpLogin": "Telefon bilan kirish",
-		"openInTelegramTitle": "Telegramda oching",
-		"openInTelegramDesc": "Bu ilova KaziSpace boti ichida ishlaydi. Botni oching va menyu tugmasini bosing.",
-		"continueInBrowser": "Brauzerda davom etish",
-		"backToBot": "← Botga qaytish"
-	},
-	"errorBoundary": {
-		"title": "Nimadir noto'g'ri ketdi",
-		"description": "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring yoki Serík'ka qayting.",
-		"backToClinic": "Serík'ka qaytish"
-	},
-	"states": {
-		"retry": "Qayta urinish",
-		"notSent": "Yuborilmadi",
-		"queued": "Yuborilishi kutilmoqda",
-		"slow": "Bu odatdagidan ko'proq vaqt olmoqda.",
-		"busy": "AI hozir band. {seconds} soniyadan so'ng qayta urinib ko'ring.",
-		"offline": "Internetga ulanish yo'q. Xabarlar aloqa tiklanganda yuboriladi."
-	},
-	"studio": {
-		"archived": "Arxiv",
-		"preview": {
-			"loading": "Yuklanmoqda…",
-			"unavailable": "Ko‘rib bo‘lmaydi.",
-			"openFailed": "Ochib bo‘lmadi. Studiyadan qayta urinib ko‘ring.",
-			"close": "Panelni yopish"
-		},
-		"subtitle": "Chatda yaratganingiz — ishlashga tayyor",
-		"objects": {
-			"english": "Ingliz tili",
-			"older": "Avvalgilar ({count})",
-			"pastBadge": "Tarix",
-			"generationFailed": "Yaratish muvaffaqiyatsiz",
-			"signInRequired": "Yaratganingizni ko‘rish uchun kiring."
-		}
-	},
-	"home": {
-		"meta": {
-			"title": "KaziSpace — ingliz tilini o'rganishda AI hamrohingiz",
-			"description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English and IELTS."
-		},
-		"nav": {
-			"features": "Imkoniyatlar",
-			"tech": "Texnologiya",
-			"modes": "Mashq turlari"
-		},
-		"signUp": "Ro'yxatdan o'tish",
-		"logIn": "Kirish",
-		"openApp": "KaziSpace'ni ochish",
-		"hero": {
-			"title": "Kuniga bir necha daqiqa. Ingliz tilida haqiqiy o'sish.",
-			"body": "Ingliz tilini o'rganishda AI hamrohingiz. Bir necha daqiqadan, eng kerakli mavzuda.",
-			"imageAlt": "Virtual ingliz tili o'qituvchisi telefonda o'quvchiga mashq qilishda yordam bermoqda",
-			"eyebrow": "Level Sprint"
-		},
-		"exams": {
-			"title": "Imtihonlar",
-			"cambridge": "Cambridge English",
-			"ielts": "IELTS",
-			"gaokao": "Gaokao (ingliz tili)",
-			"cet": "CET-4 va CET-6",
-			"kaoyan": "Magistraturaga kirish imtihoni"
-		},
-		"features": {
-			"title": "Nega samarali",
-			"micro": {
-				"title": "Level Sprint",
-				"body": "Bir to'plamga bir necha daqiqa, istalgan vaqtda."
-			},
-			"adaptive": {
-				"title": "Moslashuvchan mashq",
-				"body": "Qiyinlik natijangizga qarab o'zgaradi."
-			},
-			"feedback": {
-				"title": "Darhol fikr-mulohaza",
-				"body": "Darhol baholanadi, yaxshilangan varianti bilan."
-			}
-		},
-		"tech": {
-			"title": "Ichki tuzilishi",
-			"native": {
-				"title": "AI-native",
-				"body": "Birinchi kundan AI asosida yaratilgan, shunchaki chat qo'shilmagan."
-			},
-			"memory": {
-				"title": "Insonga o'xshash xotira",
-				"body": "Darajangiz, xatolaringiz va maqsadingizni eslab qoladi."
-			},
-			"react": {
-				"title": "Harakat qilib turib o'ylaydi",
-				"body": "ReAct: har bir qadam orasida o'ylaydi va javoblaringizga moslashadi."
-			}
-		},
-		"modes": {
-			"title": "To'rt xil mashq",
-			"titleThree": "Three ways to practise",
-			"exam": {
-				"title": "Imtihon mashqi",
-				"body": "Yozma ish imtihon mezonlari bo'yicha baholanadi."
-			},
-			"live": {
-				"title": "Boshlovchi bilan aloqa",
-				"body": "Radio boshlovchisi bilan jonli efirda gaplashing."
-			},
-			"buddy": {
-				"title": "Buddy Dialogue",
-				"body": "Speak live with an AI buddy."
-			},
-			"stories": {
-				"title": "Yengil hikoyalar",
-				"body": "Darajangizga mos hikoyalar; syujetni ovozingiz bilan boshqarasiz."
-			},
-			"scenes": {
-				"title": "Vaziyatli muloqotlar",
-				"body": "Ovqat buyurtma qilish, yo'l so'rash, sayohat."
-			}
-		},
-		"platforms": {
-			"title": "O'zingizga qulay joyda foydalaning",
-			"web": "Veb",
-			"webBody": "Kompyuter yoki telefoningizdagi istalgan brauzerda.",
-			"telegram": "Telegram mini-ilovasi",
-			"wechat": "WeChat mini-dasturi",
-			"miniBody": "O'zingiz foydalanadigan ilova ichida oching.",
-			"scan": "Ochish uchun skanerlang"
-		},
-		"closing": {
-			"title": "Start today's Level Sprint"
-		},
-		"footer": {
-			"company": "Kompaniya",
-			"contact": "Aloqa",
-			"legal": "Huquqiy ma'lumot",
-			"terms": "Foydalanish shartlari",
-			"privacy": "Maxfiylik siyosati",
-			"language": "Til",
-			"copyright": "© {year} {company}. Barcha huquqlar himoyalangan."
-		},
-		"china": {
-			"meta": {
-				"title": "KaziSpace — English progress you can see",
-				"description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
-			},
-			"nav": {
-				"levels": "Levels",
-				"modes": "Ways to practise",
-				"progress": "Progress",
-				"tech": "Technology"
-			},
-			"start": "Start practising",
-			"signupGift": "100 free credits when you sign up. Practise first, decide later.",
-			"hero": {
-				"eyebrow": "A1 to C2, one level at a time",
-				"title": "English progress you can see",
-				"body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
-				"imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
-			},
-			"exams": {
-				"title": "Studying for an exam? Start with writing, grammar and vocabulary"
-			},
-			"levels": {
-				"title": "English deserves a level-up path too",
-				"live": {
-					"title": "A level that follows your practice",
-					"body": "Your level takes shape as you practise. The more you practise, the surer it gets."
-				},
-				"graded": {
-					"title": "Practice at your level",
-					"body": "Too easy and you nod off; too hard and you run. AI picks questions around your level, with a harder one now and then to test yourself."
-				},
-				"up": {
-					"title": "See yourself level up",
-					"body": "See what went wrong and how to fix it as soon as you answer. Your scores update too, so you know what is rising and what is holding you back."
-				}
-			},
-			"modes": {
-				"title": "Six ways to practise, none of them sleepy",
-				"sprint": {
-					"title": "Level Sprint",
-					"body": "One set in the time it takes to get a coffee, one step closer to the next level."
-				},
-				"exam": {
-					"title": "Exam practice",
-					"body": "Writing marked to the exam's criteria, grammar and vocabulary at your level. Get the exam-day nerves out of the way here first."
-				},
-				"buddy": {
-					"title": "Buddy Dialogue",
-					"body": "Chat in Chinese or English. Got it wrong? It won't laugh, it just helps you sound more natural."
-				},
-				"scenes": {
-					"title": "Scene dialogues",
-					"body": "Order a coffee, check in to a hotel, sit an interview. Slip up here, stay calm out there."
-				},
-				"listening": {
-					"title": "Easy Listening",
-					"body": "Everyday conversations and handy facts. Learn something new and train your ear on the way."
-				},
-				"search": {
-					"title": "English search",
-					"body": "Ask anything as usual and get the answer in English at your level. Stuck? Switch to Chinese in one tap."
-				}
-			},
-			"progress": {
-				"title": "Don't guess your progress. Open it and look",
-				"body": "Your last 15 days, a score for every skill and the weak points to fix first, all in your Ability passport.",
-				"note": "A small dip is fine. Every good curve needs a little drama.",
-				"sample": "Example"
-			},
-			"tech": {
-				"title": "How it knows your level",
-				"native": {
-					"title": "AI native",
-					"body": "AI sets the questions, talks with you and marks your work, even at 2 a.m."
-				},
-				"memory": {
-					"title": "Human-like memory",
-					"body": "It remembers the mistakes you forgot."
-				},
-				"react": {
-					"title": "Thinks as it acts",
-					"body": "It works out what you need first, then picks what to practise next."
-				}
-			},
-			"founder": {
-				"title": "We know English, and why learners in China get stuck",
-				"body": "Our founder graduated from Tsinghua University and went on to study in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
-			},
-			"platforms": {
-				"title": "Practise wherever suits you",
-				"webBody": "Open a browser and start, on a computer or a phone.",
-				"miniBody": "Open it in WeChat and start. No extra app to install."
-			},
-			"closing": {
-				"title": "Practise one set first, then scroll your phone in peace"
-			}
-		}
-	},
-	"exam": {
-		"modes": "Imtihon rejimi",
-		"mode": {
-			"chat": "Ask Anything",
-			"form": "Level Sprint",
-			"passport": "Ability passport"
-		},
-		"startLevel": {
-			"title": "How is your English now?",
-			"hint": "This picks your first questions. After that, your level follows your practice.",
-			"beginner": "Just starting",
-			"beginnerHint": "I know some words and simple sentences",
-			"basic": "I can get by",
-			"basicHint": "I can say simple everyday things, but I get stuck in a longer chat",
-			"fluent": "Fairly fluent",
-			"fluentHint": "I can read articles and hold a conversation",
-			"skip": "Skip",
-			"failed": "That didn't save. Please try again."
-		},
-		"passport": {
-			"empty": "No passport level yet. Practise once and it starts here.",
-			"practise": "Practise in Chat",
-			"sprint": "Go to Level Sprint"
-		}
-	},
-	"messages": {
-		"tabs": "Xabar turlari",
-		"tab": {
-			"system": "Tizim",
-			"feedback": "Fikrlar",
-			"community": "Forum"
-		},
-		"tabUnread": "{tab}, o‘qilmaganlari bor",
-		"markAllRead": "Hammasini o‘qilgan deb belgilash",
-		"system": {
-			"empty": "Hozircha tizim xabarlari yo‘q.",
-			"kind": {
-				"learning": "O‘qish",
-				"reward": "Bonuslar",
-				"activity": "Tadbirlar",
-				"announcement": "E’lonlar",
-				"security": "Akkaunt xavfsizligi",
-				"account": "Obuna"
-			},
-			"more": "Boshqa amallar",
-			"delete": "O‘chirish",
-			"clear": "Hammasini tozalash",
-			"clearTitle": "Barcha tizim xabarlari o‘chirilsinmi?",
-			"clearBody": "Akkaunt xavfsizligi haqidagi xabarlar saqlanadi. Bu amalni bekor qilib bo‘lmaydi.",
-			"clearYes": "Tozalash",
-			"clearNo": "Bekor qilish"
-		},
-		"feedback": {
-			"faq": "Ko‘p beriladigan savollar",
-			"faqEmpty": "Hozircha savollar yo‘q.",
-			"mine": "Mening fikrlarim",
-			"mineEmpty": "Siz hali fikr yubormagansiz.",
-			"new": "Fikr yuborish",
-			"stillNeedHelp": "Yana yordam kerakmi?",
-			"category": {
-				"bug": "Xato",
-				"suggestion": "Taklif",
-				"question": "Foydalanish bo‘yicha savol",
-				"experience": "Ilova haqida fikr",
-				"courseAi": "Kurslar va AI imkoniyatlari",
-				"other": "Boshqa"
-			},
-			"status": {
-				"open": "Kutilmoqda",
-				"inProgress": "Ko‘rib chiqilmoqda",
-				"replied": "Javob berildi",
-				"closed": "Yopilgan"
-			},
-			"form": {
-				"title": "Fikr yuborish",
-				"category": "Nima haqida yozmoqchisiz?",
-				"related": "Bu javoblar yordam berishi mumkin",
-				"text": "Batafsil yozing",
-				"textPlaceholder": "Nima bo‘ldi va nimani kutgan edingiz?",
-				"counter": "{count}/{max}",
-				"screenshots": "Skrinshotlar (ixtiyoriy)",
-				"addScreenshot": "Skrinshot qo‘shish",
-				"removeScreenshot": "Skrinshotni olib tashlash",
-				"screenshotHint": "{max} tagacha rasm, JPEG yoki PNG, har biri {size} MB gacha",
-				"send": "Yuborish",
-				"discardTitle": "Bu fikrdan voz kechasizmi?",
-				"discardBody": "Yozganlaringiz saqlanmaydi.",
-				"discardYes": "Voz kechish",
-				"discardNo": "Yozishda davom etish"
-			},
-			"thread": {
-				"me": "Siz",
-				"staff": "KaziSpace",
-				"replyPlaceholder": "Xabar qo‘shish",
-				"close": "Fikrni yopish",
-				"closeTitle": "Bu fikr yopilsinmi?",
-				"closeBody": "Unga qo‘shimcha qila olmaysiz. Istalgan vaqtda yangi fikr yuborishingiz mumkin.",
-				"closeYes": "Yopish",
-				"closeNo": "Bekor qilish",
-				"closed": "Bu fikr yopilgan. Yordam hali kerak bo‘lsa, yangi fikr yuboring.",
-				"autoClose": "{days} kun ichida javob bermasangiz, bu fikr yopiladi.",
-				"openImage": "Skrinshotni ochish",
-				"imageGone": "Rasm endi mavjud emas"
-			},
-			"error": {
-				"tooManyOpen": "Sizda {max} ta ochiq fikr bor. Javobni kuting yoki bittasini yoping.",
-				"dailyLimit": "Siz ko‘p fikr yubordingiz. Keyinroq urinib ko‘ring.",
-				"attachment": "Skrinshotdan foydalanib bo‘lmadi. {size} MB gacha bo‘lgan JPEG yoki PNG rasmlardan foydalaning.",
-				"closed": "Bu fikr yopilgan. Davom etish uchun yangi fikr yuboring."
-			}
-		},
-		"community": {
-			"reminders": "Javoblar va bildirishnomalar",
-			"remindersEmpty": "Hozircha javoblar va bildirishnomalar yo‘q.",
-			"boards": "Umumiy bo‘limlar",
-			"boardsEmpty": "Hozircha umumiy bo‘limlar yo‘q.",
-			"groups": "Guruhlar",
-			"groupsEmpty": "Siz hali hech bir guruhga qo‘shilmagansiz.",
-			"popularNew": "Guruhlaringizda yangi mashhur postlar bor",
-			"name": {
-				"title": "Community name",
-				"hint": "2 to 24 characters. Others see this name on your posts and comments.",
-				"save": "Save",
-				"invalid": "Use 2 to 24 characters.",
-				"taken": "This name is taken."
-			},
-			"deletedAccount": "Deleted account",
-			"group": {
-				"find": "Find a group",
-				"search": "Search groups",
-				"kind": {
-					"university": "University",
-					"city": "City or region"
-				},
-				"noneFound": "No groups found.",
-				"members": "{count} members",
-				"rules": "Group rules",
-				"join": "Join",
-				"ask": "Ask to join",
-				"waiting": "Waiting for approval",
-				"leave": "Leave group",
-				"leaveTitle": "Leave this group?",
-				"leaveBody": "Your posts and comments stay in the group.",
-				"leaveYes": "Leave",
-				"leaveNo": "Cancel",
-				"limit": "You are already in {group}. Leave it to join another group of this type.",
-				"limitUnnamed": "You are already in a group of this type. Leave it to join another.",
-				"removed": "You were removed from this group.",
-				"joinToTakePart": "Join this group to post, comment or like.",
-				"openOther": "Open that group"
-			},
-			"request": {
-				"new": "Ask for a new group",
-				"title": "Ask for a new group",
-				"send": "Send request",
-				"waiting": "Waiting for review",
-				"rejected": "Not approved",
-				"oneAtATime": "You already have a request waiting for review.",
-				"exists": "A group with this name exists or has already been asked for.",
-				"adultOnly": "Only adults can ask for a new group.",
-				"kind": "Type of group",
-				"name": "Group name",
-				"nameEn": "Name in English (optional)",
-				"region": "Region or city (optional)",
-				"intro": "About the group (optional)"
-			},
-			"post": {
-				"write": "Write a post",
-				"search": "Search this group",
-				"filter": {
-					"all": "All",
-					"popular": "Popular"
-				},
-				"kind": {
-					"question": "Question",
-					"share": "Share",
-					"checkin": "Check-in",
-					"buddy": "Study partner"
-				},
-				"popular": "Popular",
-				"none": "No posts yet.",
-				"gone": "This post is no longer available.",
-				"form": {
-					"title": "New post",
-					"send": "Post",
-					"purpose": "This group is for learning English.",
-					"kind": "Type of post",
-					"text": "Your post",
-					"pictures": "Add pictures",
-					"removePicture": "Remove picture",
-					"record": "Record",
-					"stopRecording": "Stop",
-					"removeRecording": "Remove recording",
-					"recordHint": "One recording, up to {seconds} seconds",
-					"discardTitle": "Discard this post?"
-				},
-				"like": "Like",
-				"comments": "Comments",
-				"save": "Save",
-				"openImage": "Open picture"
-			},
-			"comment": {
-				"placeholder": "Add a comment",
-				"replyTo": "Reply to {name}",
-				"reply": "Reply",
-				"cancelReply": "Cancel reply",
-				"none": "No comments yet."
-			},
-			"saved": "Saved posts",
-			"savedNone": "No saved posts yet.",
-			"deleteTitle": "Delete this?",
-			"deleteBody": "This cannot be undone.",
-			"deleteYes": "Delete",
-			"deleteNo": "Cancel",
-			"report": {
-				"title": "Report",
-				"reason": {
-					"offTopic": "Not about learning English",
-					"politics": "Politics or social disputes",
-					"ads": "Advertising",
-					"dating": "Dating or flirting",
-					"harassment": "Harassment",
-					"other": "Other"
-				},
-				"note": "Add a note (optional)",
-				"send": "Send report",
-				"done": "Thanks. We will take a look."
-			},
-			"review": {
-				"pending": "Waiting for review. Only you can see this.",
-				"rejected": "Not approved. Only you can see this.",
-				"hidden": "Hidden by KaziSpace. Only you can see this."
-			},
-			"error": {
-				"ageRequired": "Add your birth year and month to post or comment.",
-				"muted": "You cannot post or comment until {time}.",
-				"rate": "You have written a lot. Please try again later.",
-				"audio": "The recording could not be used. Record up to 60 seconds."
-			}
-		},
-		"unread": "O‘qilmagan"
-	},
-	"radio": {
-		"planRequired": {
-			"body": "Shaxsiy radio pullik tarifga kiradi. Ingliz tilidagi interaktiv hikoyalar va dasturlarni tinglash uchun tarifni yaxshilang.",
-			"action": "Tarifni yaxshilash"
-		}
-	},
-	"scenes": {
-		"title": "Scenes",
-		"subtitle": "Get something done in English: pick a scene and talk it through.",
-		"left": "{n, plural, one {# scene left today} other {# scenes left today}}",
-		"noneLeft": "You've used today's scenes. Come back tomorrow.",
-		"empty": "No scenes yet.",
-		"unavailable": "Scenes aren't available right now. Please try again later.",
-		"openMe": "Go to Me",
-		"sessionEnded": "This scene has ended.",
-		"turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
-		"goalsMet": "{met} of {total} goals done",
-		"cardLevel": {
-			"a2": "A2",
-			"b1": "B1",
-			"b2": "B2"
-		},
-		"goal": {
-			"met": "Done",
-			"partial": "Partly done",
-			"notMet": "Not done",
-			"unknown": "Couldn't tell"
-		},
-		"card": {
-			"you": "You are",
-			"them": "You talk to",
-			"goals": "Get these done",
-			"expressions": "Useful expressions",
-			"canDo": "After this you can",
-			"time": "15 minutes at most"
-		},
-		"start": "Start",
-		"disclaimer": {
-			"title": "Before you start",
-			"what": "This is spoken English practice. You talk to an AI playing a part in an everyday scene, and afterwards you see what you got done.",
-			"not": "The other side is an AI, not a real person and not a professional. What it says in the scene is made up for practice: prices, times and offers are not real. The review is there to help you practise; it is not an exam result. You can end at any time.",
-			"help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
-			"agree": "I understand, start",
-			"later": "Not now"
-		},
-		"aiLabel": "AI role",
-		"end": "End",
-		"turn": "Turn {n} of {total}",
-		"youSpoke": "You spoke",
-		"suggest": "You could say",
-		"goals": {
-			"open": "Goals"
-		},
-		"mic": {
-			"talk": "Tap to talk",
-			"done": "Done",
-			"remaining": "{s}s left"
-		},
-		"consent": {
-			"title": "Turn on the microphone",
-			"body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted within 30 days.",
-			"allow": "Turn on microphone",
-			"later": "Not now"
-		},
-		"taskDone": {
-			"title": "You got everything done",
-			"body": "End here and see your review, or keep talking to practise more.",
-			"end": "End now",
-			"continue": "Keep going"
-		},
-		"closing": {
-			"wait": "Wrapping up…"
-		},
-		"done": "Done",
-		"review": {
-			"title": "Your review",
-			"open": "See your review",
-			"wait": "Putting your review together…",
-			"failed": "We couldn't put this review together. Here is what you said.",
-			"yourLines": "What you said",
-			"none": "This scene has no review.",
-			"lastTime": "Last time: {met} of {total} goals done",
-			"fixes": "Better ways to say it",
-			"expressions": "Expressions you used",
-			"neverSaid": "Not mentioned",
-			"unknown": "We couldn't tell from what was said",
-			"again": "Practise this scene again",
-			"other": "Choose another scene"
-		},
-		"result": {
-			"passed": "Done",
-			"notDone": "Not finished",
-			"cannotJudge": "Couldn't be judged"
-		},
-		"grade": {
-			"excellent": "Excellent",
-			"good": "Good",
-			"needsWork": "Needs work"
-		},
-		"custom": {
-			"open": "Make your own scene",
-			"pitch": "Say where you are and what you need to do, and AI writes a conversation for you to practise.",
-			"example": "For example: buying cold medicine at a pharmacy · telling your landlord the hot water is off",
-			"mine": "My scenes",
-			"where": "Where are you?",
-			"what": "What do you want to do there?",
-			"own": "Or write your own",
-			"level": "Level",
-			"draft": "Write the tasks",
-			"drafting": "Writing…",
-			"pick": "Tick the tasks you want to practise",
-			"make": "Make this scene",
-			"again": "Write them again",
-			"aiNote": "This scene is written by AI from what you chose.",
-			"limit": "You've made today's scenes. Come back tomorrow.",
-			"failed": "We couldn't write this scene. Try again, or say it another way.",
-			"delete": "Delete this scene",
-			"deleteTitle": "Delete this scene?",
-			"deleteBody": "It leaves your scenes. Your past practice stays in the practice records.",
-			"deleteYes": "Delete"
-		},
-		"records": {
-			"open": "Practice records",
-			"empty": "No practice yet.",
-			"more": "Show older practice",
-			"removed": "A scene that is no longer offered",
-			"expired": "Review no longer kept",
-			"clear": "Clear practice records",
-			"clearTitle": "Clear all practice records?",
-			"clearBody": "This deletes every scene, review and record you have. It can't be undone.",
-			"clearYes": "Clear",
-			"clearNo": "Cancel"
-		}
-	},
-	"common": {
-		"seeAll": "See all",
-		"cancel": "Cancel",
-		"close": "Close"
-	},
-	"listening": {
-		"title": "Easy Listening",
-		"tab": {
-			"recommended": "For you",
-			"all": "All",
-			"radio": "Radio",
-			"history": "History"
-		},
-		"aiContent": "AI-generated, reviewed by people",
-		"all": {
-			"empty": "Nothing matches these filters."
-		},
-		"attemptPending": "Finishing your last attempt…",
-		"attribution": {
-			"adapted": "Adapted from"
-		},
-		"bandFallback": "No {band} level for this one",
-		"captions": {
-			"chinese": "Chinese",
-			"hide": "Hide captions",
-			"show": "Captions"
-		},
-		"charge": {
-			"used": "Used 1 credit. {n, plural, one {# credit} other {# credits}} left."
-		},
-		"dictation": {
-			"sentenceOf": "Sentence {n} of {total}",
-			"fillOne": "Fill in at least one blank to submit.",
-			"previous": "Previous sentence",
-			"playAgain": "Play again",
-			"next": "Next sentence",
-			"bank": "Word bank",
-			"typeInstead": "Type instead",
-			"useBank": "Pick from words",
-			"blank": "Blank {n}",
-			"expected": "Should be: {text}"
-		},
-		"done": "Done",
-		"listened": "Listened",
-		"feedback": {
-			"aiLabel": "AI-generated",
-			"buy": "Buy credits",
-			"gaveUp": "Your feedback is still being written. Open this practice again later to see it.",
-			"insufficient": "Not enough credits for personal feedback this time.",
-			"loading": "Writing your feedback…"
-		},
-		"filter": {
-			"all": "All"
-		},
-		"firstChargeNote": "Listening is free. When personal feedback is written for you, checking your answers uses 1 credit.",
-		"firstChargeOk": "Got it",
-		"history": {
-			"empty": "Practice you finish will appear here.",
-			"replayAll": "Play my practice in a row",
-			"replayProgress": "{current} of {total}",
-			"score": "{correct} of {total} right",
-			"withdrawn": "No longer available"
-		},
-		"itemGone": "This practice is no longer available.",
-		"kind": {
-			"dictation": "Dictation",
-			"explainer": "Everyday science",
-			"quote": "Quote of the day",
-			"scene": "Everyday conversation"
-		},
-		"listenFirst": "Tip: listen to the end before you answer",
-		"planRequired": {
-			"action": "See plans",
-			"body": "Easy Listening: listen, practise, and get instant feedback. Available with a plan."
-		},
-		"player": {
-			"aigcLabel": "This audio is AI-generated",
-			"back5": "Back 5 seconds",
-			"pause": "Pause",
-			"play": "Play",
-			"speed": "Speed {rate}"
-		},
-		"recommended": {
-			"done": "You've done everything here.",
-			"goAll": "See all practice"
-		},
-		"replayLine": "Replay this line",
-		"result": {
-			"correct": "Correct",
-			"wrong": "Wrong"
-		},
-		"retry": "Try again",
-		"source": "Source: {title} ({source})",
-		"stats": {
-			"dictation": "Dictation right: {percent}%",
-			"minutes": "{n, plural, one {# minute} other {# minutes}} listened",
-			"questions": "Questions right: {percent}%",
-			"streak": "{n, plural, one {# day} other {# days}} in a row",
-			"words": "{n, plural, one {# saved word} other {# saved words}}"
-		},
-		"submit": "Check answers",
-		"words": {
-			"add": "Add to word list",
-			"added": "In your word list",
-			"empty": "No saved words yet. Add words from a practice page.",
-			"full": "Your word list is full. Remove some words first.",
-			"remove": "Remove from word list",
-			"removeFailed": "Couldn't remove it. Try again.",
-			"removed": "Removed",
-			"title": "Word list"
-		},
-		"retryCharged": "Try again (1 credit)"
-	}
+  "login": {
+    "title": "Kirish",
+    "phoneLabel": "Telefon raqami",
+    "phoneCountryLabel": "Mamlakat/hudud kodi",
+    "phoneCountry": {
+      "us": "AQSH",
+      "kz": "Qozog'iston",
+      "uz": "O'zbekiston",
+      "cn": "Xitoy"
+    },
+    "phoneInvalid": "Tanlangan mamlakat uchun yaroqli telefon raqamini kiriting.",
+    "otpRegionHostFailed": "OTP mintaqaviy hostini biriktirib bo'lmadi",
+    "sendCodeFailed": "Kodni yuborib bo'lmadi",
+    "networkError": "Tarmoq xatosi",
+    "invalidCode": "Kod noto'g'ri",
+    "sendCode": "Kod olish",
+    "sending": "Yuborilmoqda...",
+    "otpLabel": "Tasdiqlash kodi",
+    "otpPlaceholder": "000000",
+    "verify": "Kirish",
+    "verifying": "Tekshirilmoqda...",
+    "back": "← Orqaga",
+    "sessionExpiredTitle": "Seans muddati tugadi",
+    "sessionExpiredContent": "Sizning seansingiz muddati tugadi. Davom etish uchun qayta kiring.",
+    "reLogin": "Kirish",
+    "cancel": "Bekor qilish",
+    "regionNotice": "Xitoy materigi (+86) raqamlari Xitoyda saqlanadi; boshqalari xalqaro klasterda. Ro‘yxatdan o‘tgach o‘zgartirib bo‘lmaydi.",
+    "signUpTitle": "Sign up",
+    "haveAccount": "Already have an account?",
+    "switchToLogIn": "Log in",
+    "noAccount": "New to KaziSpace?",
+    "switchToSignUp": "Sign up",
+    "entering": "Opening KaziSpace…",
+    "tagline": "Ingliz tilini o'rganishda AI hamrohingiz"
+  },
+  "mine": {
+    "title": "Profil",
+    "editProfileTitle": "Profilni tahrirlash",
+    "upgradePlanToast": "Billing va obunalarni ishga tushirish...",
+    "tgLinkingToast": "Telegram-botni ulash...",
+    "logoutConfirmTitle": "Tizimdan chiqish",
+    "logoutConfirmContent": "KaziSpace tizimidan chiqishni tasdiqlaysizmi?",
+    "logoutToast": "Tizimdan muvaffaqiyatli chiqdingiz",
+    "langChangedToast": "Til o'zgartirildi: {lang}",
+    "langChangeFailedToast": "Interfeys tili o'zgartirildi, lekin serverga sinxronlash muvaffaqiyatsiz",
+    "confirmOk": "OK",
+    "confirmCancel": "Bekor qilish",
+    "freeTrialBadge": "Sinov muddati",
+    "proBadge": "Pro-tarif",
+    "sprintBadge": "Sprint faol",
+    "buyCreditsLabel": "Kreditlar sotib olish",
+    "streakLabel": "Kun ketma-ket",
+    "streakUnit": "kun",
+    "upgradeButton": "Tarifni yaxshilash / Kreditlar sotib olish",
+    "bindTelegramLabel": "Telegram akkauntini ulash",
+    "tgUnlinked": "Ulanmagan",
+    "tgLinked": "Ulangan",
+    "interfaceLanguageLabel": "Interfeys tili",
+    "hapticFeedbackLabel": "Vibratsiyali teskari aloqa",
+    "logoutLabel": "Chiqish",
+    "userNo": "ID {userNo}",
+    "billingLoading": "Tarifni tanlashga o'tish...",
+    "ledgerLoading": "Kreditlar auditini yuklash...",
+    "profilePreferencesGroupTitle": "Profil",
+    "systemSettingsGroupTitle": "Sozlamalar",
+    "billingServicesGroupTitle": "To'lovlar",
+    "subscriptionPlansLabel": "Obuna",
+    "creditsLedgerLabel": "Balans va tarix",
+    "linkedAccountsGroupTitle": "Bog'langan akkauntlar",
+    "clearRadioData": "Clear personal radio data",
+    "notifications": "Notifications",
+    "notificationSettings": {
+      "learning": "O‘qish",
+      "learningHint": "Tayyor hisobotlar va mashg‘ulot eslatmalari.",
+      "reward": "Bonuslar",
+      "rewardHint": "Akkauntingizga qo‘shilgan kreditlar va bepul imkoniyatlar.",
+      "activity": "Tadbirlar",
+      "activityHint": "KaziSpace o‘tkazadigan tadbirlar.",
+      "security": "Akkaunt xavfsizligi",
+      "securityHint": "Akkauntdagi o‘zgarishlardan xabardor bo‘lishingiz uchun doim yoqilgan.",
+      "note": "O‘chirilgan xabar turi endi yuborilmaydi. E’lonlar va obuna haqidagi xabarlar doim yuboriladi."
+    },
+    "clearListening": {
+      "row": "Clear Buddy Dialogue data",
+      "confirm": "This deletes what Buddy Dialogue kept and the related settings. Today's used limits won't reset.",
+      "cleared": "Buddy Dialogue data cleared",
+      "failed": "Couldn't clear your Buddy Dialogue data. Try again."
+    },
+    "clearFunListening": {
+      "body": "This deletes your Easy Listening answers and history, time listened and word list. It can't be undone. Credits already used aren't returned.",
+      "cleared": "Cleared",
+      "confirm": "Clear",
+      "failed": "Couldn't clear. Try again later.",
+      "row": "Clear Easy Listening data",
+      "title": "Clear Easy Listening data?"
+    },
+    "memory": {
+      "row": "My memory",
+      "title": "My memory",
+      "intro": "What KaziSpace remembers about you: your English level, what you've practised, and facts you've shared. You can correct or delete any fact here.",
+      "on": "On",
+      "off": "Off",
+      "switch": "Remember new things about me",
+      "switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
+      "switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
+      "category": {
+        "identity": "About you",
+        "work": "Work",
+        "education": "Education",
+        "location": "Where you live",
+        "interest": "Interests",
+        "preference": "Preferences",
+        "contact": "Contact",
+        "other": "Other"
+      },
+      "attribute": {
+        "name": "Name",
+        "nickname": "Nickname",
+        "age": "Age",
+        "birth_year": "Birth year",
+        "gender": "Gender",
+        "hometown": "Hometown",
+        "marital_status": "Relationship",
+        "children": "Children",
+        "pet": "Pet",
+        "job_title": "Job",
+        "employer": "Employer",
+        "industry": "Industry",
+        "work_years": "Years of work",
+        "work_mode": "Way of working",
+        "school": "School",
+        "major": "Subject",
+        "degree": "Degree",
+        "graduation_year": "Graduation year",
+        "studying": "Studying now",
+        "city": "City",
+        "district": "Area",
+        "moving_plan": "Moving plans",
+        "hobby": "Hobby",
+        "sport": "Sport",
+        "music": "Music",
+        "reading": "Reading",
+        "show": "Shows and films",
+        "food": "Food",
+        "drink": "Drinks",
+        "learning_style": "How you like to learn",
+        "schedule": "When you practise",
+        "communication": "How you like to talk",
+        "goal": "Goal",
+        "health_note": "Health",
+        "language_level": "Language level"
+      },
+      "correct": "Correct",
+      "correctTitle": "Correct this",
+      "correctHint": "Write it the way it is true now.",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this? KaziSpace will no longer remember it. This can't be undone.",
+      "deleted": "Deleted",
+      "restore": "Restore",
+      "showMore": "Show more",
+      "empty": {
+        "active": "Nothing remembered yet. When you tell Kazi about yourself, it shows up here."
+      },
+      "loadFailed": "Couldn't load your memory.",
+      "actionFailed": "Couldn't save the change. Try again.",
+      "english": {
+        "title": "Your English",
+        "details": "Open your ability passport",
+        "empty": "Practise in the Exam tab or in chat, and your level will show here."
+      },
+      "footprint": {
+        "title": "What you've practised",
+        "listening": "{minutes, plural, one {# minute} other {# minutes}} listened · {finished, plural, one {# practice} other {# practices}} done · {words, plural, one {# word} other {# words}} saved",
+        "scenes": "Last: {title}, {date}",
+        "exam": "You've done grammar or vocabulary practice",
+        "partial": "Some of your practice could not be loaded. Open the feature to see it.",
+        "empty": "Nothing practised yet."
+      },
+      "about": {
+        "title": "About you",
+        "unavailable": "Facts about you can't be shown right now."
+      },
+      "paused": {
+        "row": "Paused: not mentioned for a long time ({count})",
+        "hint": "KaziSpace doesn't use these now. Restore one to use it again."
+      }
+    }
+  },
+  "profile": {
+    "title": "Profilni tahrirlash",
+    "displayNameLabel": "Foydalanuvchi ismi",
+    "displayNamePlaceholder": "Ismingiz yoki taxallusingizni kiriting",
+    "countryLabel": "Mamlakat / Hudud",
+    "englishLevelLabel": "Ingliz tili darajasi",
+    "currentStatusLabel": "Hozirgi holat",
+    "educationLabel": "Ma'lumotingiz",
+    "educationPlaceholder": "O'qish joyi, mutaxassislik, daraja...",
+    "saveButton": "O'zgarishlarni saqlash",
+    "cancelButton": "Bekor qilish",
+    "saveSuccess": "Profil muvaffaqiyatli yangilandi",
+    "saveFailed": "Profilni saqlab bo'lmadi. Qayta urinib ko'ring.",
+    "saveNothing": "Saqlashdan oldin kamida bitta maydonni o'zgartiring",
+    "saving": "Saqlanmoqda…",
+    "loginRequired": "Profilni tahrirlash uchun tizimga kiring",
+    "signIn": "Kirish",
+    "displayNameReadOnly": "Ism hisob kanali orqali boshqariladi",
+    "countryUnset": "Mamlakatni tanlang",
+    "englishLevelUnset": "Darajani tanlang (ixtiyoriy)",
+    "weeklyHoursLabel": "Haftalik o'qish vaqti",
+    "weeklyHoursUnset": "Haftasiga soatni tanlang",
+    "weeklyHoursHint": "Haftasiga qancha vaqt mashq qila olishingiz — mashq shunga moslashadi.",
+    "weeklyHoursOptions": {
+      "five": "5 soatgacha",
+      "ten": "5–10 soat",
+      "fifteen": "10–15 soat",
+      "twenty": "15–20 soat",
+      "thirty": "20 soatdan ko'p"
+    },
+    "completionBannerTitle": "Bir nechta asosiy maydonlar to'ldirilmagan",
+    "completionBannerHint": "Sizga mos mashqni taklif qilishimiz uchun quyidagi maydonlarni to'ldiring.",
+    "gateContextGeneral": "To'liq profil sizga mos mashq va imtihon rejasini taklif qilishga yordam beradi.",
+    "preferenceMismatchHint": "Profil til afzalligi: {lang}. Interfeysni moslashtirasizmi?",
+    "preferenceMismatchAction": "{lang} ga o'tish",
+    "missingFields": {
+      "primary_country": "Mamlakat / mintaqa",
+      "primary_locale": "Ilova tili («Mening» → Til)",
+      "english_level": "Ingliz tili darajasi",
+      "weekly_hours_budget": "Haftalik o'qish vaqti"
+    },
+    "englishLevels": {
+      "beginner": "Boshlang'ich",
+      "intermediate": "O'rta",
+      "advanced": "Yuqori",
+      "fluent": "Erkin"
+    },
+    "confirmText": "Tasdiqlash",
+    "cancelText": "Bekor qilish",
+    "countries": {
+      "kz": "Qozogʻiston (KZ)",
+      "uz": "Oʻzbekiston (UZ)",
+      "cn": "Xitoy (CN)",
+      "other": "Boshqa mamlakat"
+    },
+    "statuses": {
+      "student": "Talaba"
+    }
+  },
+  "billing": {
+    "subscriptionTitle": "PRO'ga o'tish",
+    "creditsTitle": "Kreditlar sotib olish",
+    "proTab": "PRO obunasi",
+    "proTabDesc": "Cheksiz AI mashq hamda yozuv va nutq bo'yicha to'liq fikr-mulohaza.",
+    "proMonthlyName": "Oylik PRO",
+    "proAnnualName": "Yillik PRO",
+    "savePercentage": "Tejamkorlik 40%",
+    "billedAnnually": "Yiliga bir marta yechish",
+    "proFeature1": "Cheksiz Level Sprint",
+    "proFeature2": "Imtihoningiz uchun moslashuvchan mashq",
+    "proFeature3": "Yozuv va nutq bo'yicha darhol fikr-mulohaza",
+    "proFeature4": "Doim yangilanib turadigan ingliz tili pasportingiz",
+    "payNow": "Hozir sotib olish",
+    "simulatePayment": "Stripe to'lov simulyatsiyasi",
+    "cardInputTitle": "Karta ma'lumotlarini kiriting",
+    "cardNumber": "Karta raqami",
+    "cardNumberPlaceholder": "4242 4242 4242 4242",
+    "cardExpiry": "Muddati",
+    "cardExpiryPlaceholder": "OO/YY",
+    "cardCvv": "CVC/CVV kodi",
+    "cardCvvPlaceholder": "123",
+    "paymentSuccess": "To'lov muvaffaqiyatli yakunlandi!",
+    "paymentFailed": "To'lov simulyatsiyasi rad etildi.",
+    "confirmPayment": "To'lovni tasdiqlash"
+  },
+  "ledger": {
+    "title": "Balans tarixi",
+    "balanceSummary": "Kreditlar balansi",
+    "allFilter": "Barchasi",
+    "consumptionFilter": "Xarajat",
+    "rechargeFilter": "To'ldirish",
+    "emptyState": "Tranzaksiyalar tarixi bo'sh",
+    "comingSoon": "Tranzaksiyalar tarixi tez orada",
+    "typeWelcomeGift": "Ro'yxatdan o'tish sovg'asi",
+    "typeProRecharge": "PRO-obuna bonusi",
+    "detailPrice": "{price} to'landi",
+    "detailFree": "Tizim tomonidan berildi",
+    "remaining": "Qoldiq: {count}"
+  },
+  "nav": {
+    "chat": "Chat",
+    "space": "Joylar",
+    "studio": "Studiya",
+    "me": "Profil",
+    "primary": "Asosiy navigatsiya",
+    "backTo": "Orqaga: {destination}",
+    "exam": "Imtihon",
+    "radio": "Radio",
+    "scenes": "Vaziyatlar",
+    "messages": "Xabarlar",
+    "messagesUnread": "Xabarlar, o‘qilmaganlari bor",
+    "listening": "Listening"
+  },
+  "chat": {
+    "title": "{name} · ingliz tilini o'rganishda AI hamroh",
+    "backToClinic": "← Serík'ka qaytish",
+    "status": {
+      "online": "Onlayn",
+      "offline": "Oflayn"
+    },
+    "welcome": {
+      "greeting": "👋 Assalomu alaykum! Men — {name}, ingliz tilini o'rganishda AI hamrohingizman.",
+      "prompt": "Qaysi imtihonga tayyorlanayotganingizni yoki nimani mashq qilmoqchi ekaningizni ayting:",
+      "title": "Xush kelibsiz",
+      "desc": "Ingliz tilini o'rganishda AI hamrohingiz"
+    },
+    "input": {
+      "placeholder": "Ingliz tili haqida so'rang yoki nimani mashq qilmoqchi ekaningizni ayting…"
+    },
+    "actions": {
+      "upgrade_pro": "Pro ga o'tish",
+      "return_to_clinic": "Serík'ka qaytish",
+      "english_tutor": "Ingliz amaliyoti",
+      "complete_profile": "Profilni to'ldirish"
+    },
+    "inSpacePrompts": {
+      "english_tutor": "Ingliz tilini mashq qilmoqchiman"
+    }
+  },
+  "referral": {
+    "accept": "{agentName} ochish",
+    "dismiss": "Bu yerda suhbatni davom ettirish",
+    "defaultReason": "{name} yordam bera oladi — o'tamizmi?"
+  },
+  "paywall": {
+    "close": "Yopish",
+    "proTitle": "PRO ga o'tish",
+    "proDescription": "Bu funksiya PRO obunasi bilan mavjud. Cheksiz mashq uchun yangilang.",
+    "creditsTitle": "Kreditlar yetarli emas",
+    "creditsDescription": "Kreditlar tugadi. Paket sotib oling yoki rejani yangilang.",
+    "upgradePro": "PRO rejalari",
+    "buyCredits": "Kredit sotib olish",
+    "continueFree": "Bepul davom etish"
+  },
+  "errors": {
+    "profileIncomplete": "Shaxsiylashtirish uchun profilni to'ldiring — bu yerda suhbatni davom ettira olasiz.",
+    "comingSoon": "Tez orada",
+    "failedReturnToClinic": "Serík'ka qaytib bo'lmadi",
+    "failedActivateExpert": "Ekspertni faollashtirib bo'lmadi"
+  },
+  "sessionNav": {
+    "confirmAbandonTitle": "Yangi sessiya boshlansinmi?",
+    "confirmAbandonBody": "Joriy {agent} sessiyasi hali davom etmoqda. Yangisini boshlash uni arxivlaydi.",
+    "confirmAbandonAction": "Yangi boshlash",
+    "confirmAbandonCancel": "Bekor qilish",
+    "confirmAbandonFallbackAgent": "vazifa",
+    "clinic": "Serík"
+  },
+  "agentSessions": {
+    "sessionHistory": "Sessiya tarixi",
+    "sessionHistoryFor": "{agentName} sessiyalari",
+    "closeHistory": "Tarixni yopish",
+    "newSession": "Yangi sessiya",
+    "sessionsLoading": "Sessiyalar yuklanmoqda…",
+    "sessionsEmpty": "Oldingi sessiyalar yo'q",
+    "sessionActive": "Faol",
+    "sessionExited": "Tugagan",
+    "sessionArchived": "Arxiv",
+    "sessionCurrent": "Joriy",
+    "readOnlyBanner": "Bu sessiya faqat ko'rish uchun. Suhbatni davom ettirish uchun joriy sessiyaga qayting.",
+    "sessionLoadFailed": "Sessiyani yuklab bo'lmadi",
+    "sessionSwitching": "Sessiya yuklanmoqda…"
+  },
+  "clinic": {
+    "comingSoon": "Tez orada",
+    "openAgent": "Ochish",
+    "loginToContinue": "Davom etish uchun kiring",
+    "loginToChat": "Xabar yuborish uchun kiring",
+    "guestBanner": "Tarixni saqlash va mutaxassislarni ochish uchun kiring",
+    "signIn": "Kirish",
+    "englishLevelLabel": "Ingliz tili darajasi (ixtiyoriy)",
+    "englishLevel": {
+      "basic": "Boshlang'ich",
+      "intermediate": "O'rta",
+      "fluent": "Erkin"
+    },
+    "starter": {
+      "regionLabel": "Boshlash uchun takliflar",
+      "tryThese": "Bularni sinab ko'ring",
+      "collapse": "Yig'ish",
+      "caps": {
+        "ask": {
+          "label": "Istalgan savol",
+          "insert": "Savolim bor: ",
+          "desc": "Ingliz tili yoki imtihon haqidagi savollar"
+        },
+        "grammar": {
+          "label": "Grammatika",
+          "insert": "Darajamga mos bir nechta grammatika savolini bering",
+          "desc": "Darajangizga mos qisqa to'plamlar"
+        },
+        "speaking": {
+          "label": "Og'zaki nutq",
+          "insert": "Menga og'zaki savol bering va javobimni baholang",
+          "desc": "Savol, javobingiz, fikr-mulohaza"
+        },
+        "writing": {
+          "label": "Yozuvimni tekshirish",
+          "insert": "Buni tekshirib, yaxshilangan variantini ko'rsating: ",
+          "desc": "Baho va yaxshilangan variant"
+        }
+      },
+      "examples": {
+        "quickGrammar": "Darajamga mos 5 ta qisqa grammatika savolini bering",
+        "quickGrammarShort": "Tezkor grammatika",
+        "speakingPart2": "IELTS Speaking Part 2 mavzusini bering va javobimni baholang",
+        "speakingPart2Short": "Speaking Part 2",
+        "usefulWords": "Imtihonim uchun 5 ta foydali so'zni misol gaplar bilan o'rgating",
+        "usefulWordsShort": "5 ta foydali so'z"
+      }
+    },
+    "switching": "Mutaxassis almashtirilmoqda…",
+    "switchExpert": "Mutaxassis tanlang",
+    "closeSwitcher": "Yopish",
+    "switchHint": "Boshqa mutaxassis tanlansa, sessiya almashtiriladi",
+    "activateFailed": "Mutaxassisni ochib bo'lmadi",
+    "deactivateFailed": "Serík'ka qaytib bo'lmadi",
+    "agentErrorFallback": "Mutaxassis mavjud emas — Serík'ka qaytdi",
+    "layerAria": "Joriy ish maydoni qatlami",
+    "layerClinic": "Serík",
+    "layerClinicActive": "Serík bilan ingliz tilini mashq qilish",
+    "layerAgentActive": "Mutaxassis sessiyasi faol",
+    "layerResolving": "Sessiyangiz tiklanmoqda…",
+    "historyLoading": "Suhbat yuklanmoqda…",
+    "historyLoadFailed": "Suhbat tarixini yuklab bo‘lmadi",
+    "switchConfirmTitle": "Mutaxassisni almashtirasizmi?",
+    "switchConfirmBody": "Hozir {currentName} faol. Chiqib, {targetName} ochilsinmi?",
+    "switchConfirmAction": "{targetName} ga o'tish",
+    "switchConfirmCancel": "Shu yerda qolish",
+    "parkInProgress": "{agent} vazifasi davom etmoqda",
+    "parkContinue": "Davom etish",
+    "parkResumed": "{agent} davom ettirildi",
+    "parkResumeFailed": "Vazifani davom ettirib bo'lmadi"
+  },
+  "subscription": {
+    "title": "PRO'ga o'tish",
+    "proTab": "PRO obuna",
+    "proMonthlyName": "PRO oylik",
+    "savePercentage": "40% tejash",
+    "payNow": "Hozir sotib olish"
+  },
+  "credits": {
+    "balance": "Balance",
+    "bucket": {
+      "subscription": "From your subscription",
+      "purchased": "Bought",
+      "bonus": "Bonus"
+    },
+    "subscriptionUntil": "Subscription credits until {date}",
+    "historyLink": "Credit history",
+    "buy": "Buy credits",
+    "loadFailed": "Could not load your credits.",
+    "history": {
+      "title": "Credit history",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "balanceAfter": "Balance {amount}",
+      "order": "Order {orderId}",
+      "usageCount": "{count, plural, one {# time} other {# times}}",
+      "loadMore": "Show earlier",
+      "empty": "No credit activity yet.",
+      "loadFailed": "Could not load your credit history."
+    },
+    "entry": {
+      "subscription_credits": "Subscription credits",
+      "purchase": "Purchase",
+      "signup_gift": "Welcome credits",
+      "bonus": "Bonus",
+      "subscription_expired": "Subscription credits expired",
+      "refund_taken_back": "Refund: credits taken back",
+      "adjustment": "Adjustment"
+    },
+    "feature": {
+      "chat_turn": "AI chat",
+      "web_search": "Web search",
+      "file_parse": "Reading files",
+      "job_analysis": "Job analysis",
+      "long_review": "In-depth review",
+      "assessment_report": "English assessment report",
+      "cv_builder_generate": "CV",
+      "mock_interview_turn": "Mock interview",
+      "voice": "Voice",
+      "deep_research": "Deep research",
+      "fun_listening_attempt": "Easy Listening",
+      "audio_station": "Personal radio",
+      "buddy": "Buddy Dialogue",
+      "other": "Other"
+    },
+    "title": "Credits"
+  },
+  "nba": {
+    "sectionTitle": "Tavsiya etilgan qadam",
+    "cta": "Davom etish",
+    "default": {
+      "title": "Keyingi qadamingiz",
+      "description": "KaziSpace'da ingliz tilini mashq qilishni davom ettiring."
+    },
+    "complete_profile": {
+      "title": "Profilni to'ldiring",
+      "description": "Bir nechta savolga javob bering — eng yaxshi keyingi qadamni tavsiya qilamiz."
+    },
+    "upgrade_to_unlock_more": {
+      "title": "Pro bilan ko'proq imkoniyat",
+      "description": "Cheksiz mashq hamda yozuv va nutq bo'yicha to'liq fikr-mulohaza uchun yangilang."
+    },
+    "use_pro_to_accelerate_results": {
+      "title": "Pro bilan o'sishni davom eting",
+      "description": "Pro bilan ko'proq mashq qiling va to'liq fikr-mulohaza oling."
+    },
+    "pay_upgrade": {
+      "title": "Tarifni yangilang",
+      "description": "Ko'proq mashq va to'liq fikr-mulohaza uchun Pro'ni oching."
+    },
+    "start_assessment": {
+      "title": "Darajangizni biling",
+      "description": "Bitta qisqa to'plamni bajaring va darajangizni biling."
+    },
+    "practice_weak_area": {
+      "title": "Zaif tomoningizni mashq qiling",
+      "description": "O'zingizga eng qiyin ko'nikmani tanlang va qisqa to'plamni bajaring."
+    },
+    "continue_practice": {
+      "title": "Continue today's Level Sprint",
+      "description": "Bir necha daqiqa — va mashq ritmi saqlanadi."
+    },
+    "return_to_practice": {
+      "title": "5 daqiqaga qayting",
+      "description": "Ritmga qaytish uchun bitta qisqa to'plam."
+    }
+  },
+  "hub": {
+    "workspaceExpand": "Ish maydonini ko'rsatish",
+    "workspaceCollapse": "Ish maydonini yashirish",
+    "escalationSwitching": "Mutaxassis almashtirilmoqda…",
+    "escalationFailed": "Mutaxassisni almashtirib bo'lmadi. Qayta urinib ko'ring."
+  },
+  "workflow": {
+    "trackAria": "Sessiya progressi",
+    "progressLabel": "Progress"
+  },
+  "english": {
+    "loading": "Yuklanmoqda…",
+    "featureDisabled": "Ingliz pasporti hali yoqilmagan.",
+    "backToClinic": "Serík'ka",
+    "passport": {
+      "title": "Ingliz pasporti",
+      "levelUnknown": "Jarayonda",
+      "trainingSessions": "{count} mashq",
+      "levelProgress": "Joriy darajadagi progress",
+      "levelLocked": "Daraja L{level} qulflangan. Haqiqiy ballni oshirish uchun mashq qiling.",
+      "dimensionsTitle": "To'rt o'lchov",
+      "backToClinic": "Serík'ka",
+      "dimensions": {
+        "speaking": "Gapirish",
+        "writing": "Yozish",
+        "listening": "Tinglash",
+        "reading": "O'qish"
+      },
+      "cta": {
+        "startTraining": "Mashqni boshlash",
+        "retakeAssessment": "Qayta test",
+        "viewHistory": "O'sish tarixi",
+        "continue": "Davom etish"
+      }
+    },
+    "assessment": {
+      "title": "Tezkor test",
+      "back": "← Inglizga",
+      "progress": "Qadam {current} / {total}",
+      "startRecording": "Yozishni boshlash",
+      "stopRecording": "To'xtatish",
+      "recordingReady": "Yozuv tayyor",
+      "recordingRequired": "Audio yozing yoki matn kiriting",
+      "micDenied": "Mikrofonga ruxsat berilmadi. Quyida matn kiriting yoki brauzer sozlamalarida mikrofonni yoqing.",
+      "textFallbackPlaceholder": "Mikrofon ishlamasa matn",
+      "writingPlaceholder": "80–100 so'z yozing…",
+      "next": "Keyingi",
+      "finish": "Testni tugatish",
+      "scoring": "Javoblar tahlil qilinmoqda…",
+      "submitFailed": "Yuborish muvaffaqiyatsiz.",
+      "ahaTitle": "Ingliz darajangiz",
+      "quickDisclaimer": "Gapirish + yozish bo'yicha. To'liq test aniqroq.",
+      "startTraining": "Speaking mashqi",
+      "viewPassport": "Pasportni ko'rish"
+    },
+    "training": {
+      "title": "Ish speaking",
+      "back": "← Pasportga",
+      "scenarioHint": "O'zini tanishtirish + loyiha (5–8 daq)",
+      "prompt": "O'zingizni tanishtiring va yaqinda loyihani inglizcha tasvirlang.",
+      "startRecording": "Yozishni boshlash",
+      "stopRecording": "To'xtatish",
+      "recordingReady": "Yozuv tayyor",
+      "recordingRequired": "Avval javob yozing",
+      "micDenied": "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida mikrofonni yoqing va qayta urinib ko'ring.",
+      "audioRequired": "Speaking uchun audio kerak",
+      "textFallbackPlaceholder": "Ixtiyoriy transkript",
+      "submit": "Yuborish",
+      "scoring": "Fikr-mulohaza…",
+      "submitFailed": "Yuborish muvaffaqiyatsiz.",
+      "feedbackTitle": "Sessiya fikri",
+      "speakingDelta": "Gapirish +{delta} bu sessiyada",
+      "backToPassport": "Pasportga"
+    },
+    "growth": {
+      "featureDisabled": "Ingliz pasporti hali yoqilmagan.",
+      "pageTitle": "O'sish tarixi",
+      "subtitle": "Pasport darajasining o'zgarishi.",
+      "back": "← Pasportga",
+      "backToPassport": "Pasportga",
+      "empty": "Tarix uchun birinchi mashqni tugating.",
+      "levelCurve": "Daraja tarixi",
+      "levelCurveHint": "Testlar va mashqlardan keyin",
+      "levelScore": "L{level} · {score}",
+      "eventLabel": "Hodisa {n} · {type}",
+      "maxLevelHint": "L{max} gacha"
+    },
+    "envelope": {
+      "lowConfidenceBanner": "Bu baho faqat ko'rsatkich.",
+      "aiSyntheticDisclaimer": "Bu mashq AI tomonidan yaratilgan.",
+      "submitRevision": "Tuzatilgan matnni yuborish",
+      "examPickerTitle": "Imtihonni tanlang",
+      "wordLimit": "{count} so'zgacha",
+      "essayOriginal": "Sizning matn",
+      "essayRewrite": "Tavsiya etilgan tuzatish",
+      "rewriteExample": "Masalan: {text}",
+      "writingScorecardTitle": "Yozish bahosi",
+      "speakingRadarTitle": "Gapirish profili",
+      "modelAnswerTitle": "Namuna javob",
+      "progressSummaryTitle": "Jarayon",
+      "progressTrend": "Trend",
+      "progressCurrentEstimate": "Joriy baho",
+      "progressWindow": "So'nggi {count} sessiya",
+      "progressWindowRange": "Oldingi o'rtacha {from} → so'nggi o'rtacha {to} ({delta})",
+      "progressWindowDelta": "Δ {delta}",
+      "progressTrendValues": {
+        "improving": "O'sish",
+        "stable": "Barqaror",
+        "declining": "Pasayish"
+      },
+      "dimensions": {
+        "task_response": "Vazifa",
+        "coherence": "Izchillik",
+        "lexical": "Lug'at",
+        "grammar": "Grammatika",
+        "fluency": "Oqimlilik",
+        "pronunciation": "Talaffuz",
+        "task_achievement": "Vazifa",
+        "coherence_cohesion": "Izchillik",
+        "lexical_resource": "Lug'at",
+        "vocabulary": "Lug'at",
+        "grammatical_range": "Grammatika",
+        "fluency_coherence": "Oqimlilik"
+      }
+    },
+    "workspaceHint": "Pasport ma'lumotlari va o'sish shu yerda; tez-tez bajariladigan amallar uchun quyidagi tugmalardan foydalaning.",
+    "ability": {
+      "title": "Ability",
+      "hint": "0–6 scale · updates after each graded attempt",
+      "overall": "Overall",
+      "outOf": "/ 6",
+      "modality": {
+        "writing": "Writing",
+        "speaking": "Speaking",
+        "grammar": "Grammar",
+        "vocabulary": "Vocabulary"
+      },
+      "modalityEmpty": "No graded attempts yet.",
+      "latest": "Latest attempt",
+      "dimensionsAverage": "Skills · average of up to your last 3 attempts",
+      "empty": "No scores yet. Finish one writing or speaking task and your ability will show here.",
+      "error": "Couldn't load your ability scores.",
+      "weak": {
+        "title": "Practise next",
+        "hint": "Lowest mastery first · counts after 3 attempts",
+        "mastery": "Mastery {percent}%",
+        "evidence": "{count, plural, one {# attempt} other {# attempts}}",
+        "empty": "Once a skill has 3 attempts, the ones to work on most will show here."
+      },
+      "trendCaption": "Overall · last 15 days",
+      "trendEmpty": "Your overall score will show here, day by day, once you have one.",
+      "objective": {
+        "practised": "{count, plural, one {# question practised} other {# questions practised}}",
+        "reference": "Few questions yet · for reference only",
+        "empty": "Answer a few more questions to see this score.",
+        "placing": "Finding your level",
+        "progress": "{done} of {needed} questions. At {needed} you'll see your score and level."
+      },
+      "change": {
+        "since": "since {date}",
+        "up": "Up {delta} since {date}",
+        "down": "Down {delta} since {date}",
+        "flat": "No change since {date}"
+      },
+      "detail": {
+        "open": "{name}: see each day",
+        "hint": "Tap a day to see its score",
+        "day": "{date}: {score}",
+        "noScore": "{date}: no score yet"
+      },
+      "level": "{level}",
+      "levelNote": "Levels are estimates from your practice, not exam results."
+    }
+  },
+  "tma": {
+    "launching": "KaziSpace ochilmoqda…",
+    "authFailed": "Telegram orqali kirish muvaffaqiyatsiz",
+    "useOtpLogin": "Telefon bilan kirish",
+    "openInTelegramTitle": "Telegramda oching",
+    "openInTelegramDesc": "Bu ilova KaziSpace boti ichida ishlaydi. Botni oching va menyu tugmasini bosing.",
+    "continueInBrowser": "Brauzerda davom etish",
+    "backToBot": "← Botga qaytish"
+  },
+  "errorBoundary": {
+    "title": "Nimadir noto'g'ri ketdi",
+    "description": "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring yoki Serík'ka qayting.",
+    "backToClinic": "Serík'ka qaytish"
+  },
+  "states": {
+    "retry": "Qayta urinish",
+    "notSent": "Yuborilmadi",
+    "queued": "Yuborilishi kutilmoqda",
+    "slow": "Bu odatdagidan ko'proq vaqt olmoqda.",
+    "busy": "AI hozir band. {seconds} soniyadan so'ng qayta urinib ko'ring.",
+    "offline": "Internetga ulanish yo'q. Xabarlar aloqa tiklanganda yuboriladi."
+  },
+  "studio": {
+    "archived": "Arxiv",
+    "preview": {
+      "loading": "Yuklanmoqda…",
+      "unavailable": "Ko‘rib bo‘lmaydi.",
+      "openFailed": "Ochib bo‘lmadi. Studiyadan qayta urinib ko‘ring.",
+      "close": "Panelni yopish"
+    },
+    "subtitle": "Chatda yaratganingiz — ishlashga tayyor",
+    "objects": {
+      "english": "Ingliz tili",
+      "older": "Avvalgilar ({count})",
+      "pastBadge": "Tarix",
+      "generationFailed": "Yaratish muvaffaqiyatsiz",
+      "signInRequired": "Yaratganingizni ko‘rish uchun kiring."
+    }
+  },
+  "home": {
+    "meta": {
+      "title": "KaziSpace — ingliz tilini o'rganishda AI hamrohingiz",
+      "description": "Level Sprint: practice that adapts to your level, with instant feedback. For Cambridge English and IELTS."
+    },
+    "nav": {
+      "features": "Imkoniyatlar",
+      "tech": "Texnologiya",
+      "modes": "Mashq turlari"
+    },
+    "signUp": "Ro'yxatdan o'tish",
+    "logIn": "Kirish",
+    "openApp": "KaziSpace'ni ochish",
+    "hero": {
+      "title": "Kuniga bir necha daqiqa. Ingliz tilida haqiqiy o'sish.",
+      "body": "Ingliz tilini o'rganishda AI hamrohingiz. Bir necha daqiqadan, eng kerakli mavzuda.",
+      "imageAlt": "Virtual ingliz tili o'qituvchisi telefonda o'quvchiga mashq qilishda yordam bermoqda",
+      "eyebrow": "Level Sprint"
+    },
+    "exams": {
+      "title": "Imtihonlar",
+      "cambridge": "Cambridge English",
+      "ielts": "IELTS",
+      "gaokao": "Gaokao (ingliz tili)",
+      "cet": "CET-4 va CET-6",
+      "kaoyan": "Magistraturaga kirish imtihoni"
+    },
+    "features": {
+      "title": "Nega samarali",
+      "micro": {
+        "title": "Level Sprint",
+        "body": "Bir to'plamga bir necha daqiqa, istalgan vaqtda."
+      },
+      "adaptive": {
+        "title": "Moslashuvchan mashq",
+        "body": "Qiyinlik natijangizga qarab o'zgaradi."
+      },
+      "feedback": {
+        "title": "Darhol fikr-mulohaza",
+        "body": "Darhol baholanadi, yaxshilangan varianti bilan."
+      }
+    },
+    "tech": {
+      "title": "Ichki tuzilishi",
+      "native": {
+        "title": "AI-native",
+        "body": "Birinchi kundan AI asosida yaratilgan, shunchaki chat qo'shilmagan."
+      },
+      "memory": {
+        "title": "Insonga o'xshash xotira",
+        "body": "Darajangiz, xatolaringiz va maqsadingizni eslab qoladi."
+      },
+      "react": {
+        "title": "Harakat qilib turib o'ylaydi",
+        "body": "ReAct: har bir qadam orasida o'ylaydi va javoblaringizga moslashadi."
+      }
+    },
+    "modes": {
+      "title": "To'rt xil mashq",
+      "titleThree": "Three ways to practise",
+      "exam": {
+        "title": "Imtihon mashqi",
+        "body": "Yozma ish imtihon mezonlari bo'yicha baholanadi."
+      },
+      "live": {
+        "title": "Boshlovchi bilan aloqa",
+        "body": "Radio boshlovchisi bilan jonli efirda gaplashing."
+      },
+      "buddy": {
+        "title": "Buddy Dialogue",
+        "body": "Speak live with an AI buddy."
+      },
+      "stories": {
+        "title": "Yengil hikoyalar",
+        "body": "Darajangizga mos hikoyalar; syujetni ovozingiz bilan boshqarasiz."
+      },
+      "scenes": {
+        "title": "Vaziyatli muloqotlar",
+        "body": "Ovqat buyurtma qilish, yo'l so'rash, sayohat."
+      }
+    },
+    "platforms": {
+      "title": "O'zingizga qulay joyda foydalaning",
+      "web": "Veb",
+      "webBody": "Kompyuter yoki telefoningizdagi istalgan brauzerda.",
+      "telegram": "Telegram mini-ilovasi",
+      "wechat": "WeChat mini-dasturi",
+      "miniBody": "O'zingiz foydalanadigan ilova ichida oching.",
+      "scan": "Ochish uchun skanerlang"
+    },
+    "closing": {
+      "title": "Start today's Level Sprint"
+    },
+    "footer": {
+      "company": "Kompaniya",
+      "contact": "Aloqa",
+      "legal": "Huquqiy ma'lumot",
+      "terms": "Foydalanish shartlari",
+      "privacy": "Maxfiylik siyosati",
+      "language": "Til",
+      "copyright": "© {year} {company}. Barcha huquqlar himoyalangan."
+    },
+    "china": {
+      "meta": {
+        "title": "KaziSpace — English progress you can see",
+        "description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+      },
+      "nav": {
+        "levels": "Levels",
+        "modes": "Ways to practise",
+        "progress": "Progress",
+        "tech": "Technology"
+      },
+      "start": "Start practising",
+      "signupGift": "100 free credits when you sign up. Practise first, decide later.",
+      "hero": {
+        "eyebrow": "A1 to C2, one level at a time",
+        "title": "English progress you can see",
+        "body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
+        "imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
+      },
+      "exams": {
+        "title": "Studying for an exam? Start with writing, grammar and vocabulary"
+      },
+      "levels": {
+        "title": "English deserves a level-up path too",
+        "live": {
+          "title": "A level that follows your practice",
+          "body": "Your level takes shape as you practise. The more you practise, the surer it gets."
+        },
+        "graded": {
+          "title": "Practice at your level",
+          "body": "Too easy and you nod off; too hard and you run. AI picks questions around your level, with a harder one now and then to test yourself."
+        },
+        "up": {
+          "title": "See yourself level up",
+          "body": "See what went wrong and how to fix it as soon as you answer. Your scores update too, so you know what is rising and what is holding you back."
+        }
+      },
+      "modes": {
+        "title": "Six ways to practise, none of them sleepy",
+        "sprint": {
+          "title": "Level Sprint",
+          "body": "One set in the time it takes to get a coffee, one step closer to the next level."
+        },
+        "exam": {
+          "title": "Exam practice",
+          "body": "Writing marked to the exam's criteria, grammar and vocabulary at your level. Get the exam-day nerves out of the way here first."
+        },
+        "buddy": {
+          "title": "Buddy Dialogue",
+          "body": "Chat in Chinese or English. Got it wrong? It won't laugh, it just helps you sound more natural."
+        },
+        "scenes": {
+          "title": "Scene dialogues",
+          "body": "Order a coffee, check in to a hotel, sit an interview. Slip up here, stay calm out there."
+        },
+        "listening": {
+          "title": "Easy Listening",
+          "body": "Everyday conversations and handy facts. Learn something new and train your ear on the way."
+        },
+        "search": {
+          "title": "English search",
+          "body": "Ask anything as usual and get the answer in English at your level. Stuck? Switch to Chinese in one tap."
+        }
+      },
+      "progress": {
+        "title": "Don't guess your progress. Open it and look",
+        "body": "Your last 15 days, a score for every skill and the weak points to fix first, all in your Ability passport.",
+        "note": "A small dip is fine. Every good curve needs a little drama.",
+        "sample": "Example"
+      },
+      "tech": {
+        "title": "How it knows your level",
+        "native": {
+          "title": "AI native",
+          "body": "AI sets the questions, talks with you and marks your work, even at 2 a.m."
+        },
+        "memory": {
+          "title": "Human-like memory",
+          "body": "It remembers the mistakes you forgot."
+        },
+        "react": {
+          "title": "Thinks as it acts",
+          "body": "It works out what you need first, then picks what to practise next."
+        }
+      },
+      "founder": {
+        "title": "We know English, and why learners in China get stuck",
+        "body": "Our founder graduated from Tsinghua University and went on to study in the United States, and knows where learners in China get stuck: words memorised but never used, questions answered but nothing said. So KaziSpace has less grinding, more speaking, and feedback at every step."
+      },
+      "platforms": {
+        "title": "Practise wherever suits you",
+        "webBody": "Open a browser and start, on a computer or a phone.",
+        "miniBody": "Open it in WeChat and start. No extra app to install."
+      },
+      "closing": {
+        "title": "Practise one set first, then scroll your phone in peace"
+      }
+    }
+  },
+  "exam": {
+    "modes": "Imtihon rejimi",
+    "mode": {
+      "chat": "Ask Anything",
+      "form": "Level Sprint",
+      "passport": "Ability passport"
+    },
+    "startLevel": {
+      "title": "How is your English now?",
+      "hint": "This picks your first questions. After that, your level follows your practice.",
+      "beginner": "Just starting",
+      "beginnerHint": "I know some words and simple sentences",
+      "basic": "I can get by",
+      "basicHint": "I can say simple everyday things, but I get stuck in a longer chat",
+      "fluent": "Fairly fluent",
+      "fluentHint": "I can read articles and hold a conversation",
+      "skip": "Skip",
+      "failed": "That didn't save. Please try again."
+    },
+    "passport": {
+      "empty": "No passport level yet. Practise once and it starts here.",
+      "practise": "Practise in Chat",
+      "sprint": "Go to Level Sprint"
+    }
+  },
+  "messages": {
+    "tabs": "Xabar turlari",
+    "tab": {
+      "system": "Tizim",
+      "feedback": "Fikrlar",
+      "community": "Forum"
+    },
+    "tabUnread": "{tab}, o‘qilmaganlari bor",
+    "markAllRead": "Hammasini o‘qilgan deb belgilash",
+    "system": {
+      "empty": "Hozircha tizim xabarlari yo‘q.",
+      "kind": {
+        "learning": "O‘qish",
+        "reward": "Bonuslar",
+        "activity": "Tadbirlar",
+        "announcement": "E’lonlar",
+        "security": "Akkaunt xavfsizligi",
+        "account": "Obuna"
+      },
+      "more": "Boshqa amallar",
+      "delete": "O‘chirish",
+      "clear": "Hammasini tozalash",
+      "clearTitle": "Barcha tizim xabarlari o‘chirilsinmi?",
+      "clearBody": "Akkaunt xavfsizligi haqidagi xabarlar saqlanadi. Bu amalni bekor qilib bo‘lmaydi.",
+      "clearYes": "Tozalash",
+      "clearNo": "Bekor qilish"
+    },
+    "feedback": {
+      "faq": "Ko‘p beriladigan savollar",
+      "faqEmpty": "Hozircha savollar yo‘q.",
+      "mine": "Mening fikrlarim",
+      "mineEmpty": "Siz hali fikr yubormagansiz.",
+      "new": "Fikr yuborish",
+      "stillNeedHelp": "Yana yordam kerakmi?",
+      "category": {
+        "bug": "Xato",
+        "suggestion": "Taklif",
+        "question": "Foydalanish bo‘yicha savol",
+        "experience": "Ilova haqida fikr",
+        "courseAi": "Kurslar va AI imkoniyatlari",
+        "other": "Boshqa"
+      },
+      "status": {
+        "open": "Kutilmoqda",
+        "inProgress": "Ko‘rib chiqilmoqda",
+        "replied": "Javob berildi",
+        "closed": "Yopilgan"
+      },
+      "form": {
+        "title": "Fikr yuborish",
+        "category": "Nima haqida yozmoqchisiz?",
+        "related": "Bu javoblar yordam berishi mumkin",
+        "text": "Batafsil yozing",
+        "textPlaceholder": "Nima bo‘ldi va nimani kutgan edingiz?",
+        "counter": "{count}/{max}",
+        "screenshots": "Skrinshotlar (ixtiyoriy)",
+        "addScreenshot": "Skrinshot qo‘shish",
+        "removeScreenshot": "Skrinshotni olib tashlash",
+        "screenshotHint": "{max} tagacha rasm, JPEG yoki PNG, har biri {size} MB gacha",
+        "send": "Yuborish",
+        "discardTitle": "Bu fikrdan voz kechasizmi?",
+        "discardBody": "Yozganlaringiz saqlanmaydi.",
+        "discardYes": "Voz kechish",
+        "discardNo": "Yozishda davom etish"
+      },
+      "thread": {
+        "me": "Siz",
+        "staff": "KaziSpace",
+        "replyPlaceholder": "Xabar qo‘shish",
+        "close": "Fikrni yopish",
+        "closeTitle": "Bu fikr yopilsinmi?",
+        "closeBody": "Unga qo‘shimcha qila olmaysiz. Istalgan vaqtda yangi fikr yuborishingiz mumkin.",
+        "closeYes": "Yopish",
+        "closeNo": "Bekor qilish",
+        "closed": "Bu fikr yopilgan. Yordam hali kerak bo‘lsa, yangi fikr yuboring.",
+        "autoClose": "{days} kun ichida javob bermasangiz, bu fikr yopiladi.",
+        "openImage": "Skrinshotni ochish",
+        "imageGone": "Rasm endi mavjud emas"
+      },
+      "error": {
+        "tooManyOpen": "Sizda {max} ta ochiq fikr bor. Javobni kuting yoki bittasini yoping.",
+        "dailyLimit": "Siz ko‘p fikr yubordingiz. Keyinroq urinib ko‘ring.",
+        "attachment": "Skrinshotdan foydalanib bo‘lmadi. {size} MB gacha bo‘lgan JPEG yoki PNG rasmlardan foydalaning.",
+        "closed": "Bu fikr yopilgan. Davom etish uchun yangi fikr yuboring."
+      }
+    },
+    "community": {
+      "reminders": "Javoblar va bildirishnomalar",
+      "remindersEmpty": "Hozircha javoblar va bildirishnomalar yo‘q.",
+      "boards": "Umumiy bo‘limlar",
+      "boardsEmpty": "Hozircha umumiy bo‘limlar yo‘q.",
+      "groups": "Guruhlar",
+      "groupsEmpty": "Siz hali hech bir guruhga qo‘shilmagansiz.",
+      "popularNew": "Guruhlaringizda yangi mashhur postlar bor",
+      "name": {
+        "title": "Community name",
+        "hint": "2 to 24 characters. Others see this name on your posts and comments.",
+        "save": "Save",
+        "invalid": "Use 2 to 24 characters.",
+        "taken": "This name is taken."
+      },
+      "deletedAccount": "Deleted account",
+      "group": {
+        "find": "Find a group",
+        "search": "Search groups",
+        "kind": {
+          "university": "University",
+          "city": "City or region"
+        },
+        "noneFound": "No groups found.",
+        "members": "{count} members",
+        "rules": "Group rules",
+        "join": "Join",
+        "ask": "Ask to join",
+        "waiting": "Waiting for approval",
+        "leave": "Leave group",
+        "leaveTitle": "Leave this group?",
+        "leaveBody": "Your posts and comments stay in the group.",
+        "leaveYes": "Leave",
+        "leaveNo": "Cancel",
+        "limit": "You are already in {group}. Leave it to join another group of this type.",
+        "limitUnnamed": "You are already in a group of this type. Leave it to join another.",
+        "removed": "You were removed from this group.",
+        "joinToTakePart": "Join this group to post, comment or like.",
+        "openOther": "Open that group"
+      },
+      "request": {
+        "new": "Ask for a new group",
+        "title": "Ask for a new group",
+        "send": "Send request",
+        "waiting": "Waiting for review",
+        "rejected": "Not approved",
+        "oneAtATime": "You already have a request waiting for review.",
+        "exists": "A group with this name exists or has already been asked for.",
+        "adultOnly": "Only adults can ask for a new group.",
+        "kind": "Type of group",
+        "name": "Group name",
+        "nameEn": "Name in English (optional)",
+        "region": "Region or city (optional)",
+        "intro": "About the group (optional)"
+      },
+      "post": {
+        "write": "Write a post",
+        "search": "Search this group",
+        "filter": {
+          "all": "All",
+          "popular": "Popular"
+        },
+        "kind": {
+          "question": "Question",
+          "share": "Share",
+          "checkin": "Check-in",
+          "buddy": "Study partner"
+        },
+        "popular": "Popular",
+        "none": "No posts yet.",
+        "gone": "This post is no longer available.",
+        "form": {
+          "title": "New post",
+          "send": "Post",
+          "purpose": "This group is for learning English.",
+          "kind": "Type of post",
+          "text": "Your post",
+          "pictures": "Add pictures",
+          "removePicture": "Remove picture",
+          "record": "Record",
+          "stopRecording": "Stop",
+          "removeRecording": "Remove recording",
+          "recordHint": "One recording, up to {seconds} seconds",
+          "discardTitle": "Discard this post?"
+        },
+        "like": "Like",
+        "comments": "Comments",
+        "save": "Save",
+        "openImage": "Open picture"
+      },
+      "comment": {
+        "placeholder": "Add a comment",
+        "replyTo": "Reply to {name}",
+        "reply": "Reply",
+        "cancelReply": "Cancel reply",
+        "none": "No comments yet."
+      },
+      "saved": "Saved posts",
+      "savedNone": "No saved posts yet.",
+      "deleteTitle": "Delete this?",
+      "deleteBody": "This cannot be undone.",
+      "deleteYes": "Delete",
+      "deleteNo": "Cancel",
+      "report": {
+        "title": "Report",
+        "reason": {
+          "offTopic": "Not about learning English",
+          "politics": "Politics or social disputes",
+          "ads": "Advertising",
+          "dating": "Dating or flirting",
+          "harassment": "Harassment",
+          "other": "Other"
+        },
+        "note": "Add a note (optional)",
+        "send": "Send report",
+        "done": "Thanks. We will take a look."
+      },
+      "review": {
+        "pending": "Waiting for review. Only you can see this.",
+        "rejected": "Not approved. Only you can see this.",
+        "hidden": "Hidden by KaziSpace. Only you can see this."
+      },
+      "error": {
+        "ageRequired": "Add your birth year and month to post or comment.",
+        "muted": "You cannot post or comment until {time}.",
+        "rate": "You have written a lot. Please try again later.",
+        "audio": "The recording could not be used. Record up to 60 seconds."
+      }
+    },
+    "unread": "O‘qilmagan"
+  },
+  "radio": {
+    "planRequired": {
+      "body": "Shaxsiy radio pullik tarifga kiradi. Ingliz tilidagi interaktiv hikoyalar va dasturlarni tinglash uchun tarifni yaxshilang.",
+      "action": "Tarifni yaxshilash"
+    }
+  },
+  "scenes": {
+    "title": "Scenes",
+    "subtitle": "Get something done in English: pick a scene and talk it through.",
+    "left": "{n, plural, one {# scene left today} other {# scenes left today}}",
+    "noneLeft": "You've used today's scenes. Come back tomorrow.",
+    "empty": "No scenes yet.",
+    "unavailable": "Scenes aren't available right now. Please try again later.",
+    "openMe": "Go to Me",
+    "sessionEnded": "This scene has ended.",
+    "turns": "{n, plural, one {Up to # turn} other {Up to # turns}}",
+    "goalsMet": "{met} of {total} goals done",
+    "cardLevel": {
+      "a2": "A2",
+      "b1": "B1",
+      "b2": "B2"
+    },
+    "goal": {
+      "met": "Done",
+      "partial": "Partly done",
+      "notMet": "Not done",
+      "unknown": "Couldn't tell"
+    },
+    "card": {
+      "you": "You are",
+      "them": "You talk to",
+      "goals": "Get these done",
+      "expressions": "Useful expressions",
+      "canDo": "After this you can",
+      "time": "15 minutes at most"
+    },
+    "start": "Start",
+    "disclaimer": {
+      "title": "Before you start",
+      "what": "This is spoken English practice. You talk to an AI playing a part in an everyday scene, and afterwards you see what you got done.",
+      "not": "The other side is an AI, not a real person and not a professional. What it says in the scene is made up for practice: prices, times and offers are not real. The review is there to help you practise; it is not an exam result. You can end at any time.",
+      "help": "If you are thinking of hurting yourself right now, please contact someone you trust nearby, or call the 12356 mental health helpline or your local emergency number.",
+      "agree": "I understand, start",
+      "later": "Not now"
+    },
+    "aiLabel": "AI role",
+    "end": "End",
+    "turn": "Turn {n} of {total}",
+    "youSpoke": "You spoke",
+    "suggest": "You could say",
+    "goals": {
+      "open": "Goals"
+    },
+    "mic": {
+      "talk": "Tap to talk",
+      "done": "Done",
+      "remaining": "{s}s left"
+    },
+    "consent": {
+      "title": "Turn on the microphone",
+      "body": "A scene is spoken: tap the microphone and talk. Your recording is only turned into text so the role can answer and your review can be made. The audio isn't saved, and the text is deleted within 30 days.",
+      "allow": "Turn on microphone",
+      "later": "Not now"
+    },
+    "taskDone": {
+      "title": "You got everything done",
+      "body": "End here and see your review, or keep talking to practise more.",
+      "end": "End now",
+      "continue": "Keep going"
+    },
+    "closing": {
+      "wait": "Wrapping up…"
+    },
+    "done": "Done",
+    "review": {
+      "title": "Your review",
+      "open": "See your review",
+      "wait": "Putting your review together…",
+      "failed": "We couldn't put this review together. Here is what you said.",
+      "yourLines": "What you said",
+      "none": "This scene has no review.",
+      "lastTime": "Last time: {met} of {total} goals done",
+      "fixes": "Better ways to say it",
+      "expressions": "Expressions you used",
+      "neverSaid": "Not mentioned",
+      "unknown": "We couldn't tell from what was said",
+      "again": "Practise this scene again",
+      "other": "Choose another scene"
+    },
+    "result": {
+      "passed": "Done",
+      "notDone": "Not finished",
+      "cannotJudge": "Couldn't be judged"
+    },
+    "grade": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "needsWork": "Needs work"
+    },
+    "custom": {
+      "open": "Make your own scene",
+      "pitch": "Say where you are and what you need to do, and AI writes a conversation for you to practise.",
+      "example": "For example: buying cold medicine at a pharmacy · telling your landlord the hot water is off",
+      "mine": "My scenes",
+      "where": "Where are you?",
+      "what": "What do you want to do there?",
+      "own": "Or write your own",
+      "level": "Level",
+      "draft": "Write the tasks",
+      "drafting": "Writing…",
+      "pick": "Tick the tasks you want to practise",
+      "make": "Make this scene",
+      "again": "Write them again",
+      "aiNote": "This scene is written by AI from what you chose.",
+      "limit": "You've made today's scenes. Come back tomorrow.",
+      "failed": "We couldn't write this scene. Try again, or say it another way.",
+      "delete": "Delete this scene",
+      "deleteTitle": "Delete this scene?",
+      "deleteBody": "It leaves your scenes. Your past practice stays in the practice records.",
+      "deleteYes": "Delete"
+    },
+    "records": {
+      "open": "Practice records",
+      "empty": "No practice yet.",
+      "more": "Show older practice",
+      "removed": "A scene that is no longer offered",
+      "expired": "Review no longer kept",
+      "clear": "Clear practice records",
+      "clearTitle": "Clear all practice records?",
+      "clearBody": "This deletes every scene, review and record you have. It can't be undone.",
+      "clearYes": "Clear",
+      "clearNo": "Cancel"
+    }
+  },
+  "common": {
+    "seeAll": "See all",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "listening": {
+    "title": "Easy Listening",
+    "tab": {
+      "recommended": "For you",
+      "all": "All",
+      "radio": "Radio",
+      "history": "History"
+    },
+    "aiContent": "AI-generated, reviewed by people",
+    "all": {
+      "empty": "Nothing matches these filters."
+    },
+    "attemptPending": "Finishing your last attempt…",
+    "attribution": {
+      "adapted": "Adapted from"
+    },
+    "bandFallback": "No {band} level for this one",
+    "captions": {
+      "chinese": "Chinese",
+      "hide": "Hide captions",
+      "show": "Captions"
+    },
+    "charge": {
+      "used": "Used 1 credit. {n, plural, one {# credit} other {# credits}} left."
+    },
+    "dictation": {
+      "sentenceOf": "Sentence {n} of {total}",
+      "fillOne": "Fill in at least one blank to submit.",
+      "previous": "Previous sentence",
+      "playAgain": "Play again",
+      "next": "Next sentence",
+      "bank": "Word bank",
+      "typeInstead": "Type instead",
+      "useBank": "Pick from words",
+      "blank": "Blank {n}",
+      "expected": "Should be: {text}"
+    },
+    "done": "Done",
+    "listened": "Listened",
+    "feedback": {
+      "aiLabel": "AI-generated",
+      "buy": "Buy credits",
+      "gaveUp": "Your feedback is still being written. Open this practice again later to see it.",
+      "insufficient": "Not enough credits for personal feedback this time.",
+      "loading": "Writing your feedback…"
+    },
+    "filter": {
+      "all": "All"
+    },
+    "firstChargeNote": "Listening is free. When personal feedback is written for you, checking your answers uses 1 credit.",
+    "firstChargeOk": "Got it",
+    "history": {
+      "empty": "Practice you finish will appear here.",
+      "replayAll": "Play my practice in a row",
+      "replayProgress": "{current} of {total}",
+      "score": "{correct} of {total} right",
+      "withdrawn": "No longer available"
+    },
+    "itemGone": "This practice is no longer available.",
+    "kind": {
+      "dictation": "Dictation",
+      "explainer": "Everyday science",
+      "quote": "Quote of the day",
+      "scene": "Everyday conversation"
+    },
+    "listenFirst": "Tip: listen to the end before you answer",
+    "planRequired": {
+      "action": "See plans",
+      "body": "Easy Listening: listen, practise, and get instant feedback. Available with a plan."
+    },
+    "player": {
+      "aigcLabel": "This audio is AI-generated",
+      "back5": "Back 5 seconds",
+      "pause": "Pause",
+      "play": "Play",
+      "speed": "Speed {rate}"
+    },
+    "recommended": {
+      "done": "You've done everything here.",
+      "goAll": "See all practice"
+    },
+    "replayLine": "Replay this line",
+    "result": {
+      "correct": "Correct",
+      "wrong": "Wrong"
+    },
+    "retry": "Try again",
+    "source": "Source: {title} ({source})",
+    "stats": {
+      "dictation": "Dictation right: {percent}%",
+      "minutes": "{n, plural, one {# minute} other {# minutes}} listened",
+      "questions": "Questions right: {percent}%",
+      "streak": "{n, plural, one {# day} other {# days}} in a row",
+      "words": "{n, plural, one {# saved word} other {# saved words}}"
+    },
+    "submit": "Check answers",
+    "words": {
+      "add": "Add to word list",
+      "added": "In your word list",
+      "empty": "No saved words yet. Add words from a practice page.",
+      "full": "Your word list is full. Remove some words first.",
+      "remove": "Remove from word list",
+      "removeFailed": "Couldn't remove it. Try again.",
+      "removed": "Removed",
+      "title": "Word list"
+    },
+    "retryCharged": "Try again (1 credit)"
+  }
 }
