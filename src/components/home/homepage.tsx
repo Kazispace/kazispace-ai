@@ -335,7 +335,8 @@ export async function Homepage({
                   loading="lazy"
                   className="h-10 w-auto"
                 />
-                {brandName}
+                {/* The name on the site's ICP filing, in full: the filing check compares it with the site. */}
+                {brandName && <span className="text-base font-semibold" data-testid="home-site-name">{t('china.siteName')}</span>}
               </div>
               <div className="flex items-center gap-1 text-sm text-workspace-secondary">
                 <Globe className="h-4 w-4" aria-hidden />

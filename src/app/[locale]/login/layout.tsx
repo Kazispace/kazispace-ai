@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
   const origin = siteOrigin(host);
   return {
     // The plain word: `login.title` is the page's greeting, which does not say what the page is.
-    title: `${home('logIn')} | ${site === 'cn' ? home('china.brand') : BRAND}`,
+    title: `${home('logIn')} | ${site === 'cn' ? home('china.siteName') : BRAND}`,
     description: home(homeMetaKeys(site).description),
     // `?redirect=` and `?mode=` variants are the same page to a search engine.
     alternates: origin ? { canonical: `${origin}/${locale}/login` } : undefined,
