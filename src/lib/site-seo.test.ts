@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import en from '@/lib/i18n/en.json';
 import zh from '@/lib/i18n/zh.json';
-import { homeStructuredData, jsonForScript, robotsFor, searchLocale, siteOrigin, sitemapFor } from '@/lib/site-seo';
+import { homeStructuredData, jsonForScript, robotsFor, searchLocale, siteOrigin, sitemapFor, verificationTagsFor } from '@/lib/site-seo';
 
 const PREVIEW = 'owen--kazispace.netlify.app';
 
@@ -65,6 +65,11 @@ describe('what search engines are given', () => {
     const intl = homeStructuredData({ host: 'kazispace.ai', locale: 'en', title: 't', description: 'd' });
     expect(intl!['@graph'][0]).toMatchObject({ legalName: 'Kazispace Inc.' });
     expect(app).toMatchObject({ '@type': 'WebApplication', url: 'https://www.kazispace.cn/zh', description: '简介' });
+  });
+
+  it('proves the China site is ours to Baidu, and nothing on any other address', () => {
+    expect(verificationTagsFor('www.kazispace.cn')).toEqual({ 'baidu-site-verification': 'codeva-pTJkhh1VWy' }); // pragma: allowlist secret
+    for (const host of ['kazispace.ai', PREVIEW, null]) expect(verificationTagsFor(host)).toEqual({});
   });
 
   it('cannot close its own script tag', () => {
