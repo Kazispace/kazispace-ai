@@ -179,7 +179,7 @@
 				"title": "What you've practised",
 				"listening": "{minutes, plural, one {# minute} other {# minutes}} listened · {finished, plural, one {# practice} other {# practices}} done · {words, plural, one {# word} other {# words}} saved",
 				"scenes": "Last: {title}, {date}",
-				"exam": "You've practised grammar and vocabulary questions",
+				"exam": "You've done grammar or vocabulary practice",
 				"partial": "Some of your practice could not be loaded. Open the feature to see it.",
 				"empty": "Nothing practised yet."
 			},
