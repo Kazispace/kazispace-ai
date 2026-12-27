@@ -12,6 +12,14 @@
  * host (a CDN or load balancer forwarding its own name, the Netlify site's own address, a
  * future domain) is production for the site its domain names.
  */
+
+/** The product's name everywhere but the China site's Chinese pages (kazispace-ui D85). */
+export const BRAND = 'KaziSpace';
+/** Its Chinese name, on the China site's Chinese pages: the same as `home.china.brand` in zh.json. */
+export const CHINESE_BRAND = '卡兹空间';
+/** The page title of every screen without one of its own. */
+export const APP_TITLE = `${BRAND} — your AI partner for learning English`;
+
 export type HomepageSite = 'intl' | 'cn';
 
 export interface SiteFacts {

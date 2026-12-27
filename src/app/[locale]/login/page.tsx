@@ -27,6 +27,8 @@ import {
   readLanguagePreference,
 } from "@/lib/locale";
 import { syncMasterSession } from "@/lib/master-session";
+import { useLoginChinaSite } from "@/components/login-site";
+import { BRAND } from "@/lib/homepage-site";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
 import { useWechatLoginAvailable } from "@/hooks/use-wechat-login-available";
@@ -56,6 +58,10 @@ const AUTH_RESUME_GRACE_MS = 900;
 
 export default function LoginPage({ params: _params, searchParams }: LoginPageProps) {
   const t = useTranslations("login");
+  const tHome = useTranslations("home");
+  // The Chinese name, on the China site's Chinese page only (kazispace-ui D85): the logo above says KAZI SPACE.
+  const siteBrand = tHome("china.brand");
+  const chineseBrand = useLoginChinaSite() && siteBrand !== BRAND ? siteBrand : null;
   const router = useRouter();
 
   const [step, setStep] = useState<"phone" | "otp" | "wechat">("phone");
@@ -304,6 +310,12 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
             className="mx-auto mb-2 h-24 w-auto"
           />
           <p className="text-sm text-workspace-secondary" data-testid="login-tagline">
+            {chineseBrand ? (
+              <>
+                <span className="font-semibold text-workspace-text">{chineseBrand}</span>
+                {" · "}
+              </>
+            ) : null}
             {t("tagline")}
           </p>
           {/* The page's only h1 (#346 R1): the screen's own title, not the intro's repeated hero line. */}

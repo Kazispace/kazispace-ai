@@ -262,6 +262,8 @@ describe('KAZI-1245 the page', () => {
       expect(hidden.length).toBeGreaterThan(0);
       expect(hidden.every((a) => a.getAttribute('tabindex') === '-1')).toBe(true);
     }
+    act(() => root.render(<HomeCtas locale="zh" placement="bar" site="cn" />));
+    expect(host.querySelector('a:not([tabindex="-1"])')?.textContent).toBe('home.china.openApp');
     // The signup gift is for visitors without an account (Homepage 0.9.2).
     act(() => root.render(<HomeCtas locale="zh" placement="hero" site="cn" />));
     expect(host.querySelector('[data-testid="home-signup-gift"]')?.getAttribute('aria-hidden')).toBe('true');
@@ -363,6 +365,13 @@ describe('KAZI-1245 the page', () => {
     // image (SAE) has none, and the logo did not show on www.kazispace.cn (Owen, 2026-11-03).
     expect(out).not.toContain('/_next/image');
     expect(out).toMatch(/<img src="\/home\/cover-consultant-(easy|fun|24h)\.jpg"/);
+  });
+
+  it('puts the brand name in the top bar and the site name in the footer, on the China site only', async () => {
+    const cn = await html('cn');
+    expect(cn).toMatch(/data-testid="home-brand"[^>]*>home\.china\.brand</);
+    expect(cn).toMatch(/data-testid="home-site-name"[^>]*>home\.china\.siteName</);
+    expect(await html('intl')).not.toMatch(/home-brand|home-site-name/);
   });
 
   it('kazispace.cn shows its public security filing number, linked to its record', async () => {

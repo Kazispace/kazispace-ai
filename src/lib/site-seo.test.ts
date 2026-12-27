@@ -70,6 +70,26 @@ describe('what search engines are given', () => {
     expect(app).toMatchObject({ '@type': 'WebApplication', url: 'https://www.kazispace.cn/zh', description: '简介' });
   });
 
+  it('gives both names on the China site, the Chinese one first on its Chinese page, and one name on the other site', () => {
+    const names = (host: string, locale: string) =>
+      homeStructuredData({ host, locale, title: 'T', description: 'd' })!['@graph'].map((n) => [
+        (n as { name: string }).name,
+        (n as { alternateName?: unknown }).alternateName,
+      ]);
+    expect(names('www.kazispace.cn', 'zh')).toEqual([
+      ['卡兹空间', ['KaziSpace']],
+      ['卡兹空间', ['KaziSpace']],
+      ['卡兹空间', ['KaziSpace', 'T']],
+    ]);
+    expect(names('www.kazispace.cn', 'en')[0]).toEqual(['KaziSpace', ['卡兹空间']]);
+    expect(names('kazispace.ai', 'zh')).toEqual([['KaziSpace', undefined], ['KaziSpace', undefined], ['KaziSpace', 'T']]);
+    expect(zh.home.china.brand).toBe('卡兹空间');
+    // The page titles and the footer contain the ICP filing's name, 卡兹空间, in full.
+    expect(zh.home.china.siteName).toBe('卡兹空间 KaziSpace');
+    expect(zh.home.china.meta.title).toBe('卡兹空间 KaziSpace — 看得见的英语进步');
+    expect(zh.home.meta.title).toContain('KaziSpace');
+  });
+
   it('proves the China site is ours to Baidu, and nothing on any other address', () => {
     expect(verificationTagsFor('www.kazispace.cn')).toEqual({ 'baidu-site-verification': 'codeva-pTJkhh1VWy' }); // pragma: allowlist secret
     for (const host of ['kazispace.ai', PREVIEW, null]) expect(verificationTagsFor(host)).toEqual({});

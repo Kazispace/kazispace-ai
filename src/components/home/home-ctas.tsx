@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import type { HomepageSite } from '@/lib/homepage-site';
+import { BRAND, type HomepageSite } from '@/lib/homepage-site';
 import { useAuthStore } from '@/lib/store';
 import { topLevelHref } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
@@ -38,6 +38,8 @@ export function HomeCtas({
   // A long "Sign up" (Russian, Uzbek) leaves no room for "Log in" in a phone's top bar. The hero, right
   // below, has both, and the sign-up screen links to signing in.
   const longLabel = t('signUp').length > 12;
+  // 卡兹空间 beside the logo leaves less room on the narrowest phones (Homepage 0.10.1).
+  const chineseName = site === 'cn' && t('china.brand') !== BRAND;
   const exam = topLevelHref(locale, 'exam');
   // After sign-in the visitor lands in Exam (Navigation 3.0, D36; ❌ former: Space).
   const login = `/${locale}/login?redirect=${encodeURIComponent(exam)}`;
@@ -72,7 +74,8 @@ export function HomeCtas({
             className={cn(
               SECONDARY,
               'max-md:border-transparent max-md:bg-transparent max-md:px-3',
-              longLabel && 'max-[440px]:hidden'
+              longLabel && 'max-[440px]:hidden',
+              chineseName && 'max-[339px]:hidden'
             )}
             {...(signedIn ? hiddenProps : {})}
           >
@@ -109,8 +112,8 @@ export function HomeCtas({
       )}
       {signedIn && (
         <div className="col-start-1 row-start-1 flex items-center">
-          <Link href={exam} className={PRIMARY}>
-            {t('openApp')}
+          <Link href={exam} className={cn(PRIMARY, placement === 'bar' && chineseName && 'max-[339px]:px-2')}>
+            {t(site === 'cn' ? 'china.openApp' : 'openApp')}
           </Link>
         </div>
       )}

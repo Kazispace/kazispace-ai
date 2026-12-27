@@ -23,7 +23,7 @@ import {
 import { HomeCtas } from '@/components/home/home-ctas';
 import { SamplePassport } from '@/components/home/sample-passport';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
-import { CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
+import { BRAND, CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
 import { cn } from '@/lib/utils';
 
 type HomeItem = { id: string; Icon: LucideIcon };
@@ -78,6 +78,15 @@ export async function Homepage({
   const china = site === 'cn';
   /** Copy the China site words its own way. */
   const own = (key: string) => t(china ? `china.${key}` : key);
+
+  // The China site's Chinese pages put the Chinese name beside the logo, which says KAZI SPACE (Homepage 0.10, D85).
+  const brand = china ? t('china.brand') : BRAND;
+  const brandName =
+    brand === BRAND ? null : (
+      <span className="whitespace-nowrap text-base font-semibold text-workspace-text max-[350px]:text-sm md:text-lg" data-testid="home-brand">
+        {brand}
+      </span>
+    );
 
   // KAZI-1562 (kazispace-ui Homepage 0.5, D58): few words, much information.
   const features: HomeItem[] = china
@@ -154,7 +163,7 @@ export async function Homepage({
       <header className="sticky top-0 z-30 border-b border-workspace-border bg-white">
         <div className="mx-auto flex max-w-[1120px] items-center gap-3 px-4 py-2 md:gap-6 md:py-3">
           {/* The horizontal logo, light-background variant (kazispace-ui D10, Assets — Logo). */}
-          <Link href={`/${locale}`} className="shrink-0" data-testid="home-logo">
+          <Link href={`/${locale}`} className="flex shrink-0 items-center gap-2 max-[350px]:gap-1" data-testid="home-logo">
             {/* A plain <img>, as the app's other brand images: served straight from /public, so it
                 never depends on the Next.js image optimizer, which the China image (SAE) lacks.
                 The file is the kazispace-ui master resized to 120px tall (3× the 40px slot), as
@@ -168,8 +177,9 @@ export async function Homepage({
               fetchPriority="high"
               className="h-9 w-auto md:h-10"
             />
+            {brandName}
           </Link>
-          <nav aria-label="KaziSpace" className="ml-auto hidden items-center gap-6 text-sm font-medium text-workspace-secondary md:flex">
+          <nav aria-label={brand} className="ml-auto hidden items-center gap-6 text-sm font-medium text-workspace-secondary md:flex">
             {(china ? CHINA_NAV : NAV).map(({ href, key }) => (
               <a key={href} href={href} className="hover:text-workspace-text">
                 {t(key)}
@@ -178,7 +188,7 @@ export async function Homepage({
             <LocaleSwitcher locale={locale} variant="compact" />
           </nav>
           <div className="ml-auto md:ml-0">
-            <HomeCtas locale={locale} placement="bar" />
+            <HomeCtas locale={locale} placement="bar" site={site} />
           </div>
         </div>
       </header>
@@ -315,15 +325,19 @@ export async function Homepage({
         <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-4 py-10 md:py-12">
           <div className="flex flex-col gap-6 md:flex-row md:gap-12">
             <div className="flex flex-1 flex-col gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/kazispace-logo-horizontal.png"
-                alt="KaziSpace"
-                width={117}
-                height={40}
-                loading="lazy"
-                className="h-10 w-auto self-start"
-              />
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/brand/kazispace-logo-horizontal.png"
+                  alt="KaziSpace"
+                  width={117}
+                  height={40}
+                  loading="lazy"
+                  className="h-10 w-auto"
+                />
+                {/* Contains 卡兹空间, the name on the site's ICP filing, in full: the filing check compares it with the site. */}
+                {brandName && <span className="text-base font-semibold" data-testid="home-site-name">{t('china.siteName')}</span>}
+              </div>
               <div className="flex items-center gap-1 text-sm text-workspace-secondary">
                 <Globe className="h-4 w-4" aria-hidden />
                 <span className="sr-only">{t('footer.language')}</span>

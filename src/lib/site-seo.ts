@@ -5,7 +5,7 @@
 import type { MetadataRoute } from 'next';
 
 import { CANONICAL_HOST, SUPPORTED_LOCALES, type SupportedLocale } from '@/lib/constants';
-import { SITE_FACTS, normalizeHost, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
+import { BRAND, CHINESE_BRAND, SITE_FACTS, normalizeHost, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
 
 /** Each site's one address in search. */
 const CANONICAL_HOSTS: Record<HomepageSite, string> = { cn: CANONICAL_HOST, intl: 'kazispace.ai' };
@@ -106,6 +106,11 @@ export function homeStructuredData(input: {
   const { site } = siteForRequest(input.host);
   const { companyName } = SITE_FACTS[site];
   const locales = searchLocalesFor(site);
+  // Both names on the China site, the page's own language first, so a search for either finds it (D85).
+  const chinese = site === 'cn' && input.locale === 'zh';
+  const name = chinese ? CHINESE_BRAND : BRAND;
+  const otherNames = site === 'cn' ? [chinese ? BRAND : CHINESE_BRAND] : [];
+  const alternate = otherNames.length ? { alternateName: otherNames } : {};
   const organization = { '@id': `${origin}/#organization` };
   return {
     '@context': 'https://schema.org',
@@ -113,7 +118,8 @@ export function homeStructuredData(input: {
       {
         '@type': 'Organization',
         ...organization,
-        name: 'KaziSpace',
+        name,
+        ...alternate,
         ...(companyName ? { legalName: companyName } : {}),
         url: origin,
         logo: `${origin}/brand/kazispace-mark.png`,
@@ -121,7 +127,8 @@ export function homeStructuredData(input: {
       {
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
-        name: 'KaziSpace',
+        name,
+        ...alternate,
         url: origin,
         inLanguage: [...locales],
         publisher: organization,
@@ -129,8 +136,8 @@ export function homeStructuredData(input: {
       {
         '@type': 'WebApplication',
         '@id': `${origin}/#app`,
-        name: 'KaziSpace',
-        alternateName: input.title,
+        name,
+        alternateName: otherNames.length ? [...otherNames, input.title] : input.title,
         description: input.description,
         url: `${origin}/${input.locale}`,
         inLanguage: searchLocale(site, input.locale),
