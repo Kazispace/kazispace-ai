@@ -27,7 +27,7 @@ import {
   readLanguagePreference,
 } from "@/lib/locale";
 import { syncMasterSession } from "@/lib/master-session";
-import { useChinaSite } from "@/lib/china-site";
+import { useLoginChinaSite } from "@/components/login-site";
 import { BRAND } from "@/lib/homepage-site";
 import { loginModeFromSearchParams } from "@/lib/login-mode";
 import { useAuthStore } from "@/lib/store";
@@ -61,7 +61,7 @@ export default function LoginPage({ params: _params, searchParams }: LoginPagePr
   const tHome = useTranslations("home");
   // The Chinese name, on the China site's Chinese page only (kazispace-ui D85): the logo above says KAZI SPACE.
   const siteBrand = tHome("china.brand");
-  const chineseBrand = useChinaSite() && siteBrand !== BRAND ? siteBrand : null;
+  const chineseBrand = useLoginChinaSite() && siteBrand !== BRAND ? siteBrand : null;
   const router = useRouter();
 
   const [step, setStep] = useState<"phone" | "otp" | "wechat">("phone");

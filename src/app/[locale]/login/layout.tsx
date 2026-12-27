@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 
+import { LoginSite } from '@/components/login-site';
 import { BRAND, siteForRequest } from '@/lib/homepage-site';
 import { homeMetaKeys, siteOrigin } from '@/lib/site-seo';
 
@@ -25,5 +26,5 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <LoginSite china={siteForRequest(headers().get('host')).site === 'cn'}>{children}</LoginSite>;
 }

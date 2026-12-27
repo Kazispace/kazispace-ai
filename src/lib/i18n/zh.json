@@ -1164,11 +1164,11 @@
 		},
 		"china": {
 			"brand": "卡兹空间",
-			"siteName": "卡兹空间 Kazispace",
+			"siteName": "卡兹空间 KaziSpace",
 			"openApp": "打开卡兹空间",
 			"meta": {
-				"title": "卡兹空间 Kazispace — 看得见的英语进步",
-				"description": "卡兹空间（Kazispace）是 AI 英语分级练习：按你的水平出题，级别随练习更新，答完马上有反馈，还能练对话、听力和英文搜索。支持剑桥英语、雅思、高考英语、四六级和考研英语。"
+				"title": "卡兹空间 KaziSpace — 看得见的英语进步",
+				"description": "卡兹空间（KaziSpace）是 AI 英语分级练习：按你的水平出题，级别随练习更新，答完马上有反馈，还能练对话、听力和英文搜索。支持剑桥英语、雅思、高考英语、四六级和考研英语。"
 			},
 			"nav": {
 				"levels": "分级",

@@ -57,7 +57,7 @@ describe('the Chinese name after sign-in', () => {
 
   it('is shown on the China site in Chinese, in strings, server text and the page title', () => {
     expect(render('cn', 'zh')).toBe('确定要退出卡兹空间吗？|欢迎来到卡兹空间');
-    expect(document.title).toBe('卡兹空间 Kazispace — 看得见的英语进步');
+    expect(document.title).toBe('卡兹空间 KaziSpace — 看得见的英语进步');
   });
 
   it('is not shown on the international site in Chinese, nor on the China site in English', () => {
@@ -67,11 +67,16 @@ describe('the Chinese name after sign-in', () => {
     expect(document.title).toBe(APP_TITLE);
   });
 
-  it('leaves only the Mini Program under its own name, and changes nothing else', () => {
+  it('leaves the Mini Program under its own name and the China site\'s two-name strings, and changes nothing else', () => {
     const before = strings(zh);
     const after = strings(chineseBrandMessages(zh));
     expect(after.map(([k]) => k)).toEqual(before.map(([k]) => k));
-    expect(after.filter(([, v]) => v.includes('KaziSpace')).map(([k]) => k)).toEqual(['checkout.useMiniProgram']);
+    expect(after.filter(([, v]) => v.includes('KaziSpace')).map(([k]) => k)).toEqual([
+      'home.china.siteName',
+      'home.china.meta.title',
+      'home.china.meta.description',
+      'checkout.useMiniProgram',
+    ]);
     expect(after.filter(([, v]) => / 卡兹空间|卡兹空间 [一-龥]/.test(v))).toEqual([]);
     const other = new Map(before);
     for (const [k, v] of after) if (!v.includes('卡兹空间')) expect(v).toBe(other.get(k));

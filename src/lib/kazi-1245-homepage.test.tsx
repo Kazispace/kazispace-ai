@@ -262,6 +262,8 @@ describe('KAZI-1245 the page', () => {
       expect(hidden.length).toBeGreaterThan(0);
       expect(hidden.every((a) => a.getAttribute('tabindex') === '-1')).toBe(true);
     }
+    act(() => root.render(<HomeCtas locale="zh" placement="bar" site="cn" />));
+    expect(host.querySelector('a:not([tabindex="-1"])')?.textContent).toBe('home.china.openApp');
     // The signup gift is for visitors without an account (Homepage 0.9.2).
     act(() => root.render(<HomeCtas locale="zh" placement="hero" site="cn" />));
     expect(host.querySelector('[data-testid="home-signup-gift"]')?.getAttribute('aria-hidden')).toBe('true');
