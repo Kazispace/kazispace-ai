@@ -2,9 +2,9 @@
 
 /**
  * Me · Settings: "My memory" (KAZI-1792; kazispace-ui my-memory.md, Where it opens). When Me opens it reads the
- * switch once with `GET /api/v1/me/memory/settings`: `200` ⇒ the row with On / Off as its value; not answered yet,
- * `503` or no answer ⇒ the row with no value (the screen shows its own error); a plain `404` ⇒ no row: memory is
- * not available on this server, which is not an error to show.
+ * switch once with `GET /api/v1/me/memory/settings`, only for the row's value: `200` ⇒ On / Off; anything else ⇒ no
+ * value. Since my-memory.md 0.3 / Me 0.8 (KAZI-1800) the row always shows for a signed-in user: Your English and
+ * What you've practised do not depend on the memory service. ❌ Former: a plain `404` hid the row.
  */
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import { Brain, ChevronRight } from 'lucide-react';
 
 import { Card, CardContent } from '@/components/ui/card';
-import { getMemorySettings, isMemoryOff } from '@/lib/memory/api';
+import { getMemorySettings } from '@/lib/memory/api';
 
 export function myMemoryHref(locale: string): string {
   return `/${locale}/memory`;
@@ -20,7 +20,7 @@ export function myMemoryHref(locale: string): string {
 
 export function MyMemoryRow({ locale, authenticated }: { locale: string; authenticated: boolean }) {
   const t = useTranslations('mine.memory');
-  const [state, setState] = useState<'unknown' | 'on' | 'off' | 'hidden'>('unknown');
+  const [state, setState] = useState<'unknown' | 'on' | 'off'>('unknown');
 
   useEffect(() => {
     if (!authenticated) return;
@@ -29,8 +29,6 @@ export function MyMemoryRow({ locale, authenticated }: { locale: string; authent
       if (!live) return;
       if (res.success && res.data && typeof res.data.memory_enabled === 'boolean') {
         setState(res.data.memory_enabled ? 'on' : 'off');
-      } else if (isMemoryOff(res)) {
-        setState('hidden');
       }
     });
     return () => {
@@ -38,7 +36,7 @@ export function MyMemoryRow({ locale, authenticated }: { locale: string; authent
     };
   }, [authenticated]);
 
-  if (!authenticated || state === 'hidden') return null;
+  if (!authenticated) return null;
   return (
     <Link href={myMemoryHref(locale)} className="block" data-testid="me-my-memory-row">
       <Card className="cursor-pointer transition-colors hover:border-primary">

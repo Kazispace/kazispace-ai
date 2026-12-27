@@ -1,8 +1,10 @@
 'use client';
 
 /**
- * My memory (KAZI-1792; kazispace-ui my-memory.md 0.1, D82): what KaziSpace remembers about the user, which they
- * can correct, delete or restore, and one switch that stops anything new from being remembered.
+ * My memory (KAZI-1792; kazispace-ui my-memory.md, D82 / D83): what KaziSpace remembers about the user, in three
+ * sections (0.3, KAZI-1800): Your English and What you've practised (read-only, `memory-sections.tsx`), then About
+ * you: the facts, which the user can correct, delete or restore, and one switch that stops anything new from being
+ * remembered.
  *
  * - The switch saves at once (`PUT …/settings`); if saving fails it goes back, with a toast. Off deletes none of
  *   the items here.
@@ -10,8 +12,8 @@
  *   then "Show more" while there is a `next_cursor`. Items are grouped by category in a fixed order.
  * - Correct replaces the row with the answer (its id is new). Delete removes it. Restore reads both tabs again:
  *   a restore can make another item fade, or merge with one already remembered.
- * - `404 memory_not_found` on an action: the row goes, no error. A plain `404` anywhere: memory is not available
- *   on this server, so the app returns to Me.
+ * - `404 memory_not_found` on an action: the row goes, no error. A plain `404` anywhere: the memory service is not
+ *   available, so About you alone says so in place, with Try again; the other two sections are unaffected.
  *
  * The item text is the user's own words: shown, never logged.
  */
@@ -36,6 +38,7 @@ import {
   putMemorySettings,
   restoreMemory,
 } from '@/lib/memory/api';
+import { Footprint, SECTION_HEADING, YourEnglish, useAbilityForMemory } from '@/components/memory/memory-sections';
 import { useUIStore } from '@/lib/store';
 import { topLevelHref } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
@@ -59,6 +62,7 @@ export function MyMemory({ locale }: { locale: string }) {
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
   const { ready, authenticated } = useAuthReady();
+  const ability = useAbilityForMemory(ready && authenticated);
   const showToast = useUIStore((s) => s.showToast);
   const meHref = topLevelHref(locale, 'me');
 
@@ -245,13 +249,20 @@ export function MyMemory({ locale }: { locale: string }) {
         <h1 className="text-xl font-semibold text-workspace-text">{t('title')}</h1>
         <p className="mt-1 text-sm text-workspace-secondary">{t('intro')}</p>
 
+        <YourEnglish locale={locale} ability={ability} />
+        <Footprint locale={locale} ability={ability} />
+
+        <section className="mt-6" aria-labelledby="my-memory-about-heading" data-testid="my-memory-about">
+        <h2 id="my-memory-about-heading" className={SECTION_HEADING}>
+          {t('about.title')}
+        </h2>
         {unavailable ? (
-          <div className="mt-4">
-            <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={retryAll} testId="my-memory-unavailable" />
+          <div className="mt-3">
+            <ErrorLine label={t('about.unavailable')} retry={tCommon('tryAgain')} onRetry={retryAll} testId="my-memory-unavailable" />
           </div>
         ) : (
         <>
-        <div className="mt-4">
+        <div className="mt-3">
           {settingsLoad === 'error' ? (
             <ErrorLine label={t('loadFailed')} retry={tCommon('tryAgain')} onRetry={() => void readSettings()} testId="my-memory-switch-error" />
           ) : (
@@ -385,6 +396,7 @@ export function MyMemory({ locale }: { locale: string }) {
         </div>
         </>
         )}
+        </section>
       </div>
 
       {correcting ? (

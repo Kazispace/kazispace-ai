@@ -30,6 +30,17 @@ vi.mock('next/link', () => ({
 }));
 vi.mock('@/hooks/use-auth-ready', () => ({ useAuthReady: () => ({ ready: true, authenticated: true }) }));
 vi.mock('@/lib/memory/api', async (orig) => ({ ...(await orig<typeof import('@/lib/memory/api')>()), ...api }));
+// KAZI-1800: the two read-only sections above About you are covered in kazi-1800-memory-sections.test.tsx; here
+// they are switched off so these tests stay about About you.
+vi.mock('@/hooks/use-english-ability', () => ({
+  useEnglishAbility: () => ({ state: { kind: 'unavailable' }, refetch: vi.fn() }),
+}));
+vi.mock('@/lib/fun-listening/api', () => ({
+  getFunListeningStats: () => Promise.resolve({ success: false, status: 404 }),
+}));
+vi.mock('@/lib/scenario/api', () => ({
+  getLatestScenarioRecord: () => Promise.resolve({ success: false, status: 404 }),
+}));
 
 import { MyMemory } from '@/components/memory/my-memory';
 import { MyMemoryRow } from '@/components/memory/my-memory-row';
@@ -126,10 +137,11 @@ describe('the My memory row in Me', () => {
     expect(q('me-my-memory-value')!.textContent).toBe('mine.memory.off');
   });
 
-  it('is hidden on a plain 404, and shown with no value on 503', async () => {
+  it('shows with no value on a plain 404 and on 503 (KAZI-1800: the row always shows)', async () => {
     api.getMemorySettings.mockResolvedValue(OFF);
     await render(<MyMemoryRow locale="en" authenticated />);
-    expect(q('me-my-memory-row')).toBeNull();
+    expect(q('me-my-memory-row')).not.toBeNull();
+    expect(q('me-my-memory-value')).toBeNull();
     act(() => root.unmount());
     root = createRoot(container);
     api.getMemorySettings.mockResolvedValue(DOWN);
@@ -253,8 +265,11 @@ describe('the My memory screen', () => {
     api.listMemory.mockResolvedValue(OFF);
     await render(<MyMemory locale="en" />);
     expect(router.replace).not.toHaveBeenCalled();
-    expect(q('my-memory-unavailable')!.textContent).toContain('mine.memory.loadFailed');
+    expect(q('my-memory-unavailable')!.textContent).toContain('mine.memory.about.unavailable');
     expect(q('my-memory-switch')).toBeNull();
+    // KAZI-1800: only About you is affected; its heading and the screen's other sections stay.
+    expect(q('my-memory-about')!.textContent).toContain('mine.memory.about.title');
+    expect(q('my-memory-footprint')).not.toBeNull();
     api.listMemory.mockImplementation((status: string) =>
       Promise.resolve(ok({ items: status === 'active' ? ACTIVE : ARCHIVED, next_cursor: null }))
     );
