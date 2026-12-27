@@ -144,6 +144,7 @@ describe('the homepage', () => {
     const out = await home();
     expect(out.indexOf('home-cover')).toBeLessThan(out.indexOf('data-testid="home-articles"'));
     expect(out.indexOf('data-testid="home-articles"')).toBeLessThan(out.indexOf('id="features"'));
+    expect(out).toContain('>home.china.articles.section</h2>');
     expect(out).toContain('/zh/guide/c');
     expect(out).not.toContain('/zh/guide/d');
     expect(out).toContain('home-articles-link');

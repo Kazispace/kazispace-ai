@@ -209,10 +209,14 @@ export async function Homepage({
           <section id="articles" className="border-t border-workspace-border" data-testid="home-articles">
             <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
               <div className="flex flex-col gap-2">
-                <h2 className="text-2xl font-semibold">
-                  <ColumnName />
-                </h2>
-                <p className="text-sm text-workspace-secondary">{t('china.articles.tagline')}</p>
+                <h2 className="text-2xl font-semibold">{t('china.articles.section')}</h2>
+                <p className="text-sm text-workspace-secondary">
+                  <span className="font-medium text-workspace-text">
+                    <ColumnName />
+                  </span>
+                  {' · '}
+                  {t('china.articles.tagline')}
+                </p>
               </div>
               <ArticleList articles={articles.slice(0, 3)} columns />
               <Link href={GUIDE_PATH} className="self-start text-sm font-medium text-primary hover:underline">
