@@ -113,7 +113,7 @@
 		"memory": {
 			"row": "我的记忆",
 			"title": "我的记忆",
-			"intro": "KaziSpace 记住的关于你的事，让练习围绕你自己的生活。这里的每一条都可以改正或删除。",
+			"intro": "KaziSpace 记住的关于你的一切：你的英语水平、你练过什么，还有你说过的关于自己的事。关于你的每一条都可以改正或删除。",
 			"on": "开",
 			"off": "关",
 			"switch": "记住关于我的新信息",
@@ -184,7 +184,24 @@
 				"archived": "没有淡忘的内容。很久没有提到的事会移到这里。"
 			},
 			"loadFailed": "无法加载你的记忆。",
-			"actionFailed": "保存失败，请重试。"
+			"actionFailed": "保存失败，请重试。",
+			"english": {
+				"title": "你的英语",
+				"details": "去看能力护照",
+				"empty": "在考试或对话里练一练，你的水平就会显示在这里。"
+			},
+			"footprint": {
+				"title": "学习足迹",
+				"listening": "听了 {minutes} 分钟 · 做完 {finished} 条 · 生词 {words} 个",
+				"scenes": "最近一次：{title}，{date}",
+				"exam": "做过语法或词汇练习",
+				"partial": "有些练习记录没能读出来，可以到对应功能里查看。",
+				"empty": "还没有练习记录。"
+			},
+			"about": {
+				"title": "关于你",
+				"unavailable": "「关于你」现在显示不了。"
+			}
 		}
 	},
 	"profile": {

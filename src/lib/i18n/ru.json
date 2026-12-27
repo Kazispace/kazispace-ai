@@ -98,7 +98,7 @@
 		"memory": {
 			"row": "My memory",
 			"title": "My memory",
-			"intro": "What KaziSpace remembers about you, so your practice can be about your own life. You can correct or delete anything here.",
+			"intro": "What KaziSpace remembers about you: your English level, what you've practised, and facts you've shared. You can correct or delete any fact here.",
 			"on": "On",
 			"off": "Off",
 			"switch": "Remember new things about me",
@@ -169,7 +169,24 @@
 				"archived": "Nothing has faded. Things that don't come up for a long time move here."
 			},
 			"loadFailed": "Couldn't load your memory.",
-			"actionFailed": "Couldn't save the change. Try again."
+			"actionFailed": "Couldn't save the change. Try again.",
+			"english": {
+				"title": "Your English",
+				"details": "Open your ability passport",
+				"empty": "Practise in the Exam tab or in chat, and your level will show here."
+			},
+			"footprint": {
+				"title": "What you've practised",
+				"listening": "{minutes, plural, one {# minute} other {# minutes}} listened · {finished, plural, one {# practice} other {# practices}} done · {words, plural, one {# word} other {# words}} saved",
+				"scenes": "Last: {title}, {date}",
+				"exam": "You've done grammar or vocabulary practice",
+				"partial": "Some of your practice could not be loaded. Open the feature to see it.",
+				"empty": "Nothing practised yet."
+			},
+			"about": {
+				"title": "About you",
+				"unavailable": "Facts about you can't be shown right now."
+			}
 		}
 	},
 	"profile": {
