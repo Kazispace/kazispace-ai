@@ -81,7 +81,8 @@ export const SITE_FACTS: Record<HomepageSite, SiteFacts> = {
     psbUrl: 'https://beian.mps.gov.cn/#/query/webSearch?code=51019002010756',
     psbIcon: null,
     aiFilingNumber: null,
-    miniProgramQr: null,
+    // KAZI-1816 (kazispace-ui Homepage 0.11.1; assets/wechat/wechat-miniprogram-code.png).
+    miniProgramQr: '/home/wechat-miniprogram-code.png',
   },
 };
 

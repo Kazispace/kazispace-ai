@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ClearRadioDataRow } from "@/components/radio/clear-radio-data-row";
 import { ClearFunListeningRow } from "@/components/listening/clear-fun-listening-row";
 import { MyMemoryRow } from "@/components/memory/my-memory-row";
+import { WechatMiniRow } from "@/components/me/wechat-mini-row";
 import { ClearSceneRecords } from "@/components/scenes/scene-records";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -213,6 +214,9 @@ export default function MinePage({ params }: MinePageProps) {
             label={t("paymentsLabel")}
           />
         </MeGroup>
+
+        {/* KAZI-1816 (kazispace-ui Me 0.9, row 13a): www.kazispace.cn only, after Payments, before Linked accounts. */}
+        <WechatMiniRow authenticated={isLoggedIn} />
 
         <MeGroup title={t("linkedAccountsGroupTitle")}>
           <Card>

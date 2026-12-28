@@ -398,7 +398,9 @@ describe('KAZI-1245 the page', () => {
       // The ICP and public security numbers are in for .cn (tested above); the rest is not yet.
       if (site === 'intl') expect(out).not.toContain('data-testid="home-icp"');
       expect(out).not.toContain('data-testid="home-ai-filing"');
-      expect(out).not.toContain('home.platforms.scan');
+      // KAZI-1816: the WeChat code is in (Homepage 0.11.1), so only the international site still has none.
+      if (site === 'intl') expect(out).not.toContain('home.platforms.scan');
+      else expect(out).toContain('src="/home/wechat-miniprogram-code.png"');
       expect(out).toContain(`home.footer.copyright(2026|${name})`.replace('2026', String(new Date().getFullYear())));
       // The page itself is all there.
       expect(out).toContain(site === 'cn' ? 'home.china.levels.up.title' : 'home.features.feedback.title');
