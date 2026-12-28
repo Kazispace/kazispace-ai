@@ -74,7 +74,7 @@ describe('KAZI-1816 Me row 13a', () => {
     expect(d.textContent).toContain('mine.wechatMini.search');
   });
 
-  it('the close button and Escape close it', () => {
+  it('the close button, Escape and the backdrop close it', () => {
     render(true);
     act(() => row()!.click());
     const close = Array.from(dialog()!.querySelectorAll('button')).find((b) => b.textContent === 'common.close')!;
@@ -84,6 +84,12 @@ describe('KAZI-1816 Me row 13a', () => {
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
+    expect(dialog()).toBeNull();
+    // A click outside (the dimmed backdrop, a tabIndex -1 button) closes it too (ai#439 review, P3).
+    act(() => row()!.click());
+    const backdrop = document.querySelector<HTMLButtonElement>('[role="presentation"] > button[tabindex="-1"]')!;
+    expect(backdrop.getAttribute('aria-label')).toBe('common.close');
+    act(() => backdrop.click());
     expect(dialog()).toBeNull();
   });
 
