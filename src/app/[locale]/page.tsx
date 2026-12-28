@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Homepage } from '@/components/home/homepage';
+import { loadArticlesOrLast, showsArticles, type ArticleCard } from '@/lib/guide';
 import { CHINA_HERO_PHOTO, HOME_COVERS, siteForRequest } from '@/lib/homepage-site';
 import {
   homeMetaKeys,
@@ -66,12 +67,14 @@ export default async function LocaleHome({ params, searchParams }: LocaleHomePro
     title: t(keys.title),
     description: t(keys.description),
   });
+  // Without the articles the homepage is whole: never wait long for them, never fail on them.
+  const articles: ArticleCard[] = showsArticles(site, params.locale) ? await loadArticlesOrLast(1500) : [];
   return (
     <>
       {structuredData ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(structuredData) }} />
       ) : null}
-      <Homepage locale={params.locale} site={site} production={production} />
+      <Homepage locale={params.locale} site={site} production={production} articles={articles} />
     </>
   );
 }

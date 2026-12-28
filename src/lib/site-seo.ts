@@ -5,7 +5,8 @@
 import type { MetadataRoute } from 'next';
 
 import { CANONICAL_HOST, SUPPORTED_LOCALES, type SupportedLocale } from '@/lib/constants';
-import { BRAND, CHINESE_BRAND, SITE_FACTS, normalizeHost, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
+import { GUIDE_PATH, articlePath, type Article, type ArticleCard } from '@/lib/guide';
+import { BRAND, CHINA_HERO_PHOTO, CHINESE_BRAND, SITE_FACTS, normalizeHost, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
 
 /** Each site's one address in search. */
 const CANONICAL_HOSTS: Record<HomepageSite, string> = { cn: CANONICAL_HOST, intl: 'kazispace.ai' };
@@ -57,15 +58,22 @@ export function robotsFor(host: string | null | undefined): MetadataRoute.Robots
 }
 
 /**
- * The homepage in each language the site offers: today the only page worth finding that opens without
- * signing in. Add each new public page here.
+ * The pages worth finding that open without signing in: the homepage in each language the site offers, and on the
+ * China site the articles and the page that lists them (Homepage 0.11). Add each new public page here.
  */
-export function sitemapFor(host: string | null | undefined): MetadataRoute.Sitemap {
+export function sitemapFor(host: string | null | undefined, articles: readonly ArticleCard[] = []): MetadataRoute.Sitemap {
   const origin = siteOrigin(host);
   if (!origin || !SEARCHABLE_HOSTS.has(normalizeHost(host))) return [];
   const { site } = siteForRequest(host);
   const languages = languageAlternates(origin, site);
-  return searchLocalesFor(site).map((l) => ({ url: `${origin}/${l}`, alternates: { languages } }));
+  const homepages = searchLocalesFor(site).map((l) => ({ url: `${origin}/${l}`, alternates: { languages } }));
+  if (site !== 'cn' || articles.length === 0) return homepages;
+  const newest = articles.map((a) => a.updated_at).sort().at(-1);
+  return [
+    ...homepages,
+    { url: `${origin}${GUIDE_PATH}`, lastModified: newest },
+    ...articles.map((a) => ({ url: `${origin}${articlePath(a.slug)}`, lastModified: a.updated_at })),
+  ];
 }
 
 /**
@@ -146,6 +154,32 @@ export function homeStructuredData(input: {
         publisher: organization,
       },
     ],
+  };
+}
+
+/** schema.org facts for one article. Its author is the company: no person is named on the page. */
+export function articleStructuredData(origin: string, article: Article) {
+  const { companyName } = SITE_FACTS.cn;
+  const publisher = {
+    '@type': 'Organization',
+    name: CHINESE_BRAND,
+    alternateName: BRAND,
+    ...(companyName ? { legalName: companyName } : {}),
+    url: origin,
+    logo: `${origin}/brand/kazispace-mark.png`,
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.summary,
+    datePublished: article.published_at,
+    dateModified: article.updated_at,
+    inLanguage: 'zh',
+    mainEntityOfPage: `${origin}${articlePath(article.slug)}`,
+    image: `${origin}${CHINA_HERO_PHOTO}`,
+    author: publisher,
+    publisher,
   };
 }
 

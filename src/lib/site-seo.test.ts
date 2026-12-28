@@ -44,6 +44,18 @@ describe('what search engines are given', () => {
     );
   });
 
+  it('lists the published articles on the China site only (KAZI-1807)', () => {
+    const card = (slug: string, updated_at: string) => ({ slug, title: 't', summary: 's', published_at: updated_at, updated_at });
+    const articles = [card('b', '2026-12-26T01:00:00Z'), card('a', '2026-12-27T01:00:00Z')];
+    expect(sitemapFor('www.kazispace.cn', articles).slice(2)).toEqual([
+      { url: 'https://www.kazispace.cn/zh/guide', lastModified: '2026-12-27T01:00:00Z' },
+      { url: 'https://www.kazispace.cn/zh/guide/b', lastModified: '2026-12-26T01:00:00Z' },
+      { url: 'https://www.kazispace.cn/zh/guide/a', lastModified: '2026-12-27T01:00:00Z' },
+    ]);
+    expect(sitemapFor('kazispace.ai', articles).some((e) => e.url.includes('guide'))).toBe(false);
+    expect(sitemapFor(PREVIEW, articles)).toEqual([]);
+  });
+
   it('does not label the China site\'s English fallback as Russian', () => {
     const data = homeStructuredData({ host: 'www.kazispace.cn', locale: 'ru', title: 't', description: 'd' });
     const [, website, app] = data!['@graph'];
