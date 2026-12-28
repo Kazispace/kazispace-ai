@@ -90,7 +90,7 @@
 			"reward": "奖励通知",
 			"rewardHint": "积分与免费次数到账。",
 			"activity": "活动通知",
-			"activityHint": "KaziSpace 举办的活动。",
+			"activityHint": "KaziSpace 的活动和新动态。",
 			"security": "安全通知",
 			"securityHint": "始终开启，方便你了解账号的变动。",
 			"note": "关闭某一类后，这一类不再发送。公告和订阅相关的消息始终发送。"

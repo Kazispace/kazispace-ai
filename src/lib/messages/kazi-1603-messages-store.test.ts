@@ -216,7 +216,14 @@ describe('addresses', () => {
     expect(resolveTopLevelDestination('/en/messages/system/n1', 'en')).toBe('messages');
   });
 
-  it('`/billing` is the one destination; anything else is no destination', () => {
+  it('`/guide/<name>` is an article of the China site, in Chinese whatever the app\'s language', () => {
+    expect(systemMessageDestination('en', '/guide/kaoyan-kouyu')).toBe('/zh/guide/kaoyan-kouyu');
+    for (const link of ['/guide', '/guide/', '/guide/a/b', '/guide/../x', '/guide/A', '//guide/a']) {
+      expect(systemMessageDestination('en', link)).toBeNull();
+    }
+  });
+
+  it('`/billing` is a destination; an unknown path is none', () => {
     expect(systemMessageDestination('en', '/billing')).toBe('/en/subscription?return=messages');
     expect(subscriptionHref('en', { fromMessages: true })).toBe('/en/subscription?return=messages');
     expect(systemMessageDestination('en', '/reports/1')).toBeNull();
