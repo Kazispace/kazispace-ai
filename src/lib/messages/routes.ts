@@ -2,6 +2,7 @@
  * Messages: addresses, the tab used last, and the destinations a system message may open
  * (KAZI-1603; kazispace-ui `docs/patterns/messages.md`).
  */
+import { articlePath } from '@/lib/guide';
 import { subscriptionHref } from '@/lib/top-level-nav';
 
 export type MessagesTab = 'system' | 'feedback' | 'community';
@@ -99,9 +100,12 @@ export function notificationSettingsHref(locale: string): string {
  * older app still shows the message. A path is added to the spec's table before the server sends it.
  *
  * `/billing` is Payments in Me; on the web that is the plan page, whose back link returns to Messages.
+ * `/guide/<name>` is one of the China site's articles, which exist in Chinese only (KAZI-1811).
  */
 export function systemMessageDestination(locale: string, link: string | null): string | null {
   if (link === '/billing') return subscriptionHref(locale, { fromMessages: true });
+  const article = link ? /^\/guide\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(link) : null;
+  if (article) return articlePath(article[1]);
   return null;
 }
 
