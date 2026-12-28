@@ -25,7 +25,7 @@ import { HomeFooter, HomeLogo } from '@/components/home/home-frame';
 import { SamplePassport } from '@/components/home/sample-passport';
 import { LatestUpdates } from '@/components/home/latest-updates';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
-import { BRAND, CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, type HomepageSite } from '@/lib/homepage-site';
+import { BRAND, CHINA_HERO_PHOTO, examsFor, factFor, miniProgramFor, pickHomeCover, webAddressFor, type HomepageSite } from '@/lib/homepage-site';
 import { GUIDE_PATH, type ArticleCard } from '@/lib/guide';
 import { cn } from '@/lib/utils';
 
@@ -70,6 +70,7 @@ export async function Homepage({
   const mini = miniProgramFor(site);
   const fact = (key: Parameters<typeof factFor>[1]) => factFor(site, key, production);
   const qr = fact('miniProgramQr');
+  const web = webAddressFor(site);
 
   const china = site === 'cn';
   /** Copy the China site words its own way. */
@@ -259,10 +260,22 @@ export async function Homepage({
           <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-10 md:py-16">
             <h2 className="text-2xl font-semibold">{own('platforms.title')}</h2>
             <ul className="grid gap-4 md:grid-cols-2 md:gap-6" data-testid="home-platforms">
-              <li className="flex flex-col gap-2 rounded-xl border border-workspace-border bg-white p-4 md:p-6">
-                <Globe className="h-6 w-6" aria-hidden />
-                <span className="text-base font-semibold">{t('platforms.web')}</span>
-                <span className="text-sm text-workspace-secondary">{own('platforms.webBody')}</span>
+              <li className="flex items-center gap-6 rounded-xl border border-workspace-border bg-white p-4 md:p-6">
+                <span className="flex flex-1 flex-col gap-2">
+                  <Globe className="h-6 w-6" aria-hidden />
+                  <span className="text-base font-semibold">{t('platforms.web')}</span>
+                  <span className="text-sm text-workspace-secondary">{own('platforms.webBody')}</span>
+                  {/* KAZI-1816 (Homepage 0.11.1, row 6): the site's own address, never translated, on every width. */}
+                  <a href={web.url} className="text-sm font-medium text-primary hover:underline" data-testid="home-web-address">
+                    {web.label}
+                  </a>
+                </span>
+                {/* On desktop, a QR code of that address, so a visitor at a computer can carry the site to their phone. */}
+                <span className="hidden flex-col items-center gap-2 md:flex" data-testid="home-web-qr">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={web.qr} alt="" width={96} height={96} className="rounded-md" />
+                  <span className="text-xs text-workspace-secondary">{t('platforms.scan')}</span>
+                </span>
               </li>
               <li className="flex items-center gap-6 rounded-xl border border-workspace-border bg-white p-4 md:p-6">
                 <span className="flex flex-1 flex-col gap-2">

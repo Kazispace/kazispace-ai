@@ -398,9 +398,14 @@ describe('KAZI-1245 the page', () => {
       // The ICP and public security numbers are in for .cn (tested above); the rest is not yet.
       if (site === 'intl') expect(out).not.toContain('data-testid="home-icp"');
       expect(out).not.toContain('data-testid="home-ai-filing"');
-      // KAZI-1816: the WeChat code is in (Homepage 0.11.1), so only the international site still has none.
-      if (site === 'intl') expect(out).not.toContain('home.platforms.scan');
-      else expect(out).toContain('src="/home/wechat-miniprogram-code.png"');
+      // KAZI-1816: the WeChat code is in (Homepage 0.11.1), so only the international site's mini program still has
+      // none. Every site's Web card has its own address and QR code (one "Scan to open"), the China site's mini card a
+      // second one.
+      const scans = out.split('home.platforms.scan').length - 1;
+      expect(scans).toBe(site === 'cn' ? 2 : 1);
+      if (site === 'cn') expect(out).toContain('src="/home/wechat-miniprogram-code.png"');
+      expect(out).toContain(site === 'cn' ? 'src="/home/site-qr-cn.png"' : 'src="/home/site-qr-intl.png"');
+      expect(out).toContain(site === 'cn' ? 'href="https://www.kazispace.cn"' : 'href="https://kazispace.ai"');
       expect(out).toContain(`home.footer.copyright(2026|${name})`.replace('2026', String(new Date().getFullYear())));
       // The page itself is all there.
       expect(out).toContain(site === 'cn' ? 'home.china.levels.up.title' : 'home.features.feedback.title');

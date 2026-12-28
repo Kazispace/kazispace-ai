@@ -168,6 +168,16 @@ export function factFor(
   return production ? null : FACT_PLACEHOLDERS[site][key] || null;
 }
 
+/**
+ * KAZI-1816 (kazispace-ui Homepage 0.11.1, Per site): the site's own address for the homepage's Web card, as a
+ * link and a QR code (kazispace-ui assets/web/). The label is the address, never translated.
+ */
+export function webAddressFor(site: HomepageSite): { url: string; label: string; qr: string } {
+  return site === 'cn'
+    ? { url: 'https://www.kazispace.cn', label: 'www.kazispace.cn', qr: '/home/site-qr-cn.png' }
+    : { url: 'https://kazispace.ai', label: 'kazispace.ai', qr: '/home/site-qr-intl.png' };
+}
+
 /** The mini program each site offers next to the web (Homepage pattern, "Per site"). */
 export function miniProgramFor(site: HomepageSite): 'telegram' | 'wechat' {
   return site === 'cn' ? 'wechat' : 'telegram';

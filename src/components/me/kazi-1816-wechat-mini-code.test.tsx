@@ -99,3 +99,14 @@ describe('KAZI-1816 Me row 13a', () => {
     expect(row()).toBeNull();
   });
 });
+
+describe('KAZI-1816 homepage Web card address (Homepage 0.11.1, row 6)', () => {
+  it("each site's own address and QR code; the files are in public/", async () => {
+    const { webAddressFor } = await import('@/lib/homepage-site');
+    expect(webAddressFor('cn')).toEqual({ url: 'https://www.kazispace.cn', label: 'www.kazispace.cn', qr: '/home/site-qr-cn.png' });
+    expect(webAddressFor('intl')).toEqual({ url: 'https://kazispace.ai', label: 'kazispace.ai', qr: '/home/site-qr-intl.png' });
+    for (const f of ['site-qr-cn.png', 'site-qr-intl.png']) {
+      expect(existsSync(join(process.cwd(), 'public', 'home', f))).toBe(true);
+    }
+  });
+});
