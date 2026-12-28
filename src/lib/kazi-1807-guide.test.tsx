@@ -3,8 +3,8 @@
  */
 /** KAZI-1807 (kazispace-ui Homepage 0.11, D87): the China site's articles, open without an account. */
 import { act } from 'react';
-import { createRoot } from 'react-dom/client';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,7 +33,7 @@ import LocaleHome from '@/app/[locale]/page';
 import sitemap from '@/app/sitemap';
 import { ArticleBody } from '@/components/guide/article-body';
 import { Homepage } from '@/components/home/homepage';
-import { chinaDay } from '@/lib/guide';
+import { chinaDay, loadArticles } from '@/lib/guide';
 import middleware from '@/middleware';
 
 const CARD = { slug: 'kaoyan', title: '复试口语', summary: '一句话', published_at: '2026-12-26T01:00:00Z', updated_at: '2026-12-26T17:00:00Z' };
@@ -48,7 +48,7 @@ beforeEach(() => {
   fetched.mockReset();
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     fetched(url, init);
-    const [status, body] = answers[url.slice(API.length)] ?? [404, {}];
+    const [status, body] = answers[url.slice(API.length)] ?? [404, { detail: { error_code: 'article_not_found' } }];
     return new Response(JSON.stringify(body), { status });
   });
 });
@@ -111,11 +111,14 @@ describe('the pages', () => {
     expect(renderToStaticMarkup(await GuideNotFound())).toContain('home.china.articles.notFound');
   });
 
-  it('a backend that is down is an error, not "not found": search engines would drop the page', async () => {
-    answers = { '': [502, {}], '/kaoyan': [502, {}] };
-    await expect(article('kaoyan')).rejects.toThrow('502');
-    await expect(column()).rejects.toThrow('502');
-    await expect(sitemap()).rejects.toThrow('502');
+  it.each([
+    [502, {}],
+    // What a backend without these routes answers, for example after a rollback.
+    [404, { detail: 'Not Found' }],
+  ])('a backend that cannot serve them (%i) is an error, not "not found": search engines would drop the page', async (status, body) => {
+    answers = { '': [status, body], '/kaoyan': [status, body] };
+    await expect(article('kaoyan')).rejects.toThrow(String(status));
+    await expect(column()).rejects.toThrow(String(status));
   });
 
   it('the preview shows the working copy, says so, and stays out of search', async () => {
@@ -179,6 +182,33 @@ describe('the homepage', () => {
   });
 });
 
+describe('when the articles cannot be read', () => {
+  const urls = async () => (await sitemap()).map((e) => e.url.replace('https://www.kazispace.cn', ''));
+
+  it('the homepage and the sitemap show the last list for an hour, ask again after half a minute, and it is logged', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 86_400_000 });
+    await loadArticles();
+    answers[''] = [502, {}];
+    fetched.mockClear();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await home()).toContain('/zh/guide/kaoyan');
+    expect(await urls()).toContain('/zh/guide/kaoyan');
+    expect(fetched).toHaveBeenCalledTimes(1);
+    expect(logged).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + 31_000);
+    await home();
+    expect(fetched).toHaveBeenCalledTimes(2);
+    vi.setSystemTime(Date.now() + 3600_000);
+    expect(await home()).not.toContain('home-articles');
+    // The sitemap still answers, with the homepages.
+    expect(await urls()).toEqual(['/zh', '/en']);
+    answers[''] = [200, { items: [CARD] }];
+    vi.setSystemTime(Date.now() + 31_000);
+    expect(await home()).toContain('/zh/guide/kaoyan');
+    logged.mockRestore();
+  });
+});
+
 describe('addresses', () => {
   const go = (path: string, cookie = '', h = 'www.kazispace.cn') => {
     const res = middleware(new NextRequest(`https://${h}${path}`, { headers: { host: h, cookie } }));
@@ -214,6 +244,29 @@ describe('the text of an article', () => {
     expect(out).toMatch(/href="\/zh\/guide" class/);
   });
 
+  const html = (text: string) => renderToStaticMarkup(<ArticleBody text={text} />);
+
+  it('bold works next to Chinese punctuation, without a space', () => {
+    const out = html('**重点：**先开口再纠错。他说**“先听懂”**再说。');
+    expect(out).toContain('<strong>重点：</strong>先开口再纠错。他说<strong>“先听懂”</strong>再说。');
+  });
+
+  it('a bare address ends where the Chinese begins', () => {
+    const out = html('打开 https://www.kazispace.cn/zh，里面有**练习**。（www.kazispace.cn）看完再来');
+    expect(out).toMatch(/href="https:\/\/www\.kazispace\.cn\/zh"[^>]*>https:\/\/www\.kazispace\.cn\/zh<\/a>，里面有<strong>练习<\/strong>。（/);
+    expect(out).toMatch(/href="http:\/\/www\.kazispace\.cn"[^>]*>www\.kazispace\.cn<\/a>）看完再来/);
+    for (const whole of ['[看这里](https://a.example/中文)', '<https://a.example/中文>']) {
+      expect(html(whole)).toContain(`href="https://a.example/${encodeURI('中文')}"`);
+    }
+    expect(html('见 https://a.example/x?a=1 吧')).toContain('href="https://a.example/x?a=1"');
+  });
+
+  it('a table is drawn and a picture is not', () => {
+    const out = html('| 级别 | 词汇 |\n| --- | --- |\n| B1 | 3000 |\n\n![图](https://a.example/x.png)');
+    expect(out).toContain('<table');
+    expect(out).not.toContain('<img');
+  });
+
   it('dates are the day in China', () => {
     expect(chinaDay('2026-12-26T15:59:00Z')).toBe('2026-12-26');
     expect(chinaDay('2026-12-26T16:00:00Z')).toBe('2026-12-27');
@@ -221,33 +274,56 @@ describe('the text of an article', () => {
 });
 
 describe('the column\'s name', () => {
-  /** One page load. */
+  /** One page load: the server's HTML, its script as the browser runs it, then React taking over. */
   async function visit(): Promise<string> {
     vi.resetModules();
+    delete (window as { __kaziGuideName?: number }).__kaziGuideName;
     const { ColumnName } = await import('@/components/guide/column-name');
-    // What the server writes is always the first name.
-    expect(renderToStaticMarkup(<ColumnName />)).toContain('home.china.articles.name1');
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    const box = document.createElement('div');
-    const root = createRoot(box);
-    await act(async () =>
-      root.render(
-        <>
-          <ColumnName />|<ColumnName />
-        </>
-      )
+    const page = (
+      <>
+        <ColumnName />|<ColumnName />
+      </>
     );
-    const text = box.textContent!.replaceAll('home.china.articles.', '');
+    const box = document.createElement('div');
+    const { window: browser } = globalThis;
+    vi.stubGlobal('window', undefined);
+    box.innerHTML = renderToString(page);
+    vi.stubGlobal('window', browser);
+    const names = () => Array.from(box.querySelectorAll('[data-testid="column-name"]')).map((n) => n.textContent!.split('.').pop()).join('|');
+    // What the server writes is always the first name.
+    expect(names()).toBe('name1|name1');
+    // innerHTML does not run scripts, so they are run here, in order, as the browser does while it reads the page.
+    box.querySelectorAll('script').forEach((script) => {
+      new Function('document', script.textContent!)({ currentScript: script });
+    });
+    const painted = names();
+    const complaints = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const root = await act(async () => hydrateRoot(box, page));
+    // React keeps the name that was painted.
+    expect(names()).toBe(painted);
+    expect(complaints).not.toHaveBeenCalled();
+    complaints.mockRestore();
     act(() => root.unmount());
-    return text;
+    return painted;
   }
 
-  it('is the next one on each visit, the same everywhere on the page', async () => {
+  it('is the next one on each visit, the same everywhere, and there before React starts', async () => {
     window.localStorage.clear();
     const seen = [];
     for (let i = 0; i < 5; i += 1) seen.push(await visit());
     expect(seen).toEqual(['name1|name1', 'name2|name2', 'name3|name3', 'name4|name4', 'name1|name1']);
     window.localStorage.setItem('kazi_guide_name', 'junk');
     expect(await visit()).toBe('name1|name1');
+  });
+
+  it('opened from another page of the site, where no script runs, it is this visit\'s name', async () => {
+    (window as { __kaziGuideName?: number }).__kaziGuideName = 2;
+    const { ColumnName } = await import('@/components/guide/column-name');
+    const box = document.createElement('div');
+    const root = createRoot(box);
+    await act(async () => root.render(<ColumnName />));
+    expect(box.querySelector('span')!.textContent).toContain('name3');
+    act(() => root.unmount());
   });
 });

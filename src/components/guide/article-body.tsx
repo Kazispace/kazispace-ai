@@ -1,5 +1,15 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
+import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
+
+/**
+ * A bare address ends where the Chinese begins: Markdown reads on to the next space, and Chinese has none. Such an
+ * address is written out as a link; one already in a link, in angle brackets or in code is left alone.
+ */
+const BARE_ADDRESS =
+  /(?<!\]\(|[\w/<[`"'=])(https?:\/\/|www\.)([^\s<>*[\]`\u2010-\u2027\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+)(?=[*\u2010-\u2027\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef])/g;
+const endAddresses = (text: string) =>
+  text.replace(BARE_ADDRESS, (all, start: string) => `[${all}](<${start === 'www.' ? 'http://' : ''}${all}>)`);
 
 /** The page's own `h1` is the title, so a first-level heading in the text is drawn as a second-level one. */
 const COMPONENTS: Components = {
@@ -33,12 +43,16 @@ const COMPONENTS: Components = {
   ),
 };
 
-/** An article's Markdown. HTML in it stays text, and only safe link addresses are kept (react-markdown's defaults). */
+/**
+ * An article's Markdown. HTML in it stays text, and only safe link addresses are kept (react-markdown's defaults).
+ * `remarkCjkFriendly`: `**重点：**先开口` is bold although no space follows. No pictures: there is no place to upload
+ * them, and one from another address would send the reader's visit there.
+ */
 export function ArticleBody({ text }: { text: string }) {
   return (
     <div className="flex flex-col gap-4 break-words text-base leading-7" data-testid="article-body">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
-        {text}
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkCjkFriendly]} components={COMPONENTS} disallowedElements={['img']}>
+        {endAddresses(text)}
       </ReactMarkdown>
     </div>
   );
