@@ -202,6 +202,12 @@
 				"row": "Paused: not mentioned for a long time ({count})",
 				"hint": "KaziSpace doesn't use these now. Restore one to use it again."
 			}
+		},
+		"wechatMini": {
+			"row": "WeChat Mini Program",
+			"title": "Use KaziSpace in WeChat",
+			"scan": "Scan with WeChat",
+			"search": "Or search for 卡兹空间 in WeChat"
 		}
 	},
 	"profile": {
