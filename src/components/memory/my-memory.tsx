@@ -13,6 +13,11 @@
  *   page when the screen opens, then "Show more" while there is a `next_cursor`. Items are grouped by category.
  * - Correct replaces the row with the answer (its id is new). Delete removes it. Restore reads both tabs again:
  *   a restore can make another item fade, or merge with one already remembered.
+ * - KAZI-1387 (my-memory.md 0.7): a second switch, Live Room remembering the last session, drawn only when the
+ *   settings answer has `live_room_remember_last`. It saves alone (`PUT {live_room_remember_last}`); `409 feature_off`
+ *   or an answer without the key removes it with no toast; any other failure puts it back with a toast. Off deletes
+ *   the remembered session (an item of category `recent`), so both lists are read again. It stays usable while the
+ *   first switch is off: turning it off is how the user deletes, and the first switch deletes nothing.
  * - `404 memory_not_found` on an action: the row goes, no error. A plain `404` anywhere: the memory service is not
  *   available, so About you alone says so in place, with Try again; the other two sections are unaffected.
  *
@@ -28,6 +33,7 @@ import { LIST_GROUP, STATIC_ROW } from '@/components/messages/list-group';
 import { useAuthReady } from '@/hooks/use-auth-ready';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
 import {
+  FEATURE_OFF,
   MEMORY_ATTRIBUTES,
   correctMemory,
   deleteMemory,
@@ -36,15 +42,18 @@ import {
   isMemoryGone,
   isMemoryOff,
   listMemory,
+  putLiveRoomRemember,
   putMemorySettings,
   restoreMemory,
 } from '@/lib/memory/api';
 import { Footprint, SECTION_HEADING, YourEnglish, useAbilityForMemory } from '@/components/memory/memory-sections';
+import { liveCopyNamespace } from '@/lib/radio/live-copy';
+import { useChinaSite } from '@/lib/china-site';
 import { useUIStore } from '@/lib/store';
 import { topLevelHref } from '@/lib/top-level-nav';
 import { cn } from '@/lib/utils';
 import type { ApiResponse } from '@/types';
-import type { MemoryEntry } from '@/types/memory';
+import type { MemoryEntry, MemorySettings } from '@/types/memory';
 
 type Tab = 'active' | 'archived';
 export const CORRECTION_MAX = 300;
@@ -57,10 +66,18 @@ interface TabState {
 }
 const EMPTY: TabState = { load: 'idle', items: [], cursor: null, more: false };
 
+/** The Live Room switch's value from a settings answer; `null` ⇒ not offered here, draw no switch (my-memory.md 0.7). */
+function rememberOf(data: MemorySettings | undefined): boolean | null {
+  const v = data?.live_room_remember_last;
+  return typeof v === 'boolean' ? v : null;
+}
+
 export function MyMemory({ locale }: { locale: string }) {
   const t = useTranslations('mine.memory');
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
+  // D71: on the China site (and while the site is not known yet) Live Room's copy is Buddy Dialogue's.
+  const tLive = useTranslations(`${liveCopyNamespace(useChinaSite())}.remember`);
   const { ready, authenticated } = useAuthReady();
   const ability = useAbilityForMemory(ready && authenticated);
   const showToast = useUIStore((s) => s.showToast);
@@ -69,6 +86,9 @@ export function MyMemory({ locale }: { locale: string }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [settingsLoad, setSettingsLoad] = useState<'loading' | 'ready' | 'error'>('loading');
   const [savingSwitch, setSavingSwitch] = useState(false);
+  /** KAZI-1387: the Live Room switch; `null` while it is not offered (or not read yet), so nothing is drawn. */
+  const [remember, setRemember] = useState<boolean | null>(null);
+  const [savingRemember, setSavingRemember] = useState(false);
   /** my-memory.md 0.4: the paused list is one collapsed row; collapsed when the screen opens. */
   const [pausedOpen, setPausedOpen] = useState(false);
   const [tabs, setTabs] = useState<Record<Tab, TabState>>({ active: EMPTY, archived: EMPTY });
@@ -110,6 +130,7 @@ export function MyMemory({ locale }: { locale: string }) {
     if (offGuard(res)) return;
     if (res.success && res.data && typeof res.data.memory_enabled === 'boolean') {
       setEnabled(res.data.memory_enabled);
+      setRemember(rememberOf(res.data));
       setSettingsLoad('ready');
     } else {
       setSettingsLoad('error');
@@ -163,12 +184,37 @@ export function MyMemory({ locale }: { locale: string }) {
     if (!offGuard(res)) {
       if (res.success && res.data && typeof res.data.memory_enabled === 'boolean') {
         setEnabled(res.data.memory_enabled);
+        setRemember(rememberOf(res.data));
       } else {
         setEnabled(!on);
         showToast(t('actionFailed'), 'error');
       }
     }
     setSavingSwitch(false);
+  };
+
+  /** my-memory.md 0.7, Remember my last live session. Sent alone; never together with `memory_enabled`. */
+  const flipRemember = async () => {
+    if (remember == null || savingRemember) return;
+    const on = !remember;
+    setSavingRemember(true);
+    setRemember(on);
+    const res = await putLiveRoomRemember(on);
+    if (!offGuard(res)) {
+      if (res.success && res.data && typeof res.data.memory_enabled === 'boolean') {
+        setEnabled(res.data.memory_enabled);
+        const now = rememberOf(res.data); // no key ⇒ the server stopped offering it: the switch goes
+        setRemember(now);
+        // Off deleted the remembered session (category `recent`) on the server: its row must go too.
+        if (now === false) await Promise.all([readPage('active', null), readPage('archived', null)]);
+      } else if (!res.success && res.status === 409 && res.errorCode === FEATURE_OFF) {
+        setRemember(null); // not offered here (any more): nothing changed, no toast
+      } else {
+        setRemember(!on);
+        showToast(t('actionFailed'), 'error');
+      }
+    }
+    setSavingRemember(false);
   };
 
   const mark = (id: string, on: boolean) =>
@@ -331,32 +377,38 @@ export function MyMemory({ locale }: { locale: string }) {
                     {enabled === false ? t('switchOffHint') : t('switchOnHint')}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={enabled === true}
-                  aria-label={t('switch')}
-                  aria-describedby="my-memory-switch-hint"
+                <SwitchButton
+                  checked={enabled === true}
+                  label={t('switch')}
+                  describedBy="my-memory-switch-hint"
                   disabled={enabled == null || savingSwitch}
                   onClick={() => void flip()}
-                  data-testid="my-memory-switch"
-                  className="flex h-11 w-12 shrink-0 items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
-                >
-                  <span
-                    className={cn(
-                      'relative inline-flex h-7 w-12 items-center rounded-full transition-colors',
-                      enabled ? 'bg-primary' : 'bg-workspace-placeholder'
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'inline-block h-5 w-5 rounded-full bg-white shadow transition-transform',
-                        enabled ? 'translate-x-6' : 'translate-x-1'
-                      )}
-                    />
-                  </span>
-                </button>
+                  testId="my-memory-switch"
+                />
               </li>
+              {remember != null ? (
+                <li className={cn(STATIC_ROW, 'justify-between gap-4')} data-testid="my-memory-remember-row">
+                  <span className="min-w-0">
+                    <span className="block text-base text-workspace-text">{tLive('switch')}</span>
+                    <span id="my-memory-remember-hint" className="mt-0.5 block text-xs text-workspace-secondary">
+                      {tLive('hint')}
+                    </span>
+                    {enabled === false ? (
+                      <span className="mt-0.5 block text-xs text-workspace-secondary" data-testid="my-memory-remember-needs-main">
+                        {t('rememberNeedsMain')}
+                      </span>
+                    ) : null}
+                  </span>
+                  <SwitchButton
+                    checked={remember}
+                    label={tLive('switch')}
+                    describedBy="my-memory-remember-hint"
+                    disabled={savingRemember}
+                    onClick={() => void flipRemember()}
+                    testId="my-memory-remember-switch"
+                  />
+                </li>
+              ) : null}
             </ul>
           )}
         </div>
@@ -467,6 +519,50 @@ export function MyMemory({ locale }: { locale: string }) {
         onCancel={() => setDeleting(null)}
       />
     </div>
+  );
+}
+
+function SwitchButton({
+  checked,
+  label,
+  describedBy,
+  disabled,
+  onClick,
+  testId,
+}: {
+  checked: boolean;
+  label: string;
+  describedBy: string;
+  disabled: boolean;
+  onClick: () => void;
+  testId: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-describedby={describedBy}
+      disabled={disabled}
+      onClick={onClick}
+      data-testid={testId}
+      className="flex h-11 w-12 shrink-0 items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+    >
+      <span
+        className={cn(
+          'relative inline-flex h-7 w-12 items-center rounded-full transition-colors',
+          checked ? 'bg-primary' : 'bg-workspace-placeholder'
+        )}
+      >
+        <span
+          className={cn(
+            'inline-block h-5 w-5 rounded-full bg-white shadow transition-transform',
+            checked ? 'translate-x-6' : 'translate-x-1'
+          )}
+        />
+      </span>
+    </button>
   );
 }
 
