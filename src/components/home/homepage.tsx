@@ -3,16 +3,18 @@ import { getTranslations } from 'next-intl/server';
 import {
   BookOpen,
   Brain,
+  ChartNoAxesColumnIncreasing,
   CircleCheckBig,
   Drama,
-  Gauge,
   Globe,
   GraduationCap,
   Headphones,
   MessageCircle,
   Mic,
   RefreshCw,
+  Repeat,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Timer,
@@ -37,7 +39,7 @@ const NAV = [
   { href: '#modes', key: 'nav.modes' },
 ] as const;
 const CHINA_NAV = [
-  { href: '#features', key: 'china.nav.levels' },
+  { href: '#features', key: 'china.nav.agent' },
   { href: '#modes', key: 'china.nav.modes' },
   { href: '#progress', key: 'china.nav.progress' },
   { href: '#tech', key: 'china.nav.tech' },
@@ -47,7 +49,7 @@ const CHINA_NAV = [
  * KAZI-1245: the public homepage (kazispace-ui Homepage pattern, decision D30); KAZI-1562 redraws
  * it to Homepage 0.5 (D58). Not a chat and no product functions: what KaziSpace is, the way in, and the company,
  * contact and legal facts for the site it is served on.
- * Homepage 0.9 (D79): the China site leads with levels (`home.china.*`), with sections of its own for the
+ * Homepage 0.12 (D89): the China site leads with the learning agent, before that with levels (D79) (`home.china.*`), with sections of its own for the
  * Ability passport and the founder, six ways to practise, and no drawn cover.
  */
 export async function Homepage({
@@ -82,21 +84,27 @@ export async function Homepage({
   // KAZI-1562 (kazispace-ui Homepage 0.5, D58): few words, much information.
   const features: HomeItem[] = china
     ? [
-        { id: 'live', Icon: Gauge },
-        { id: 'graded', Icon: SlidersHorizontal },
-        { id: 'up', Icon: TrendingUp },
+        { id: 'memory', Icon: Brain },
+        { id: 'progress', Icon: TrendingUp },
+        { id: 'adaptive', Icon: SlidersHorizontal },
       ]
     : [
         { id: 'micro', Icon: Timer },
         { id: 'adaptive', Icon: SlidersHorizontal },
         { id: 'feedback', Icon: CircleCheckBig },
       ];
-  const featuresKey = china ? 'china.levels' : 'features';
-  const tech: HomeItem[] = [
-    { id: 'native', Icon: Sparkles },
-    { id: 'memory', Icon: Brain },
-    { id: 'react', Icon: RefreshCw },
-  ];
+  const featuresKey = china ? 'china.agent' : 'features';
+  const tech: HomeItem[] = china
+    ? [
+        { id: 'review', Icon: Repeat },
+        { id: 'ladder', Icon: ChartNoAxesColumnIncreasing },
+        { id: 'control', Icon: ShieldCheck },
+      ]
+    : [
+        { id: 'native', Icon: Sparkles },
+        { id: 'memory', Icon: Brain },
+        { id: 'react', Icon: RefreshCw },
+      ];
   // The China site has no personal radio (D70), so no host and no easy stories: Buddy Dialogue (D71) instead,
   // and since Homepage 0.9 Level Sprint, Easy Listening and English search too.
   const modes: HomeItem[] = china

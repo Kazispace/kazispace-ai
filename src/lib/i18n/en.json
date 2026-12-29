@@ -1269,10 +1269,10 @@
 			"openApp": "Open KaziSpace",
 			"meta": {
 				"title": "KaziSpace — English progress you can see",
-				"description": "Levelled English practice with AI: questions at your level, a level that updates as you practise, and instant feedback, plus conversation, listening and English search. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
+				"description": "KaziSpace is an English learning agent with lasting memory: it remembers how you do on every language point, picks questions at your level and updates your scores as you practise. For Cambridge English, IELTS, Gaokao, CET-4 and CET-6, and the postgraduate entrance exam."
 			},
 			"nav": {
-				"levels": "Levels",
+				"agent": "Agent",
 				"modes": "Ways to practise",
 				"progress": "Progress",
 				"tech": "Technology"
@@ -1280,9 +1280,9 @@
 			"start": "Start practising",
 			"signupGift": "100 free credits when you sign up. Practise first, decide later.",
 			"hero": {
-				"eyebrow": "A1 to C2, one level at a time",
+				"eyebrow": "An English learning agent with lasting memory",
 				"title": "English progress you can see",
-				"body": "You know your level in every game you play. Why guess it in English? AI finds your level and picks questions to match. Practise a few minutes a day and watch your level update.",
+				"body": "You forgot the subjunctive you got wrong yesterday. It didn't. KaziSpace remembers what you know and where you get stuck, point by point, then picks your next set at your level.",
 				"imageAlt": "A smiling young woman talks with interviewers at a crowded job fair (AI-generated picture)"
 			},
 			"articles": {
@@ -1305,19 +1305,19 @@
 			"exams": {
 				"title": "Studying for an exam? Start with writing, grammar and vocabulary"
 			},
-			"levels": {
-				"title": "English deserves a level-up path too",
-				"live": {
-					"title": "A level that follows your practice",
-					"body": "Your level takes shape as you practise. The more you practise, the surer it gets."
+			"agent": {
+				"title": "One agent, three jobs",
+				"memory": {
+					"title": "A learning agent with a good memory",
+					"body": "Always mixing up tenses, or dropping articles? It keeps track, point by point. Next time you open it, you carry on from the level you reached."
 				},
-				"graded": {
-					"title": "Practice at your level",
-					"body": "Too easy and you nod off; too hard and you run. AI picks questions around your level, with a harder one now and then to test yourself."
+				"progress": {
+					"title": "An AI assistant that shows your progress",
+					"body": "Finish a set and your scores update. What went up and what is holding you back are both in your Ability passport."
 				},
-				"up": {
-					"title": "See yourself level up",
-					"body": "See what went wrong and how to fix it as soon as you answer. Your scores update too, so you know what is rising and what is holding you back."
+				"adaptive": {
+					"title": "An AI teacher that moves you up",
+					"body": "At B1, you get mostly B1 questions. Close to B2, it mixes in a few from B2. After a set it also suggests what to practise next."
 				}
 			},
 			"modes": {
@@ -1332,7 +1332,7 @@
 				},
 				"buddy": {
 					"title": "Buddy Dialogue",
-					"body": "Chat in Chinese or English. Got it wrong? It won't laugh, it just helps you sound more natural."
+					"body": "Chat in Chinese or English. Mention your job or your hobbies, and it may pick them up when they fit."
 				},
 				"scenes": {
 					"title": "Scene dialogues",
@@ -1354,18 +1354,18 @@
 				"sample": "Example"
 			},
 			"tech": {
-				"title": "How it knows your level",
-				"native": {
-					"title": "AI native",
-					"body": "AI sets the questions, talks with you and marks your work, even at 2 a.m."
+				"title": "How it remembers you",
+				"review": {
+					"title": "Spaced repetition",
+					"body": "Get a point wrong and it is due for review at once. Get it right and it comes back after 1 day, then 6, then later and later."
 				},
-				"memory": {
-					"title": "Human-like memory",
-					"body": "It remembers the mistakes you forgot."
+				"ladder": {
+					"title": "18 steps of difficulty",
+					"body": "A1 to C2, each split into three. It finds the step you are on, then decides how many harder and easier questions to mix in."
 				},
-				"react": {
-					"title": "Thinks as it acts",
-					"body": "It works out what you need first, then picks what to practise next."
+				"control": {
+					"title": "Your memory, your call",
+					"body": "See what it remembers in My memory. Correct or delete what you told it about yourself, or tell it to stop remembering new things."
 				}
 			},
 			"founder": {
