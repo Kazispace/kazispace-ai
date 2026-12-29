@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CircleCheckBig, Gauge, SlidersHorizontal, Timer, TrendingUp } from 'lucide-react';
+import { Brain, CircleCheckBig, SlidersHorizontal, Timer, TrendingUp } from 'lucide-react';
 
 import { examsFor, siteForRequest, type HomepageSite } from '@/lib/homepage-site';
 
@@ -12,17 +12,18 @@ const FEATURES = [
   { id: 'feedback', Icon: CircleCheckBig },
 ] as const;
 const CHINA_FEATURES = [
-  { id: 'live', Icon: Gauge },
-  { id: 'graded', Icon: SlidersHorizontal },
-  { id: 'up', Icon: TrendingUp },
+  { id: 'memory', Icon: Brain },
+  { id: 'progress', Icon: TrendingUp },
+  { id: 'adaptive', Icon: SlidersHorizontal },
 ] as const;
 const TECH = ['native', 'memory', 'react'] as const;
+const CHINA_TECH = ['review', 'ladder', 'control'] as const;
 
 /**
  * KAZI-1562 (kazispace-ui Homepage 0.5, "Sign-in screen"): the sign-in screen's left half from
  * 1024px. It repeats the homepage's own keys (heading, the three features, the technology names
  * and the site's exams), so the two never say different things. Nothing on it is a link.
- * On the China site those are the `home.china.*` keys (Homepage 0.9).
+ * On the China site those are the `home.china.*` keys (Homepage 0.12).
  */
 export function LoginIntro() {
   const t = useTranslations('home');
@@ -37,7 +38,7 @@ export function LoginIntro() {
 
   const cn = site === 'cn';
   const items = cn
-    ? CHINA_FEATURES.map(({ id, Icon }) => ({ id, Icon, base: `china.levels.${id}` }))
+    ? CHINA_FEATURES.map(({ id, Icon }) => ({ id, Icon, base: `china.agent.${id}` }))
     : FEATURES.map(({ id, Icon }) => ({ id, Icon, base: `features.${id}` }));
 
   return (
@@ -62,7 +63,7 @@ export function LoginIntro() {
         ))}
       </ul>
       <p className="text-[13px] font-medium text-radio-muted">
-        {TECH.map((id) => t(`${cn ? 'china.' : ''}tech.${id}.title`)).join(' · ')}
+        {(cn ? CHINA_TECH.map((id) => t(`china.tech.${id}.title`)) : TECH.map((id) => t(`tech.${id}.title`))).join(' · ')}
       </p>
       <div className="flex min-h-[34px] flex-wrap gap-2" data-testid="login-exams">
         {(site ? examsFor(site) : []).map((id) => (

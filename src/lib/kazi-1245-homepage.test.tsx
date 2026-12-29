@@ -303,12 +303,17 @@ describe('KAZI-1245 the page', () => {
     expect(out).not.toMatch(/<textarea|composer/i);
   });
 
-  it('kazispace.cn: leads with levels, six ways to practise, progress and the founder (Homepage 0.9; D79)', async () => {
+  it('kazispace.cn: leads with the learning agent, then six ways to practise, progress and the founder (Homepage 0.12; D89)', async () => {
     const out = await html('cn');
-    expect(out.match(/home\.china\.levels\.[a-z]+\.title/g)).toEqual([
-      'home.china.levels.live.title',
-      'home.china.levels.graded.title',
-      'home.china.levels.up.title',
+    expect(out.match(/home\.china\.agent\.[a-z]+\.title/g)).toEqual([
+      'home.china.agent.memory.title',
+      'home.china.agent.progress.title',
+      'home.china.agent.adaptive.title',
+    ]);
+    expect(out.match(/home\.china\.tech\.[a-z]+\.title/g)).toEqual([
+      'home.china.tech.review.title',
+      'home.china.tech.ladder.title',
+      'home.china.tech.control.title',
     ]);
     expect(out.match(/home\.china\.modes\.[a-z]+\.title/g)).toEqual([
       'home.china.modes.sprint.title',
@@ -319,7 +324,7 @@ describe('KAZI-1245 the page', () => {
       'home.china.modes.search.title',
     ]);
     // Sections in order, one h1, and the example passport is marked as an example.
-    const order = ['china.levels.title', 'china.modes.title', 'china.progress.title', 'china.tech.title', 'china.founder.title'];
+    const order = ['china.agent.title', 'china.modes.title', 'china.progress.title', 'china.tech.title', 'china.founder.title'];
     const at = order.map((k) => out.indexOf(`<h2 class="text-2xl font-semibold">home.${k}`));
     expect(at.every((n) => n > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -408,7 +413,7 @@ describe('KAZI-1245 the page', () => {
       expect(out).toContain(site === 'cn' ? 'href="https://www.kazispace.cn"' : 'href="https://kazispace.ai"');
       expect(out).toContain(`home.footer.copyright(2026|${name})`.replace('2026', String(new Date().getFullYear())));
       // The page itself is all there.
-      expect(out).toContain(site === 'cn' ? 'home.china.levels.up.title' : 'home.features.feedback.title');
+      expect(out).toContain(site === 'cn' ? 'home.china.agent.memory.title' : 'home.features.feedback.title');
       expect(out).toContain('home.signUp');
     }
   });
