@@ -46,7 +46,13 @@ export function ExamPassportPanel({
   const hasPassport = profile != null && (profileStatus === 'ready' || profileStatus === 'active');
   // KAZI-1755 (Exam 0.23): the empty line only when Ability has no overall score either. Same query as the
   // section below (shared cache, one request). While it loads, the line waits rather than flashing.
-  const { state: abilityState } = useEnglishAbility({ enabled: authenticated, refreshKey: null });
+  // KAZIOP-96: opening the passport always rereads (`'always'`, as the section below does), so a reading the
+  // start-level card cached before a practice is not what the passport decides on.
+  const { state: abilityState } = useEnglishAbility({
+    enabled: authenticated,
+    refreshKey: null,
+    refetchOnMount: 'always',
+  });
   const abilityPending = authenticated && abilityState.kind === 'loading';
   const abilityHasScore = abilityState.kind === 'ready' && passportOverallScore(abilityState.ability) != null;
   const abilityHasProgress = abilityState.kind === 'ready' && hasObjectiveProgress(abilityState.ability);

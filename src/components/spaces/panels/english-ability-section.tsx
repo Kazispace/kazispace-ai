@@ -82,7 +82,13 @@ export function EnglishAbilitySection({ spaceId, variant = 'panel' }: EnglishAbi
   const refreshKey = useSpaceStore((s) =>
     spaceId ? latestGradingMessageId(s.getSpaceSlice(spaceId).messages) : null
   );
-  const { state, refetch } = useEnglishAbility({ enabled: true, refreshKey });
+  // KAZIOP-96: Passport mode rereads on opening and waits for that reading (null meanwhile, as while loading);
+  // the panel keeps the 30 s cache.
+  const { state, refetch } = useEnglishAbility({
+    enabled: true,
+    refreshKey,
+    refetchOnMount: compact ? 'always' : undefined,
+  });
 
   // Nothing until we know: where the backend gate is off the 503 would otherwise flash a
   // skeleton and then collapse, shifting EPP up (#232 review ⚪ · Owen 2026-10-13「remove it」).
