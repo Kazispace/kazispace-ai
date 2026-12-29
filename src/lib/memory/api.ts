@@ -16,6 +16,8 @@ const BASE = '/api/v1/me/memory';
 export const MEMORY_NOT_FOUND = 'memory_not_found';
 /** `503`: memory cannot be reached right now. */
 export const MEMORY_UNAVAILABLE = 'memory_unavailable';
+/** `409` on the settings `PUT` (KAZI-1387): `live_room_remember_last` is not offered on this server. */
+export const FEATURE_OFF = 'feature_off';
 
 /**
  * Memory is not available for this user here: the Me row is hidden and the screen says it cannot load.
@@ -42,6 +44,17 @@ export function putMemorySettings(memoryEnabled: boolean): Promise<ApiResponse<M
   return apiRequest<MemorySettings>(`${BASE}/settings`, {
     method: 'PUT',
     body: JSON.stringify({ memory_enabled: memoryEnabled }),
+  });
+}
+
+/**
+ * KAZI-1387 (my-memory.md 0.7, Remember my last live session): the Live Room switch, sent alone. `false` also
+ * deletes the remembered session on the server, in the same request. `409 feature_off` where it is not offered.
+ */
+export function putLiveRoomRemember(on: boolean): Promise<ApiResponse<MemorySettings>> {
+  return apiRequest<MemorySettings>(`${BASE}/settings`, {
+    method: 'PUT',
+    body: JSON.stringify({ live_room_remember_last: on }),
   });
 }
 
@@ -75,6 +88,7 @@ export const MEMORY_CATEGORIES = [
   'interest',
   'preference',
   'contact',
+  'recent',
   'other',
 ] as const;
 export type MemoryCategory = (typeof MEMORY_CATEGORIES)[number];
@@ -88,6 +102,7 @@ export const MEMORY_ATTRIBUTES: ReadonlySet<string> = new Set([
   'hobby', 'sport', 'music', 'reading', 'show', 'habit',
   'food', 'drink', 'learning_style', 'schedule', 'communication',
   'goal', 'health_note', 'language_level',
+  'last_live_room',
 ]);
 
 export function categoryOf(category: string): MemoryCategory {

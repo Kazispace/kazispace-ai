@@ -104,6 +104,7 @@
 			"switch": "Remember new things about me",
 			"switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
 			"switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
+			"rememberNeedsMain": "While the switch above is off, nothing new is remembered here either.",
 			"category": {
 				"identity": "About you",
 				"work": "Work",
@@ -112,6 +113,7 @@
 				"interest": "Interests",
 				"preference": "Preferences",
 				"contact": "Contact",
+				"recent": "Recent",
 				"other": "Other"
 			},
 			"attribute": {
@@ -150,7 +152,8 @@
 				"communication": "How you like to talk",
 				"goal": "Goal",
 				"health_note": "Health",
-				"language_level": "Language level"
+				"language_level": "Language level",
+				"last_live_room": "Last time we talked"
 			},
 			"correct": "Correct",
 			"correctTitle": "Correct this",

@@ -20,6 +20,11 @@ export interface MemoryList {
 
 export interface MemorySettings {
   memory_enabled: boolean;
+  /**
+   * KAZI-1387 (my-memory.md 0.7): Live Room remembers the user's last session. Present only where the server offers
+   * it; absent ⇒ the screen draws no second switch.
+   */
+  live_room_remember_last?: boolean;
 }
 
 export interface MemoryDelete {

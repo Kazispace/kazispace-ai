@@ -119,6 +119,7 @@
 			"switch": "Remember new things about me",
 			"switchOnHint": "KaziSpace remembers things you share while you practise, like your job or your interests.",
 			"switchOffHint": "Nothing new is remembered. What is already here is still used until you delete it.",
+			"rememberNeedsMain": "While the switch above is off, nothing new is remembered here either.",
 			"category": {
 				"identity": "About you",
 				"work": "Work",
@@ -127,6 +128,7 @@
 				"interest": "Interests",
 				"preference": "Preferences",
 				"contact": "Contact",
+				"recent": "Recent",
 				"other": "Other"
 			},
 			"attribute": {
@@ -165,7 +167,8 @@
 				"communication": "How you like to talk",
 				"goal": "Goal",
 				"health_note": "Health",
-				"language_level": "Language level"
+				"language_level": "Language level",
+				"last_live_room": "Last time we talked"
 			},
 			"correct": "Correct",
 			"correctTitle": "Correct this",
@@ -1625,6 +1628,10 @@
 				"body": "Live is a voice show: tap the microphone and talk to the host. Your recording is only turned into text so the host can answer you. The audio isn't saved, and the text is deleted within a day.",
 				"allow": "Turn on microphone",
 				"later": "Not now"
+			},
+			"remember": {
+				"switch": "Remember my last live session",
+				"hint": "The host remembers the topic and one detail of your last session and picks it up next time. Your feelings, health and state of mind are not remembered. You can turn this off here at any time, and turning it off deletes what was remembered."
 			}
 		},
 		"mysteryTrial": {
@@ -1726,6 +1733,10 @@
 			"body": "Buddy Dialogue works by voice: tap the microphone and talk to your AI buddy. Your recording is only turned into text so your buddy can answer you. The audio isn't saved, and the text is deleted within a day.",
 			"allow": "Turn on microphone",
 			"later": "Not now"
+		},
+		"remember": {
+			"switch": "Remember my last Buddy Dialogue",
+			"hint": "Your AI buddy remembers the topic and one detail of your last chat and picks it up next time. Your feelings, health and state of mind are not remembered. You can turn this off here at any time, and turning it off deletes what was remembered."
 		}
 	},
 	"exam": {
