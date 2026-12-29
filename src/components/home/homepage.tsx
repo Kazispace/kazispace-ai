@@ -49,7 +49,7 @@ const CHINA_NAV = [
  * KAZI-1245: the public homepage (kazispace-ui Homepage pattern, decision D30); KAZI-1562 redraws
  * it to Homepage 0.5 (D58). Not a chat and no product functions: what KaziSpace is, the way in, and the company,
  * contact and legal facts for the site it is served on.
- * Homepage 0.12 (D89): the China site leads with the learning agent, before that with levels (D79) (`home.china.*`), with sections of its own for the
+ * Homepage 0.12 (D89): the China site leads with the learning agent (`home.china.*`), with sections of its own for the
  * Ability passport and the founder, six ways to practise, and no drawn cover.
  */
 export async function Homepage({

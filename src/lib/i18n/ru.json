@@ -1021,11 +1021,11 @@
 				},
 				"progress": {
 					"title": "An AI assistant that shows your progress",
-					"body": "Finish a set and your scores update. What went up and what is holding you back are both in your Ability passport."
+					"body": "Your scores update as you practise. What went up and what is holding you back are both in your Ability passport."
 				},
 				"adaptive": {
 					"title": "An AI teacher that moves you up",
-					"body": "At B1, you get mostly B1 questions. Close to B2, it mixes in a few from B2. After a set it also suggests what to practise next."
+					"body": "At B1, you get mostly B1 questions. Close to B2, it slips in one or two from B2. After a set it also suggests what to practise next."
 				}
 			},
 			"modes": {
@@ -1040,7 +1040,7 @@
 				},
 				"buddy": {
 					"title": "Buddy Dialogue",
-					"body": "Chat in Chinese or English. Mention your job or your hobbies, and it may pick them up when they fit."
+					"body": "Chat in Chinese or English. Slip up and it won't laugh. The job and hobbies you've told Kazi about may come up too."
 				},
 				"scenes": {
 					"title": "Scene dialogues",
@@ -1065,7 +1065,7 @@
 				"title": "How it remembers you",
 				"review": {
 					"title": "Spaced repetition",
-					"body": "Get a point wrong and it is due for review at once. Get it right and it comes back after 1 day, then 6, then later and later."
+					"body": "Points you get wrong are more likely to come up again. Points you get right ease off, then return after 1 day, 6 days, and longer each time."
 				},
 				"ladder": {
 					"title": "18 steps of difficulty",
@@ -1073,7 +1073,7 @@
 				},
 				"control": {
 					"title": "Your memory, your call",
-					"body": "See what it remembers in My memory. Correct or delete what you told it about yourself, or tell it to stop remembering new things."
+					"body": "See your level, what you've practised and what you told it about yourself in My memory. Correct or delete what you told it, or tell it to stop remembering new things."
 				}
 			},
 			"founder": {
