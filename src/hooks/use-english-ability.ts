@@ -34,13 +34,22 @@ async function fetchAbility(): Promise<EnglishAbility> {
 /**
  * KAZI-1069 — passive pull: mounted only while the panel is open, so opening it fetches.
  * `refreshKey` is the id of the newest graded turn; a new one refetches while open.
+ *
+ * KAZIOP-96 — `refetchOnMount: 'always'` is for readers that must show the server's reading as of opening
+ * (Exam's Passport mode). Without it a reading cached under the same key less than 30 s ago (`staleTime`) is
+ * served as is: the start-level card reads `['english-ability','none']` on the Exam page, so a passport opened
+ * right after an objective practice showed the pre-practice scores. With `'always'` the mount refetches, and
+ * until that fetch settles the state is `loading` — the cached reading is ⛔ not drawn as if current. Readers
+ * mounting together on the same key still share one request. Other readers keep the 30 s cache.
  */
 export function useEnglishAbility({
   enabled,
   refreshKey,
+  refetchOnMount,
 }: {
   enabled: boolean;
   refreshKey: string | null;
+  refetchOnMount?: boolean | 'always';
 }) {
   const query = useQuery({
     queryKey: ['english-ability', refreshKey ?? 'none'] as const,
@@ -49,10 +58,15 @@ export function useEnglishAbility({
     staleTime: 30_000,
     retry: (count, error) => !(error instanceof AbilityUnavailable) && count < 1,
     placeholderData: (previous) => previous,
+    ...(refetchOnMount === undefined ? {} : { refetchOnMount }),
   });
+  // KAZIOP-96: the mount's own fetch has not settled yet ⇒ whatever is cached predates opening.
+  const awaitingMountFetch =
+    refetchOnMount === 'always' && enabled && query.isFetching && !query.isFetchedAfterMount;
 
   let state: EnglishAbilityState;
-  if (query.error instanceof AbilityUnavailable) state = { kind: 'unavailable' };
+  if (awaitingMountFetch) state = { kind: 'loading' };
+  else if (query.error instanceof AbilityUnavailable) state = { kind: 'unavailable' };
   else if (query.data) state = { kind: 'ready', ability: query.data };
   else if (query.error) {
     state = {
