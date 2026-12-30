@@ -478,12 +478,12 @@
 					}
 				},
 				"examples": {
-					"transformer": "Explain how Transformers work in plain language, assuming I only have high-school math.",
-					"transformerShort": "Explain Transformers",
-					"email": "Help me write a professional email explaining a project delay and apologizing politely.",
-					"emailShort": "Delay apology email",
-					"translatePaste": "Translate the following English into Chinese and keep technical terms accurate:\n\n",
-					"translatePasteShort": "EN → ZH (precise terms)"
+					"affectEffect": "Explain the difference between 'affect' and 'effect', with two example sentences for each.",
+					"affectEffectShort": "affect vs effect",
+					"email": "Help me write a short, polite email in English asking my manager for a day off next Friday.",
+					"emailShort": "Day-off email",
+					"natural": "How can I say \"I'm looking forward to it\" more naturally in everyday English? Give me three options and when to use each.",
+					"naturalShort": "Sound more natural"
 				}
 			},
 			"ielts": {
@@ -517,9 +517,9 @@
 				"examples": {
 					"speakingPart2": "I am the candidate; you are the IELTS speaking examiner. Pick a random Part 2 cue card, then score me on the four criteria.",
 					"speakingPart2Short": "Speaking Part 2 mock",
-					"task2": "Please mark this Task 2 essay and give a higher-band rewrite:\n\n",
-					"task2Short": "Mark Task 2",
-					"eightWeek": "Build an 8-week IELTS plan for band 7.0 with about 10 hours per week.",
+					"task2Plan": "Give me an IELTS Writing Task 2 question, then show me how to plan a band 7 answer in 5 minutes.",
+					"task2PlanShort": "Plan a Task 2",
+					"eightWeek": "Build me an 8-week IELTS study plan. First ask me my target band and how many hours a week I can study.",
 					"eightWeekShort": "8-week study plan"
 				}
 			}
