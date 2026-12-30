@@ -60,9 +60,9 @@ const BLANK: SpaceStarterConfig = {
   ],
   examples: [
     {
-      id: 'transformer',
-      promptKey: 'starter.blank.examples.transformer',
-      shortLabelKey: 'starter.blank.examples.transformerShort',
+      id: 'affectEffect',
+      promptKey: 'starter.blank.examples.affectEffect',
+      shortLabelKey: 'starter.blank.examples.affectEffectShort',
       capability_id: 'generic_chat',
       priority: 10,
     },
@@ -74,9 +74,9 @@ const BLANK: SpaceStarterConfig = {
       priority: 20,
     },
     {
-      id: 'translatePaste',
-      promptKey: 'starter.blank.examples.translatePaste',
-      shortLabelKey: 'starter.blank.examples.translatePasteShort',
+      id: 'natural',
+      promptKey: 'starter.blank.examples.natural',
+      shortLabelKey: 'starter.blank.examples.naturalShort',
       capability_id: 'generic_chat',
       priority: 30,
     },
@@ -136,9 +136,9 @@ const IELTS: SpaceStarterConfig = {
       priority: 10,
     },
     {
-      id: 'task2',
-      promptKey: 'starter.ielts.examples.task2',
-      shortLabelKey: 'starter.ielts.examples.task2Short',
+      id: 'task2Plan',
+      promptKey: 'starter.ielts.examples.task2Plan',
+      shortLabelKey: 'starter.ielts.examples.task2PlanShort',
       capability_id: 'english_tutor',
       priority: 20,
     },

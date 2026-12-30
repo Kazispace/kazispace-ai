@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { CLINIC_STARTER_CONFIG } from '@/lib/clinic/starter-prompts/config';
+import en from '@/lib/i18n/en.json';
+import zh from '@/lib/i18n/zh.json';
+
 import {
   assertStarterAllowlist,
   isStarterConfigRenderable,
@@ -9,6 +13,7 @@ import {
   starterCollapseStorageKey,
   TEMPLATE_ALLOWLIST,
 } from '@/lib/spaces/starter-prompts/config';
+import type { SpaceStarterConfig } from '@/lib/spaces/starter-prompts/types';
 
 describe('resolveStarterConfig (KAZI-240)', () => {
   it('returns sorted configs for the official templates', () => {
@@ -112,4 +117,28 @@ describe('resolveStarterCollapsed (scheme A)', () => {
   it('storage key is per spaceId', () => {
     expect(starterCollapseStorageKey('sp_1')).toBe('ks.starter.sp_1.collapsed');
   });
+});
+
+// KAZI-1830, kazispace-ui Starter prompts 0.5: an example is sent at once, so it never needs pasted
+// text. Text the user pastes goes through a chip, which only fills the composer.
+describe('examples are complete requests (Starter prompts 0.5, KAZI-1830)', () => {
+  const sets: { namespace: 'spaces' | 'clinic'; config: SpaceStarterConfig }[] = [
+    ...Object.values(STARTER_BY_TEMPLATE).map((config) => ({ namespace: 'spaces' as const, config })),
+    { namespace: 'clinic', config: CLINIC_STARTER_CONFIG },
+  ];
+  const lookup = (messages: Record<string, unknown>, path: string): unknown =>
+    path.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
+
+  for (const [locale, messages] of Object.entries({ en, zh })) {
+    it(`no ${locale} example ends with a colon or a line break`, () => {
+      const texts = sets.flatMap(({ namespace, config }) =>
+        config.examples.map((example) => lookup(messages, `${namespace}.${example.promptKey}`))
+      );
+      expect(texts.length).toBeGreaterThan(0);
+      for (const text of texts) {
+        expect(typeof text).toBe('string');
+        expect(text as string).not.toMatch(/[:：]\s*$|\n\s*$/);
+      }
+    });
+  }
 });
