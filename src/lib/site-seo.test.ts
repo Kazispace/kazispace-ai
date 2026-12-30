@@ -112,6 +112,7 @@ describe('what search engines are given', () => {
     ['sogousiteverification.txt', 'ZWtPWVddZ8'], // pragma: allowlist secret
     ['shenma-site-verification.txt', 'shenma-site-verification:ff7e42a6e493280066be8271652f3fe5_1798361746'], // pragma: allowlist secret
     ['BingSiteAuth.xml', '<?xml version="1.0"?>\n<users>\n\t<user>267191EA26D6AF5B5271E2667BECC46B</user>\n</users>'], // pragma: allowlist secret
+    ['e7abb19b8a615e80e5d35fc90848b2eb.txt', 'e7abb19b8a615e80e5d35fc90848b2eb'], // pragma: allowlist secret
   ])('keeps the verification file %s at the site root, byte for byte, out of the locale redirect', (name, content) => {
     expect(readFileSync(`public/${name}`, 'utf8')).toBe(content);
     expect(new RegExp(`^${config.matcher[0]}$`).test(`/${name}`)).toBe(false);
