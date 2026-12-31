@@ -33,6 +33,10 @@ describe('usage-time heartbeat (KAZI-1836)', () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  it('ticks every 60 s, as unified user system §7.6 says', () => {
+    expect(TICK_MS).toBe(60_000);
+  });
+
   it('says visible at once, then ticks every 60 s while the page is in front', () => {
     const page = fakePage('visible');
     startHeartbeat('web', { beat, doc: page.doc, win: page.win });
@@ -67,6 +71,14 @@ describe('usage-time heartbeat (KAZI-1836)', () => {
     const page = fakePage('visible');
     startHeartbeat('web', { beat, doc: page.doc, win: page.win });
     page.setVisibility('hidden');
+    page.pagehide();
+    expect(beats.map(([p]) => p)).toEqual(['visible', 'hidden']);
+  });
+
+  it('pagehide alone (no visibilitychange) still sends one hidden', () => {
+    const page = fakePage('visible');
+    startHeartbeat('web', { beat, doc: page.doc, win: page.win });
+    page.pagehide();
     page.pagehide();
     expect(beats.map(([p]) => p)).toEqual(['visible', 'hidden']);
   });
