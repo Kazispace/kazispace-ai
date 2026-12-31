@@ -118,7 +118,23 @@ export class LiveTurnUpload<T = LiveTurn> {
     const had = this.pieces.get(seq);
     if (had) return had.sending;
     if (this.stopped) return Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>);
-    return this.start(seq, audio, durationMs, true).sending;
+    // The server ends a turn by itself only when every earlier piece has arrived. An earlier piece that failed
+    // (the network, a 503) is sent again first, as a plain piece, so one lost piece does not leave the turn
+    // waiting for Done. The new piece takes its place in the list at once, so a later one never overtakes it.
+    const earlier = Array.from(this.pieces.values());
+    const piece: Piece<T> = { seq, audio, durationMs, ok: false, sending: Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>) };
+    piece.sending = (async () => {
+      for (const p of earlier) {
+        const r = await p.sending;
+        if (!r.success && !this.stopped && this.pieces.get(p.seq) === p) await this.start(p.seq, p.audio, p.durationMs).sending;
+      }
+      if (this.stopped) return { success: false, status: 0 } as ChunkResponse<T>;
+      const r = await this.send(seq, audio, durationMs, false, true);
+      piece.ok = r.success;
+      return r;
+    })();
+    this.pieces.set(seq, piece);
+    return piece.sending;
   }
 
   /** The last piece (`meta.final`): sent once the earlier pieces have been; answers with the host's turn. */
