@@ -49,12 +49,12 @@ export function handsFreeLastPiece({ seq, sentMs, pieceMs, limits }: { seq: numb
 
 const PREF_KEY = 'kazi.scenes.handsFree';
 
-/** The user's choice on this device; on until they turn it off. */
+/** The user's choice on this device; off until they turn the switch on. */
 export function handsFreePreferred(): boolean {
   try {
-    return typeof window === 'undefined' || window.localStorage.getItem(PREF_KEY) !== '0';
+    return typeof window !== 'undefined' && window.localStorage.getItem(PREF_KEY) === '1';
   } catch {
-    return true;
+    return false;
   }
 }
 

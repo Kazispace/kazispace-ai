@@ -159,6 +159,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   window.localStorage.clear();
+  window.localStorage.setItem('kazi.scenes.handsFree', '1'); // the user turned the switch on
   vi.clearAllMocks();
   m.consented.mockReturnValue(true);
   m.hf.open.mockResolvedValue('ok');
@@ -240,27 +241,57 @@ describe('KAZI-1838 hands-free talk', () => {
     expect(m.hf.open).not.toHaveBeenCalled();
   });
 
-  it('stays the tap microphone when the server does not offer it, and when the user turned it off', async () => {
+  it('is off until the user turns the switch on: the tap microphone, and the switch beside it', async () => {
+    window.localStorage.clear();
+    await mount();
+    await played();
+    expect(m.hf.open).not.toHaveBeenCalled();
+    const sw = q('scene-hands-free-toggle');
+    expect(sw?.getAttribute('role')).toBe('switch');
+    expect(sw?.getAttribute('aria-checked')).toBe('false');
+    await act(async () => sw?.click());
+    await wait(HANDS_FREE_OPEN_DELAY_MS + 50);
+    expect(window.localStorage.getItem('kazi.scenes.handsFree')).toBe('1');
+    expect(q('scene-hands-free-toggle')?.getAttribute('aria-checked')).toBe('true');
+    expect(m.hf.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('no switch and the tap microphone when the server does not offer it', async () => {
     await mount(null);
     await played();
     expect(m.hf.open).not.toHaveBeenCalled();
     expect(q('scene-hands-free-toggle')).toBeNull();
-    act(() => root.unmount());
-    root = createRoot(container);
-    m.player.playing = true;
-    await mount(true);
-    await act(async () => q('scene-hands-free-toggle')?.click());
-    await played();
-    expect(m.hf.open).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem('kazi.scenes.handsFree')).toBe('0');
   });
 
-  it('stays the hold microphone when Hold to record is chosen', async () => {
+  it('turned off while it listens with nothing said: the microphone closes and nothing is sent', async () => {
+    await mount();
+    await played();
+    expect(phase()).toBe('recording');
+    await act(async () => q('scene-hands-free-toggle')?.click());
+    await wait(HANDS_FREE_OPEN_DELAY_MS + 50);
+    expect(m.hf.stop).toHaveBeenCalledTimes(1);
+    expect(m.hf.done).not.toHaveBeenCalled();
+    expect(phase()).toBe('talk');
+    expect(window.localStorage.getItem('kazi.scenes.handsFree')).toBe('0');
+    expect(m.hf.open).toHaveBeenCalledTimes(1); // not opened again
+  });
+
+  it('turned off after something was said: that is sent as the turn', async () => {
+    m.hf.hasSpeech.mockReturnValue(true);
+    await mount();
+    await played();
+    await act(async () => q('scene-hands-free-toggle')?.click());
+    expect(m.hf.done).toHaveBeenCalledTimes(1);
+    expect(m.hf.stop).not.toHaveBeenCalled();
+  });
+
+  it('is its own switch: on with Hold to record chosen, it is still hands-free and the button works by tap', async () => {
     setVoiceSettings({ holdToRecord: true });
     await mount();
     await played();
-    expect(m.hf.open).not.toHaveBeenCalled();
-    expect(q('scene-hands-free-toggle')).toBeNull();
+    expect(m.hf.open).toHaveBeenCalledTimes(1);
+    expect(q('scene-hands-free-toggle')).not.toBeNull();
+    expect(container.querySelector('[data-mode]')?.getAttribute('data-mode')).toBe('tap');
   });
 
   it('falls back to the tap microphone where speech cannot be heard', async () => {

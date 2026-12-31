@@ -1973,8 +1973,7 @@
 			"remaining": "还剩 {s} 秒",
 			"handsFreeListening": "在听，直接说就行",
 			"handsFreeHearing": "在听…说完会自动接话，也可以点「说完了」",
-			"handsFreeOn": "自动接话：开",
-			"handsFreeOff": "自动接话：关"
+			"handsFree": "自动接话"
 		},
 		"consent": {
 			"title": "打开麦克风",
