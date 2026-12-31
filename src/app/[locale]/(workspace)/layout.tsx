@@ -1,3 +1,4 @@
+import { ActivityHeartbeat } from '@/components/activity/activity-heartbeat';
 import { AgePrompt } from '@/components/age/age-prompt';
 import { MessagesSummarySync } from '@/components/messages/messages-summary-sync';
 import { SessionNavShell } from '@/components/session-nav';
@@ -19,6 +20,8 @@ export default function WorkspaceLayout({
       <AgePrompt />
       {/* KAZI-1603: the unread summary behind the Messages dot (kazispace-ui messages.md, Data). */}
       <MessagesSummarySync />
+      {/* KAZI-1836: the usage-time heartbeat (unified user system §7.6). */}
+      <ActivityHeartbeat />
     </SessionNavShell>
   );
 }
