@@ -112,6 +112,9 @@ const sessionPath = (sessionId: string) => `${BASE}/sessions/${encodeURIComponen
  * One piece of a recording (scenario-english.md, Sending a recording): `202` for a piece that is not the
  * last, `200` with the role's answer for the last (`meta` `{"final": true}`). Sending a piece again with the
  * same `turn_id` and `seq` is safe: the last piece sent again returns the same answer.
+ *
+ * KAZI-1838, hands-free talk: a piece sent with `auto` (`meta` `{"auto": true}`) is answered `202` while the user
+ * has not finished the turn, and `200` with the role's answer once they have.
  */
 export function postScenarioChunk({
   sessionId,
@@ -121,6 +124,7 @@ export function postScenarioChunk({
   durationMs,
   final,
   mime,
+  auto = false,
 }: {
   sessionId: string;
   turnId: string;
@@ -129,11 +133,12 @@ export function postScenarioChunk({
   durationMs: number;
   final: boolean;
   mime: string;
+  auto?: boolean;
 }): Promise<ApiResponse<ScenarioTurn | { received: number }>> {
   const form = new FormData();
   form.append('audio', audio, recordingFileName(mime || audio.type));
   form.append('duration_ms', String(Math.max(1, Math.round(durationMs))));
-  form.append('meta', JSON.stringify(final ? { final: true } : {}));
+  form.append('meta', JSON.stringify(final ? { final: true } : auto ? { auto: true } : {}));
   appendAsrLanguage(form); // KAZI-1715: the language chosen in the mic settings (nothing for Auto)
   return apiRequest<ScenarioTurn | { received: number }>(
     `${sessionPath(sessionId)}/turns/${encodeURIComponent(turnId)}/chunks/${seq}`,
