@@ -2064,7 +2064,10 @@
 		"mic": {
 			"talk": "Tap to talk",
 			"done": "Done",
-			"remaining": "{s}s left"
+			"remaining": "{s}s left",
+			"handsFreeListening": "Listening. Just speak",
+			"handsFreeHearing": "Listening… the role answers when you finish, or tap Done",
+			"handsFree": "Hands-free"
 		},
 		"consent": {
 			"title": "Turn on the microphone",

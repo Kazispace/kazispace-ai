@@ -65,6 +65,8 @@ export interface ScenarioLimits {
   record_max_ms: number;
   chunk_max_ms: number;
   chunks_max: number;
+  /** KAZI-1838: the server ends a turn by itself for pieces sent with `meta` `{"auto": true}`. */
+  hands_free?: boolean;
 }
 
 export interface ScenarioHome {

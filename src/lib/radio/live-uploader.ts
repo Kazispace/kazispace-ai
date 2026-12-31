@@ -26,6 +26,8 @@ export type PostChunk<T> = (piece: {
   durationMs: number;
   final: boolean;
   mime: string;
+  /** KAZI-1838, Scenario English hands-free talk: the server may end the turn on this piece. */
+  auto?: boolean;
 }) => Promise<ChunkResponse<T>>;
 /** `422` with this code: an earlier piece has not arrived yet. */
 export const LIVE_CHUNKS_MISSING = 'live_chunks_missing';
@@ -80,20 +82,21 @@ export class LiveTurnUpload<T = LiveTurn> {
     this.stopped = true;
   }
 
-  private async send(seq: number, audio: Blob, durationMs: number, final: boolean): Promise<ChunkResponse<T>> {
-    let res = await this.post({ sessionId: this.sessionId, turnId: this.turnId, seq, audio, durationMs, final, mime: this.mime });
+  private async send(seq: number, audio: Blob, durationMs: number, final: boolean, auto = false): Promise<ChunkResponse<T>> {
+    const extra = auto ? { auto: true } : {};
+    let res = await this.post({ sessionId: this.sessionId, turnId: this.turnId, seq, audio, durationMs, final, mime: this.mime, ...extra });
     for (const wait of LIVE_PIECE_RETRY_MS) {
       if (!isNetwork(res) || this.stopped) break;
       await this.sleep(wait);
       if (this.stopped) break;
-      res = await this.post({ sessionId: this.sessionId, turnId: this.turnId, seq, audio, durationMs, final, mime: this.mime });
+      res = await this.post({ sessionId: this.sessionId, turnId: this.turnId, seq, audio, durationMs, final, mime: this.mime, ...extra });
     }
     return res;
   }
 
-  private start(seq: number, audio: Blob, durationMs: number): Piece<T> {
+  private start(seq: number, audio: Blob, durationMs: number, auto = false): Piece<T> {
     const piece: Piece<T> = { seq, audio, durationMs, ok: false, sending: Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>) };
-    piece.sending = this.send(seq, audio, durationMs, false).then((r) => {
+    piece.sending = this.send(seq, audio, durationMs, false, auto).then((r) => {
       piece.ok = r.success;
       return r;
     });
@@ -105,6 +108,33 @@ export class LiveTurnUpload<T = LiveTurn> {
   addPiece(seq: number, audio: Blob, durationMs: number): void {
     if (this.stopped || this.pieces.has(seq)) return;
     this.start(seq, audio, durationMs);
+  }
+
+  /**
+   * KAZI-1838, hands-free talk: a stretch of speech, sent now as an `auto` piece. The answer is the piece's own:
+   * `202` (keep listening) or the role's turn (the server took it as the last piece).
+   */
+  addAutoPiece(seq: number, audio: Blob, durationMs: number): Promise<ChunkResponse<T>> {
+    const had = this.pieces.get(seq);
+    if (had) return had.sending;
+    if (this.stopped) return Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>);
+    // The server ends a turn by itself only when every earlier piece has arrived. An earlier piece that failed
+    // (the network, a 503) is sent again first, as a plain piece, so one lost piece does not leave the turn
+    // waiting for Done. The new piece takes its place in the list at once, so a later one never overtakes it.
+    const earlier = Array.from(this.pieces.values());
+    const piece: Piece<T> = { seq, audio, durationMs, ok: false, sending: Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>) };
+    piece.sending = (async () => {
+      for (const p of earlier) {
+        const r = await p.sending;
+        if (!r.success && !this.stopped && this.pieces.get(p.seq) === p) await this.start(p.seq, p.audio, p.durationMs).sending;
+      }
+      if (this.stopped) return { success: false, status: 0 } as ChunkResponse<T>;
+      const r = await this.send(seq, audio, durationMs, false, true);
+      piece.ok = r.success;
+      return r;
+    })();
+    this.pieces.set(seq, piece);
+    return piece.sending;
   }
 
   /** The last piece (`meta.final`): sent once the earlier pieces have been; answers with the host's turn. */

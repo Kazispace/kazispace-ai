@@ -7,6 +7,7 @@ import { Check, ChevronRight, Lightbulb, Loader2, MessagesSquare, Mic, MicOff } 
 
 import { BlockedHelpDialog, ListeningIndicator } from '@/components/radio/voice-parts';
 import { useDialogFocusTrap } from '@/hooks/use-dialog-focus-trap';
+import { useHandsFreeMic } from '@/hooks/use-hands-free-mic';
 import { useLiveMic } from '@/hooks/use-live-mic';
 import { useUIStore } from '@/lib/store';
 import { useSentencePlayer, type PlayableSentence } from '@/hooks/use-sentence-player';
@@ -51,6 +52,7 @@ import type {
 } from '@/types/scenario';
 import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
 import { useHoldPress } from '@/components/voice/use-hold-press';
+import { HANDS_FREE_OPEN_DELAY_MS, handsFreePreferred, setHandsFreePreferred } from '@/lib/scenario/hands-free';
 import { useVoiceSettings } from '@/lib/voice/settings';
 
 /** `GET …/closing` answered `pending` with no `retry_after_ms`, or `GET …/progress` failed: ask again after this. */
@@ -421,22 +423,66 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   );
 
   // ---- Recording.
-  const mic = useLiveMic({
+  // KAZI-1838, hands-free talk: one turn can be answered twice (an `auto` piece and then Done); the first wins.
+  const answeredUploads = useRef(new WeakSet<object>());
+  const answerOnce = useCallback(
+    (up: object, res: ApiResponse<ScenarioTurn | { received: number }>) => {
+      if (answeredUploads.current.has(up)) return;
+      answeredUploads.current.add(up);
+      handleAnswer(res);
+    },
+    [handleAnswer]
+  );
+  const sendFinal = (seq: number, audio: Blob, durationMs: number) => {
+    const up = upload.current;
+    if (!up || over.current) return;
+    lastPiece.current = { seq, audio, durationMs };
+    setPhase('waiting');
+    void up.finish(seq, audio, durationMs).then((res) => answerOnce(up, res));
+  };
+  const tapMicHook = useLiveMic({
     limits,
     onPiece: (seq, audio, durationMs) => upload.current?.addPiece(seq, audio, durationMs),
-    onFinal: (seq, audio, durationMs) => {
+    onFinal: sendFinal,
+  });
+  const [handsFreeOn, setHandsFreeOn] = useState(() => handsFreePreferred());
+  const [handsFreeBroken, setHandsFreeBroken] = useState(false);
+  /** Hands-free talk: the server offers it and the user turned its switch on. The switch is its own: it does not
+   *  depend on Hold to record, and while it is on the microphone button works by tap. */
+  const handsFree = limits.hands_free === true && handsFreeOn && !handsFreeBroken;
+  const handsFreeMic = useHandsFreeMic({
+    limits,
+    onPiece: (seq, audio, durationMs) => {
       const up = upload.current;
       if (!up || over.current) return;
-      lastPiece.current = { seq, audio, durationMs };
-      setPhase('waiting');
-      void up.finish(seq, audio, durationMs).then(handleAnswer);
+      void up.addAutoPiece(seq, audio, durationMs).then((res) => {
+        if (over.current || upload.current !== up || answeredUploads.current.has(up)) return;
+        const answered = res.success && !!res.data && 'kind' in res.data;
+        // `202`: keep listening. The network or a `503` on a piece: keep listening too; Done sends it again.
+        const gone = !res.success && res.status !== 0 && res.status !== 503 && res.errorCode !== 'NETWORK_ERROR';
+        if (!answered && !gone) return;
+        // The turn is over: the microphone goes off, and what was being recorded is dropped.
+        handsFreeRef.current.stop();
+        answerOnce(up, res);
+      });
     },
+    onFinal: sendFinal,
   });
+  const handsFreeRef = useRef(handsFreeMic);
+  handsFreeRef.current = handsFreeMic;
+  const mic = handsFree ? handsFreeMic : tapMicHook;
   const micRef = useRef(mic);
   micRef.current = mic;
+  const tapMicRef = useRef(tapMicHook);
+  tapMicRef.current = tapMicHook;
 
   const record = useCallback(async () => {
-    const opened = await micRef.current.open();
+    let opened = await micRef.current.open();
+    if (opened === 'no_device' && micRef.current === handsFreeRef.current) {
+      // This browser cannot hear when speech starts: the tap microphone from here on.
+      setHandsFreeBroken(true);
+      opened = await tapMicRef.current.open();
+    }
     if (opened !== 'ok') {
       setMicBlock(opened);
       // The tap was the user's request: a blocked microphone opens the help at once.
@@ -517,16 +563,25 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
 
   // Going to the background: a recording is sent as if Done; otherwise the voice pauses, and resumes on return.
   const pausedByHide = useRef(false);
+  const [shown, setShown] = useState(0);
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === 'hidden') {
-        if (micRef.current.state === 'recording') {
+        if (micRef.current === handsFreeRef.current && micRef.current.state === 'recording' && !handsFreeRef.current.hasSpeech()) {
+          // Hands-free and nothing said yet: nothing to send; the microphone opens again on return.
+          handsFreeRef.current.stop();
+          upload.current?.stop();
+          upload.current = null;
+          setPhase('talk');
+        } else if (micRef.current.state === 'recording') {
           micRef.current.done();
         } else if (playerRef.current.playing) {
           pausedByHide.current = true;
           playerRef.current.pause();
         }
-      } else if (pausedByHide.current) {
+      } else {
+        setShown((n) => n + 1);
+        if (!pausedByHide.current) return;
         pausedByHide.current = false;
         if (phaseRef.current !== 'care' && phaseRef.current !== 'ended') playerRef.current.play();
       }
@@ -598,6 +653,36 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   const talk = phase === 'care' ? [] : [...history, ...current];
   const activeKey = player.playing ? `${part.key}-${part.lines[player.index]?.seq}` : null;
   const micOpen = phase === 'talk' && !micBlock && !showTaskDone;
+
+  // KAZI-1838, hands-free talk: the microphone opens by itself once the role's lines have finished. Not before
+  // the "explain first" card has been answered on this device: the first tap is the user's.
+  useEffect(() => {
+    if (!handsFree || !micOpen || player.playing || consentOpen || helpOpen || over.current) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    if (!sceneMicConsented()) return;
+    const id = setTimeout(() => {
+      if (phaseRef.current === 'talk' && !playerRef.current.playing && !over.current) void record();
+    }, HANDS_FREE_OPEN_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [handsFree, micOpen, player.playing, consentOpen, helpOpen, record, shown]);
+
+  const toggleHandsFree = () => {
+    const on = !handsFreeOn;
+    if (!on && handsFree && phase === 'recording') {
+      // Turned off while it listens: what was said is sent as the turn; with nothing said the microphone just closes.
+      if (handsFreeRef.current.hasSpeech()) handsFreeRef.current.done();
+      else {
+        handsFreeRef.current.stop();
+        upload.current?.stop();
+        upload.current = null;
+        setPhase('talk');
+      }
+    }
+    setHandsFreePreferred(on);
+    setHandsFreeOn(on);
+  };
+  /** The switch is shown wherever the server offers hands-free talk and this browser can do it. */
+  const handsFreeOffered = limits.hands_free === true && !handsFreeBroken;
   const turnNo = Math.min(turnsDone + 1, card.turns_max);
   const metCount = card.goals.filter((g) => goals[g.key] === true).length;
   const cover = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
@@ -759,7 +844,33 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               </p>
             ) : null}
             <ListeningIndicator on={mic.state === 'recording'} />
+            <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
+              {handsFreeOffered ? (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={handsFreeOn}
+                  onClick={toggleHandsFree}
+                  disabled={phase === 'waiting' || (phase === 'recording' && !handsFree)}
+                  data-testid="scene-hands-free-toggle"
+                  className="flex flex-col items-center gap-1 justify-self-end text-xs text-radio-secondary disabled:opacity-50"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'relative inline-block h-6 w-11 rounded-full transition-colors',
+                      handsFreeOn ? 'bg-radio-accent-start' : 'bg-radio-muted'
+                    )}
+                  >
+                    <span className={cn('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform', handsFreeOn && 'translate-x-5')} />
+                  </span>
+                  {t('mic.handsFree')}
+                </button>
+              ) : (
+                <span aria-hidden />
+              )}
             <SceneMicButton
+              handsFree={handsFree}
               phase={phase}
               open={micOpen}
               block={micBlock}
@@ -770,6 +881,13 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               interrupted={consentOpen || helpOpen}
               labels={{ talk: t('mic.talk'), done: t('mic.done'), slow: tStates('slow'), blocked: tMic('blockedHelp.title'), unavailable: t('unavailable') }}
             />
+              <span aria-hidden />
+            </div>
+            {phase === 'recording' && handsFree ? (
+              <p data-testid="scene-hands-free-hint" className="text-xs text-radio-secondary" aria-live="polite">
+                {handsFreeMic.heard ? t('mic.handsFreeHearing') : t('mic.handsFreeListening')}
+              </p>
+            ) : null}
             {phase === 'recording' && mic.secondsLeft !== null ? (
               <p data-testid="scene-remaining" className="text-sm font-medium text-radio-text" aria-live={mic.secondsLeft === 10 ? 'polite' : 'off'}>
                 {t('mic.remaining', { s: mic.secondsLeft })}
@@ -848,7 +966,10 @@ function SceneMicButton({
   onCancel,
   labels,
   interrupted = false,
+  handsFree = false,
 }: {
+  /** KAZI-1838: hands-free talk is on, so the button works by tap whatever Hold to record says. */
+  handsFree?: boolean;
   /** KAZI-1715: the "explain first" card or the help took over the press (Hold to record). */
   interrupted?: boolean;
   /** KAZI-1715, Hold to record: a press too short to be speech. `true` ⇒ dropped, nothing sent. */
@@ -862,7 +983,7 @@ function SceneMicButton({
   labels: { talk: string; done: string; slow: string; blocked: string; unavailable: string };
 }) {
   const tVoice = useTranslations('voice');
-  const { holdToRecord } = useVoiceSettings();
+  const holdToRecord = useVoiceSettings().holdToRecord && !handsFree;
   const showToast = useUIStore((s) => s.showToast);
   const hold = useHoldPress({
     recording: phase === 'recording',
