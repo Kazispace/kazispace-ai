@@ -2065,9 +2065,17 @@
 			"talk": "Tap to talk",
 			"done": "Done",
 			"remaining": "{s}s left",
-			"handsFreeListening": "Listening. Just speak",
-			"handsFreeHearing": "Listening… the role answers when you finish, or tap Done",
 			"handsFree": "Hands-free"
+		},
+		"status": {
+			"listening": "Listening. Just speak",
+			"hearing": "Hearing you. Go on…",
+			"checking": "Checking whether you have finished…",
+			"stillListening": "Still listening. Go on, or tap Done",
+			"recording": "Recording…",
+			"thinking": "Sent. The role is thinking…",
+			"roleSpeaking": "The role is speaking",
+			"roleSpeakingAuto": "The role is speaking. Listening starts after"
 		},
 		"consent": {
 			"title": "Turn on the microphone",

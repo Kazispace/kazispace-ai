@@ -186,7 +186,7 @@ describe('KAZI-1838 hands-free talk', () => {
     expect(m.hf.open).toHaveBeenCalledTimes(1);
     expect(m.tap.open).not.toHaveBeenCalled();
     expect(phase()).toBe('recording');
-    expect(q('scene-hands-free-hint')).not.toBeNull();
+    expect(q('scene-status')?.getAttribute('data-status')).toBe('listening');
   });
 
   it('keeps listening on 202 and takes the answer to an auto piece as the end of the turn', async () => {

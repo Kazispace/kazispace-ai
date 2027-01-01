@@ -38,6 +38,8 @@ interface Piece<T> {
   durationMs: number;
   sending: Promise<ChunkResponse<T>>;
   ok: boolean;
+  /** KAZI-1845: sent with `auto` and not answered yet; the server may take seconds to read it for "finished?". */
+  checking?: boolean;
 }
 
 const isNetwork = (r: ApiResponse<unknown>) => !r.success && r.errorCode === 'NETWORK_ERROR';
@@ -52,6 +54,12 @@ export class LiveTurnUpload<T = LiveTurn> {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly pieces = new Map<number, Piece<T>>();
   private stopped = false;
+  /** KAZI-1845: Done was tapped. Nothing waits for an end-of-turn check any more. */
+  private finishing = false;
+  private finishNow: () => void = () => undefined;
+  private readonly finishSignal = new Promise<void>((resolve) => {
+    this.finishNow = resolve;
+  });
 
   constructor({
     sessionId,
@@ -125,11 +133,18 @@ export class LiveTurnUpload<T = LiveTurn> {
     const piece: Piece<T> = { seq, audio, durationMs, ok: false, sending: Promise.resolve({ success: false, status: 0 } as ChunkResponse<T>) };
     piece.sending = (async () => {
       for (const p of earlier) {
-        const r = await p.sending;
+        if (this.finishing) break;
+        // Done (KAZI-1845) stops the waiting: this piece goes at once, and `finish` looks after the earlier ones.
+        const r = await Promise.race([p.sending, this.finishSignal.then(() => null)]);
+        if (r === null) break;
         if (!r.success && !this.stopped && this.pieces.get(p.seq) === p) await this.start(p.seq, p.audio, p.durationMs).sending;
       }
       if (this.stopped) return { success: false, status: 0 } as ChunkResponse<T>;
-      const r = await this.send(seq, audio, durationMs, false, true);
+      // After Done the last piece ends the turn: this one is a plain piece, answered at once.
+      const auto = !this.finishing;
+      piece.checking = auto;
+      const r = await this.send(seq, audio, durationMs, false, auto);
+      piece.checking = false;
       piece.ok = r.success;
       return r;
     })();
@@ -139,13 +154,20 @@ export class LiveTurnUpload<T = LiveTurn> {
 
   /** The last piece (`meta.final`): sent once the earlier pieces have been; answers with the host's turn. */
   async finish(seq: number, audio: Blob, durationMs: number): Promise<ChunkResponse<T>> {
+    this.finishing = true;
+    this.finishNow();
+    // Let the pieces that were waiting their turn go out before the list is read.
+    await Promise.resolve();
     for (let round = 0; ; round += 1) {
-      for (const p of Array.from(this.pieces.values())) {
+      // KAZI-1845: a piece whose end-of-turn check is still running has been sent; its answer is not waited for
+      // (it can take seconds). If it has not arrived after all, the `422` below sends it again.
+      const waited = () => Array.from(this.pieces.values()).filter((p) => !p.checking);
+      for (const p of waited()) {
         const r = await p.sending;
         // A piece the network lost even after its retries is sent once more before the last piece.
         if (!r.success && isNetwork(r) && !this.stopped) this.start(p.seq, p.audio, p.durationMs);
       }
-      await Promise.all(Array.from(this.pieces.values()).map((p) => p.sending));
+      await Promise.all(waited().map((p) => p.sending));
       const res = await this.send(seq, audio, durationMs, true);
       if (res.success || res.status !== 422 || res.errorCode !== this.missingCode || round >= LIVE_MISSING_ROUNDS || this.stopped) {
         return res;

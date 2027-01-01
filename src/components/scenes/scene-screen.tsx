@@ -447,6 +447,9 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   });
   const [handsFreeOn, setHandsFreeOn] = useState(() => handsFreePreferred());
   const [handsFreeBroken, setHandsFreeBroken] = useState(false);
+  /** KAZI-1845, the status line: `auto` pieces whose answer is not back yet, and whether this turn sent any. */
+  const [checking, setChecking] = useState(0);
+  const [piecesSent, setPiecesSent] = useState(false);
   /** Hands-free talk: the server offers it and the user turned its switch on. The switch is its own: it does not
    *  depend on Hold to record, and while it is on the microphone button works by tap. */
   const handsFree = limits.hands_free === true && handsFreeOn && !handsFreeBroken;
@@ -455,7 +458,11 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     onPiece: (seq, audio, durationMs) => {
       const up = upload.current;
       if (!up || over.current) return;
+      // KAZI-1845: the status line says a piece is being read for "finished?" until its answer is back.
+      setPiecesSent(true);
+      setChecking((n) => n + 1);
       void up.addAutoPiece(seq, audio, durationMs).then((res) => {
+        if (upload.current === up) setChecking((n) => Math.max(0, n - 1));
         if (over.current || upload.current !== up || answeredUploads.current.has(up)) return;
         const answered = res.success && !!res.data && 'kind' in res.data;
         // `202`: keep listening. The network or a `503` on a piece: keep listening too; Done sends it again.
@@ -499,6 +506,8 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       post: postScenarioChunk,
       missingCode: SCENARIO_CODE_CHUNKS_MISSING,
     });
+    setChecking(0);
+    setPiecesSent(false);
     setPhase('recording');
   }, [sessionId]);
 
@@ -594,6 +603,8 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   const end = useCallback(() => {
     over.current = true;
     upload.current?.stop();
+    // KAZI-1845: the hands-free microphone goes off with the tap, not when the page is replaced.
+    handsFreeRef.current.stop();
     playerRef.current.pause();
     if (!serverEnded.current) {
       serverEnded.current = true;
@@ -683,6 +694,30 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   };
   /** The switch is shown wherever the server offers hands-free talk and this browser can do it. */
   const handsFreeOffered = limits.hands_free === true && !handsFreeBroken;
+  /** KAZI-1845, Done: the screen shows the turn as sent at once; the last piece follows when the recorder hands it over. */
+  const doneNow = () => {
+    if (handsFree && phase === 'recording') setPhase('waiting');
+    micRef.current.done();
+  };
+  /** KAZI-1845: one line under the microphone saying what is happening now. */
+  const status: string | null =
+    phase === 'waiting'
+      ? 'thinking'
+      : phase === 'recording'
+        ? !handsFree
+          ? 'recording'
+          : handsFreeMic.heard
+            ? 'hearing'
+            : checking > 0
+              ? 'checking'
+              : piecesSent
+                ? 'stillListening'
+                : 'listening'
+        : phase === 'talk' && player.playing && !consentOpen
+          ? handsFree
+            ? 'roleSpeakingAuto'
+            : 'roleSpeaking'
+          : null;
   const turnNo = Math.min(turnsDone + 1, card.turns_max);
   const metCount = card.goals.filter((g) => goals[g.key] === true).length;
   const cover = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
@@ -876,16 +911,16 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               block={micBlock}
               slow={slow}
               onTap={() => void tapMic()}
-              onDone={() => micRef.current.done()}
+              onDone={doneNow}
               onCancel={cancelMic}
               interrupted={consentOpen || helpOpen}
               labels={{ talk: t('mic.talk'), done: t('mic.done'), slow: tStates('slow'), blocked: tMic('blockedHelp.title'), unavailable: t('unavailable') }}
             />
               <span aria-hidden />
             </div>
-            {phase === 'recording' && handsFree ? (
-              <p data-testid="scene-hands-free-hint" className="text-xs text-radio-secondary" aria-live="polite">
-                {handsFreeMic.heard ? t('mic.handsFreeHearing') : t('mic.handsFreeListening')}
+            {status ? (
+              <p data-testid="scene-status" data-status={status} role="status" className="text-sm font-medium text-radio-text">
+                {t(`status.${status}`)}
               </p>
             ) : null}
             {phase === 'recording' && mic.secondsLeft !== null ? (
