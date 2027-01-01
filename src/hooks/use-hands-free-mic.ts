@@ -25,12 +25,15 @@ interface Listening {
   ending: boolean;
 }
 
-/** How long Done waits for the recorder to hand over the last piece before sending what it has. */
+/** How often, after a stop, the recorder is checked for a piece it handed over without reporting the stop. */
 export const HANDS_FREE_STOP_WAIT_MS = 500;
+/** With no audio handed over at all, the last piece is sent empty after this long, so the turn still ends. */
+export const HANDS_FREE_STOP_GIVE_UP_MS = 3000;
 
 const pieceData = new WeakMap<MediaRecorder, Blob[]>();
 
-function startPiece(recorder: MediaRecorder): void {
+/** Exported for its test. */
+export function startPiece(recorder: MediaRecorder): void {
   const parts: Blob[] = [];
   pieceData.set(recorder, parts);
   recorder.ondataavailable = (e: BlobEvent) => {
@@ -39,7 +42,8 @@ function startPiece(recorder: MediaRecorder): void {
   recorder.start();
 }
 
-function stopPiece(recorder: MediaRecorder, mime: string, deliver: ((blob: Blob) => void) | null): void {
+/** Exported for its test. */
+export function stopPiece(recorder: MediaRecorder, mime: string, deliver: ((blob: Blob) => void) | null): void {
   const whole = () => new Blob(pieceData.get(recorder) ?? [], { type: mime || 'audio/webm' });
   if (!deliver) {
     recorder.ondataavailable = null;
@@ -51,7 +55,9 @@ function stopPiece(recorder: MediaRecorder, mime: string, deliver: ((blob: Blob)
     deliver(whole());
     return;
   }
-  // KAZI-1845: a browser that never reports the stop must not leave Done without effect.
+  // KAZI-1845: a browser that never reports the stop must not leave Done without effect. The audio of a piece
+  // arrives in one `dataavailable` just before `onstop`, so the fallback asks for the data first and does not
+  // deliver an empty piece while there is still time for it to arrive (#450 R1).
   let delivered = false;
   const once = () => {
     if (delivered) return;
@@ -59,7 +65,19 @@ function stopPiece(recorder: MediaRecorder, mime: string, deliver: ((blob: Blob)
     deliver(whole());
   };
   recorder.onstop = once;
-  setTimeout(once, HANDS_FREE_STOP_WAIT_MS);
+  const started = Date.now();
+  const fallback = () => {
+    if (delivered) return;
+    const has = (pieceData.get(recorder) ?? []).length > 0;
+    if (has || Date.now() - started >= HANDS_FREE_STOP_GIVE_UP_MS) once();
+    else setTimeout(fallback, HANDS_FREE_STOP_WAIT_MS);
+  };
+  setTimeout(fallback, HANDS_FREE_STOP_WAIT_MS);
+  try {
+    recorder.requestData();
+  } catch {
+    // not recording any more, or not supported: `stop` still hands the data over
+  }
   try {
     recorder.stop();
   } catch {
