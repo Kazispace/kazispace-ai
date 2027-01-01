@@ -25,6 +25,7 @@ const m = vi.hoisted(() => ({
     hasSpeech: vi.fn(),
     state: 'idle',
     heard: false,
+    level: 0,
   },
   holdAuto: false,
   tapFinal: null as null | ((seq: number, audio: Blob, ms: number) => void),
@@ -63,7 +64,7 @@ vi.mock('@/hooks/use-hands-free-mic', () => ({
   useHandsFreeMic: ({ onPiece, onFinal }: { onPiece: typeof m.hf.onPiece; onFinal: typeof m.hf.onFinal }) => {
     m.hf.onPiece = onPiece;
     m.hf.onFinal = onFinal;
-    return { state: m.hf.state, level: 0, heard: m.hf.heard, secondsLeft: null, open: m.hf.open, done: m.hf.done, stop: m.hf.stop, cancel: () => false, hasSpeech: m.hf.hasSpeech };
+    return { state: m.hf.state, level: m.hf.level, heard: m.hf.heard, secondsLeft: null, open: m.hf.open, done: m.hf.done, stop: m.hf.stop, cancel: () => false, hasSpeech: m.hf.hasSpeech };
   },
 }));
 vi.mock('@/hooks/use-sentence-player', () => ({
@@ -103,6 +104,7 @@ vi.mock('@/lib/scenario/session', async (orig) => ({
 vi.mock('@/lib/telegram', () => ({ isTelegramWebApp: () => false, getTelegramWebApp: () => null }));
 
 import { SceneScreen } from '@/components/scenes/scene-screen';
+import { orbLevel } from '@/components/scenes/scene-voice-orb';
 import { HANDS_FREE_OPEN_DELAY_MS } from '@/lib/scenario/hands-free';
 import { setStartedScene } from '@/lib/scenario/session';
 import { setVoiceSettings, VOICE_SETTINGS_KEY } from '@/lib/voice/settings';
@@ -178,6 +180,7 @@ beforeEach(() => {
   m.finalAnswers.length = 0;
   m.uploads.length = 0;
   m.hf.heard = false;
+  m.hf.level = 0;
   m.holdAuto = false;
   m.release.length = 0;
 });
@@ -199,8 +202,17 @@ describe('KAZI-1845 the status line', () => {
     expect(q('scene-status')?.textContent).toBe('scenes.status.listening');
 
     m.hf.heard = true;
+    m.hf.level = 0.11;
     await rerender();
     expect(status()).toBe('hearing');
+    // the orb shows the same state and moves with the microphone's level; it is decoration, the words are the status
+    const orb = q('scene-voice-orb') as HTMLElement;
+    expect(orb.getAttribute('data-state')).toBe('hearing');
+    expect(orb.getAttribute('aria-hidden')).toBe('true');
+    expect(orb.style.getPropertyValue('--lvl')).toBe('0.5');
+    expect(q('scene-status')?.getAttribute('role')).toBe('status');
+    // hands-free has no "recording 0:05" pill
+    expect(q('radio-listening-indicator')).toBeNull();
 
     // a piece is cut and sent: until its answer is back the line says it is being checked
     m.hf.heard = false;
@@ -270,5 +282,12 @@ describe('KAZI-1845 the status line', () => {
     await act(async () => m.tapFinal?.(1, new Blob(['z']), 1500));
     expect(phase()).toBe('waiting');
     expect(status()).toBe('thinking');
+  });
+
+  it('the orb is still when nobody is speaking into it', () => {
+    expect(orbLevel('thinking', 0.2)).toBe(0);
+    expect(orbLevel('roleSpeaking', 0.2)).toBe(0);
+    expect(orbLevel('hearing', 0.5)).toBe(1);
+    expect(orbLevel('recording', Number.NaN)).toBe(0);
   });
 });

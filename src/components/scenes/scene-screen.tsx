@@ -52,6 +52,7 @@ import type {
 } from '@/types/scenario';
 import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
 import { useHoldPress } from '@/components/voice/use-hold-press';
+import { SceneVoiceStatus, type SceneStatus } from '@/components/scenes/scene-voice-orb';
 import { HANDS_FREE_OPEN_DELAY_MS, handsFreePreferred, setHandsFreePreferred } from '@/lib/scenario/hands-free';
 import { useVoiceSettings } from '@/lib/voice/settings';
 
@@ -700,7 +701,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     micRef.current.done();
   };
   /** KAZI-1845: one line under the microphone saying what is happening now. */
-  const status: string | null =
+  const status: SceneStatus | null =
     phase === 'waiting'
       ? 'thinking'
       : phase === 'recording'
@@ -878,7 +879,9 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
                 {line}
               </p>
             ) : null}
-            <ListeningIndicator on={mic.state === 'recording'} />
+            {/* KAZI-1845: the orb says what is happening. Hands-free has no "recording 0:05" pill: time is not the point there. */}
+            {status ? <SceneVoiceStatus status={status} level={mic.level} text={t(`status.${status}`)} /> : null}
+            <ListeningIndicator on={mic.state === 'recording' && !handsFree} />
             <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
               {handsFreeOffered ? (
                 <button
@@ -918,11 +921,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
             />
               <span aria-hidden />
             </div>
-            {status ? (
-              <p data-testid="scene-status" data-status={status} role="status" className="text-sm font-medium text-radio-text">
-                {t(`status.${status}`)}
-              </p>
-            ) : null}
+
             {phase === 'recording' && mic.secondsLeft !== null ? (
               <p data-testid="scene-remaining" className="text-sm font-medium text-radio-text" aria-live={mic.secondsLeft === 10 ? 'polite' : 'off'}>
                 {t('mic.remaining', { s: mic.secondsLeft })}
