@@ -348,6 +348,28 @@ describe('KAZI-1845 the status line', () => {
     expect(to).toHaveBeenCalled();
   });
 
+  it('a keyboard or screen-reader user who moved up is not pulled back down either', async () => {
+    // #452 R1: at the end already, nothing scrolls, so the screen must not wait for a scroll of its own that never comes.
+    await mount();
+    const box = q('scene-talk-box') as HTMLElement;
+    let top = 600;
+    Object.defineProperty(box, 'scrollHeight', { configurable: true, value: 900 });
+    Object.defineProperty(box, 'clientHeight', { configurable: true, value: 300 });
+    Object.defineProperty(box, 'scrollTop', { configurable: true, get: () => top, set: (v: number) => (top = v) });
+    const to = vi.fn();
+    box.scrollTo = to as unknown as typeof box.scrollTo;
+    await played(); // a phase change at the end: no scroll is started
+    expect(to).not.toHaveBeenCalled();
+    // PageUp: only a scroll event reaches the page, no wheel, touch or press
+    top = 100;
+    await act(async () => box.dispatchEvent(new Event('scroll', { bubbles: true })));
+    m.finalAnswers.push(ok(reply()));
+    m.player.playing = true;
+    await act(async () => m.hf.onFinal?.(1, new Blob(['y']), 900, 'audio/webm'));
+    await settle();
+    expect(to).not.toHaveBeenCalled();
+  });
+
   it('End turns the hands-free microphone off with the tap', async () => {
     await mount();
     await played();

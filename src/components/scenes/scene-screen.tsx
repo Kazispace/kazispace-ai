@@ -685,13 +685,15 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     }
     atEnd.current = gap <= SCENE_FOLLOW_PX;
   }, []);
-  /** A wheel, a touch or a press on the talk is the user's: from here the scroll position is theirs again. */
+  /** A wheel, a touch, a press, a key or focus moving in the talk is the user's: from here the scroll position is theirs again. */
   const onTalkTouch = useCallback(() => {
     following.current = false;
   }, []);
   useEffect(() => {
     const el = talkBox.current;
     if (!el || !atEnd.current) return;
+    // Already at the end: nothing will scroll, so no scroll event would come to end the following (#452 R1).
+    if (el.scrollHeight - el.scrollTop - el.clientHeight <= 2) return;
     following.current = true;
     if (typeof el.scrollTo === 'function') el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     else el.scrollTop = el.scrollHeight;
@@ -792,7 +794,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       </div>
       <p className="sr-only" role="status">{`${card.role_name}, ${t('aiLabel')}`}</p>
 
-      <div ref={talkBox} onScroll={onTalkScroll} onWheel={onTalkTouch} onTouchStart={onTalkTouch} onPointerDown={onTalkTouch} data-testid="scene-talk-box" className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={talkBox} onScroll={onTalkScroll} onWheel={onTalkTouch} onTouchStart={onTalkTouch} onPointerDown={onTalkTouch} onKeyDown={onTalkTouch} onFocus={onTalkTouch} data-testid="scene-talk-box" className="flex-1 overflow-y-auto px-4 py-4">
         {/* KAZI-1541 (0.5): the goal strip — a mark per goal and the count; one tap target for the goals sheet. */}
         <div className="mx-auto mb-4 max-w-content">
           <button
