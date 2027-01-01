@@ -248,10 +248,12 @@ export function useHandsFreeMic({
     return 'ok';
   }, [finish, swap]);
 
-  /** Done: what is being recorded is the last piece. */
-  const done = useCallback(() => {
+  /** Done: what is being recorded is the last piece. `false` ⇒ nothing was being recorded. */
+  const done = useCallback((): boolean => {
     const r = ref.current;
-    if (r) finish(r, Date.now());
+    if (!r || r.ending) return false;
+    finish(r, Date.now());
+    return true;
   }, [finish]);
 
   /** The turn was answered, or the user is leaving: the microphone goes off and nothing more is delivered. */

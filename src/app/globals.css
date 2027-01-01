@@ -47,8 +47,8 @@
     --orb-b: theme('colors.radio.accent-end');
     --orb-c: theme('colors.radio.ring');
     position: relative;
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
     flex: none;
   }
   .voice-orb[data-state='roleSpeaking'],

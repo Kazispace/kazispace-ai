@@ -52,7 +52,7 @@ import type {
 } from '@/types/scenario';
 import { VoiceSettingsMenu } from '@/components/voice/voice-settings-menu';
 import { useHoldPress } from '@/components/voice/use-hold-press';
-import { SceneVoiceStatus, type SceneStatus } from '@/components/scenes/scene-voice-orb';
+import { SceneStatusLine, SceneVoiceOrb, type SceneStatus } from '@/components/scenes/scene-voice-orb';
 import { HANDS_FREE_OPEN_DELAY_MS, handsFreePreferred, setHandsFreePreferred } from '@/lib/scenario/hands-free';
 import { useVoiceSettings } from '@/lib/voice/settings';
 
@@ -469,6 +469,9 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
         // `202`: keep listening. The network or a `503` on a piece: keep listening too; Done sends it again.
         const gone = !res.success && res.status !== 0 && res.status !== 503 && res.errorCode !== 'NETWORK_ERROR';
         if (!answered && !gone) return;
+        // Done was tapped while this piece was still being read: the last piece answers the turn. The server may
+        // refuse this one then (its pieces were already taken); that is not the turn's answer.
+        if (!answered && up.finishing) return;
         // The turn is over: the microphone goes off, and what was being recorded is dropped.
         handsFreeRef.current.stop();
         answerOnce(up, res);
@@ -664,6 +667,14 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     : part.lines.slice(0, Math.min(part.lines.length, player.index + 1)).map((l) => ({ key: `${part.key}-${l.seq}`, who: 'role' as const, text: l.text }));
   const talk = phase === 'care' ? [] : [...history, ...current];
   const activeKey = player.playing ? `${part.key}-${part.lines[player.index]?.seq}` : null;
+  // The newest line stays in view: a new item, the line being spoken, or the foot of the screen changing height.
+  const talkBox = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = talkBox.current;
+    if (!el) return;
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    else el.scrollTop = el.scrollHeight;
+  }, [talk.length, activeKey, closingWait, phase]);
   const micOpen = phase === 'talk' && !micBlock && !showTaskDone;
 
   // KAZI-1838, hands-free talk: the microphone opens by itself once the role's lines have finished. Not before
@@ -697,7 +708,11 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
   const handsFreeOffered = limits.hands_free === true && !handsFreeBroken;
   /** KAZI-1845, Done: the screen shows the turn as sent at once; the last piece follows when the recorder hands it over. */
   const doneNow = () => {
-    if (handsFree && phase === 'recording') setPhase('waiting');
+    if (handsFree && phase === 'recording') {
+      // Only when there was a recording to end: an answer that arrived in the same moment keeps its own state.
+      if (handsFreeRef.current.done()) setPhase('waiting');
+      return;
+    }
     micRef.current.done();
   };
   /** KAZI-1845: one line under the microphone saying what is happening now. */
@@ -756,7 +771,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       </div>
       <p className="sr-only" role="status">{`${card.role_name}, ${t('aiLabel')}`}</p>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={talkBox} data-testid="scene-talk-box" className="flex-1 overflow-y-auto px-4 py-4">
         {/* KAZI-1541 (0.5): the goal strip — a mark per goal and the count; one tap target for the goals sheet. */}
         <div className="mx-auto mb-4 max-w-content">
           <button
@@ -880,7 +895,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               </p>
             ) : null}
             {/* KAZI-1845: the orb says what is happening. Hands-free has no "recording 0:05" pill: time is not the point there. */}
-            {status ? <SceneVoiceStatus status={status} level={mic.level} text={t(`status.${status}`)} /> : null}
+            {status ? <SceneStatusLine status={status} text={t(`status.${status}`)} /> : null}
             <ListeningIndicator on={mic.state === 'recording' && !handsFree} />
             <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
               {handsFreeOffered ? (
@@ -919,7 +934,8 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
               interrupted={consentOpen || helpOpen}
               labels={{ talk: t('mic.talk'), done: t('mic.done'), slow: tStates('slow'), blocked: tMic('blockedHelp.title'), unavailable: t('unavailable') }}
             />
-              <span aria-hidden />
+              {/* The orb sits beside the microphone (Owen, 2027-01-01), so the talk keeps its room. */}
+              {status ? <SceneVoiceOrb status={status} level={mic.level} /> : <span aria-hidden />}
             </div>
 
             {phase === 'recording' && mic.secondsLeft !== null ? (
