@@ -67,4 +67,45 @@ describe('KAZI-1838 auto pieces', () => {
     expect((await up.addAutoPiece(3, blob(), 2000)).success).toBe(false);
     expect(sent).toHaveLength(2);
   });
+
+  it('KAZI-1845: Done does not wait for a check that is still running, and a waiting piece goes as a plain one', async () => {
+    const release: Record<number, (v: unknown) => void> = {};
+    const { up, sent } = uploader((s) =>
+      s.final ? { success: true, status: 200, data: { kind: 'reply' } } : s.auto ? new Promise((r) => { release[s.seq] = r; }) : ok202(s.seq)
+    );
+    const first = up.addAutoPiece(1, blob(), 2000); // its end-of-turn check never comes back in this test
+    const second = up.addAutoPiece(2, blob(), 2000); // waits its turn behind piece 1
+    await Promise.resolve();
+    expect(sent.map((s) => s.seq)).toEqual([1]);
+    const answer = await up.finish(3, blob(), 800);
+    expect(answer.data).toEqual({ kind: 'reply' });
+    expect(sent).toEqual([
+      { seq: 1, final: false, auto: true },
+      { seq: 2, final: false, auto: false },
+      { seq: 3, final: true, auto: false },
+    ]);
+    expect((await second).status).toBe(202);
+    release[1](ok202(1));
+    expect((await first).status).toBe(202);
+  });
+
+  it('KAZI-1845: a piece still being checked that never arrived is sent again when the last piece finds it missing', async () => {
+    let finals = 0;
+    const { up, sent } = uploader((s) => {
+      if (s.final) {
+        finals += 1;
+        return finals === 1 ? { success: false, status: 422, errorCode: 'scenario_chunks_missing' } : { success: true, status: 200, data: { kind: 'reply' } };
+      }
+      return s.auto ? new Promise(() => undefined) : ok202(s.seq);
+    });
+    void up.addAutoPiece(1, blob(), 2000);
+    await Promise.resolve();
+    expect((await up.finish(2, blob(), 800)).data).toEqual({ kind: 'reply' });
+    expect(sent).toEqual([
+      { seq: 1, final: false, auto: true },
+      { seq: 2, final: true, auto: false },
+      { seq: 1, final: false, auto: false },
+      { seq: 2, final: true, auto: false },
+    ]);
+  });
 });

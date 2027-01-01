@@ -1971,9 +1971,17 @@
 			"talk": "点一下说话",
 			"done": "说完了",
 			"remaining": "还剩 {s} 秒",
-			"handsFreeListening": "在听，直接说就行",
-			"handsFreeHearing": "在听…说完会自动接话，也可以点「说完了」",
 			"handsFree": "自动接话"
+		},
+		"status": {
+			"listening": "在听，直接说就行",
+			"hearing": "听到了，继续说…",
+			"checking": "正在判断你说完没有…",
+			"stillListening": "还在听。接着说，或点「说完了」",
+			"recording": "正在录音…",
+			"thinking": "已发送，对方正在想…",
+			"roleSpeaking": "对方在说话",
+			"roleSpeakingAuto": "对方在说话，说完后自动开始听"
 		},
 		"consent": {
 			"title": "打开麦克风",
