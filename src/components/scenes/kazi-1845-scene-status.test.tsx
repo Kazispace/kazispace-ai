@@ -76,6 +76,7 @@ vi.mock('@/hooks/use-sentence-player', () => ({
 vi.mock('@/lib/radio/live-uploader', () => ({
   LiveTurnUpload: class {
     rec: { autos: number[]; finishes: number; stopped: boolean };
+    finishing = false;
     constructor() {
       this.rec = { autos: [], finishes: 0, stopped: false };
       m.uploads.push(this.rec);
@@ -91,6 +92,7 @@ vi.mock('@/lib/radio/live-uploader', () => ({
     }
     finish() {
       this.rec.finishes += 1;
+      this.finishing = true;
       return Promise.resolve(m.finalAnswers.shift());
     }
   },
@@ -174,6 +176,7 @@ beforeEach(() => {
   m.hf.open.mockResolvedValue('ok');
   m.tap.open.mockResolvedValue('ok');
   m.hf.hasSpeech.mockReturnValue(false);
+  m.hf.done.mockReturnValue(true);
   m.progress.mockResolvedValue({ success: true, status: 200, data: { checked_through_turn: 1, goals: { propose: false }, task_done: false, retry_after_ms: null } });
   m.player.playing = true;
   m.autoAnswers.length = 0;
@@ -211,6 +214,10 @@ describe('KAZI-1845 the status line', () => {
     expect(orb.getAttribute('aria-hidden')).toBe('true');
     expect(orb.style.getPropertyValue('--lvl')).toBe('0.5');
     expect(q('scene-status')?.getAttribute('role')).toBe('status');
+    // the orb sits beside the microphone, after it in the same row; the words stay above
+    expect(orb.parentElement?.contains(q('scene-mic'))).toBe(true);
+    expect(orb.parentElement?.contains(q('scene-status'))).toBe(false);
+    expect(q('scene-mic')!.compareDocumentPosition(orb) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // hands-free has no "recording 0:05" pill
     expect(q('radio-listening-indicator')).toBeNull();
 
@@ -254,6 +261,51 @@ describe('KAZI-1845 the status line', () => {
     await act(async () => m.release.shift()?.(ok({ received: 1 }, 202)));
     await settle();
     expect(phase()).toBe('talk');
+  });
+
+  it('Done while a piece is still being read: that piece being refused late does not take the turn away', async () => {
+    // Browser test, 2027-01-01: the last piece took the turn, and the server then refused the piece whose
+    // check was still running (`422`: its pieces were already taken). That is not the turn's answer.
+    await mount();
+    await played();
+    m.holdAuto = true;
+    await piece(1);
+    await act(async () => q('scene-mic')?.click());
+    let answer: (v: unknown) => void = () => undefined;
+    m.finalAnswers.push(new Promise((r) => (answer = r)));
+    await act(async () => m.hf.onFinal?.(2, new Blob(['y']), 900, 'audio/webm'));
+    await act(async () => m.release.shift()?.({ success: false, status: 422, errorCode: 'scenario_chunks_missing' }));
+    await settle();
+    expect(m.replace).not.toHaveBeenCalled(); // not sent back to the scene list
+    expect(phase()).toBe('waiting');
+    m.player.playing = true;
+    await act(async () => answer(ok(reply())));
+    await settle();
+    expect(phase()).toBe('talk');
+    expect(status()).toBe('roleSpeakingAuto');
+    expect(container.textContent).toContain('Wednesday works.');
+  });
+
+  it('Done with nothing being recorded (an answer arrived in the same moment) does not leave the screen waiting', async () => {
+    await mount();
+    await played();
+    m.hf.done.mockReturnValue(false);
+    await act(async () => q('scene-mic')?.click());
+    expect(phase()).toBe('recording');
+  });
+
+  it('the newest line is scrolled into view', async () => {
+    await mount();
+    const box = q('scene-talk-box') as HTMLElement;
+    Object.defineProperty(box, 'scrollHeight', { configurable: true, value: 900 });
+    const to = vi.fn();
+    box.scrollTo = to as unknown as typeof box.scrollTo;
+    await played();
+    m.finalAnswers.push(ok(reply()));
+    m.player.playing = true;
+    await act(async () => m.hf.onFinal?.(1, new Blob(['y']), 900, 'audio/webm'));
+    await settle();
+    expect(to).toHaveBeenLastCalledWith({ top: 900, behavior: 'smooth' });
   });
 
   it('End turns the hands-free microphone off with the tap', async () => {

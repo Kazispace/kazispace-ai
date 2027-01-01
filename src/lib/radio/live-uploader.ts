@@ -54,8 +54,8 @@ export class LiveTurnUpload<T = LiveTurn> {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly pieces = new Map<number, Piece<T>>();
   private stopped = false;
-  /** KAZI-1845: Done was tapped. Nothing waits for an end-of-turn check any more. */
-  private finishing = false;
+  /** KAZI-1845: Done was tapped (the last piece is on its way). Nothing waits for an end-of-turn check any more. */
+  finishing = false;
   private finishNow: () => void = () => undefined;
   private readonly finishSignal = new Promise<void>((resolve) => {
     this.finishNow = resolve;

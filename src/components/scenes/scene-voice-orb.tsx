@@ -21,33 +21,37 @@ export function orbLevel(status: SceneStatus, level: number): number {
 }
 
 /**
- * KAZI-1845: one orb that shows what the scene is doing, with the same thing in words under it. The orb is
- * decoration (`aria-hidden`); the words are the live region. Its look is in `globals.css` (`.voice-orb`).
+ * KAZI-1845: one orb that shows what the scene is doing; it sits beside the microphone. Decoration
+ * (`aria-hidden`): the words of `SceneStatusLine` are the live region. Its look is in `globals.css` (`.voice-orb`).
  */
-export function SceneVoiceStatus({ status, level, text }: { status: SceneStatus; level: number; text: string }) {
+export function SceneVoiceOrb({ status, level }: { status: SceneStatus; level: number }) {
   return (
-    <div className="flex flex-col items-center gap-2" data-testid="scene-voice-status">
-      <div
-        aria-hidden
-        className="voice-orb"
-        data-testid="scene-voice-orb"
-        data-state={status}
-        style={{ '--lvl': orbLevel(status, level) } as CSSProperties}
-      >
-        <span className="voice-orb__halo" />
-        <span className="voice-orb__core" />
-        <span className="voice-orb__sheen" />
-        <span className="voice-orb__bars">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </span>
-      </div>
-      <p data-testid="scene-status" data-status={status} role="status" className="min-h-5 text-sm font-medium text-radio-secondary">
-        {text}
-      </p>
+    <div
+      aria-hidden
+      className="voice-orb justify-self-start"
+      data-testid="scene-voice-orb"
+      data-state={status}
+      style={{ '--lvl': orbLevel(status, level) } as CSSProperties}
+    >
+      <span className="voice-orb__halo" />
+      <span className="voice-orb__core" />
+      <span className="voice-orb__sheen" />
+      <span className="voice-orb__bars">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </span>
     </div>
+  );
+}
+
+/** The same thing in words, above the microphone. */
+export function SceneStatusLine({ status, text }: { status: SceneStatus; text: string }) {
+  return (
+    <p data-testid="scene-status" data-status={status} role="status" className="min-h-5 text-sm font-medium text-radio-secondary">
+      {text}
+    </p>
   );
 }
