@@ -58,6 +58,8 @@ import { useVoiceSettings } from '@/lib/voice/settings';
 
 /** `GET …/closing` answered `pending` with no `retry_after_ms`, or `GET …/progress` failed: ask again after this. */
 export const SCENE_POLL_MS = 1_000;
+/** The talk follows its newest line while the user is within this distance of its end. */
+export const SCENE_FOLLOW_PX = 80;
 /** The app stops asking for the closing line after this long and opens the review (Closing). */
 export const SCENE_CLOSING_GIVE_UP_MS = 20_000;
 
@@ -667,11 +669,30 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
     : part.lines.slice(0, Math.min(part.lines.length, player.index + 1)).map((l) => ({ key: `${part.key}-${l.seq}`, who: 'role' as const, text: l.text }));
   const talk = phase === 'care' ? [] : [...history, ...current];
   const activeKey = player.playing ? `${part.key}-${part.lines[player.index]?.seq}` : null;
-  // The newest line stays in view: a new item, the line being spoken, or the foot of the screen changing height.
+  // The newest line comes into view (a new item, the line being spoken, the foot of the screen changing with the
+  // phase), but only for a user who is at the end of the talk: one who scrolled up to reread is left where they are.
   const talkBox = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
+  const atEnd = useRef(true);
+  /** Our own smooth scroll is on its way: its scroll events are not the user's. */
+  const following = useRef(false);
+  const onTalkScroll = useCallback(() => {
     const el = talkBox.current;
     if (!el) return;
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (following.current) {
+      if (gap <= 2) following.current = false;
+      return;
+    }
+    atEnd.current = gap <= SCENE_FOLLOW_PX;
+  }, []);
+  /** A wheel, a touch or a press on the talk is the user's: from here the scroll position is theirs again. */
+  const onTalkTouch = useCallback(() => {
+    following.current = false;
+  }, []);
+  useEffect(() => {
+    const el = talkBox.current;
+    if (!el || !atEnd.current) return;
+    following.current = true;
     if (typeof el.scrollTo === 'function') el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     else el.scrollTop = el.scrollHeight;
   }, [talk.length, activeKey, closingWait, phase]);
@@ -771,7 +792,7 @@ function SceneView({ scene, locale }: { scene: StartedScene; locale: string }) {
       </div>
       <p className="sr-only" role="status">{`${card.role_name}, ${t('aiLabel')}`}</p>
 
-      <div ref={talkBox} data-testid="scene-talk-box" className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={talkBox} onScroll={onTalkScroll} onWheel={onTalkTouch} onTouchStart={onTalkTouch} onPointerDown={onTalkTouch} data-testid="scene-talk-box" className="flex-1 overflow-y-auto px-4 py-4">
         {/* KAZI-1541 (0.5): the goal strip — a mark per goal and the count; one tap target for the goals sheet. */}
         <div className="mx-auto mb-4 max-w-content">
           <button

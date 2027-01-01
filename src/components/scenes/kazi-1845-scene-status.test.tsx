@@ -308,6 +308,46 @@ describe('KAZI-1845 the status line', () => {
     expect(to).toHaveBeenLastCalledWith({ top: 900, behavior: 'smooth' });
   });
 
+  it('a user who scrolled up to reread is not pulled back down; back at the end, the talk follows again', async () => {
+    await mount();
+    const box = q('scene-talk-box') as HTMLElement;
+    let top = 0;
+    Object.defineProperty(box, 'scrollHeight', { configurable: true, value: 900 });
+    Object.defineProperty(box, 'clientHeight', { configurable: true, value: 300 });
+    Object.defineProperty(box, 'scrollTop', { configurable: true, get: () => top, set: (v: number) => (top = v) });
+    const to = vi.fn();
+    box.scrollTo = to as unknown as typeof box.scrollTo;
+    const userScrolls = (v: number) =>
+      act(async () => {
+        box.dispatchEvent(new Event('wheel', { bubbles: true }));
+        top = v;
+        box.dispatchEvent(new Event('scroll', { bubbles: true }));
+      });
+    await userScrolls(100); // 500px from the end
+    to.mockClear();
+    await played(); // the microphone opens: the foot of the screen changes
+    m.finalAnswers.push(ok(reply()));
+    m.player.playing = true;
+    await act(async () => m.hf.onFinal?.(1, new Blob(['y']), 900, 'audio/webm'));
+    await settle();
+    expect(to).not.toHaveBeenCalled();
+
+    await userScrolls(560); // 40px from the end: near enough
+    m.player.playing = false;
+    await act(async () => m.player.onDone?.());
+    await wait(HANDS_FREE_OPEN_DELAY_MS + 50);
+    expect(to).toHaveBeenLastCalledWith({ top: 900, behavior: 'smooth' });
+    // our own scroll on its way (still 300px from the end) is not read as the user scrolling up
+    to.mockClear();
+    top = 300;
+    await act(async () => box.dispatchEvent(new Event('scroll', { bubbles: true })));
+    m.finalAnswers.push(ok(reply({ turn_id: 't2', turn_no: 2 })));
+    m.player.playing = true;
+    await act(async () => m.hf.onFinal?.(1, new Blob(['y']), 900, 'audio/webm'));
+    await settle();
+    expect(to).toHaveBeenCalled();
+  });
+
   it('End turns the hands-free microphone off with the tap', async () => {
     await mount();
     await played();
