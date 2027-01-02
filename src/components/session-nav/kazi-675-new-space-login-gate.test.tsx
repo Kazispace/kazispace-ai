@@ -64,10 +64,11 @@ vi.mock('@/hooks/use-space-lifecycle', () => ({
   }),
 }));
 
-// Exam's lazily loaded cards read the English ability through react-query, which this test does not provide; they
+// Exam's lazily loaded cards read the English ability through react-query (and the next step), which this test does not provide; they
 // are not under test here. Unstubbed, a load that resolved before the test ended crashed it (KAZI-1841).
 vi.mock('@/components/exam/start-level-card', () => ({ StartLevelCard: () => null }));
 vi.mock('@/components/exam/first-visit-welcome', () => ({ FirstVisitWelcome: () => null }));
+vi.mock('@/components/exam/today-practice-card', () => ({ TodayPracticeCard: () => null }));
 vi.mock('@/components/session-nav/session-icon-rail', () => ({
   SessionIconRail: () => <div data-testid="icon-rail" />,
 }));

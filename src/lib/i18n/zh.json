@@ -848,6 +848,10 @@
 		"return_to_practice": {
 			"title": "回来练 5 分钟",
 			"description": "做一组短练习，重新进入状态。"
+		},
+		"daily_practice": {
+			"title": "今日练习",
+			"description": "针对昨天的弱项，练一小组。"
 		}
 	},
 	"hub": {
@@ -1733,6 +1737,12 @@
 				"practiseWeak": "专练这一项",
 				"passport": "看我的能力护照"
 			}
+		},
+		"today": {
+			"title": "今日练习",
+			"description": "针对昨天的「{point}」，{count} 道题",
+			"start": "开始",
+			"done": "今天练完了 · 第 {count} 天"
 		}
 	},
 	"messages": {

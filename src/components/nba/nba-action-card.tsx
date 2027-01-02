@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMessages, useTranslations } from 'next-intl';
-import { Gauge, RotateCcw, Sparkles, Target, Timer, User, Zap, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, Gauge, RotateCcw, Sparkles, Target, Timer, User, Zap, type LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { isHiddenNbaAction } from '@/lib/nba-display';
@@ -20,6 +20,7 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   practice_weak_area: Target,
   continue_practice: Timer,
   return_to_practice: RotateCcw,
+  daily_practice: CalendarCheck,
   use_pro_to_accelerate_results: Sparkles,
   pay_upgrade: Zap,
 };
