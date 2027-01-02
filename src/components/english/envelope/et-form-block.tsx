@@ -46,6 +46,11 @@ export interface EtFormBlockProps {
    * (Form mode deletes the form conversation; Chat waits for the server's `et_form_cancel`).
    */
   onCancel?: () => boolean | void | Promise<boolean | void>;
+  /**
+   * KAZI-1841 (Exam "First set"): an `objective_set` reports how many of its questions have an answer, so the
+   * first set can show its progress above the card. Other kinds never call it.
+   */
+  onObjectiveProgress?: (answered: number, total: number) => void;
 }
 
 /** Answer forms (Reply form 0.4): the practice itself, so they can be dropped. */
@@ -55,7 +60,7 @@ const DROPPABLE_KINDS = new Set(['objective_set', 'passage', 'writing_draft', 's
  * KAZI-1041 · renders `meta.form` (inline radio / inline audio / modal essay).
  * Frozen forms stay visible with whatever the user filled in, but disabled.
  */
-export function EtFormBlock({ form, active, prefill, onSubmit, onCancel }: EtFormBlockProps) {
+export function EtFormBlock({ form, active, prefill, onSubmit, onCancel, onObjectiveProgress }: EtFormBlockProps) {
   const t = useTranslations('english.form');
   const interactive = active && Boolean(onSubmit);
   const inFlightRef = useRef(false);
@@ -132,6 +137,7 @@ export function EtFormBlock({ form, active, prefill, onSubmit, onCancel }: EtFor
         <ObjectiveSetForm
           form={form}
           disabled={disabled}
+          onProgress={onObjectiveProgress}
           onSubmit={(answers) => send(buildEtObjectiveSubmit(form, answers))}
           cancel={cancelButton}
         />
@@ -231,11 +237,13 @@ function ObjectiveSetForm({
   form,
   disabled,
   onSubmit,
+  onProgress,
   cancel,
 }: {
   form: EtForm;
   disabled: boolean;
   onSubmit: (answers: Record<string, string>) => Promise<boolean>;
+  onProgress?: (answered: number, total: number) => void;
   /** KAZI-1505: Cancel, shown beside Submit in the set's own button row. */
   cancel?: React.ReactNode;
 }) {
@@ -243,6 +251,9 @@ function ObjectiveSetForm({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const items = form.items ?? [];
   const answered = items.filter((item) => (answers[item.item_id] ?? '').trim()).length;
+  useEffect(() => {
+    onProgress?.(answered, items.length);
+  }, [onProgress, answered, items.length]);
   const setAnswer = (itemId: string, value: string) =>
     setAnswers((prev) => ({ ...prev, [itemId]: value }));
 

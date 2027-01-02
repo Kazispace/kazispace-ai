@@ -18,6 +18,7 @@ import { ExamFormPanel } from '@/components/exam/exam-form-panel';
 import { ExamModeSwitch } from '@/components/exam/exam-mode-switch';
 import { useExamMode } from '@/hooks/use-exam-mode';
 import type { ExamMode } from '@/lib/exam-mode';
+import type { CurrentSet } from '@/lib/exam-form/model';
 import { isTopLevelScreen, resolveTopLevelDestination } from '@/lib/top-level-nav';
 import {
   loadSessionFileLibraryPanel,
@@ -67,6 +68,12 @@ const StartLevelCard = dynamic(() => import('@/components/exam/start-level-card'
   ssr: false,
   loading: () => null,
 });
+
+// KAZI-1841 (Exam "First visit · Welcome"): its own chunk, only on an Exam conversation when signed in.
+const FirstVisitWelcome = dynamic(
+  () => import('@/components/exam/first-visit-welcome').then((m) => m.FirstVisitWelcome),
+  { ssr: false, loading: () => null }
+);
 
 interface SessionNavShellProps {
   locale: string;
@@ -561,6 +568,26 @@ export function WorkspaceCenterColumn({
 }) {
   const tExamMode = useTranslations('exam.mode');
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  // KAZI-1841: the welcome covers Exam below the header; what it covers cannot be reached until it closes.
+  const welcomeOpen = useUIStore((s) => s.examWelcomeOpen) && examMode !== null;
+  // The first set the welcome created: Level Sprint opens its Practice screen.
+  const [firstSet, setFirstSet] = useState<CurrentSet | null>(null);
+  // Handed over once: leaving Level Sprint and coming back shows its home page, not the first set again.
+  useEffect(() => {
+    if (examMode !== 'form') setFirstSet(null);
+  }, [examMode]);
+  // `inert` as a DOM property: React 18 does not pass the attribute through.
+  const coveredRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (coveredRef.current) coveredRef.current.inert = welcomeOpen;
+  }, [welcomeOpen]);
+  const openFirstSet = useCallback(
+    (set: CurrentSet) => {
+      setFirstSet(set);
+      onExamModeChange('form');
+    },
+    [onExamModeChange]
+  );
   // Every mode but Chat replaces the conversation (Level Sprint, and since Exam 0.17 Ability passport, D67).
   const examPage = examMode === 'form' || examMode === 'passport' ? examMode : null;
 
@@ -580,6 +607,13 @@ export function WorkspaceCenterColumn({
               fixedTitle={examPage ? tExamMode(examPage) : null}
             />
           ) : null}
+          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            className="flex min-h-0 flex-1 flex-col"
+            ref={coveredRef}
+            data-testid="exam-covered"
+            aria-hidden={welcomeOpen || undefined}
+          >
           {examMode ? (
             <ExamModeSwitch mode={examMode} onChange={onExamModeChange} panelId={examPanelId} />
           ) : null}
@@ -608,7 +642,7 @@ export function WorkspaceCenterColumn({
                 data-testid="exam-form-panel"
                 className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
               >
-                <ExamFormPanel locale={locale} />
+                <ExamFormPanel locale={locale} firstSet={firstSet} />
               </div>
             ) : null}
             {examMode === 'passport' ? (
@@ -629,6 +663,10 @@ export function WorkspaceCenterColumn({
               </div>
             ) : null}
           </main>
+          </div>
+          {/* KAZI-1841 (Exam "First visit · Welcome", D90): over the mode switch and Exam's content, in any mode. */}
+          {examMode && isLoggedIn ? <FirstVisitWelcome locale={locale} onStarted={openFirstSet} /> : null}
+          </div>
         </div>
         {/* ❌ Former: a column for the Studio panel beside the chat. ✅ KAZI-1584 (D64): the panel is gone. */}
       </div>

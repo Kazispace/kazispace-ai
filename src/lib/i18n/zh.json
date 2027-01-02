@@ -1701,6 +1701,26 @@
 			"empty": "这里还空着。练一组，进步就从这儿开始记。",
 			"practise": "去对话里练习",
 			"sprint": "去等级速炼"
+		},
+		"first": {
+			"welcome": {
+				"title": "先测一下你的水平",
+				"hint": "两个问题，再做 10 道语法题，几分钟就好。",
+				"hintAge": "三个问题，再做 10 道语法题，几分钟就好。",
+				"examQuestion": "你在准备什么考试？",
+				"ageQuestion": "你的出生年月？",
+				"ageHint": "只要年和月。能练什么、什么时候能练，和年龄有关。",
+				"more": "更多",
+				"undecided": "还没定",
+				"start": "开始第一组",
+				"startHint": "10 道题 · 几分钟 · 不扣积分",
+				"skip": "跳过，先随便看看"
+			},
+			"set": {
+				"title": "第一组 · 水平诊断",
+				"progress": "已答 {answered} / {total}",
+				"promise": "做完就能看到你的水平"
+			}
 		}
 	},
 	"messages": {

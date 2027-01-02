@@ -11,9 +11,11 @@ export const PREFERENCES_CONFLICT = 'PREFERENCES_CONFLICT';
 
 export async function savePreferences(
   preferences: NonNullable<PatchMeBody['preferences']>,
-  preferencesUpdatedAt: string | null | undefined
+  preferencesUpdatedAt: string | null | undefined,
+  /** Other `PATCH /me` fields saved in the same request (KAZI-1841: the welcome's birth year and month). */
+  also: Omit<PatchMeBody, 'preferences' | 'preferences_updated_at'> = {}
 ): Promise<ApiResponse<User>> {
-  const send = (stamp: string) => patchMe({ preferences, preferences_updated_at: stamp });
+  const send = (stamp: string) => patchMe({ ...also, preferences, preferences_updated_at: stamp });
 
   // No stamp yet (no profile row): the backend accepts the first write whatever stamp is sent.
   const first = await send(preferencesUpdatedAt || new Date().toISOString());

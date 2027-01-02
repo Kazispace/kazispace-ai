@@ -11,6 +11,14 @@ export interface ExamCatalog {
   exams: string[];
   /** `english_exam_problem_types` (KAZI-1510); `null` when missing (an older server): use the fallback table. */
   types: ServedProblemTypes | null;
+  /** KAZI-1841: `preferences.english.target_exam` when it is one of `exams`, else `null`. */
+  targetExam: string | null;
+}
+
+function targetExamOf(data: Record<string, unknown>, exams: string[]): string | null {
+  const prefs = data.preferences as { english?: { target_exam?: unknown } } | null | undefined;
+  const raw = prefs && typeof prefs === 'object' ? prefs.english?.target_exam : undefined;
+  return typeof raw === 'string' && exams.includes(raw) ? raw : null;
 }
 
 /**
@@ -34,11 +42,13 @@ export async function readExamCatalog(): Promise<ExamCatalogRead> {
   }
   const raw = res.data.english_exams;
   if (!Array.isArray(raw)) return { kind: 'none' };
+  const exams = raw.filter((e): e is string => typeof e === 'string' && e.length > 0);
   return {
     kind: 'list',
     catalog: {
-      exams: raw.filter((e): e is string => typeof e === 'string' && e.length > 0),
+      exams,
       types: parseServedProblemTypes(res.data.english_exam_problem_types),
+      targetExam: targetExamOf(res.data, exams),
     },
   };
 }

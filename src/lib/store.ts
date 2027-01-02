@@ -124,6 +124,9 @@ interface UIStore {
   paywallTrigger: PaywallTrigger | null;
   isTelegramMiniApp: boolean;
   tmaInitComplete: boolean;
+  /** KAZI-1841: Exam's first-visit welcome is open; it asks the birth year itself, so the age pop-up waits. */
+  examWelcomeOpen: boolean;
+  setExamWelcomeOpen: (open: boolean) => void;
   setLocale: (locale: string) => void;
   toggleSidebar: () => void;
   showToast: (message: string, type?: 'error' | 'info') => void;
@@ -153,6 +156,8 @@ export const useUIStore = create<UIStore>()((set) => ({
   paywallTrigger: null,
   isTelegramMiniApp: false,
   tmaInitComplete: false,
+  examWelcomeOpen: false,
+  setExamWelcomeOpen: (open) => set({ examWelcomeOpen: open }),
   setLocale: (locale) => set({ locale }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
   showToast: (message, type = 'info') => set({ toast: { message, type } }),

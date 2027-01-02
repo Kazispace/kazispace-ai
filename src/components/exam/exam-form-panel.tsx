@@ -12,7 +12,9 @@ import { parseEtForm, type EtForm, type EtFormSubmit } from '@/lib/english-tutor
 import { listFormSets, loadExamCatalog, type ExamCatalogRead, type FormSetSummary } from '@/lib/exam-form/api';
 import {
   FORM_TEMPLATE_ID,
+  canSendFirstTurn,
   clearCurrentSet,
+  diagnosticTurn,
   groupExams,
   isAnswerForm,
   presetTurn,
@@ -85,13 +87,18 @@ async function findOpenSet(
   const turns = await loadTurns(newest.id, locale);
   if (turns === null) return undefined;
   const last = turns[turns.length - 1];
-  const open = last ? isAnswerForm(last.form?.kind) : Boolean(own?.exam && own?.type);
+  const open = last ? isAnswerForm(last.form?.kind) : canSendFirstTurn(own);
   if (!open) return null;
   return { ...(own ?? {}), spaceId: newest.id, name: newest.name };
 }
 
 /** The set's title: its exam and problem type when this device knows them, else the set's own name. */
-function setTitle(current: CurrentSet, t: ReturnType<typeof useTranslations>): string {
+function setTitle(
+  current: CurrentSet,
+  t: ReturnType<typeof useTranslations>,
+  tFirst: ReturnType<typeof useTranslations>,
+): string {
+  if (current.diagnostic) return tFirst('title');
   if (current.exam && current.type) return `${t(`exams.${current.exam}`)} · ${t(`types.${current.type}`)}`;
   return current.name ?? '';
 }
@@ -104,9 +111,15 @@ function setTitle(current: CurrentSet, t: ReturnType<typeof useTranslations>): s
  * Practice: one `exam_form` space per set, started by ONE preset turn; the tutor's reply forms are the
  * steps; the set is finished once the reply to an answer no longer holds an answer form.
  */
-export function ExamFormPanel({ locale }: { locale: string }) {
+export function ExamFormPanel({ locale, firstSet = null }: { locale: string; firstSet?: CurrentSet | null }) {
   const t = useTranslations('exam.form');
-  const [view, setView] = useState<View>({ kind: 'home' });
+  const [view, setView] = useState<View>(() =>
+    firstSet ? { kind: 'practice', current: firstSet } : { kind: 'home' },
+  );
+  // KAZI-1841: the welcome's Start created the first set ⇒ open its Practice screen (Exam "First set").
+  useEffect(() => {
+    if (firstSet) setView({ kind: 'practice', current: firstSet });
+  }, [firstSet]);
 
   if (view.kind === 'practice') {
     return (
@@ -142,6 +155,7 @@ function FormHome({
   t: ReturnType<typeof useTranslations>;
 }) {
   const tCommon = useTranslations('common');
+  const tFirst = useTranslations('exam.first.set');
   // `undefined` while loading; `failed` (after the one automatic retry) is not "no exam list" (KAZIOP-53).
   const [catalog, setCatalog] = useState<ExamCatalogRead | undefined>(undefined);
   const [sets, setSets] = useState<FormSetSummary[]>([]);
@@ -232,7 +246,7 @@ function FormHome({
         >
           <p className="text-xs font-medium text-primary">{t('inProgress')}</p>
           <p className="mt-1 text-base font-semibold text-workspace-text" data-testid="exam-form-in-progress-title">
-            {setTitle(current, t)}
+            {setTitle(current, t, tFirst)}
           </p>
           <div className="mt-3 flex gap-2">
             <Button size="sm" onClick={() => onOpenPractice(current)} data-testid="exam-form-continue">
@@ -368,11 +382,13 @@ function TurnList({
   activeKey,
   onSubmit,
   onCancel,
+  onObjectiveProgress,
 }: {
   turns: FormTurn[];
   activeKey: string | null;
   onSubmit?: (submit: EtFormSubmit) => Promise<boolean | void>;
   onCancel?: () => Promise<boolean | void>;
+  onObjectiveProgress?: (answered: number, total: number) => void;
 }) {
   return (
     <div className="space-y-4">
@@ -390,6 +406,7 @@ function TurnList({
                 active={turn.key === activeKey}
                 onSubmit={turn.key === activeKey ? onSubmit : undefined}
                 onCancel={turn.key === activeKey ? onCancel : undefined}
+                onObjectiveProgress={turn.key === activeKey ? onObjectiveProgress : undefined}
               />
             </div>
           ) : null}
@@ -409,7 +426,9 @@ function PracticeView({
   onBack: () => void;
 }) {
   const t = useTranslations('exam.form');
+  const tFirst = useTranslations('exam.first.set');
   const [turns, setTurns] = useState<FormTurn[]>([]);
+  const [progress, setProgress] = useState<{ answered: number; total: number } | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -427,13 +446,14 @@ function PracticeView({
         setSending(false);
         return;
       }
-      if (!current.exam || !current.type) {
+      if (!current.diagnostic && (!current.exam || !current.type)) {
         // Only a set started on this device can send its first turn; nothing else reaches here.
         setSending(false);
         setError(t('turnFailed'));
         return;
       }
-      const res = await sendSpaceTurn(current.spaceId, presetTurn(current.exam, current.type));
+      const first = current.diagnostic ? diagnosticTurn() : presetTurn(current.exam!, current.type!);
+      const res = await sendSpaceTurn(current.spaceId, first);
       setSending(false);
       if (!res.success || !res.data) {
         setError(t('turnFailed'));
@@ -444,6 +464,7 @@ function PracticeView({
   }, [current, locale, t]);
 
   const last = turns[turns.length - 1];
+  const onProgress = useCallback((answered: number, total: number) => setProgress({ answered, total }), []);
   // The latest form stays usable after the set is marked (e.g. the writing revision editor).
   const activeKey = !sending && last?.form ? last.key : null;
 
@@ -497,9 +518,24 @@ function PracticeView({
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <h2 className="text-sm font-semibold text-workspace-text">{setTitle(current, t)}</h2>
+        <h2 className="text-sm font-semibold text-workspace-text">{setTitle(current, t, tFirst)}</h2>
       </div>
-      <TurnList turns={turns} activeKey={activeKey} onSubmit={submit} onCancel={cancel} />
+      {/* KAZI-1841 (Exam "First set"): above the card while it is unanswered — how many have an answer, and why finish. */}
+      {current.diagnostic && !done && progress && progress.total > 0 && isAnswerForm(last?.form?.kind) ? (
+        <div className="flex items-center justify-between gap-3 text-xs" data-testid="exam-first-set-progress">
+          <span className="tabular-nums text-workspace-text">
+            {tFirst('progress', { answered: progress.answered, total: progress.total })}
+          </span>
+          <span className="text-workspace-secondary">{tFirst('promise')}</span>
+        </div>
+      ) : null}
+      <TurnList
+        turns={turns}
+        activeKey={activeKey}
+        onSubmit={submit}
+        onCancel={cancel}
+        onObjectiveProgress={current.diagnostic ? onProgress : undefined}
+      />
       {sending ? (
         <div className="flex justify-center py-4">
           <Loader2 className="h-5 w-5 animate-spin text-workspace-muted" />

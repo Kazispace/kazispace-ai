@@ -62,7 +62,9 @@ export function AgePrompt() {
     });
   }, [isLoggedIn, userId, hasAge, hasZone, updateUser]);
 
-  const open = Boolean(isLoggedIn && user && user.needsAge && !dismissed);
+  // KAZI-1841 (Exam "Welcome", Question 3): while the welcome is open it asks the birth year itself.
+  const examWelcomeOpen = useUIStore((s) => s.examWelcomeOpen);
+  const open = Boolean(isLoggedIn && user && user.needsAge && !dismissed && !examWelcomeOpen);
 
   const later = () => {
     if (userId) dismissAgePrompt(userId);
