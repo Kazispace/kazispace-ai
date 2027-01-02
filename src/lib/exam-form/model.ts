@@ -129,6 +129,30 @@ export function parseFormPoints(raw: unknown): FormPoints {
 }
 
 /** A point's name in the user's language: Chinese for a Chinese interface, else English. */
+/**
+ * KAZI-1841 (kazispace-ui Exam 0.33 "Today's practice"): the `daily_practice` object of the suggested next step,
+ * `{weak_point, size, done_today, practice_days}`, or `null` when it is missing or unreadable.
+ */
+export interface DailyPractice {
+  weak: FormPoint;
+  size: number;
+  doneToday: boolean;
+  practiceDays: number;
+}
+
+export function parseDailyPractice(raw: unknown): DailyPractice | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const weak = parsePoint(r.weak_point);
+  if (!weak || typeof r.size !== 'number' || r.size <= 0) return null;
+  return {
+    weak,
+    size: r.size,
+    doneToday: r.done_today === true,
+    practiceDays: typeof r.practice_days === 'number' ? r.practice_days : 0,
+  };
+}
+
 export function pointName(point: FormPoint, locale: string): string {
   return locale.startsWith('zh') ? point.name.zh : point.name.en;
 }

@@ -546,6 +546,10 @@
 		"return_to_practice": {
 			"title": "5 daqiqaga qayting",
 			"description": "Ritmga qaytish uchun bitta qisqa to'plam."
+		},
+		"daily_practice": {
+			"title": "Today's practice",
+			"description": "A short set on yesterday's weak spot."
 		}
 	},
 	"hub": {
@@ -1037,6 +1041,12 @@
 				"practiseWeak": "Practise this",
 				"passport": "See my ability passport"
 			}
+		},
+		"today": {
+			"title": "Today's practice",
+			"description": "{count} questions on {point}, from yesterday",
+			"start": "Start",
+			"done": "Done for today · day {count}"
 		}
 	},
 	"messages": {
