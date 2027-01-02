@@ -158,6 +158,13 @@ describe('Start', () => {
     expect(q('exam-first-welcome-start')!.disabled).toBe(false);
   });
 
+  it('Question 1 unanswered keeps Start disabled, even with the starting point chosen (#453 review P3-1)', async () => {
+    asks({ value: null, ask: true });
+    await render();
+    await tap('exam-first-welcome-level-basic');
+    expect(q('exam-first-welcome-start')!.disabled).toBe(true);
+  });
+
   it('saves the answers in one PATCH, creates the first set and hands it over; remembered on this device', async () => {
     asks({ value: null, ask: true });
     patchMe.mockResolvedValue({ success: true, data: { ...base, preferencesUpdatedAt: 'T2' } });
@@ -209,6 +216,17 @@ describe('Start', () => {
     await tap('exam-first-welcome-start');
     expect(q('exam-first-welcome-failed')!.textContent).toBe("That didn't save. Please try again.");
     expect(window.localStorage.getItem(firstWelcomeSeenKey('u1'))).toBeNull();
+  });
+
+  it('a 422 with no Question 3 shows the failed message, not a hidden birth-year error (#453 review P3-2)', async () => {
+    asks({ value: null, ask: true });
+    patchMe.mockResolvedValue({ success: false, status: 422, errorCode: 'VALIDATION_ERROR', error: 'Not accepted' });
+    await render();
+    await tap('exam-first-welcome-exam-ielts');
+    await tap('exam-first-welcome-level-basic');
+    await tap('exam-first-welcome-start');
+    expect(q('exam-first-welcome-failed')!.textContent).toBe("That didn't save. Please try again.");
+    expect(q('exam-first-welcome-birth-error')).toBeNull();
   });
 
   it('saved but the set was not created ⇒ Start again creates it without saving twice', async () => {
