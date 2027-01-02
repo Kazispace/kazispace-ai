@@ -29,6 +29,11 @@ vi.mock('next/dynamic', () => ({
     },
 }));
 vi.mock('@/components/exam/start-level-card', () => ({ StartLevelCard: () => null }));
+vi.mock('@/components/exam/today-practice-card', () => ({
+  TodayPracticeCard: ({ onStarted }: { onStarted: (s: unknown) => void }) => (
+    <button type="button" data-testid="today-stub" onClick={() => onStarted({ spaceId: 'sp_today' })} />
+  ),
+}));
 vi.mock('@/components/exam/exam-passport-panel', () => ({ ExamPassportPanel: () => null }));
 vi.mock('@/components/exam/first-visit-welcome', async () => {
   const { useUIStore } = await import('@/lib/store');
@@ -134,5 +139,28 @@ describe('the welcome over Exam', () => {
     await act(async () => (container.querySelector('#exam-mode-tab-form') as HTMLElement).click());
     await flush();
     expect(q('form-panel-stub')!.getAttribute('data-first')).toBe('');
+  });
+});
+
+describe("Today's practice in the shell", () => {
+  it('in Chat mode: above the conversation; in Level Sprint and Passport mode: not here', async () => {
+    act(() => root.render(<Harness />));
+    await flush();
+    const today = q('today-stub')!;
+    expect(today.compareDocumentPosition(q('chat-stub')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await act(async () => (container.querySelector('#exam-mode-tab-form') as HTMLElement).click());
+    await flush();
+    expect(q('today-stub')).toBeNull();
+    await act(async () => (container.querySelector('#exam-mode-tab-passport') as HTMLElement).click());
+    await flush();
+    expect(q('today-stub')).toBeNull();
+  });
+
+  it('Start switches Exam to Level Sprint on that set', async () => {
+    act(() => root.render(<Harness />));
+    await flush();
+    await act(async () => q('today-stub')!.click());
+    await flush();
+    expect(q('form-panel-stub')!.getAttribute('data-first')).toBe('sp_today');
   });
 });

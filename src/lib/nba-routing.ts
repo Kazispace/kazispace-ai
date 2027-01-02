@@ -6,6 +6,8 @@ export const EXAM_ACTIONS: ReadonlySet<string> = new Set([
   'practice_weak_area',
   'continue_practice',
   'return_to_practice',
+  // KAZI-1841 (User journey 0.6): on Exam it is the Today's practice card at the top.
+  'daily_practice',
   'use_pro_to_accelerate_results',
 ]);
 

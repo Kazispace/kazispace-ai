@@ -3,6 +3,9 @@ export interface NextBestActionItem {
   title: string;
   description: string;
   redirect_url: string;
+  /** KAZI-1841: with `action_type` `daily_practice`, `{weak_point, size, done_today, practice_days}` (read with
+   * `parseDailyPractice`). */
+  daily_practice?: unknown;
 }
 
 export interface NextBestActionResponse {
