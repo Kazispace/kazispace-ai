@@ -20,6 +20,7 @@ import {
 const api = vi.hoisted(() => ({
   sets: [] as unknown[],
   sendSpaceTurn: vi.fn(),
+  createSpace: vi.fn(),
   getSpace: vi.fn(),
   fetchChatHistory: vi.fn(),
   progress: null as null | ((answered: number, total: number) => void),
@@ -34,7 +35,7 @@ vi.mock('@/lib/exam-form/api', () => ({
   listFormSets: async () => api.sets,
 }));
 vi.mock('@/lib/spaces-api', () => ({
-  createSpace: vi.fn(),
+  createSpace: (...a: unknown[]) => api.createSpace(...a),
   sendSpaceTurn: (...a: unknown[]) => api.sendSpaceTurn(...a),
   deleteSpace: vi.fn(),
   getSpace: (...a: unknown[]) => api.getSpace(...a),
@@ -42,6 +43,19 @@ vi.mock('@/lib/spaces-api', () => ({
 vi.mock('@/lib/api-client', () => ({ fetchChatHistory: (...a: unknown[]) => api.fetchChatHistory(...a) }));
 vi.mock('@/components/clinic/markdown-content', () => ({
   MarkdownContent: ({ content }: { content: string }) => <p>{content}</p>,
+}));
+// The card is covered by its own tests; here it only marks where it sits.
+vi.mock('@/components/exam/first-result-card', () => ({
+  FirstResultCard: ({ spaceId, onPractise }: { spaceId: string; onPractise: (w: unknown) => void }) => (
+    <button
+      type="button"
+      data-testid="first-result-stub"
+      data-space={spaceId}
+      onClick={() =>
+        onPractise({ tag: 'articles', name: { zh: '冠词', en: 'Articles' }, start: { exam_type: 'ielts', message: '练冠词' } })
+      }
+    />
+  ),
 }));
 vi.mock('@/components/english/envelope/et-form-block', () => ({
   EtFormBlock: ({ form, onSubmit, onObjectiveProgress }: {
@@ -93,6 +107,7 @@ beforeEach(() => {
   clearCurrentSet();
   api.sets = [];
   api.progress = null;
+  api.createSpace.mockReset().mockResolvedValue({ success: true, data: { id: 'sp_focus2' } });
   api.sendSpaceTurn.mockReset().mockResolvedValue(turnResponse('objective_set'));
   api.getSpace.mockReset().mockResolvedValue({ success: true, data: { master_session_id: 'sess' } });
   api.fetchChatHistory.mockReset().mockResolvedValue({ success: true, data: { messages: [] } });
@@ -134,6 +149,57 @@ describe('the first set', () => {
     await flush();
     expect(q('exam-first-set-progress')).toBeNull();
     expect(q('exam-form-done-back')).not.toBeNull();
+  });
+
+  it('once marked, the result card sits above the marking card, after the questions', async () => {
+    await render(first);
+    api.sendSpaceTurn.mockResolvedValueOnce(turnResponse(null));
+    await act(async () => q('form-objective_set')!.click());
+    await flush();
+    const card = q('first-result-stub')!;
+    expect(card.getAttribute('data-space')).toBe('sp_first');
+    const turns = host!.querySelectorAll('[data-testid="exam-form-turn"]');
+    expect(turns).toHaveLength(2);
+    expect(turns[0].compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(turns[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("the card's Practise this creates a set and opens it with its one focus turn", async () => {
+    await render(first);
+    api.sendSpaceTurn.mockResolvedValueOnce(turnResponse(null));
+    await act(async () => q('form-objective_set')!.click());
+    await flush();
+    await act(async () => q('first-result-stub')!.click());
+    await flush();
+    expect(api.createSpace).toHaveBeenCalledWith(expect.objectContaining({ template_id: 'exam_form' }));
+    expect(api.sendSpaceTurn).toHaveBeenLastCalledWith('sp_focus2', {
+      message: '练冠词',
+      meta: { action_type: 'et_form_preset', exam_type: 'ielts', focus_tag: 'articles' },
+    });
+    expect(readCurrentSet()).toEqual(expect.objectContaining({ spaceId: 'sp_focus2', focus: expect.any(Object) }));
+    expect(q('first-result-stub')).toBeNull();
+  });
+
+  it('any other set ends as before, with no result card', async () => {
+    writeCurrentSet({ spaceId: 'sp_other', exam: 'ielts', type: 'grammar' });
+    await render({ spaceId: 'sp_other', exam: 'ielts', type: 'grammar' });
+    api.sendSpaceTurn.mockResolvedValueOnce(turnResponse(null));
+    await act(async () => q('form-objective_set')!.click());
+    await flush();
+    expect(q('first-result-stub')).toBeNull();
+    expect(q('exam-form-done-back')).not.toBeNull();
+  });
+
+  it('a set on the weak point starts with ONE focus turn: its message, exam and tag, no form id', async () => {
+    const focus = { spaceId: 'sp_focus', exam: 'ielts', name: 'IELTS · Articles', focus: { exam: 'ielts', tag: 'articles', message: 'practise articles' } };
+    writeCurrentSet(focus);
+    expect(readCurrentSet()).toEqual(focus);
+    await render(focus);
+    expect(api.sendSpaceTurn).toHaveBeenCalledTimes(1);
+    expect(api.sendSpaceTurn).toHaveBeenCalledWith('sp_focus', {
+      message: 'practise articles',
+      meta: { action_type: 'et_form_preset', exam_type: 'ielts', focus_tag: 'articles' },
+    });
   });
 
   it('a set already answered on the server shows its turns and sends nothing', async () => {

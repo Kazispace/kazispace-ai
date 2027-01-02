@@ -96,6 +96,43 @@ export function parseFormResult(raw: unknown): FormResult | null {
   return null;
 }
 
+/** KAZI-1841 (contract 2.28.0 `FormPoint`): what went well or the weak point of a marked set. */
+export interface FormPoint {
+  tag: string;
+  name: { zh: string; en: string };
+  /** Weak point only: how to start a set on it (`null`: it cannot be started). */
+  start?: { exam_type: string; message: string } | null;
+}
+
+export interface FormPoints {
+  good: FormPoint | null;
+  weak: FormPoint | null;
+}
+
+function parsePoint(raw: unknown): FormPoint | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const name = r.name as Record<string, unknown> | undefined;
+  if (typeof r.tag !== 'string' || !name || typeof name.zh !== 'string' || typeof name.en !== 'string') return null;
+  const st = r.start as Record<string, unknown> | null | undefined;
+  const start =
+    st && typeof st.exam_type === 'string' && typeof st.message === 'string' && st.message
+      ? { exam_type: st.exam_type, message: st.message }
+      : null;
+  return { tag: r.tag, name: { zh: name.zh, en: name.en }, start };
+}
+
+/** `good_point` / `weak_point` of a `form_result`; both absent on sets marked before contract 2.28.0. */
+export function parseFormPoints(raw: unknown): FormPoints {
+  const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return { good: parsePoint(r.good_point), weak: parsePoint(r.weak_point) };
+}
+
+/** A point's name in the user's language: Chinese for a Chinese interface, else English. */
+export function pointName(point: FormPoint, locale: string): string {
+  return locale.startsWith('zh') ? point.name.zh : point.name.en;
+}
+
 /** "3 / 5" for a set; "4.00 / 6" for writing and speaking (two decimals, as on the marking card). */
 export function formResultLabel(result: FormResult | null | undefined): string | null {
   if (!result) return null;
@@ -153,6 +190,17 @@ export function diagnosticTurn(): SpaceTurnRequest {
 }
 
 /**
+ * KAZI-1841 (Exam "Result card · Practise this"): a set biased to the weak point, in ONE turn: the server's own
+ * message, with the exam and the point's tag and no `form_id`.
+ */
+export function focusTurn(focus: SetFocus): SpaceTurnRequest {
+  return {
+    message: focus.message,
+    meta: { action_type: FORM_PRESET_ACTION, exam_type: focus.exam, focus_tag: focus.tag },
+  };
+}
+
+/**
  * Form kinds that are the practice itself. A set is in progress while the tutor's latest reply still holds
  * one (the first set of questions, or the same editor sent back for a too-short draft); it is submitted and
  * marked once a reply after an answer no longer does (#316 review: decided from the reply, not the submit).
@@ -188,11 +236,19 @@ export interface CurrentSet {
   type?: ProblemType;
   /** KAZI-1841: the first set, started from the welcome (no exam; its first turn is `diagnosticTurn`). */
   diagnostic?: true;
+  /** KAZI-1841: a set on the weak point, started from the result card (its first turn is `focusTurn`). */
+  focus?: SetFocus;
+}
+
+export interface SetFocus {
+  exam: string;
+  tag: string;
+  message: string;
 }
 
 /** Whether this device can still send the set's first turn (a set started here whose first turn got no reply). */
 export function canSendFirstTurn(current: CurrentSet | null | undefined): boolean {
-  return Boolean(current && (current.diagnostic || (current.exam && current.type)));
+  return Boolean(current && (current.diagnostic || current.focus || (current.exam && current.type)));
 }
 
 const CURRENT_KEY = 'kazi.examForm.current';
@@ -202,6 +258,16 @@ export function readCurrentSet(): CurrentSet | null {
     const raw = window.localStorage.getItem(CURRENT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CurrentSet>;
+    const f = parsed.focus as Partial<SetFocus> | undefined;
+    if (typeof parsed.spaceId === 'string' && f && typeof f.exam === 'string' && typeof f.tag === 'string'
+        && typeof f.message === 'string') {
+      return {
+        spaceId: parsed.spaceId,
+        exam: f.exam,
+        focus: { exam: f.exam, tag: f.tag, message: f.message },
+        ...(typeof parsed.name === 'string' ? { name: parsed.name } : {}),
+      };
+    }
     if (typeof parsed.spaceId === 'string' && parsed.diagnostic === true) {
       return {
         spaceId: parsed.spaceId,

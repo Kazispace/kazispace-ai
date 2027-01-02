@@ -1814,6 +1814,18 @@
 				"title": "Your first set",
 				"progress": "{answered} of {total} answered",
 				"promise": "Finish to see your level"
+			},
+			"result": {
+				"title": "Your first result",
+				"level": "Your grammar is at about {level}",
+				"estimate": "A first estimate from your practice. It gets more accurate as you practise.",
+				"examLevel": "{exam}: about {range}",
+				"goodPoint": "What went well",
+				"weakPoint": "Work on next",
+				"saved": "Saved to your ability passport · day {count}",
+				"tomorrow": "Tomorrow's questions will focus on {point}.",
+				"practiseWeak": "Practise this",
+				"passport": "See my ability passport"
 			}
 		}
 	},

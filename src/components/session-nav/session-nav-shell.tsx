@@ -642,7 +642,7 @@ export function WorkspaceCenterColumn({
                 data-testid="exam-form-panel"
                 className="min-h-0 flex-1 overflow-y-auto bg-gray-bg px-4 py-6"
               >
-                <ExamFormPanel locale={locale} firstSet={firstSet} />
+                <ExamFormPanel locale={locale} firstSet={firstSet} onPassport={() => onExamModeChange('passport')} />
               </div>
             ) : null}
             {examMode === 'passport' ? (

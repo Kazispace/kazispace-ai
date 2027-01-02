@@ -3,7 +3,15 @@ import { apiRequest } from '@/lib/api-client';
 import { normalizeSpaceSummary } from '@/lib/spaces-api';
 import type { SpaceSummary } from '@/types/spaces';
 
-import { FORM_TEMPLATE_ID, parseFormResult, parseServedProblemTypes, type FormResult, type ServedProblemTypes } from './model';
+import {
+  FORM_TEMPLATE_ID,
+  parseFormPoints,
+  parseFormResult,
+  parseServedProblemTypes,
+  type FormPoints,
+  type FormResult,
+  type ServedProblemTypes,
+} from './model';
 
 /** What the Form home page reads from `GET /api/v1/me`. */
 export interface ExamCatalog {
@@ -83,6 +91,8 @@ export async function getExamCatalog(): Promise<ExamCatalog | null> {
 /** A Form mode set as listed: its summary and its result (`form_result`; `null` = not marked, or an older server). */
 export interface FormSetSummary extends SpaceSummary {
   form_result: FormResult | null;
+  /** KAZI-1841: the set's good and weak point (both `null` when not given). */
+  form_points: FormPoints;
 }
 
 /** Past and current sets: `GET /api/v1/spaces?include_form=true`, `exam_form` only, newest first. */
@@ -90,7 +100,11 @@ export async function listFormSets(): Promise<FormSetSummary[] | null> {
   const res = await apiRequest<{ spaces?: Record<string, unknown>[] }>('/api/v1/spaces?include_form=true');
   if (!res.success || !res.data) return null;
   return (res.data.spaces ?? [])
-    .map((raw) => ({ ...normalizeSpaceSummary(raw), form_result: parseFormResult(raw.form_result) }))
+    .map((raw) => ({
+      ...normalizeSpaceSummary(raw),
+      form_result: parseFormResult(raw.form_result),
+      form_points: parseFormPoints(raw.form_result),
+    }))
     .filter((s) => s.template_id === FORM_TEMPLATE_ID && s.status !== 'deleted')
     .sort((a, b) => (b.last_active_at ?? '').localeCompare(a.last_active_at ?? ''));
 }

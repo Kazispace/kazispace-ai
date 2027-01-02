@@ -83,6 +83,14 @@ export interface EnglishAbility {
   objective_progress?: Partial<Record<EnglishPassportObjectiveSkill, EnglishPassportProgress | null>> | null;
   /** KAZI-1779 (Exam 0.26 "Starting point"): `ask` = never answered and no practice yet. */
   start_level?: { value: EnglishStartLevel | null; ask: boolean } | null;
+  /**
+   * KAZI-1841 (Exam "Result card"): the passport's grammar level in the published terms of the user's target exam;
+   * `grammar` is a range such as "5.5–6.5", or `null` when that level has no published mapping. `null` / missing:
+   * no target exam, no published scale for it, or an older server.
+   */
+  passport_exam_terms?: { exam: string; scale: string; grammar: string | null } | null;
+  /** KAZI-1841: days (UTC+6) with a marked practice; `null` / missing when it cannot be read or an older server. */
+  practice_days?: number | null;
 }
 
 export type EnglishStartLevel = 'beginner' | 'basic' | 'fluent' | 'skip';
