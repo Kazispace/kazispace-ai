@@ -22,11 +22,19 @@ export function readExamMode(): ExamMode {
   }
 }
 
+/**
+ * Fired on `window` by {@link writeExamMode} (KAZI-1800). The shell that shows Exam stays mounted across client
+ * navigation, so a link elsewhere that sets the mode and then opens Exam (「我的记忆」, "See your level") must tell the
+ * switch already on screen; reading storage once on mount is not enough.
+ */
+export const EXAM_MODE_EVENT = 'kazi:exam-mode';
+
 export function writeExamMode(mode: ExamMode): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(EXAM_MODE_STORAGE_KEY, mode);
   } catch {
-    /* storage unavailable: the mode is not remembered */
+    /* storage unavailable: the mode is not remembered, but the switch on screen still follows it */
   }
+  window.dispatchEvent(new CustomEvent<ExamMode>(EXAM_MODE_EVENT, { detail: mode }));
 }
