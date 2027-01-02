@@ -21,7 +21,7 @@ import { FirstResultCard } from '@/components/exam/first-result-card';
 import { useAuthStore } from '@/lib/store';
 import en from '@/lib/i18n/en.json';
 import zh from '@/lib/i18n/zh.json';
-import type { FormPoint } from '@/lib/exam-form/model';
+import { parseFormPoints, type FormPoint } from '@/lib/exam-form/model';
 import type { User } from '@/types';
 
 const user = { id: 'u1', displayName: 'A', preferencesUpdatedAt: 'T1', createdAt: '', updatedAt: '' } as User;
@@ -170,6 +170,23 @@ describe('the rows', () => {
     set({ good, weak });
     await render();
     expect(q('exam-first-result-saved')).toBeNull();
+  });
+
+  it('a practice day count of 0 ⇒ no Recorded row, not "day 0" (#454 review P3-1)', async () => {
+    ability({ practice_days: 0 });
+    set({ good, weak });
+    await render();
+    expect(q('exam-first-result-saved')).toBeNull();
+  });
+
+  it('a weak point whose start has an empty message cannot be started (#454 review P3-2)', async () => {
+    const points = parseFormPoints({ good_point: null, weak_point: { ...weak, start: { exam_type: 'ielts', message: '' } } });
+    expect(points.weak).toEqual({ ...weak, start: null });
+    ability({});
+    set(points);
+    await render();
+    expect(q('exam-first-result-weak')).not.toBeNull();
+    expect(q('exam-first-result-practise')).toBeNull();
   });
 
   it('the names follow a Chinese interface', async () => {
