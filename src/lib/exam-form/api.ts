@@ -5,6 +5,7 @@ import type { SpaceSummary } from '@/types/spaces';
 
 import {
   FORM_TEMPLATE_ID,
+  againSet,
   parseFormPoints,
   parseFormResult,
   parseServedProblemTypes,
@@ -110,6 +111,21 @@ export async function listFormSets(): Promise<FormSetSummary[] | null> {
     }))
     .filter((s) => s.template_id === FORM_TEMPLATE_ID && s.status !== 'deleted')
     .sort((a, b) => (b.last_active_at ?? '').localeCompare(a.last_active_at ?? ''));
+}
+
+/**
+ * KAZI-1908 (Exam 0.34, New set): start another set the way `current` was started — a new `exam_form` space,
+ * recorded as the set in progress; the Practice screen then sends its one first turn (one charge, D45).
+ * `null` when there is nothing to repeat (`againSet`) or the space could not be created.
+ */
+export async function createAgainSet(current: CurrentSet, name: string): Promise<CurrentSet | null> {
+  const again = againSet(current);
+  if (!again) return null;
+  const created = await createSpace({ template_id: FORM_TEMPLATE_ID, name });
+  if (!created.success || !created.data?.id) return null;
+  const next: CurrentSet = { spaceId: created.data.id, name, ...again };
+  writeCurrentSet(next);
+  return next;
 }
 
 /**

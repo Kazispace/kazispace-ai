@@ -270,6 +270,25 @@ export interface SetFocus {
   message: string;
 }
 
+/**
+ * KAZI-1908 (Exam 0.34, "The set ends" · New set): how the next set starts — the same start as `current`
+ * (the same exam and problem type, or the same weak point). `null` when there is nothing to repeat: the first
+ * set (its result card offers Practise this instead), or a set this device did not start.
+ */
+export function againSet(current: CurrentSet): Omit<CurrentSet, 'spaceId' | 'name'> | null {
+  if (current.diagnostic) return null;
+  if (current.focus) return { exam: current.focus.exam, focus: { ...current.focus } };
+  if (current.exam && current.type) return { exam: current.exam, type: current.type };
+  return null;
+}
+
+/** A set's name with a new day: 「CET-4 · 冠词 · 1月2日」 ⇒ the same exam and point, today's date. */
+export function redatedName(name: string, locale: string, when: Date = new Date()): string {
+  const parts = name.split(' · ');
+  const head = parts.length >= 3 ? parts.slice(0, -1) : parts;
+  return setName(head[0] ?? '', head.slice(1).join(' · '), locale, when);
+}
+
 /** Whether this device can still send the set's first turn (a set started here whose first turn got no reply). */
 export function canSendFirstTurn(current: CurrentSet | null | undefined): boolean {
   return Boolean(current && (current.diagnostic || current.focus || (current.exam && current.type)));
