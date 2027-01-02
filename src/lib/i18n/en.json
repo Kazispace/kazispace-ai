@@ -1757,6 +1757,7 @@
 			"continue": "Continue",
 			"drop": "Drop this set",
 			"backToList": "Back to the list",
+			"again": "New set",
 			"locked": "Finish or drop the set in progress to start another.",
 			"noList": "Tell the tutor which exam you are preparing for in Chat.",
 			"loadFailed": "Could not load the practice list.",

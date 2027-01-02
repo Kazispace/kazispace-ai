@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { fetchChatHistory } from '@/lib/api-client';
 import { parseEtForm, type EtForm, type EtFormSubmit } from '@/lib/english-tutor/form';
 import {
+  createAgainSet,
   createFocusSet,
   listFormSets,
   loadExamCatalog,
@@ -20,6 +21,7 @@ import {
 } from '@/lib/exam-form/api';
 import {
   FORM_TEMPLATE_ID,
+  againSet,
   canSendFirstTurn,
   clearCurrentSet,
   diagnosticTurn,
@@ -28,6 +30,7 @@ import {
   groupExams,
   isAnswerForm,
   presetTurn,
+  redatedName,
   formResultLabel,
   scoreTone,
   problemTypesFor,
@@ -542,6 +545,27 @@ function PracticeView({
     return true;
   };
 
+  // KAZI-1908 (Exam 0.34, "The set ends" · New set): another set started the way this one was — a new
+  // `exam_form` space and its one preset turn (one charge, D45). Level Sprint has no box to type 「再来一组」 into,
+  // and that sentence is never sent into this finished set's conversation (two sets in one conversation).
+  const again = againSet(current);
+  const [starting, setStarting] = useState(false);
+  const startAgain = async () => {
+    if (!again || !onOpenPractice || starting) return;
+    setStarting(true);
+    setError(null);
+    const name = current.type
+      ? setName(t(`exams.${current.exam}`), t(`types.${current.type}`), locale)
+      : redatedName(current.name ?? t(`exams.${current.exam}`), locale);
+    const next = await createAgainSet(current, name);
+    setStarting(false);
+    if (!next) {
+      setError(t('startFailed'));
+      return;
+    }
+    onOpenPractice(next);
+  };
+
   // Cancel on the answer card (KAZI-1505, D46): the same as Drop this set on the home page.
   const cancel = async (): Promise<boolean> => {
     setError(null);
@@ -610,9 +634,20 @@ function PracticeView({
         </p>
       ) : null}
       {done ? (
-        <Button onClick={onBack} data-testid="exam-form-done-back">
-          {t('backToList')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {again && onOpenPractice ? (
+            <Button onClick={() => void startAgain()} disabled={starting} data-testid="exam-form-again">
+              {t('again')}
+            </Button>
+          ) : null}
+          <Button
+            variant={again && onOpenPractice ? 'outline' : 'default'}
+            onClick={onBack}
+            data-testid="exam-form-done-back"
+          >
+            {t('backToList')}
+          </Button>
+        </div>
       ) : null}
     </div>
   );
