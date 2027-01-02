@@ -36,7 +36,7 @@ import { SpaceComposerWithStarter } from '@/components/spaces/space-composer-wit
 import { IeltsPrepWorkspace } from '@/components/spaces/ielts-prep-workspace';
 import { ExamModeSwitch } from '@/components/exam/exam-mode-switch';
 import { useExamMode } from '@/hooks/use-exam-mode';
-import { EXAM_MODE_STORAGE_KEY } from '@/lib/exam-mode';
+import { EXAM_MODE_STORAGE_KEY, writeExamMode } from '@/lib/exam-mode';
 import { EXAM_INSERT_TTL_MS, useUIStore } from '@/lib/store';
 import type { SpaceDetail } from '@/types/spaces';
 
@@ -128,6 +128,19 @@ describe('Exam modes', () => {
     });
     expect(q('exam-mode-form')?.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(q('exam-mode-form'));
+  });
+
+  // KAZI-1800 (write-back 20193): the shell stays mounted across client navigation, so a link elsewhere that sets the
+  // mode and then opens Exam (「我的记忆」's 等级速炼 row and passport link, "See your level") must reach the switch
+  // already on screen. ❌ Former: the mode was read once on mount, so Exam stayed in Chat.
+  it('a mode set elsewhere while Exam is mounted is followed', () => {
+    render();
+    expect(q('mode')?.textContent).toBe('chat');
+    act(() => writeExamMode('form'));
+    expect(q('mode')?.textContent).toBe('form');
+    expect(q('exam-mode-form')?.getAttribute('aria-selected')).toBe('true');
+    act(() => writeExamMode('passport'));
+    expect(q('mode')?.textContent).toBe('passport');
   });
 
   it('a Get started insert brings Exam back to Chat', () => {
