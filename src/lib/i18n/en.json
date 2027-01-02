@@ -855,6 +855,10 @@
 		"return_to_practice": {
 			"title": "Back for 5 minutes",
 			"description": "One short set to get back into it."
+		},
+		"daily_practice": {
+			"title": "Today's practice",
+			"description": "A short set on yesterday's weak spot."
 		}
 	},
 	"hub": {
@@ -1827,6 +1831,12 @@
 				"practiseWeak": "Practise this",
 				"passport": "See my ability passport"
 			}
+		},
+		"today": {
+			"title": "Today's practice",
+			"description": "{count} questions on {point}, from yesterday",
+			"start": "Start",
+			"done": "Done for today · day {count}"
 		}
 	},
 	"messages": {

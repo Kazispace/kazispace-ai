@@ -30,7 +30,8 @@ vi.mock('next-intl', () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, unknown>) =>
     `${ns}.${key}${values ? JSON.stringify(values) : ''}`,
 }));
-vi.mock('@/lib/exam-form/api', () => ({
+vi.mock('@/lib/exam-form/api', async (orig) => ({
+  createFocusSet: ((await orig()) as typeof import('@/lib/exam-form/api')).createFocusSet,
   loadExamCatalog: async () => ({ kind: 'list', catalog: { exams: ['ielts'], types: null, targetExam: null } }),
   listFormSets: async () => api.sets,
 }));
@@ -39,6 +40,11 @@ vi.mock('@/lib/spaces-api', () => ({
   sendSpaceTurn: (...a: unknown[]) => api.sendSpaceTurn(...a),
   deleteSpace: vi.fn(),
   getSpace: (...a: unknown[]) => api.getSpace(...a),
+}));
+vi.mock('@/components/exam/today-practice-card', () => ({
+  TodayPracticeCard: ({ onStarted }: { onStarted: (s: unknown) => void }) => (
+    <button type="button" data-testid="today-stub" onClick={() => onStarted({ spaceId: 'sp_today', exam: 'ielts' })} />
+  ),
 }));
 vi.mock('@/lib/api-client', () => ({ fetchChatHistory: (...a: unknown[]) => api.fetchChatHistory(...a) }));
 vi.mock('@/components/clinic/markdown-content', () => ({
@@ -222,5 +228,22 @@ describe('the first set', () => {
     await render(null);
     expect(q('exam-form-practice')).toBeNull();
     expect(api.sendSpaceTurn).not.toHaveBeenCalled();
+  });
+
+  it("Today's practice sits on the home page, and its Start opens the set's Practice screen", async () => {
+    await render(null);
+    expect(q('exam-form-home')!.contains(q('today-stub'))).toBe(true);
+    await act(async () => q('today-stub')!.click());
+    await flush();
+    expect(q('exam-form-practice')).not.toBeNull();
+  });
+
+  it("Today's practice is not on the home page while a set is in progress", async () => {
+    writeCurrentSet({ spaceId: 'sp_open', exam: 'ielts', type: 'grammar', name: 'IELTS · Grammar' });
+    api.sets = [{ id: 'sp_open', name: 'IELTS · Grammar' }];
+    api.fetchChatHistory.mockResolvedValue({ success: false });
+    await render(null);
+    expect(q('exam-form-in-progress')).not.toBeNull();
+    expect(q('today-stub')).toBeNull();
   });
 });

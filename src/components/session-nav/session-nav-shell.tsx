@@ -69,6 +69,12 @@ const StartLevelCard = dynamic(() => import('@/components/exam/start-level-card'
   loading: () => null,
 });
 
+// KAZI-1841 (Exam "Today's practice"): its own chunk, above Chat mode's content when signed in.
+const TodayPracticeCard = dynamic(
+  () => import('@/components/exam/today-practice-card').then((m) => m.TodayPracticeCard),
+  { ssr: false, loading: () => null }
+);
+
 // KAZI-1841 (Exam "First visit · Welcome"): its own chunk, only on an Exam conversation when signed in.
 const FirstVisitWelcome = dynamic(
   () => import('@/components/exam/first-visit-welcome').then((m) => m.FirstVisitWelcome),
@@ -623,6 +629,11 @@ export function WorkspaceCenterColumn({
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {/* KAZI-1779 (Exam 0.26 "Starting point"): above Chat and Level Sprint, not in Passport mode. */}
             {examMode && isLoggedIn ? <StartLevelCard shown={examMode !== 'passport'} /> : null}
+            {/* KAZI-1841 (Exam 0.33 "Today's practice"): in Chat mode here; Level Sprint shows it on its own home page,
+                and it is not shown while a set is in progress (Start would open a second one). */}
+            {examMode === 'chat' && isLoggedIn ? (
+              <TodayPracticeCard locale={locale} onStarted={openFirstSet} />
+            ) : null}
             <div
               id={examMode ? examPanelId('chat') : undefined}
               role={examMode ? 'tabpanel' : undefined}

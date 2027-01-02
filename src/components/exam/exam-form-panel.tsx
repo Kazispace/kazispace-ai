@@ -6,11 +6,18 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 
 import { MarkdownContent } from '@/components/clinic/markdown-content';
 import { FirstResultCard } from '@/components/exam/first-result-card';
+import { TodayPracticeCard } from '@/components/exam/today-practice-card';
 import { EtFormBlock } from '@/components/english/envelope/et-form-block';
 import { Button } from '@/components/ui/button';
 import { fetchChatHistory } from '@/lib/api-client';
 import { parseEtForm, type EtForm, type EtFormSubmit } from '@/lib/english-tutor/form';
-import { listFormSets, loadExamCatalog, type ExamCatalogRead, type FormSetSummary } from '@/lib/exam-form/api';
+import {
+  createFocusSet,
+  listFormSets,
+  loadExamCatalog,
+  type ExamCatalogRead,
+  type FormSetSummary,
+} from '@/lib/exam-form/api';
 import {
   FORM_TEMPLATE_ID,
   canSendFirstTurn,
@@ -249,6 +256,10 @@ function FormHome({
 
   return (
     <div className="mx-auto w-full max-w-content space-y-6" data-testid="exam-form-home">
+      {/* KAZI-1841 (Exam 0.33 "Today's practice"): on Level Sprint's home page, not while a set is in progress. */}
+      {current ? null : (
+        <TodayPracticeCard locale={locale} onStarted={onOpenPractice} className="rounded-xl border" />
+      )}
       {error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -522,19 +533,11 @@ function PracticeView({
   const practiseWeak = async (weak: FormPoint): Promise<boolean> => {
     if (!weak.start || !onOpenPractice) return false;
     setError(null);
-    const name = setName(t(`exams.${weak.start.exam_type}`), pointName(weak, locale), locale);
-    const created = await createSpace({ template_id: FORM_TEMPLATE_ID, name });
-    if (!created.success || !created.data?.id) {
+    const next = await createFocusSet(weak, setName(t(`exams.${weak.start.exam_type}`), pointName(weak, locale), locale));
+    if (!next) {
       setError(t('startFailed'));
       return false;
     }
-    const next: CurrentSet = {
-      spaceId: created.data.id,
-      name,
-      exam: weak.start.exam_type,
-      focus: { exam: weak.start.exam_type, tag: weak.tag, message: weak.start.message },
-    };
-    writeCurrentSet(next);
     onOpenPractice(next);
     return true;
   };

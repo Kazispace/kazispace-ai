@@ -620,6 +620,10 @@
 		"return_to_practice": {
 			"title": "Вернитесь на 5 минут",
 			"description": "Один короткий набор, чтобы вернуться в ритм."
+		},
+		"daily_practice": {
+			"title": "Today's practice",
+			"description": "A short set on yesterday's weak spot."
 		}
 	},
 	"hub": {
@@ -1151,6 +1155,12 @@
 				"practiseWeak": "Practise this",
 				"passport": "See my ability passport"
 			}
+		},
+		"today": {
+			"title": "Today's practice",
+			"description": "{count} questions on {point}, from yesterday",
+			"start": "Start",
+			"done": "Done for today · day {count}"
 		}
 	},
 	"messages": {

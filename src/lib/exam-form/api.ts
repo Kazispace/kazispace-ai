@@ -1,6 +1,6 @@
 /** KAZI-1493: the reads Form mode needs, on existing endpoints only (no form endpoint, D42). */
 import { apiRequest } from '@/lib/api-client';
-import { normalizeSpaceSummary } from '@/lib/spaces-api';
+import { createSpace, normalizeSpaceSummary } from '@/lib/spaces-api';
 import type { SpaceSummary } from '@/types/spaces';
 
 import {
@@ -8,6 +8,9 @@ import {
   parseFormPoints,
   parseFormResult,
   parseServedProblemTypes,
+  writeCurrentSet,
+  type CurrentSet,
+  type FormPoint,
   type FormPoints,
   type FormResult,
   type ServedProblemTypes,
@@ -107,4 +110,23 @@ export async function listFormSets(): Promise<FormSetSummary[] | null> {
     }))
     .filter((s) => s.template_id === FORM_TEMPLATE_ID && s.status !== 'deleted')
     .sort((a, b) => (b.last_active_at ?? '').localeCompare(a.last_active_at ?? ''));
+}
+
+/**
+ * KAZI-1841: start a set on one weak point (the result card's Practise this, and Today's practice). Creates the
+ * `exam_form` space and records it as the set in progress; the Practice screen then sends `focusTurn`. `null` when
+ * the point has no `start` or the space could not be created.
+ */
+export async function createFocusSet(weak: FormPoint, name: string): Promise<CurrentSet | null> {
+  if (!weak.start) return null;
+  const created = await createSpace({ template_id: FORM_TEMPLATE_ID, name });
+  if (!created.success || !created.data?.id) return null;
+  const next: CurrentSet = {
+    spaceId: created.data.id,
+    name,
+    exam: weak.start.exam_type,
+    focus: { exam: weak.start.exam_type, tag: weak.tag, message: weak.start.message },
+  };
+  writeCurrentSet(next);
+  return next;
 }
