@@ -420,7 +420,11 @@ export interface PatchMeBody {
   preferences?: {
     search?: { deep?: boolean; answer_language?: 'en' | 'zh' };
     /** KAZI-1779: the starting point picked before the first practice (kazispace-ui Exam 0.26). */
-    english?: { start_level?: 'beginner' | 'basic' | 'fluent' | 'skip' };
+    english?: {
+      start_level?: 'beginner' | 'basic' | 'fluent' | 'skip';
+      /** KAZI-1841: one exam id from `english_exams` (Exam "First visit · Welcome"). */
+      target_exam?: string;
+    };
   };
   preferences_updated_at?: string;
 }

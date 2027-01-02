@@ -9,7 +9,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuthStore } from '@/lib/store';
+import { useAuthStore, useUIStore } from '@/lib/store';
 import type { User } from '@/types';
 
 const patchMe = vi.fn();
@@ -83,6 +83,17 @@ describe('KAZI-1436 AgePrompt', () => {
     expect(dialog()).toBeNull();
   });
 
+  it("KAZI-1841: waits while Exam's first-visit welcome is open (it asks the birth year itself)", async () => {
+    useUIStore.setState({ examWelcomeOpen: true });
+    try {
+      await mount(user());
+      expect(dialog()).toBeNull();
+      await act(async () => useUIStore.setState({ examWelcomeOpen: false }));
+      expect(dialog()).not.toBeNull();
+    } finally {
+      useUIStore.setState({ examWelcomeOpen: false });
+    }
+  });
   it('「Later」 closes it and it stays closed for this user', async () => {
     await mount(user());
     const later = Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'birthLater')!;

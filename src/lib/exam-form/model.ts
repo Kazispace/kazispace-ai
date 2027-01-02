@@ -12,6 +12,8 @@ import type { SpaceTurnRequest } from '@/types/spaces';
 
 export const FORM_TEMPLATE_ID = 'exam_form';
 export const FORM_PRESET_ACTION = 'et_form_preset';
+/** KAZI-1841 (Exam 0.31 "First set"): the first set's start — 10 grammar questions across exams, free. */
+export const FORM_DIAGNOSTIC_ACTION = 'et_form_diagnostic';
 
 export type ProblemType = 'grammar' | 'vocabulary' | 'reading' | 'writing' | 'speaking';
 
@@ -143,6 +145,14 @@ export function presetTurn(exam: string, type: ProblemType): SpaceTurnRequest {
 }
 
 /**
+ * KAZI-1841 (Exam "First visit · First set"): the one turn that starts the first set. No exam: the server draws the
+ * questions from every exam's grammar questions and pins the message itself; the text is the user's bubble.
+ */
+export function diagnosticTurn(): SpaceTurnRequest {
+  return { message: ENTRY_PHRASE.grammar, meta: { action_type: FORM_DIAGNOSTIC_ACTION } };
+}
+
+/**
  * Form kinds that are the practice itself. A set is in progress while the tutor's latest reply still holds
  * one (the first set of questions, or the same editor sent back for a too-short draft); it is submitted and
  * marked once a reply after an answer no longer does (#316 review: decided from the reply, not the submit).
@@ -176,6 +186,13 @@ export interface CurrentSet {
   name?: string;
   exam?: string;
   type?: ProblemType;
+  /** KAZI-1841: the first set, started from the welcome (no exam; its first turn is `diagnosticTurn`). */
+  diagnostic?: true;
+}
+
+/** Whether this device can still send the set's first turn (a set started here whose first turn got no reply). */
+export function canSendFirstTurn(current: CurrentSet | null | undefined): boolean {
+  return Boolean(current && (current.diagnostic || (current.exam && current.type)));
 }
 
 const CURRENT_KEY = 'kazi.examForm.current';
@@ -185,6 +202,13 @@ export function readCurrentSet(): CurrentSet | null {
     const raw = window.localStorage.getItem(CURRENT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CurrentSet>;
+    if (typeof parsed.spaceId === 'string' && parsed.diagnostic === true) {
+      return {
+        spaceId: parsed.spaceId,
+        diagnostic: true,
+        ...(typeof parsed.name === 'string' ? { name: parsed.name } : {}),
+      };
+    }
     if (typeof parsed.spaceId === 'string' && typeof parsed.exam === 'string' && typeof parsed.type === 'string'
         && parsed.type in ENTRY_PHRASE) {
       return {

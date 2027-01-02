@@ -25,7 +25,7 @@ describe('readExamCatalog', () => {
     apiRequest.mockResolvedValueOnce(ok({ english_exams: ['fce', '', 3], english_exam_problem_types: { fce: ['grammar'] } }));
     const read = await readExamCatalog();
     expect(apiRequest).toHaveBeenCalledWith('/api/v1/me');
-    expect(read).toEqual({ kind: 'list', catalog: { exams: ['fce'], types: { fce: ['grammar'] } } });
+    expect(read).toEqual({ kind: 'list', catalog: { exams: ['fce'], types: { fce: ['grammar'] }, targetExam: null } });
   });
 
   it('no `english_exams` (an older server) is "none", not a failure', async () => {
@@ -71,7 +71,7 @@ describe('loadExamCatalog: one automatic retry', () => {
       await vi.advanceTimersByTimeAsync(999);
       expect(apiRequest).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
-      expect(await pending).toEqual({ kind: 'list', catalog: { exams: [], types: null } });
+      expect(await pending).toEqual({ kind: 'list', catalog: { exams: [], types: null, targetExam: null } });
       expect(apiRequest).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
@@ -109,7 +109,7 @@ describe('getExamCatalog (callers that treat both alike)', () => {
     apiRequest.mockResolvedValueOnce(httpError(500)).mockResolvedValueOnce(ok({})).mockResolvedValueOnce(ok({ english_exams: ['ielts'] }));
     expect(await getExamCatalog()).toBeNull();
     expect(await getExamCatalog()).toBeNull();
-    expect(await getExamCatalog()).toEqual({ exams: ['ielts'], types: null });
+    expect(await getExamCatalog()).toEqual({ exams: ['ielts'], types: null, targetExam: null });
     expect(apiRequest).toHaveBeenCalledTimes(3);
   });
 });

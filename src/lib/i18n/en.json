@@ -1795,6 +1795,26 @@
 			"empty": "No passport level yet. Practise once and it starts here.",
 			"practise": "Practise in Chat",
 			"sprint": "Go to Level Sprint"
+		},
+		"first": {
+			"welcome": {
+				"title": "Let's find your level",
+				"hint": "Two questions, then 10 grammar questions. It takes a few minutes.",
+				"hintAge": "Three questions, then 10 grammar questions. It takes a few minutes.",
+				"examQuestion": "Which exam are you preparing for?",
+				"ageQuestion": "When were you born?",
+				"ageHint": "Year and month only. What you can practise, and when, depends on your age.",
+				"more": "More",
+				"undecided": "Not decided yet",
+				"start": "Start my first set",
+				"startHint": "10 questions · a few minutes · free",
+				"skip": "Skip, I'll look around first"
+			},
+			"set": {
+				"title": "Your first set",
+				"progress": "{answered} of {total} answered",
+				"promise": "Finish to see your level"
+			}
 		}
 	},
 	"messages": {
