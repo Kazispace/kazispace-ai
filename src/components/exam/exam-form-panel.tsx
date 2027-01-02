@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 
 import { MarkdownContent } from '@/components/clinic/markdown-content';
+import { FirstResultCard } from '@/components/exam/first-result-card';
 import { EtFormBlock } from '@/components/english/envelope/et-form-block';
 import { Button } from '@/components/ui/button';
 import { fetchChatHistory } from '@/lib/api-client';
@@ -15,6 +16,8 @@ import {
   canSendFirstTurn,
   clearCurrentSet,
   diagnosticTurn,
+  focusTurn,
+  pointName,
   groupExams,
   isAnswerForm,
   presetTurn,
@@ -26,6 +29,7 @@ import {
   setName,
   writeCurrentSet,
   type CurrentSet,
+  type FormPoint,
   type FormResult,
   type ProblemType,
 } from '@/lib/exam-form/model';
@@ -111,7 +115,16 @@ function setTitle(
  * Practice: one `exam_form` space per set, started by ONE preset turn; the tutor's reply forms are the
  * steps; the set is finished once the reply to an answer no longer holds an answer form.
  */
-export function ExamFormPanel({ locale, firstSet = null }: { locale: string; firstSet?: CurrentSet | null }) {
+export function ExamFormPanel({
+  locale,
+  firstSet = null,
+  onPassport,
+}: {
+  locale: string;
+  firstSet?: CurrentSet | null;
+  /** KAZI-1841: the first result card's See my ability passport (switches Exam to Passport mode). */
+  onPassport?: () => void;
+}) {
   const t = useTranslations('exam.form');
   const [view, setView] = useState<View>(() =>
     firstSet ? { kind: 'practice', current: firstSet } : { kind: 'home' },
@@ -124,9 +137,12 @@ export function ExamFormPanel({ locale, firstSet = null }: { locale: string; fir
   if (view.kind === 'practice') {
     return (
       <PracticeView
+        key={view.current.spaceId}
         locale={locale}
         current={view.current}
         onBack={() => setView({ kind: 'home' })}
+        onOpenPractice={(current) => setView({ kind: 'practice', current })}
+        onPassport={onPassport}
       />
     );
   }
@@ -420,10 +436,15 @@ function PracticeView({
   locale,
   current,
   onBack,
+  onOpenPractice,
+  onPassport,
 }: {
   locale: string;
   current: CurrentSet;
   onBack: () => void;
+  /** KAZI-1841: the result card started a set on the weak point. */
+  onOpenPractice?: (current: CurrentSet) => void;
+  onPassport?: () => void;
 }) {
   const t = useTranslations('exam.form');
   const tFirst = useTranslations('exam.first.set');
@@ -446,13 +467,17 @@ function PracticeView({
         setSending(false);
         return;
       }
-      if (!current.diagnostic && (!current.exam || !current.type)) {
+      if (!canSendFirstTurn(current)) {
         // Only a set started on this device can send its first turn; nothing else reaches here.
         setSending(false);
         setError(t('turnFailed'));
         return;
       }
-      const first = current.diagnostic ? diagnosticTurn() : presetTurn(current.exam!, current.type!);
+      const first = current.diagnostic
+        ? diagnosticTurn()
+        : current.focus
+          ? focusTurn(current.focus)
+          : presetTurn(current.exam!, current.type!);
       const res = await sendSpaceTurn(current.spaceId, first);
       setSending(false);
       if (!res.success || !res.data) {
@@ -493,6 +518,27 @@ function PracticeView({
     return true;
   };
 
+  // KAZI-1841 (Exam "Result card · Practise this"): a new set on the weak point, one turn, charged as usual.
+  const practiseWeak = async (weak: FormPoint): Promise<boolean> => {
+    if (!weak.start || !onOpenPractice) return false;
+    setError(null);
+    const name = setName(t(`exams.${weak.start.exam_type}`), pointName(weak, locale), locale);
+    const created = await createSpace({ template_id: FORM_TEMPLATE_ID, name });
+    if (!created.success || !created.data?.id) {
+      setError(t('startFailed'));
+      return false;
+    }
+    const next: CurrentSet = {
+      spaceId: created.data.id,
+      name,
+      exam: weak.start.exam_type,
+      focus: { exam: weak.start.exam_type, tag: weak.tag, message: weak.start.message },
+    };
+    writeCurrentSet(next);
+    onOpenPractice(next);
+    return true;
+  };
+
   // Cancel on the answer card (KAZI-1505, D46): the same as Drop this set on the home page.
   const cancel = async (): Promise<boolean> => {
     setError(null);
@@ -529,13 +575,27 @@ function PracticeView({
           <span className="text-workspace-secondary">{tFirst('promise')}</span>
         </div>
       ) : null}
-      <TurnList
-        turns={turns}
-        activeKey={activeKey}
-        onSubmit={submit}
-        onCancel={cancel}
-        onObjectiveProgress={current.diagnostic ? onProgress : undefined}
-      />
+      {/* KAZI-1841 (Exam "Result card"): after the first set is marked, the card sits above the marking card. */}
+      {current.diagnostic && done && turns.length > 1 ? (
+        <>
+          <TurnList turns={turns.slice(0, -1)} activeKey={null} />
+          <FirstResultCard
+            spaceId={current.spaceId}
+            locale={locale}
+            onPractise={practiseWeak}
+            onPassport={onPassport}
+          />
+          <TurnList turns={turns.slice(-1)} activeKey={activeKey} onSubmit={submit} onCancel={cancel} />
+        </>
+      ) : (
+        <TurnList
+          turns={turns}
+          activeKey={activeKey}
+          onSubmit={submit}
+          onCancel={cancel}
+          onObjectiveProgress={current.diagnostic ? onProgress : undefined}
+        />
+      )}
       {sending ? (
         <div className="flex justify-center py-4">
           <Loader2 className="h-5 w-5 animate-spin text-workspace-muted" />

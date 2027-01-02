@@ -1720,6 +1720,18 @@
 				"title": "第一组 · 水平诊断",
 				"progress": "已答 {answered} / {total}",
 				"promise": "做完就能看到你的水平"
+			},
+			"result": {
+				"title": "你的第一次结果",
+				"level": "你的语法现在大约在 {level}",
+				"estimate": "这是根据练习做的初步估计，练得越多越准。",
+				"examLevel": "{exam}约 {range}",
+				"goodPoint": "做得好",
+				"weakPoint": "最该补",
+				"saved": "已记入能力护照 · 第 {count} 天",
+				"tomorrow": "明天的题会针对「{point}」。",
+				"practiseWeak": "专练这一项",
+				"passport": "看我的能力护照"
 			}
 		}
 	},
